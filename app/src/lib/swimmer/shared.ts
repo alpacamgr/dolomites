@@ -164,7 +164,7 @@ void main() {
   // light bends round the edge a little
   float rim = pow(1.0 - abs(dot(n, v)), 3.0);
   vec3 c = vec3(0.010, 0.019, 0.024) * (0.7 + 0.6 * k) + open(v) * (0.05 + 0.20 * rim);
-  vec3 left = exp(-LOSS * t * 0.8), behind = mix(open(v), dusk(gl_FragCoord.xy / screen * 2.0 - 1.0), join);
+  vec3 left = exp(-LOSS * t * (0.42 + 0.02 * t)), behind = mix(open(v), dusk(gl_FragCoord.xy / screen * 2.0 - 1.0), join);
   color = vec4(finish(c * left + behind * (1.0 - left)), 1.0);
 }`;
 
@@ -201,7 +201,7 @@ uniform sampler2D mudTile;
 float mudHeight(vec2 p) { return texture(mudTile, mat2(0.137, 0.052, -0.052, 0.137) * p).r; }
 vec3 mudColor(vec2 p) {
   float grain = texture(noise, mat2(0.92, 0.39, -0.39, 0.92) * p * 2.9).r * 0.55 + texture(noise, mat2(0.8, 0.6, -0.6, 0.8) * p * 6.1).g * 0.45;
-  return mix(vec3(0.200, 0.222, 0.228), vec3(0.280, 0.284, 0.266), texture(noise, mat2(0.7, 0.71, -0.71, 0.7) * p * 0.4).g) * (0.80 + 0.40 * grain);
+  return mix(vec3(0.200, 0.222, 0.228), vec3(0.286, 0.280, 0.264), texture(noise, mat2(0.7, 0.71, -0.71, 0.7) * p * 0.4).g) * (0.80 + 0.40 * grain);
 }`;
 /** Where a floor point lies in the maps of bones and body. */
 export const MAPPED = /* glsl */`

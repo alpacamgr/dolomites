@@ -86,19 +86,20 @@ void main() {
   // long shadows of a low light
   vec3 l = lamp.xyz - p;
   l = normalize(l);
-  float lit = 1.0, g = dither(gl_FragCoord.xy + 3.0), run = min(0.9, 0.32 / max(l.y, 0.05));
+  float lit = 1.0, g = dither(gl_FragCoord.xy + 3.0), run = min(4.0, (0.32 + lift) / max(l.y, 0.05));
   for (int i = 0; i < SHADE; i++) {
     float k = (float(i) + g) / float(SHADE);
     k *= k;
     vec3 a = p + l * (run * k + 0.004);
-    lit = min(lit, 1.0 - smoothstep(0.0, 0.018 + 0.110 * k, ground(a.xz) - a.y));
+    float soft = 0.018 + 0.110 * k + 0.12 * lift, over = ground(a.xz) - a.y;
+    if (lift > 0.004) {
+      // the body is still over the floor: it blocks between its belly and its back
+      vec2 s = mapped(a.xz);
+      float back = outside(s) ? 0.0 : textureLod(flesh, s, clamp(1.0 + 2.0 * lift, 0.0, 5.0)).r;
+      if (back > 0.01) over = max(over, min(back - 0.02 + lift - a.y, a.y - lift + 0.10));
+    }
+    lit = min(lit, 1.0 - smoothstep(0.0, soft, over));
   }
-  // the soft shadow of the body that is still over the floor
-  if (lift > 0.004) {
-    vec2 s = mapped(q + l.xz / l.y * lift);
-    if (!outside(s)) lit *= 1.0 - smoothstep(0.0, 0.11, textureLod(flesh, s, clamp(log2(1.0 + lift * 26.0), 0.0, 5.5)).r) * exp(-lift * 0.5);
-  }
-
   float grain = texture(noise, q * 2.9).r * 0.55 + texture(noise, mat2(0.8, 0.6, -0.6, 0.8) * q * 6.1).g * 0.45, fine = texture(noise, q * 5.3 + 0.4).a, worn = texture(noise, q * 2.3).r;
   vec3 soil = mudColor(q) * (0.90 + 0.20 * fine);
   vec3 bone = mix(vec3(0.68, 0.58, 0.445), vec3(0.93, 0.87, 0.755), worn * 0.7 + 0.3 * grain) * (0.80 + 0.34 * grain);
@@ -157,7 +158,7 @@ const orbit = ({ eye, look }: { eye: readonly number[]; look: readonly number[] 
   return [...look, l, Math.asin(y / l), Math.atan2(x, z) || turn];
 };
 const VIEW = {
-  wide: way([[0, 0.1, 0.4, 0.05, 8.6, 1.30, 0], [0.17, -0.1, 0.1, 0.1, 5.4, 1.30, 0], [0.30, -1.05, 0.05, 0.12, 3.3, 1.26, 0], [0.42, -0.1, 0.05, 0.12, 3.7, 1.24, 0], [0.56, 0.45, 0.05, 0.1, 5.7, 1.24, 0], [0.68, 0.30, 0.06, 0.1, 5.0, 1.02, 0.02], [0.84, 0.25, 0.14, 0.05, 4.4, 0.42, 0.03], [1, ...orbit(LOW.wide, 0)]]),
+  wide: way([[0, 0.1, 0.4, 0.05, 8.6, 1.30, 0], [0.17, -0.1, 0.1, 0.1, 5.4, 1.30, 0], [0.30, -1.05, 0.05, 0.12, 3.3, 1.26, 0], [0.42, -0.1, 0.05, 0.12, 3.7, 1.24, 0], [0.56, 0.52, 0.05, 0.1, 5.9, 1.24, 0], [0.68, 0.30, 0.06, 0.1, 5.0, 1.02, 0.02], [0.84, 0.25, 0.14, 0.05, 4.4, 0.42, 0.03], [1, ...orbit(LOW.wide, 0)]]),
   tall: way([[0, 0.3, 0.4, 0, 9.4, 1.40, Math.PI / 2], [0.17, 0.1, 0.1, 0, 6.4, 1.40, Math.PI / 2], [0.30, -1.0, 0.05, 0.1, 3.7, 1.38, Math.PI / 2], [0.42, -0.1, 0.05, 0.1, 4.2, 1.36, Math.PI / 2], [0.56, 0.4, 0.05, 0.05, 6.6, 1.32, Math.PI / 2], [0.68, 0.35, 0.06, 0, 5.9, 1.06, 1.56], [0.84, 0.25, 0.14, 0, 4.9, 0.42, 1.54], [1, ...orbit(LOW.tall, Math.PI / 2)]]),
 };
 /** The dead animal on its side on the floor, head to -x. */
@@ -203,7 +204,7 @@ export const createGrave: MakePart = ({ gl, light, shared }) => {
       own.bones.value = await shared.bones();
       own.flesh.value = await shared.flesh();
       const all = { ...u, ...own };
-      const floor = shared.quad(floorFragment, all, { defines: { WALK: light ? 12 : 26, SHADE: light ? 8 : 26, AROUND: light ? 3 : 6 } });
+      const floor = shared.quad(floorFragment, all, { defines: { WALK: light ? 12 : 26, SHADE: light ? 10 : 26, AROUND: light ? 3 : 6 } });
       animal = await shared.animal(u);
       flakes = new THREE.Points(flakeGeometry(light ? 260 : 700), shared.material(flakeVertex, flakeFragment, all, { transparent: true, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
       flakes.frustumCulled = false;
