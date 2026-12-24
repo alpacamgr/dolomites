@@ -30,7 +30,7 @@ const DEFAULTS: Record<Locale, Strings> = {
     'nav.legend': 'Legend',
     'nav.site': 'Site',
     'nav.brand': 'Dolomites',
-    'nav.crystals': 'Val Gardena crystals',
+    'nav.crystals': 'Crystals of Val Gardena',
     'sheet.larger': 'Show more of this panel',
     'sheet.smaller': 'Show less of this panel',
     'sheet.close': 'Close',
