@@ -1,12 +1,13 @@
 ---
 chapter: collision-uplift
 lang: it
-status: draft
-sources: [bosellini-2003, zattin-2006, sanchez-2018, diss-3-3-1]
 ---
 
-Le Dolomiti stanno dentro una giovane catena di sovrascorrimenti senza esserne stritolate. Tre grandi lineamenti le incorniciano. A nord corre la linea Periadriatico-Insubrica, dorsale transpressiva alpina. A ovest il sistema delle Giudicarie sposta quella linea e si riattiva nel tardo Miocene. A sud il sistema dei sovrascorrimenti della Valsugana solleva l'intero blocco [@bosellini-2003]. Le tracce delle faglie sul terreno provengono dalla banca dati DISS 3.3.1, distribuita dall'INGV [@diss-3-3-1].
+<!-- beat:three-great-faults -->
+Tre grandi faglie incorniciano le Dolomiti: la Periadriatica a nord, le Giudicarie a ovest, la Valsugana a sud. In mezzo il blocco è salito quasi senza accartocciarsi [@brandner-keim-2011]. Le linee vengono da una banca dati nazionale dei terremoti, in cui la Valsugana non compare [@diss-3-3-1].
 
-Il sollevamento principale è miocenico. I dati di tracce di fissione su apatite e (U-Th)/He restringono la fase principale di raccorciamento e raffreddamento della Valsugana nelle Dolomiti a circa diciassette-nove milioni di anni fa [@zattin-2006].
+<!-- beat:strongest-lift -->
+Gran parte dell'altezza è arrivata tardi. Il sollevamento più forte avvenne tra 13 e 7 milioni di anni fa: lungo la faglia della Valsugana l'intero blocco fu spinto in alto, sopra il suo vicino meridionale, di circa quattro chilometri [@brandner-keim-2011]. Le scogliere erano pietra da oltre 200 milioni di anni.
 
-Ciò che ha lasciato visibile l'architettura triassica è che questa deformazione fu poco radicata o al più mediamente radicata, e appena metamorfica. A differenza delle Alpi Centrali e Occidentali, le Dolomiti sono state inclinate e sollevate anziché spiegazzate, e le geometrie di scogliera e bacino sopravvivono come paesaggio [@bosellini-2003]. La spinta non si è fermata: la soluzione GNSS ALPS2017 misura oggi, nel settore dolomitico, un sollevamento verticale di circa uno-uno e mezzo millimetri all'anno [@sanchez-2018].
+<!-- beat:shore-in-the-sky -->
+Sul Monte Parei, tra i monti di Fanes, a circa 2600 metri ci sono i resti di una costa marina [@brandner-keim-2011]. Circa 23 milioni di anni fa qui la terra incontrava il mare [@ics-2026]. Da allora il suolo ha portato la sua riva su nel cielo.

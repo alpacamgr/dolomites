@@ -1,12 +1,13 @@
 ---
 chapter: world-permian
 lang: it
-status: draft
-sources: [scotese-2018, muttoni-2001, marocchi-2008, chiaro-2024]
 ---
 
-Trecento milioni di anni fa la Terra aveva un solo continente. Il segnalibro delle future Dolomiti sta al suo interno, vicino all'equatore, sul frammento di piattaforma che oggi chiamiamo Adria. I dati paleomagnetici mostrano che questo margine, Dolomiti comprese, si è mosso a stretto contatto con l'Africa almeno dal Permiano [@muttoni-2001].
+<!-- beat:one-continent -->
+Trecento milioni di anni fa quasi tutte le terre emerse formavano un solo continente: la Pangea. Il punto segna il pezzo di crosta che un giorno diventerà le Dolomiti. In questo modello parte da circa dieci gradi a sud dell'equatore [@scotese-2018]. Scorri, e si mette in viaggio verso nord.
 
-Il globo mostra il modello PALEOMAP di Scotese & Wright 2018, un'unica ricostruzione per l'intero arco da trecento milioni di anni fa a oggi. Anche la tessitura grezza di terre ed oceani dietro alle placche, il PaleoDEM al suo passo nativo di cinque milioni di anni, proviene da questa ricostruzione. Il modello traccia i margini di placca solo per gli ultimi cento milioni di anni; in questo capitolo non ne compaiono [@scotese-2018].
+<!-- beat:bolzano-volcanoes -->
+Dove oggi c'è Bolzano la crosta si tende e si spacca. Per circa dieci milioni di anni i vulcani riempiono la conca di lava e cenere rovente [@marocchi-2008], in certi punti per tre chilometri di spessore [@brandner-keim-2011]. È il più grande distretto vulcanico d'Europa del Permiano, il periodo in cui siamo [@chiaro-2024].
 
-Sotto il segnalibro giacciono le radici erose delle catene varisciche. Sopra di esse poggia il primo atto della storia dolomitica: il Gruppo Vulcanico Atesino, il maggiore distretto vulcanico permiano d'Europa [@chiaro-2024]. Le sue rocce vanno dalle andesiti basaltiche alle rioliti, e le età degli zirconi mostrano che il vulcanismo durò una decina di milioni di anni, tra circa 285 e 274 milioni di anni fa [@marocchi-2008]. L'ultima eruzione, l'Ignimbrite di Ora, ebbe dimensioni da super-eruzione [@chiaro-2024].
+<!-- beat:last-eruption -->
+L'ultima eruzione, circa 275 milioni di anni fa, fu gigantesca: circa 1300 chilometri cubi di roccia [@chiaro-2024]. Distribuita in modo uniforme sull'Alto Adige, arriverebbe a circa 175 metri di altezza [@wifo-2026]. Più o meno nello stesso momento, nel modello, il nostro punto attraversa l'equatore [@scotese-2018].

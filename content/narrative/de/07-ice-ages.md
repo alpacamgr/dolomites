@@ -1,12 +1,16 @@
 ---
 chapter: ice-ages
 lang: de
-status: draft
-sources: [seguinot-2018, rossato-2025, ivyochs-2017, flantua-2026]
 ---
 
-Für das letzte Kapitel der Geschichte übernimmt das Eis das Gelände. Seguinot und Kollegen ließen 2018 das Parallel Ice Sheet Model über den gesamten Alpenbogen laufen, über den ganzen letzten Vereisungszyklus, von 120.000 Jahren bis heute, auf einem Ein-Kilometer-Gitter. Die zeitkontinuierliche Zenodo-Veröffentlichung enthält Eisdicke, Geschwindigkeit und Oberflächenhöhe als Momentaufnahmen im Tausend-Jahres-Takt, die diese Seite beim Scrollen interpoliert [@seguinot-2018]. Die dahinterliegende Umrisslinie des letzten glazialen Maximums stammt aus der offenen GLACIMONTIS-Datenbank [@flantua-2026].
+<!-- beat:ice-comes-and-goes -->
+In diesem Kapitel vergehen 120.000 Jahre, und das Eis kommt und geht. Ein Computermodell zeichnet es, in Kästchen von einem Kilometer Breite. Im Modell begräbt es den Ort, an dem Bozen steht, dreimal. Beim letzten Mal bleibt es rund 20.000 Jahre [@seguinot-2018].
 
-Im Modell ist das Eis über Bozen vor etwa 24.000 Jahren am mächtigsten, mit rund 2150 Metern. Die Zahl ist ein Modellergebnis für eine Gitterzelle, keine Messung [@seguinot-2018].
+<!-- beat:ice-above-bolzano -->
+Vor 24.000 Jahren lagen im Modell rund 2150 Meter Eis über Bozen [@seguinot-2018]. Das ist fast der ganze Aufstieg von der Stadt bis auf den Schlern [@tarquini-2023]. Gemessen hat dieses Eis niemand. Das Modell berechnet es für ein einziges Kästchen.
 
-Wo der Rückzug begann, ging er schnell. Kosmogene Expositionsalter aus Alta Badia zeigen den Zerfall der Hochtal-Gletscher ab etwa 17.000 Jahren, mit späteren spätglazialen Vorstößen [@rossato-2025]. Als das Eis wich, versagten die entlasteten Talflanken. Die Marocche di Dro im Sarcatal zählen zu den größten holozänen Bergstürzen der Alpen: 36Cl-Datierungen setzen die Marocca Principale auf etwa 5300 Jahre und das Kas-Ereignis auf etwa 1080 Jahre, nahe an der menschlichen Erinnerung [@ivyochs-2017].
+<!-- beat:did-the-peaks-stand-free -->
+Schaute der Langkofel aus dem Eis heraus? In diesem Modell nicht: Rund 70 Meter liegen obenauf [@seguinot-2018]. Aber Kästchen von einem Kilometer Breite machen den echten Turm um mehr als 300 Meter flacher [@tarquini-2023]. Ob sein Gipfel frei stand, kann dir dieses Modell nicht sagen.
+
+<!-- beat:ice-lets-go -->
+In Alta Badia begann das Eis vor mehr als 17.000 Jahren zu weichen. Woher wissen wir das? Liegt Gestein erst einmal offen unter dem Himmel, verändern kosmische Strahlen langsam seine Atome, und das lässt sich zählen. Zweimal kamen die Gletscher ein Stück zurück. Dann blieben nur Reste [@rossato-2025].

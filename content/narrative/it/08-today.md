@@ -1,14 +1,13 @@
 ---
 chapter: today
 lang: it
-status: draft
-sources: [reinthaler-paul-2025, securo-2025, sanchez-2018, rgi-7]
 ---
 
-L'ultima inquadratura è quella con cui siete partiti, ma con il cambiamento reso visibile. I perimetri dei ghiacciai attuali provengono da RGI 7.0 [@rgi-7]. L'estensione della Piccola Età Glaciale sullo sfondo è la ricostruzione di Reinthaler e Paul del 2025, dato aperto che copre l'insieme delle Alpi in quattordici sottoregioni e comprende esplicitamente le Dolomiti [@reinthaler-paul-2025].
+<!-- beat:glaciers-then-and-now -->
+La linea esterna mostra fin dove arrivavano i ghiacciai intorno al 1850 [@reinthaler-paul-2025]. Le macchie bianche sono ciò che ne restava nell'estate del 2003 [@rgi-7]. Entro il 2015 le Alpi avevano perso il 57 per cento della superficie glaciale, e almeno 1938 ghiacciai erano spariti del tutto [@reinthaler-paul-2025].
 
-Nell'intero arco alpino europeo la superficie glaciale è scesa di oltre la metà rispetto al culmine della Piccola Età Glaciale, intorno al 1850, e il volume di quasi due terzi. L'abbassamento medio della superficie supera i quaranta metri; almeno 1938 ghiacciai sono spariti completamente [@reinthaler-paul-2025].
+<!-- beat:nine-glaciers-left -->
+Alla fine degli anni Cinquanta le Dolomiti avevano 33 ghiacciai. Solo nove contano ancora come ghiacciai montani. I nove misurati si sono ridotti da 4,11 chilometri quadrati negli anni Ottanta a 1,81 nel 2023. Il più grande è qui, sulla Marmolada [@securo-2025].
 
-I numeri delle Dolomiti in sé sono ancora peggiori. Una recente sintesi su The Cryosphere trova la superficie glaciale locale più che dimezzata rispetto al riferimento moderno, un terzo circa di quella perdita concentrato nei tredici anni tra il 2010 e il 2023 [@securo-2025].
-
-La roccia, intanto, continua a sollevarsi: circa uno-uno e mezzo millimetri all'anno sulle Dolomiti, misurati per via GNSS [@sanchez-2018]. La storia non finisce.
+<!-- beat:your-turn -->
+Il ghiaccio se ne va, e la roccia continua a salire, di poco più di un millimetro all'anno [@sanchez-2018]. Questa storia non ha un'ultima pagina. Sotto di te ci sono la Val Gardena e l'Alpe di Siusi, dove un tempo la lava scorreva nel mare. Dove potrebbero essere cresciuti i cristalli? Tocca a te.

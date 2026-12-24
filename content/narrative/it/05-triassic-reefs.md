@@ -1,14 +1,19 @@
 ---
 chapter: triassic-reefs
 lang: it
-status: draft
-sources: [bosellini-2003, iugs-latemar, marangon-2021, storck-2019]
 ---
 
-Le scogliere del Triassico Medio, su questo schermo, non sono una ricostruzione. Sono i monti stessi. Nell'Anisico e nel Ladinico piattaforme carbonatiche isolate crescevano sulla piattaforma tetidea poco profonda, separate da bacini profondi in cui si accumulavano fanghi emipelagici scuri e torbiditi vulcanoclastiche [@bosellini-2003]. I loro nomi sono ancora sulle vette: Sciliar/Schlern, Latemar, Sella, Marmolada, Catinaccio/Rosengarten, Civetta e altre. Poiché in seguito le Dolomiti sono state solo lievemente deformate, la geometria piattaforma-bacino si è conservata pressoché intatta. Colorare il terreno odierno per unità litologica disegna letteralmente le scogliere sulle vette che ne portano il nome.
+<!-- beat:names-on -->
+Sciliar, Catinaccio, Latemar, Marmolada: queste montagne sono scogliere. Circa 240 milioni di anni fa si alzavano ripide da un mare profondo [@bosellini-2003]. Con le barriere coralline di oggi avevano poco in comune: gran parte del lavoro la fecero alghe e microbi [@bosellini-2003; @preto-2021].
 
-Il Latemar è il caso classico, inserito dalla IUGS tra i siti globali di geopatrimonio [@iugs-latemar]. Le ricostruzioni della piattaforma dello Sciliar/Schlern le assegnano una potenza conservata di circa ottocento metri, presa come stima del massimo dislivello scogliera-bacino nelle Dolomiti occidentali [@marangon-2021].
+<!-- beat:reef-rock -->
+Quello che ora si accende è roccia di scogliera di quel tempo, così come l'hanno cartografata i geologi. Tra una scogliera e l'altra l'acqua era profonda [@bosellini-2003]. Il Sella resta quasi tutto scuro perché è più giovane [@preto-2021]. Premi un versante e chiedigli di che roccia è fatto, e quanti anni ha.
 
-Quanto durarono le piattaforme è oggetto di dibattito. La ciclostratigrafia dei cicli di precessione di Milankovitch attribuisce al Latemar almeno nove milioni di anni; le età U-Pb sui tufi intercalati alle scogliere ne ammettono solo uno o due. La controversia del Latemar resta aperta [@iugs-latemar].
+<!-- beat:depth-beside-the-schlern -->
+I prati dell'Alpe di Siusi si trovano dove il mare era profondo. Qui si depositarono circa 50 metri di strati sottili, mentre lì accanto lo Sciliar cresceva di circa 800. Da questa differenza i geologi leggono la profondità dell'acqua: circa 800 metri [@brandner-keim-2011].
 
-Attorno alle scogliere in crescita, le età U-Pb su zircone ad alta precisione mostrano che l'impulso principale del magmatismo del Triassico Medio nelle Alpi Meridionali durò almeno cinque milioni di anni: prima eruzioni silicee, poi in meno di un milione di anni voluminose colate basaltiche, e alla fine un ultimo insieme di tufi silicei [@storck-2019].
+<!-- beat:pace-of-the-latemar -->
+Il Latemar crebbe a strati di circa un metro. In quanto tempo? Se n'è discusso con passione [@bosellini-2003]. Uno studio ha letto il magnetismo di strati marini vicini e assegna alla maggior parte dei suoi 670 metri circa un milione di anni [@spahn-2013]. È meno di un millimetro all'anno.
+
+<!-- beat:lava-with-bubbles -->
+Circa 238 milioni di anni fa la lava si distese su questo fondale e si appoggiò alle scogliere. Il gas vi lasciò delle bolle. Più tardi nuovi minerali le riempirono, tra cui le zeoliti [@brandner-2016]. Se vuoi sapere dove potevano crescere i cristalli, è questa la roccia da guardare.

@@ -1,12 +1,13 @@
 ---
 chapter: world-permian
 lang: en
-status: draft
-sources: [scotese-2018, muttoni-2001, marocchi-2008, chiaro-2024]
 ---
 
-Three hundred million years ago the Earth held a single continent. The marker for the future Dolomites sits deep inside it, close to the equator, on the piece of shelf we now call Adria. Paleomagnetic data show that this margin, the Dolomites included, has moved in close step with Africa since at least Permian times [@muttoni-2001].
+<!-- beat:one-continent -->
+Three hundred million years ago, almost all land on Earth was one continent: Pangea. The dot marks the patch of crust that will become the Dolomites. In this model it starts about ten degrees south of the equator [@scotese-2018]. Scroll, and it sets off north.
 
-The globe replays the PALEOMAP reconstruction of Scotese & Wright 2018, one model for the whole span from three hundred million years ago to today. The coarse land-and-sea texture behind the plates, the PaleoDEM at its native five-million-year steps, comes from the same reconstruction. The model draws plate boundaries only for the last hundred million years, so none appear in this chapter [@scotese-2018].
+<!-- beat:bolzano-volcanoes -->
+Where Bolzano stands today, the crust stretches and cracks. For about ten million years volcanoes fill the hollow with lava and hot ash [@marocchi-2008], in places three kilometres deep [@brandner-keim-2011]. It is the largest volcanic district of the Permian period in Europe [@chiaro-2024].
 
-Under the marker lie the eroded roots of the older Variscan mountains. On top of them sits the first act of the Dolomites story: the Athesian Volcanic Group, the largest Permian volcanic district in Europe [@chiaro-2024]. Its rocks range from basaltic andesites to rhyolites, and zircon ages show that the volcanism lasted about ten million years, roughly between 285 and 274 million years ago [@marocchi-2008]. The final eruption, the Ora Ignimbrite, was of supereruption size [@chiaro-2024].
+<!-- beat:last-eruption -->
+The last eruption, about 275 million years ago, was a giant: some 1,300 cubic kilometres of rock [@chiaro-2024]. Spread evenly over South Tyrol, it would lie about 175 metres deep [@wifo-2026]. At about the same time, in this model, our dot crosses the equator [@scotese-2018].

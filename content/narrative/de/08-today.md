@@ -1,14 +1,13 @@
 ---
 chapter: today
 lang: de
-status: draft
-sources: [reinthaler-paul-2025, securo-2025, sanchez-2018, rgi-7]
 ---
 
-Das letzte Bild ist jenes, in dem Sie angefangen haben, nur mit sichtbarem Wandel. Die heutigen Gletscherumrisse stammen aus RGI 7.0 [@rgi-7]. Die Ausdehnung zur Kleinen Eiszeit dahinter kommt aus der Rekonstruktion von Reinthaler und Paul 2025, einem offenen Datensatz, der die gesamten Alpen in vierzehn Teilregionen abdeckt und die Dolomiten ausdrücklich einschließt [@reinthaler-paul-2025].
+<!-- beat:glaciers-then-and-now -->
+Die äußere Linie zeigt, wie weit die Gletscher um 1850 reichten [@reinthaler-paul-2025]. Die weißen Flecken sind, was im Sommer 2003 noch übrig war [@rgi-7]. Bis 2015 hatten die Alpen 57 Prozent ihrer Gletscherfläche verloren, und mindestens 1938 Gletscher waren ganz verschwunden [@reinthaler-paul-2025].
 
-In den gesamten Europäischen Alpen hat die Gletscherfläche seit dem Höhepunkt der Kleinen Eiszeit um 1850 mehr als die Hälfte verloren, das Gletschervolumen fast zwei Drittel. Die mittlere Oberflächenabsenkung beträgt über vierzig Meter; mindestens 1938 Gletscher sind vollständig verschwunden [@reinthaler-paul-2025].
+<!-- beat:nine-glaciers-left -->
+Ende der 1950er-Jahre hatten die Dolomiten 33 Gletscher. Nur neun davon gelten heute noch als Gebirgsgletscher. Die neun vermessenen schrumpften von 4,11 Quadratkilometern in den 1980er-Jahren auf 1,81 im Jahr 2023. Der größte liegt hier, an der Marmolada [@securo-2025].
 
-Die Zahlen der Dolomiten selbst sind noch schlechter. Eine aktuelle Cryosphere-Zusammenschau findet die lokale Gletscherfläche gegenüber dem modernen Referenzjahr mehr als halbiert, wobei etwa ein Drittel dieses Verlustes in die 13 Jahre zwischen 2010 und 2023 fällt [@securo-2025].
-
-Der Fels indes hebt sich weiter: rund ein bis anderthalb Millimeter pro Jahr über die Dolomiten, per GNSS gemessen [@sanchez-2018]. Die Geschichte endet nicht.
+<!-- beat:your-turn -->
+Das Eis geht, und der Fels steigt weiter, um gut einen Millimeter im Jahr [@sanchez-2018]. Diese Geschichte hat keine letzte Seite. Unter dir liegen Gröden und die Seiser Alm, wo einst Lava in ein Meer floss. Wo könnten Kristalle gewachsen sein? Du bist dran.

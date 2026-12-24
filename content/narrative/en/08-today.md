@@ -1,14 +1,13 @@
 ---
 chapter: today
 lang: en
-status: draft
-sources: [reinthaler-paul-2025, securo-2025, sanchez-2018, rgi-7]
 ---
 
-The last frame is the one you started on, but with the change made visible. The modern glacier outlines are RGI 7.0 [@rgi-7]. The Little Ice Age extent behind them is the Reinthaler and Paul 2025 reconstruction, an open dataset that covers the whole Alps in fourteen sub-regions and explicitly includes the Dolomites [@reinthaler-paul-2025].
+<!-- beat:glaciers-then-and-now -->
+The outer line shows how far the glaciers reached around 1850 [@reinthaler-paul-2025]. The white patches are what was left in the summer of 2003 [@rgi-7]. By 2015 the Alps had lost 57 percent of their glacier area, and at least 1,938 glaciers were gone completely [@reinthaler-paul-2025].
 
-Across the whole European Alps, glacier area has fallen by more than half since the Little Ice Age peak around 1850, and glacier volume by almost two thirds. The mean surface lowering is over forty metres; at least 1938 glaciers have vanished entirely [@reinthaler-paul-2025].
+<!-- beat:nine-glaciers-left -->
+In the late 1950s the Dolomites had 33 glaciers. Only nine still count as mountain glaciers. The nine that were measured shrank from 4.11 square kilometres in the 1980s to 1.81 in 2023. The largest lies here, on the Marmolada [@securo-2025].
 
-The Dolomites' own numbers are worse. A recent Cryosphere synthesis finds local glacier area more than halved since the modern baseline, about a third of that loss falling in the thirteen years between 2010 and 2023 [@securo-2025].
-
-The rock, meanwhile, is still rising: about one to one and a half millimetres a year across the Dolomites, measured by GNSS [@sanchez-2018]. The story does not end.
+<!-- beat:your-turn -->
+The ice goes, and the rock keeps rising, by roughly a millimetre a year [@sanchez-2018]. This story has no last page. Below you lie Val Gardena and the Seiser Alm, where lava once ran into a sea. Where could crystals have grown? Your turn.

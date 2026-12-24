@@ -1,75 +1,138 @@
 id: triassic-reefs
 title:
-  en: "Platforms turned to mountains"
-  de: "Plattformen, die zu Bergen wurden"
-  it: "Piattaforme diventate montagne"
+  en: "Reefs you can climb"
+  de: "Riffe zum Besteigen"
+  it: "Scogliere da scalare"
 age_start_ma: 0.0
 age_end_ma: 0.0
 subject_age_start_ma: 247.0
 subject_age_end_ma: 237.0
 ics_stage: Anisian
 ics_chart_version: "ICS 2026/06"
-summary:
-  en: "The Middle Triassic reefs are not painted here: they are the mountains themselves. Sciliar/Schlern, Latemar, Sella and Marmolada are the dolomitised remains of high-relief carbonate platforms that grew between deep basins, later lightly deformed and lifted almost intact into the sky. Colouring the modern terrain by rock unit draws the reefs on the peaks that carry their names."
-  de: "Die mitteltriassischen Riffe werden hier nicht gemalt: sie sind die Berge selbst. Schlern/Sciliar, Latemar, Sella und Marmolada sind die dolomitisierten Reste von Karbonatplattformen mit hohem Relief zwischen tiefen Becken, später nur leicht verformt und fast unversehrt in die Höhe getragen. Die Einfärbung des heutigen Geländes nach Gesteinseinheit zeichnet die Riffe genau auf die Gipfel, die ihre Namen tragen."
-  it: "Le scogliere del Triassico Medio non vengono dipinte qui: sono i monti stessi. Sciliar/Schlern, Latemar, Sella e Marmolada sono i resti dolomitizzati di piattaforme carbonatiche ad alto rilievo cresciute tra bacini profondi, poi solo leggermente deformate e sollevate quasi intatte. Colorare il terreno odierno per unità litologica disegna le scogliere sulle vette che ne portano il nome."
-map_state:
-  layers:
-    - id: "dolomites-terrain"
-      label: observed
-      source_ref: "tarquini-2023"
-    - id: "geology-suedtirol"
-      label: interpreted
-      source_ref: ["bolzano-geologia", "pat-geologia", "veneto-litologia", "swisstopo-geocover", "ispra-geologia-100k", "geosphere-ge-500k"]
 facts:
-  - text:
-      en: "The Anisian to Ladinian carbonate platforms of the Dolomites - Schlern/Sciliar, Latemar, Sella, Marmolada, Rosengarten/Catinaccio, Civetta and others - grew as steep-sided reefs surrounded by hemipelagic and volcaniclastic basins."
-      de: "Die anisischen bis ladinischen Karbonatplattformen der Dolomiten - Schlern/Sciliar, Latemar, Sella, Marmolada, Rosengarten/Catinaccio, Civetta und andere - wuchsen als steilrandige Riffe inmitten hemipelagischer und vulkaniklastischer Becken."
-      it: "Le piattaforme carbonatiche anisiche-ladiniche delle Dolomiti - Sciliar/Schlern, Latemar, Sella, Marmolada, Catinaccio/Rosengarten, Civetta e altre - crebbero come scogliere dai fianchi ripidi tra bacini emipelagici e vulcanoclastici."
-    source_ref: "bosellini-2003"
+  - beat: names-on
+    text:
+      en: "How fast the banks grew upwards while the sea floor sank, late Anisian to early Ladinian (p. 183). The authors call such rates uncertain."
+      de: "So schnell wuchsen die Bänke in die Höhe, während der Meeresboden sank, spätes Anisium bis frühes Ladinium (S. 183). Die Autoren nennen solche Werte unsicher."
+      it: "La velocità con cui i banchi crescevano in altezza mentre il fondale sprofondava, dall'Anisico superiore al Ladinico inferiore (p. 183). Gli autori definiscono incerti questi valori."
+    value:
+      en: "200 to 400 m in a million years"
+      de: "200 bis 400 m in einer Million Jahre"
+      it: "200-400 m per milione di anni"
+    label: interpreted
+    source_ref: bosellini-2003
     confidence: established
-  - text:
-      en: "The Latemar is a classic isolated Middle Triassic carbonate platform, listed by the IUGS International Commission on Geoheritage as a global geoheritage site."
-      de: "Der Latemar ist eine klassische isolierte Karbonatplattform der Mitteltrias und von der IUGS International Commission on Geoheritage als globale Geoerbestätte geführt."
-      it: "Il Latemar è una classica piattaforma carbonatica isolata del Triassico Medio, iscritta dalla IUGS International Commission on Geoheritage tra i siti globali di geopatrimonio."
-    source_ref: "iugs-latemar"
+  - beat: names-on
+    text:
+      en: "The guide calls Latemar and Sella \"microbial platforms\", distinct from modern coral reefs. Only the summary was read for this site."
+      de: "Der Führer nennt Latemar und Sella mikrobielle Plattformen, anders als heutige Korallenriffe. Für diese Seite wurde nur die Zusammenfassung gelesen."
+      it: "La guida chiama Latemar e Sella piattaforme microbiche, diverse dalle barriere coralline di oggi. Per questo sito è stato letto solo il riassunto."
+    label: interpreted
+    source_ref: preto-2021
     confidence: established
-  - text:
-      en: "The Sciliar/Schlern platform reached about 800 m of preserved thickness, which is a proxy for the maximum platform-to-basin relief in the western Dolomites."
-      de: "Die Plattform des Schlern/Sciliar erreichte rund 800 m erhaltene Mächtigkeit, ein Näherungswert für das maximale Plattform-Becken-Relief in den westlichen Dolomiten."
-      it: "La piattaforma dello Sciliar/Schlern ha una potenza conservata di circa 800 m, valore usato come stima del massimo dislivello piattaforma-bacino nelle Dolomiti occidentali."
-    value: "about 800 m"
-    source_ref: "marangon-2021"
+  - beat: reef-rock
+    text:
+      en: "Units chosen by this project from four public maps by their unit codes: South Tyrol, Trentino, Veneto and Italy 1:100,000. No geologist has reviewed the choice yet."
+      de: "Einheiten, die dieses Projekt anhand ihrer Kürzel aus vier öffentlichen Karten ausgewählt hat: Südtirol, Trentino, Venetien und Italien 1:100.000. Die Auswahl hat noch keine Geologin und kein Geologe geprüft."
+      it: "Unità scelte da questo progetto in base alle sigle di quattro carte pubbliche: Alto Adige, Trentino, Veneto e Italia 1:100.000. La scelta non è ancora stata controllata da un geologo."
+    label: interpreted
+    source_ref: bolzano-geologia
     confidence: established
-    verification: pending
-  - text:
-      en: "How long the Latemar took to build is disputed: cyclostratigraphic counts of Milankovitch precession cycles give at least about 9 million years, while U-Pb ages on interbedded tuffs are compatible with only about 1 to 2 million years. This is the long-running 'Latemar controversy'."
-      de: "Wie lange der Aufbau des Latemar dauerte, ist umstritten: zyklostratigraphische Zählungen von Milankovitch-Präzessionszyklen ergeben mindestens rund 9 Millionen Jahre, während U-Pb-Alter an zwischengeschalteten Tuffen nur etwa 1 bis 2 Millionen Jahre zulassen. Das ist die alte 'Latemar-Kontroverse'."
-      it: "Quanto durò la crescita del Latemar è oggetto di dibattito: le conte ciclostratigrafiche dei cicli di precessione di Milankovitch danno almeno circa 9 milioni di anni, mentre le età U-Pb sui tufi intercalati sono compatibili con soli 1 - 2 milioni di anni. È la lunga 'controversia del Latemar'."
-    source_ref: "iugs-latemar"
+  - beat: reef-rock
+    text:
+      en: "The Veneto map puts these reefs and younger dolomite into one class, so it is drawn fainter."
+      de: "Die Karte Venetiens fasst diese Riffe und jüngeren Dolomit in einer Klasse zusammen, deshalb ist sie blasser gezeichnet."
+      it: "La carta del Veneto riunisce in una sola classe queste scogliere e dolomie più giovani, perciò è disegnata più tenue."
+    value:
+      en: "scale 1:250,000"
+      de: "Maßstab 1:250.000"
+      it: "scala 1:250.000"
+    label: interpreted
+    source_ref: veneto-litologia
+    confidence: established
+  - beat: depth-beside-the-schlern
+    text:
+      en: "An estimate for the end of reef growth before the volcanoes, without an error margin (p. 94). Lava and mud later filled the deep water."
+      de: "Eine Schätzung für das Ende des Riffwachstums vor den Vulkanen, ohne Fehlerspanne (S. 94). Lava und Schlamm füllten das tiefe Wasser später auf."
+      it: "Una stima per la fine della crescita della scogliera, prima dei vulcani, senza margine d'errore (p. 94). In seguito lava e fango riempirono le acque profonde."
+    value:
+      en: "about 800 m"
+      de: "rund 800 m"
+      it: "circa 800 m"
+    label: interpreted
+    source_ref: brandner-keim-2011
+    confidence: established
+  - beat: pace-of-the-latemar
+    text:
+      en: "Measured at Rio Sacuz, in deep-water beds of the same age. The study compares cycles in the beds with the rhythm of the Earth's orbit. Read from its summary."
+      de: "Gemessen am Rio Sacuz, in gleich alten Tiefwasserschichten. Die Studie vergleicht Zyklen in den Schichten mit dem Rhythmus der Erdbahn. Nach ihrer Zusammenfassung."
+      it: "Misurato a Rio Sacuz, in strati di mare profondo della stessa età. Lo studio confronta i cicli negli strati con il ritmo dell'orbita terrestre. Letto nel riassunto."
+    value:
+      en: "about 1 million years; 1 to 2 from magnetic reversals alone"
+      de: "rund 1 Million Jahre; 1 bis 2 aus den Umpolungen allein"
+      it: "circa 1 milione di anni; da 1 a 2 con le sole inversioni magnetiche"
+    label: interpreted
+    source_ref: spahn-2013
     confidence: debated
-    verification: pending
-  - text:
-      en: "High-precision zircon U-Pb geochronology shows that the main interval of Middle Triassic magmatism in the Southern Alps lasted at least 5.07 ± 0.06 million years. It started with silicic eruptions between 242.653 ± 0.036 and 238.646 ± 0.037 Ma, followed by an eruptive interval of less than 1 million years of voluminous basaltic lava flows; coeval mafic to intermediate intrusions dated at 238.190 ± 0.055 to 238.075 ± 0.087 Ma may represent feeder and subvolcanic complexes related to the basalt flows. The youngest products are silicic tuffs from latest Ladinian to early Carnian sequences, dated at 237.680 ± 0.047 and 237.579 ± 0.042 Ma."
-      de: "Hochpräzise Zirkon-U-Pb-Geochronologie zeigt, dass das Hauptintervall des mitteltriassischen Magmatismus in den Südalpen mindestens 5,07 ± 0,06 Millionen Jahre dauerte. Er begann mit silikatischen Eruptionen zwischen 242,653 ± 0,036 und 238,646 ± 0,037 Ma, gefolgt von einem Eruptionsintervall von weniger als 1 Million Jahren mit voluminösen basaltischen Lavaströmen; gleichzeitige mafische bis intermediäre Intrusionen, datiert auf 238,190 ± 0,055 bis 238,075 ± 0,087 Ma, könnten Förder- und subvulkanische Komplexe dieser Basaltströme darstellen. Die jüngsten Produkte sind silikatische Tuffe aus Abfolgen des spätesten Ladin bis frühen Karn, datiert auf 237,680 ± 0,047 und 237,579 ± 0,042 Ma."
-      it: "La geocronologia U-Pb su zircone ad alta precisione mostra che l'intervallo principale del magmatismo del Triassico Medio nelle Alpi Meridionali durò almeno 5,07 ± 0,06 milioni di anni. Iniziò con eruzioni silicee tra 242,653 ± 0,036 e 238,646 ± 0,037 Ma, seguite da un intervallo eruttivo di meno di 1 milione di anni con voluminose colate di lava basaltica; intrusioni coeve da mafiche a intermedie, datate tra 238,190 ± 0,055 e 238,075 ± 0,087 Ma, potrebbero rappresentare complessi di alimentazione e subvulcanici legati alle colate basaltiche. I prodotti più giovani sono tufi silicei di successioni dal Ladinico terminale al Carnico inferiore, datati 237,680 ± 0,047 e 237,579 ± 0,042 Ma."
-    value: "at least 5.07 +/- 0.06 myr"
-    source_ref: "storck-2019"
+  - beat: pace-of-the-latemar
+    text:
+      en: "In 2003 the authors called the origin of the beds \"the theme of a hot debate\" without a firm conclusion (p. 181)."
+      de: "2003 nannten die Autoren die Entstehung der Bänke das Thema einer hitzigen Debatte ohne festes Ergebnis (S. 181)."
+      it: "Nel 2003 gli autori definivano l'origine degli strati il tema di un acceso dibattito senza conclusioni certe (p. 181)."
+    label: interpreted
+    source_ref: bosellini-2003
+    confidence: debated
+  - beat: lava-with-bubbles
+    text:
+      en: "Dates of ash beds just below and just above the volcanic rocks (p. 45). The lavas are about 250 m thick at the Frötschbach and over 400 m towards the Molignon. Only the ash is dated, not the crystals (cavities: p. 46)."
+      de: "Alter von Aschelagen knapp unter und knapp über den Vulkaniten (S. 45). Die Laven sind am Frötschbach rund 250 m, zum Molignon hin über 400 m mächtig. Datiert ist nur die Asche, nicht die Kristalle (Hohlräume: S. 46)."
+      it: "Età di livelli di cenere appena sotto e appena sopra le vulcaniti (p. 45). Le lave sono spesse circa 250 m al Rio Freddo e oltre 400 m verso il Molignon. È datata solo la cenere, non i cristalli (cavità: p. 46)."
+    value:
+      en: "between 238.0 and 237.773 ± 0.052 million years ago"
+      de: "zwischen 238,0 und 237,773 ± 0,052 Millionen Jahren vor heute"
+      it: "tra 238,0 e 237,773 ± 0,052 milioni di anni fa"
+    label: interpreted
+    source_ref: brandner-2016
     confidence: established
-localities: []
 review:
   reviewer: ""
   date: ""
 scene:
   view: terrain
-  time:
-    unit: ma
-    start: 0
-    end: 0
+  time: { unit: ma, start: 0, end: 0 }
+  look: dusk
   camera:
-    terrain: { lon: 11.66, lat: 46.52, zoom: 10.4, pitch: 55, bearing: 20 }
-  # emphasise units whose mapped age range lies within the Middle Triassic (docs/04 section 5)
-  emphasis: { age_start_ma: 247.0, age_end_ma: 237.0 }
+    terrain: { lon: 11.67, lat: 46.45, zoom: 11, pitch: 62, bearing: 78 }
   layers:
-    - { id: "dolomites-terrain", label: observed, source_ref: "tarquini-2023" }
-    - { id: "geology-suedtirol", label: interpreted, source_ref: ["bolzano-geologia", "pat-geologia", "veneto-litologia", "swisstopo-geocover", "ispra-geologia-100k", "geosphere-ge-500k"] }
+    - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
+    - { id: geology-suedtirol, label: interpreted, source_ref: [bolzano-geologia, pat-geologia, veneto-litologia, ispra-geologia-100k, swisstopo-geocover, geosphere-ge-500k] }
+  beats:
+    - id: names-on
+      camera: { lon: 11.67, lat: 46.45, zoom: 11, pitch: 62, bearing: 78 }
+      camera_phone: { lon: 11.665, lat: 46.45, zoom: 9.8, pitch: 58, bearing: 50 }
+      labels: [schlern, rosengarten, latemar, marmolada]
+      sources: [bosellini-2003, preto-2021]
+    - id: reef-rock
+      camera: { lon: 11.7, lat: 46.445, zoom: 10.9, pitch: 58, bearing: 40 }
+      camera_phone: { lon: 11.7, lat: 46.45, zoom: 9.7, pitch: 54, bearing: 35 }
+      highlight: reefs
+      labels: [rosengarten, latemar, schlern, marmolada, langkofel, piz-boe]
+      sources: [bosellini-2003, preto-2021, bolzano-geologia, pat-geologia, veneto-litologia, ispra-geologia-100k]
+      action: time-machine
+    - id: depth-beside-the-schlern
+      camera: { lon: 11.605, lat: 46.505, zoom: 12.1, pitch: 64, bearing: 240 }
+      camera_phone: { lon: 11.603, lat: 46.488, zoom: 11.1, pitch: 60, bearing: 225 }
+      labels: [schlern, santnerspitze, rosengarten, vajolettuerme]
+      sources: [brandner-keim-2011]
+    - id: pace-of-the-latemar
+      camera: { lon: 11.62, lat: 46.4, zoom: 11.5, pitch: 63, bearing: 35 }
+      camera_phone: { lon: 11.6, lat: 46.41, zoom: 10.4, pitch: 58, bearing: 20 }
+      labels: [latemar, rosengarten, schlern, langkofel, marmolada]
+      sources: [spahn-2013, bosellini-2003]
+    - id: lava-with-bubbles
+      camera: { lon: 11.665, lat: 46.53, zoom: 11.7, pitch: 60, bearing: 165 }
+      camera_phone: { lon: 11.655, lat: 46.52, zoom: 10.4, pitch: 58, bearing: 165 }
+      highlight: volcanics
+      labels: [langkofel, puflatsch, rosengarten, schlern, plattkofel]
+      sources: [brandner-2016, bolzano-geologia]
+      action: crystals

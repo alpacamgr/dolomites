@@ -1,12 +1,13 @@
 ---
 chapter: world-jurassic-cretaceous
 lang: it
-status: draft
-sources: [scotese-2018, lebreton-2021, muller-2019, bosellini-2003]
 ---
 
-La Pangea si frantuma. Tra Europa e Adria si apre un oceano stretto: la Tetide Alpina, con il suo braccio occidentale, il bacino di Piemonte-Liguria. Il globo rappresenta quest'epoca secondo il modello PALEOMAP di Scotese & Wright 2018, che contiene margini di placca solo per gli ultimi cento milioni di anni; compaiono soltanto nella parte finale di questo capitolo [@scotese-2018]. Il dettaglio alpino viene invece da una ricostruzione regionale distinta. Le Breton et al. 2021, appoggiati sul telaio di Müller et al. 2019, trattano Adria come due placche - un frammento d'Ivrea a nord, uno apulo a sud - e ricostruiscono l'apertura del bacino in quattro fasi tra 200 e 83 milioni di anni fa [@lebreton-2021; @muller-2019].
+<!-- beat:pangea-breaks -->
+La Pangea si strappa. Si apre l'Atlantico, e un suo braccio si spinge a nord-est, tra l'Europa e Adria: così si chiama il pezzo di crosta che porta le Dolomiti. Da adesso ha un oceano a ovest e uno a est [@brandner-keim-2011].
 
-L'oceano di Piemonte-Liguria maturo non è la vasta Tetide degli atlanti scolastici. Nel modello di Le Breton contiene, tra Adria ed Europa, al massimo circa 250 chilometri di vera crosta oceanica [@lebreton-2021]. Altre ricostruzioni lo disegnano più largo o più stretto, e le incertezze paleomagnetiche coprono parecchie centinaia di chilometri per parte.
+<!-- beat:narrow-ocean -->
+Non immaginare un oceano immenso. In un modello dettagliato il suo fondo non superò mai i 250 chilometri circa di larghezza, poco più della distanza tra Bolzano e Bologna [@lebreton-2021]. Tieni a mente questo numero.
 
-Sotto l'acqua, le Dolomiti sono il margine passivo: annegano. La sintesi di Bosellini, Gianolla e Stefani legge l'intera successione della regione, dal Permiano al Cretaceo, come una sequenza di margine passivo tetideo, con la rottura oceanica nel Giurassico Medio [@bosellini-2003]. Nell'acqua profonda si depositano i bianchi calcari del Biancone e i rossi calcari con ammoniti; scogliere non ce ne sono più.
+<!-- beat:dolomites-drown -->
+Le Dolomiti sprofondano. Le scogliere sono scomparse da tempo [@bosellini-2003]. Sul fondo del mare aperto si posa fango fine, insieme alle conchiglie arrotolate delle ammoniti. È diventato un calcare rosso e nodoso. Oggi quel fondale sta in cima al Piz Boè, a 3152 metri [@brandner-keim-2011].
