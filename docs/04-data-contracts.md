@@ -59,7 +59,7 @@ The PaleoDEM has a map every 5 Myr. Between two maps the app carries the ground 
 
 ### 1.5 Sharper relief of today around the Alps (v2)
 
-`globe/alps/{desktop,phone}-{n}.avif`, three pictures inside one another that refine the 0 Ma map of section 1.4 on the way down to the Dolomites: Europe (14 W-40 E, 30-62 N, ETOPO 2022), the Alps (3-21 E, 41.5-51.5 N, ETOPO 2022), the Dolomites (9.4-13.9 E, 45.2-47.8 N, Copernicus GLO-30 and GLO-90 at about 230 m; sea floor ETOPO 2022). Four stacked grey planes: elevation code, shading, unused, coast field towards the 5 Ma map. Label observed. Written by `data/scripts/plates/build_alps.py`; `index.json` holds the boxes, `meta.json` the attribution, which the app shows while the maps are on screen. Loaded from 40 Ma on; every picture fades in at its edge and where the coarser one would show its cells.
+`globe/alps/{desktop,phone}-{n}.avif`, three pictures inside one another that refine the 0 Ma map of section 1.4 on the way down to the Dolomites: Europe (14 W-40 E, 30-62 N, ETOPO 2022), the Alps (3-21 E, 41.5-51.5 N, ETOPO 2022), the Dolomites (9.4-13.9 E, 45.2-47.8 N, Copernicus GLO-30 and GLO-90 at about 230 m; sea floor ETOPO 2022). Four stacked grey planes: elevation code, shading, unused, coast field towards the 5 Ma map. Label observed. Written by `data/scripts/plates/build_alps.py`; `index.json` holds the boxes, `meta.json` the attribution, which the app shows while the maps are on screen. Loaded from 100 Ma on, so that they are sharp before the globe and the terrain cross-fade, and kept while the globe rests behind the terrain; every picture fades in at its edge and where the coarser one would show its cells.
 
 ## 2. Terrain (Dolomites)
 
@@ -233,12 +233,14 @@ scene:
       layers: [ ... ]                  # replaces the whole list
       time: 24                         # anchor, in scene.time.unit
       sources: [seguinot-2018]         # bibliography keys, at least one
-      action: crystals                 # crystals | latitude-guess | time-machine
+      action: crystals                 # crystals | time-machine
 ```
 
 Only `id` and `sources` are required. **A field that is left out keeps what the previous beat showed**; the first beat starts from the chapter's scene, with no highlight and no names. `highlight: null` and `labels: []` switch off again. A new `camera` without `camera_phone` also ends the previous beat's phone camera. `time`, `sources` and `action` are never carried over.
 
 **Time.** A beat with `time` is an anchor: the clock reads about that time when its card is at the reading position. Time never stands still in a chapter with a clock. Neighbouring chapters of one unit share one clock, a smooth curve through their anchors (`app/src/lib/story/track.ts`), and the page gives more scroll to a gap in which more time passes (`--ma` and `--ka` in `global.css`, pixels per million and per thousand years). Where the cards of a screen size stand too close for an even speed, their times give way by a few steps, so a text must hold for a few million years around its anchor (a few thousand in the ice ages). Give two beats different times. `tools/qa/film-check.mjs` fails when the fastest turn of the wheel passes more than three times as much time as the slowest.
+
+`scene.time.tail` shares out the scroll between the last beat of a chapter and its end, where an even clock would tell the wrong story. In the ice ages nearly all the ice of the model melts between 17 and 14 ka and nothing is left to melt after it, so `tail: [{ time: 14, scroll: 15 }, { time: 11, scroll: 4 }, { time: 0, scroll: 8 }]` gives these 3,000 years as much scroll as 15,000 years get elsewhere, and the last 14,000 as much as 12,000. The colours and layers of the last beat stay until the last stretch, and the age numeral counts on to the end over the title of the next chapter. `film-check.mjs` measures the evenness of this chapter up to the beat before the tail, and after it that the melting keeps its scroll and the clock changes its pace gently.
 
 **Text.** In `content/narrative/<lang>/<file>.md`, matched by the front matter `chapter`:
 
@@ -266,7 +268,6 @@ Citations keep the form `[@key]` or `[@a; @b]`. In a beat the printed number is 
 | defaults in `app/src/lib/content/ui-strings.ts` | none (`nav.*`, `sheet.*`, `label.*`) | frozen |
 | `content/ui/{lang}.json` | none; wins over the defaults | WP-D |
 | `content/ui/stage/{lang}.json` | `stage.` | WP-A |
-| `content/ui/play/{lang}.json` | `play.` | WP-C |
 | `content/ui/crystals/{lang}.json` | `crystals.` | WP-F |
 
 The JSON may be nested; keys become dot paths, so `{ "key": { "open": "Key" } }` in `stage/en.json` is `stage.key.open`. Do not write the prefix in the file. A key that is missing or empty in one of the three languages fails the build. The only exception is `ics_names`: the English names come from the chart itself.
@@ -286,7 +287,6 @@ Both engines implement `SceneEngine` from that file. The story controller only t
 | `GlobeCamera.pitch`, `bearing` | globe | as in MapLibre, around the point in the middle; both engines look through the same field of view (36.87 degrees), so the same camera gives the same picture |
 | `GlobeCamera.padding`, `TerrainCamera.padding` | both | like `SceneState.padding`, for a caller that moves it with the camera |
 | `setLayerProgress` | terrain | strength of a light or layer, set by the caller (below) |
-| `latitudeGuess`, `showLatitudes` | globe | the latitude toy |
 
 **One motion clock.** The caller (the story shell, or the crystal page) runs the only loop that eases scroll into time and camera. On every frame in which something changes it calls `setTime` and `setCamera(camera)` with the values for that frame. Engines draw them as they are: no easing, no flight started by `setState`. `GlobeCamera.distance` is drawn as it is; the story fits the whole Earth into the free part of the screen itself. Between globe and terrain the story flies one camera and cross-fades the two pictures (`engineManager.ts`). Two things stay in the engine: the short fades of look, layers, highlight and names, which can turn round at any moment, and `setCamera(camera, durationMs)` for a single flight, for example on the crystal page.
 

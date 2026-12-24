@@ -89,7 +89,7 @@ const canonical = (id: string) => (id === 'geology-suedtirol' ? GEOLOGY : id);
 
 /** English fallbacks for the merged geology sources; localized names come from `geology_popup.source.<id>`. */
 const GEOLOGY_SOURCE_NAMES: Record<string, string> = {
-  'bz-geology-carg': 'South Tyrol geological map (CARG)',
+  'bz-geology-carg': 'Geological map of South Tyrol (CARG)',
   'pat-geology-carta-geologica': 'Trentino geological map (PAT)',
   'veneto-litologia-250k': 'Veneto lithology map',
   'swisstopo-geocover': 'GeoCover geological vector data (swisstopo)',

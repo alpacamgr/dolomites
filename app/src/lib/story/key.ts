@@ -16,7 +16,7 @@ export interface KeyEntry {
 
 /** Colours of the thematic layers, as the engines draw them, in the order the key lists them. */
 const LAYERS: Record<string, Pick<KeyEntry, 'id' | 'kind' | 'color' | 'note'>> = {
-  'seguinot2018-alps-1km': { id: 'ice', kind: 'fill', color: '#dcebf3' },
+  'seguinot2018-alps-1km': { id: 'ice', kind: 'fill', color: '#e6edf3', note: true },
   'rgi7-region11': { id: 'glaciers_today', kind: 'fill', color: '#d6efff' },
   'reinthaler-paul-2025-lia': { id: 'glaciers_1850', kind: 'dash', color: '#f2fbff' },
   'diss-3-3-1': { id: 'faults', kind: 'line', color: '#b8321a', note: true },

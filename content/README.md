@@ -6,7 +6,7 @@ Editorial content, kept apart from code so that a geologist can review it withou
 |---|---|
 | `timeline/` | One YAML file per chapter: title, facts for the Source control, and the beats with camera, light, highlight, peak names and time. `_checks.yaml` holds the release switch |
 | `narrative/<lang>/` | The words of the beats, one file per chapter and language, split by `<!-- beat:<id> -->`. `about-data.md` is the section before the Sources |
-| `ui/` | Interface strings. `ui/{lang}.json` here, `ui/stage/`, `ui/play/` and `ui/crystals/` belong to their packages |
+| `ui/` | Interface strings. `ui/{lang}.json` here, `ui/stage/` and `ui/crystals/` belong to their packages |
 | `localities.yaml`, `peaks.yaml` | Places and summits, turned into map files by `data/scripts/content/` |
 
 ## Rules for a beat

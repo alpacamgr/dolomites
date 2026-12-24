@@ -4,7 +4,7 @@
   lib/story/controller.ts; this file only shows its state.
 -->
 <script lang="ts">
-  import { mount, onMount, unmount, type Component, type Snippet } from 'svelte';
+  import { onMount, type Snippet } from 'svelte';
   import Sheet, { type SheetHeight } from './ui/Sheet.svelte';
   import KeyPanel from './story/KeyPanel.svelte';
   import MapKey from './story/MapKey.svelte';
@@ -78,7 +78,7 @@
     story = startStory({
       chapters, stage: stageEl, globeEl, terrainEl, threeD: gl === 'ok',
       narrative: document.querySelector<HTMLElement>('[data-narrative]')!,
-      engineOptions: { strings: uiStrings, locale, icsIntervals: ics?.intervals ?? [] },
+      engineOptions: { debug, strings: uiStrings, locale, icsIntervals: ics?.intervals ?? [] },
     });
     // the controller reuses one state object
     story.subscribe((next) => (s = { ...next }));
@@ -91,28 +91,12 @@
       terrain?.onGeologyKey?.((k) => (geology = k));
       clearPick = () => terrain?.clearPick?.();
     });
-    story.engines?.onEngine('globe', (engine) => (globe = engine));
     if (debug) (window as unknown as { __story?: StoryController }).__story = story;
-  }
-
-  // The latitude toy sits in the card of its beat and plays on the running globe.
-  const toys = import.meta.glob<{ default: Component<{ engine: SceneEngine | null; active: boolean; uiStrings: Record<string, string> }> }>('./play/LatitudeGuess.svelte');
-  let globe = $state.raw<SceneEngine | null>(null);
-  let toy: Record<string, unknown> | null = null;
-  async function mountToy() {
-    const target = document.querySelector('[data-latitude-guess]');
-    const load = Object.values(toys)[0];
-    if (toy || !target || !load) return;
-    toy = mount((await load()).default, {
-      target,
-      props: { get engine() { return globe; }, get active() { return shot.guess; }, uiStrings },
-    });
   }
 
   onMount(() => {
     debug = new URLSearchParams(location.search).get('debug') === '1';
     start(false);
-    void mountToy();
     const focusMap = (e: MouseEvent) => {
       if (!(e.target as Element).closest('[data-focus-map]')) return;
       terrainEl.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
@@ -120,7 +104,6 @@
     document.addEventListener('click', focusMap);
     return () => {
       document.removeEventListener('click', focusMap);
-      if (toy) void unmount(toy);
       story?.destroy();
     };
   });

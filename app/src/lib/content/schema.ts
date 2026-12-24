@@ -65,7 +65,7 @@ const beatSchema = z.strictObject({
   time: z.number().optional(),
   /** bibliography keys, in the order the Source control lists them */
   sources: z.array(z.string().min(1)).min(1),
-  action: z.enum(['crystals', 'latitude-guess', 'time-machine']).optional(),
+  action: z.enum(['crystals', 'time-machine']).optional(),
 });
 
 const sceneSchema = z.object({
@@ -74,6 +74,8 @@ const sceneSchema = z.object({
     unit: z.enum(['ma', 'ka']),
     start: z.number(),
     end: z.number(),
+    /** shares out the scroll after the last beat: until `time`, as much as `scroll` units of time take elsewhere */
+    tail: z.array(z.strictObject({ time: z.number(), scroll: z.number().positive() })).min(1).optional(),
   }),
   camera: z.object({
     globe: globeCamera.optional(),

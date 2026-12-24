@@ -32,7 +32,7 @@ const [opening, ...story] = chapters;
 const clientLayers = (layers: LayerRef[]): ClientLayer[] => layers.map((l) => ({ ...l, cites: [l.source_ref].flat().map(shortCite) }));
 const shotOf = (b: Beat): Shot => ({
   camera: b.camera!, cameraPhone: b.cameraPhone, look: b.look, highlight: b.highlight, labels: b.labels, layers: clientLayers(b.layers),
-  guess: b.action === 'latitude-guess', time: b.time,
+  time: b.time,
 });
 function clientChapter({ chapter: ch, beats }: (typeof chapters)[number]): ClientChapter {
   const { scene } = ch;
@@ -45,7 +45,7 @@ function clientChapter({ chapter: ch, beats }: (typeof chapters)[number]): Clien
     shots: [
       {
         camera: scene.camera[scene.view]!, cameraPhone: null, look: scene.look ?? null, highlight: null, labels: [],
-        layers: clientLayers(scene.layers), guess: false, time: null,
+        layers: clientLayers(scene.layers), time: null,
       },
       ...beats.map(shotOf),
     ],
@@ -55,7 +55,7 @@ function clientChapter({ chapter: ch, beats }: (typeof chapters)[number]): Clien
 const poster = fs.existsSync(path.join(PUBLIC_DATA_DIR, '..', 'posters', `${opening.chapter.id}-desktop.avif`));
 const start = `#chapter-${story[0].chapter.id}`;
 // the engines read the last five groups
-const uiStrings = pickUi(strings, ['stage.', 'play.', 'sheet.', 'label.', 'nav.', 'alt_', 'engine.', 'time.', 'ics_names.', 'geology_key.', 'geology_popup.', 'map_hint.']);
+const uiStrings = pickUi(strings, ['stage.', 'sheet.', 'label.', 'nav.', 'alt_', 'engine.', 'time.', 'ics_names.', 'geology_key.', 'geology_popup.', 'map_hint.']);
 ---
 <BaseLayout locale={locale} title={strings['site.title']} description={strings['site.tagline']} share="story">
   <a class="btn btn-primary skip-link" href={start}>{strings['stage.skip']}</a>

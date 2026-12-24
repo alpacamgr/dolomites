@@ -136,6 +136,8 @@ setState({ view: 'terrain', time: { unit: 'ma', value: 0 }, camera, layers,
 
 ## WP-C Globe and toy
 
+> The latitude toy was removed on 24 December 2026, with `latitudeGuess`, `showLatitudes` and `content/ui/play/`.
+
 ```ts
 engine.latitudeGuess?.(true, (lat) => (guess = lat));
 engine.showLatitudes?.([{ lat: 27.5, err: 4, label: uiStrings['play.rock_magnetism'] }]);

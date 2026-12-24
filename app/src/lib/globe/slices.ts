@@ -159,9 +159,10 @@ export class SliceStore {
     this.onSettled();
   }
 
-  /** Free the maps of the Alps and the full maps that are not on screen; with `all`, everything (lost context, dispose). */
+  /** Free the maps that are not on screen; with `all`, everything (lost context, dispose). The maps of the Alps stay
+   *  with today's map: the way back up from the terrain starts there and must not sharpen under the reader's eyes. */
   release(all = false): void {
-    this.setAlps(false);
+    if (all || !this.shown.includes(0)) this.setAlps(false);
     for (const s of [...this.items.values()]) if (all || (isFull(s) && !this.shown.includes(s.key))) this.drop(s);
     if (all) this.overview.dispose();
     this.retryLater();

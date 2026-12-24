@@ -122,6 +122,13 @@ function even(points: Point[]): Point[] {
   return [points[0], ...run(hi).map((dv, i): Point => [points[i + 1][0], (value -= dv)])];
 }
 
+/** Share of the way from the last card to the end at which each time of a tail is reached. */
+function waysOf(tail: { scroll: number }[]): number[] {
+  const whole = tail.reduce((sum, t) => sum + t.scroll, 0);
+  let way = 0;
+  return tail.map((t) => (way += t.scroll) / whole);
+}
+
 /** Everything that eases with the scroll, as plain numbers: the camera, and the strengths. */
 type Pose = Record<string, number>;
 interface Node { y: number; pose: Pose }
@@ -191,6 +198,15 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       }
       legs.push({ from: i - 1, to: i, y0: before.y, y1: s.y });
     }
+    // after a tail the colours and layers of the last card stay until its last stretch: ice melts, it does not fade
+    const tail = before && before.chapter !== s.chapter && chapters[before.chapter].time.tail;
+    if (tail && tail.length > 1) {
+      const t = waysOf(tail).at(-2)!;
+      const from = nodes.at(-1)!.pose;
+      const turned: Pose = { ...pose, bearing: from.bearing + wrap180(pose.bearing - from.bearing) };
+      const camera = Object.fromEntries(Object.keys(from).map((k) => [k, lerp(from[k], turned[k], t)]));
+      nodes.push({ y: lerp(before.y, s.y, t), pose: { ...camera, ...strengthsOf(before.shot) } });
+    }
     // the short way round from the camera before
     const last = nodes.at(-1)?.pose.bearing ?? pose.bearing;
     pose.bearing = last + wrap180(pose.bearing - last);
@@ -237,10 +253,15 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const points: Point[] = [[own[0].y, chapters[run.first].time.start]];
     for (const s of own) if (s.shot.time !== null) points.push([s.y, s.shot.time]);
     const next = stops[stops.indexOf(own.at(-1)!) + 1];
-    if (points.at(-1)![1] !== end) points.push([next ? next.y : own.at(-1)!.y + 0.5 * height, end]);
-    run.from = points[0][0];
-    run.to = points.at(-1)![0];
-    const at = curve(even(points), [1, 0.55]);
+    const { tail } = chapters[run.last].time;
+    if (points.at(-1)![1] !== end && !tail) points.push([next ? next.y : own.at(-1)!.y + 0.5 * height, end]);
+    const paced = even(points);
+    if (tail) {
+      waysOf(tail).forEach((way, i) => paced.push([lerp(own.at(-1)!.y, next.y, way), tail[i].time]));
+    }
+    run.from = paced[0][0];
+    run.to = paced.at(-1)![0];
+    const at = curve(paced, [1, 0.55]);
     run.at = (y) => Math.max(end, at(y));
   }
   const globeRun = runs.find((r) => chapters[r.first].view === 'globe');
@@ -281,7 +302,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       cameras.globe = globeCamera(alpha === 1 ? ready.globe : pose);
       cameras.terrain = terrainCamera(alpha === 0 ? ready.terrain : pose, cover);
     } else {
-      if (!still && next && along(y) - nodeOf[i] > 0.5) stop++;
+      if (!still && next && along(y) > (nodeOf[i] + nodeOf[i + 1]) / 2) stop++;
       const { view } = stops[stop];
       cameras[view] = (view === 'globe' ? globeCamera(pose) : terrainCamera(pose)) as never;
       states[view] = stop;
@@ -291,9 +312,10 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     // straight from above it is today's mountains, until the first card of a chapter about another time comes near
     const flying = leg && y < leg.y1 - 0.55 * height;
     const { subject, time: own } = chapters[chapter];
+    const running = runs.some((r) => y > r.from && y < r.to);
     return {
       stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) }, time,
-      shownMa: view === 'globe' || own.start !== own.end ? toMa(time.unit, time.value) : 0,
+      shownMa: view === 'globe' || running || own.start !== own.end ? toMa(time.unit, time.value) : 0,
       interval: subject && own.start === own.end && !flying ? subject : null,
     };
   }

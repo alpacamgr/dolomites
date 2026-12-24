@@ -42,9 +42,3 @@ $('play').addEventListener('click', () => {
   };
   requestAnimationFrame(step);
 });
-
-if (params.get('toy') === '1') {
-  $('globe-toy').hidden = false;
-  (window as unknown as { __toy: unknown }).__toy = { engine, strings };
-  window.dispatchEvent(new Event('globe-dev'));
-}

@@ -17,6 +17,12 @@ const LIMIT = {
   spread: 3,
   /** most time in one notch */
   ma: 3, ka: 3,
+  /**
+   * Nearly all the ice of the model melts between 17 and 14 ka. There the clock is slow on purpose, or the ice would be
+   * gone in two turns of the wheel: at least this many screens of scroll. `spread` holds up to the card before it, and
+   * from there on one notch may pass at most this many times the time of its neighbour.
+   */
+  melt: 1.1, change: 2,
   /** what the picture moves between two samples, px per px of scroll: most, and most change from one sample to the next */
   speed: 9, jerk: 0.9,
   /** least camera movement in one notch, px of picture */
@@ -32,12 +38,12 @@ for (const size of arg('size', '1440x900,390x844').split(',')) {
   try {
     await b.goto(`${url}/en/?debug=1`);
     await b.until('window.__story?.sample && document.readyState === "complete"', 30000);
-    await new Promise((r) => setTimeout(r, 1500)); // the toy has come, the cards are measured again
+    await new Promise((r) => setTimeout(r, 1500)); // the fonts have come, the cards are measured again
     const { samples, end, clocks } = await b.ev(`(() => {
       const top = (e) => e.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(e).scrollMarginTop);
       const end = Math.round(top([...document.querySelectorAll('[data-shot]')].at(-1)));
       const cards = (id) => [...document.querySelectorAll('[data-chapter="' + id + '"] [data-shot]')].map(top);
-      const clocks = { globe: [cards('world-permian')[0], cards('world-cenozoic').at(-1)], ice: [cards('ice-ages')[0], cards('today')[0]] };
+      const clocks = { globe: [cards('world-permian')[0], cards('world-cenozoic').at(-1)], ice: [cards('ice-ages')[0], cards('today')[0], cards('ice-ages').at(-2)] };
       const samples = [];
       for (let y = 0; y <= end; y += ${STEP}) {
         const f = __story.sample(y);
@@ -48,17 +54,23 @@ for (const size of arg('size', '1440x900,390x844').split(',')) {
     console.log(`\n${size}: last card at ${end} px`);
 
     // ---- time: one clock over the globe chapters, one over the ice ages, from the first card to the end
-    for (const [name, unit, from, to] of [['globe', 'ma', ...clocks.globe], ['ice', 'ka', ...clocks.ice]]) {
+    for (const [name, unit, from, to, even = to] of [['globe', 'ma', ...clocks.globe], ['ice', 'ka', ...clocks.ice]]) {
       const part = samples.filter((s) => s.y >= from && s.y <= to);
       const n = NOTCH / STEP;
       const notches = part.slice(n).map((s, i) => ({ y: s.y, d: part[i].time - s.time }));
-      const least = notches.reduce((a, c) => (c.d < a.d ? c : a));
+      const least = notches.filter((s) => s.y <= even).reduce((a, c) => (c.d < a.d ? c : a));
+      const quick = notches.filter((s) => s.y <= even).reduce((a, c) => (c.d > a.d ? c : a));
       const most = notches.reduce((a, c) => (c.d > a.d ? c : a));
       const still = part.slice(1).filter((s, i) => part[i].time - s.time <= 0).length * STEP;
       row(`${name}: scroll without time, px`, still, still === 0, `of ${Math.round(to - from)}`);
       row(`${name}: slowest notch, ${unit}`, least.d.toFixed(2), least.d > 0, `at ${least.y}`);
       row(`${name}: fastest notch, ${unit}`, most.d.toFixed(2), most.d <= LIMIT[unit], `at ${most.y}`);
-      row(`${name}: fastest / slowest`, (most.d / least.d).toFixed(2), most.d <= LIMIT.spread * least.d);
+      row(`${name}: fastest / slowest`, (quick.d / least.d).toFixed(2), quick.d <= LIMIT.spread * least.d, even < to ? `up to ${Math.round(even)}` : '');
+      if (even === to) continue;
+      const melt = (part.findLast((s) => s.time >= 14).y - part.findLast((s) => s.time >= 17).y) / height;
+      row(`${name}: 17 to 14 ka, screens of scroll`, melt.toFixed(2), melt >= LIMIT.melt);
+      const change = notches.slice(n).map((s, i) => ({ y: s.y, d: Math.max(s.d / notches[i].d, notches[i].d / s.d) })).reduce((a, c) => (c.d > a.d ? c : a));
+      row(`${name}: change from notch to notch`, change.d.toFixed(2), change.d <= LIMIT.change, `at ${change.y}`);
     }
 
     // ---- camera: how far the middle, the edge and the horizon of the picture move

@@ -144,10 +144,6 @@ export interface SceneEngine {
    * drawn again after either.
    */
   onContext?(cb: (s: 'lost' | 'failed' | 'restored') => void): () => void;
-  /** Globe: let the reader drag the marker north or south; `cb` gets each new latitude (degrees, north positive). */
-  latitudeGuess?(on: boolean, cb?: (lat: number) => void): void;
-  /** Globe: draw labelled parallels, with a band of ± `err` degrees where given; null removes them. */
-  showLatitudes?(lines: { lat: number; err?: number; label: string }[] | null): void;
 }
 
 export interface EngineFactory {

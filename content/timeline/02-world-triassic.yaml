@@ -20,19 +20,15 @@ facts:
     label: interpreted
     source_ref: bosellini-2003
     confidence: established
-  - beat: guess-the-latitude
+  - beat: near-the-equator
     text:
-      en: "The moment is our choice: one of the globe's maps falls exactly on it, and the reefs were growing. The four answers come with the next card."
-      de: "Den Zeitpunkt haben wir gewählt: Genau auf ihn fällt eine der Karten des Globus, und die Riffe wuchsen. Die vier Antworten kommen gleich danach."
-      it: "Il momento lo abbiamo scelto noi: vi cade esattamente una delle carte del globo, e le scogliere stavano crescendo. Le quattro risposte arrivano con la scheda successiva."
-    value:
-      en: "240 million years ago"
-      de: "vor 240 Millionen Jahren"
-      it: "240 milioni di anni fa"
+      en: "Warm water is our reading, not a measured temperature: the source describes evaporites and a semi-arid setting (p. 182), and all four latitudes of this card lie below 32° N. Today the Dolomites lie at 46.5° N."
+      de: "Das warme Wasser ist unsere Lesart, keine gemessene Temperatur: Die Quelle beschreibt Evaporite und ein halbtrockenes Klima (S. 182), und alle vier Breiten dieser Karte liegen unter 32° N. Heute liegen die Dolomiten auf 46,5° N."
+      it: "L'acqua calda è una nostra lettura, non una temperatura misurata: la fonte descrive evaporiti e un ambiente semiarido (p. 182), e tutte e quattro le latitudini di questa scheda stanno sotto i 32° N. Oggi le Dolomiti sono a 46,5° N."
     label: interpreted
-    source_ref: scotese-2018
+    source_ref: bosellini-2003
     confidence: established
-  - beat: answers-disagree
+  - beat: near-the-equator
     text:
       en: "Müller et al. 2019, at 240 million years ago. Computed by this project on 2026-09-06 with pygplates 1.0 from the published rotation file, for 46.5° N, 11.8° E today."
       de: "Müller et al. 2019, vor 240 Millionen Jahren. Von diesem Projekt am 6. 9. 2026 mit pygplates 1.0 aus der veröffentlichten Rotationsdatei berechnet, für heute 46,5° N, 11,8° O."
@@ -44,7 +40,7 @@ facts:
     label: modeled
     source_ref: muller-2019
     confidence: debated
-  - beat: answers-disagree
+  - beat: near-the-equator
     text:
       en: "PALEOMAP, the model this globe shows, same method and age."
       de: "PALEOMAP, das Modell, das dieser Globus zeigt, gleiche Methode, gleiches Alter."
@@ -56,7 +52,7 @@ facts:
     label: modeled
     source_ref: scotese-2018
     confidence: debated
-  - beat: answers-disagree
+  - beat: near-the-equator
     text:
       en: "Merdith et al. 2021, same method and age. The three models measure against different reference frames. From 1.4° to 27.5° is about 2,900 km."
       de: "Merdith et al. 2021, gleiche Methode, gleiches Alter. Die drei Modelle nutzen verschiedene Bezugssysteme. Von 1,4° bis 27,5° sind es rund 2900 km."
@@ -68,7 +64,7 @@ facts:
     label: modeled
     source_ref: merdith-2021
     confidence: debated
-  - beat: answers-disagree
+  - beat: near-the-equator
     text:
       en: "From the magnetism of 75 samples at two places on the Seiser Alm: Rio Nigra 30.8° ± 5°, Rio Frommer 22.1° ± 7° (Table 1). A bed at Rio Nigra is dated 237.77 ± 0.05 million years, a little younger than the model values."
       de: "Aus dem Magnetismus von 75 Proben an zwei Stellen der Seiser Alm: Rio Nigra 30,8° ± 5°, Rio Frommer 22,1° ± 7° (Tabelle 1). Eine Schicht am Rio Nigra ist auf 237,77 ± 0,05 Millionen Jahre datiert, etwas jünger als die Modellwerte."
@@ -117,18 +113,13 @@ scene:
     - { id: scotese-paleodem-2018-v2, label: interpreted, source_ref: scotese-2018 }
   beats:
     - id: sea-arrives
-      time: 247
+      time: 248
       sources: [bosellini-2003]
-    - id: guess-the-latitude
-      time: 244
-      camera: { lat: 12, lon: 22, distance: 2.3 }
-      sources: [scotese-2018, muller-2019, merdith-2021, maron-2019]
-      action: latitude-guess
-    - id: answers-disagree
-      time: 240
+    - id: near-the-equator
+      time: 243
       camera: { lat: 14, lon: 22, distance: 2 }
-      sources: [muller-2019, scotese-2018, merdith-2021, maron-2019]
+      sources: [bosellini-2003, muller-2019, scotese-2018, merdith-2021, maron-2019]
     - id: too-small-to-see
-      time: 236
+      time: 239
       camera: { lat: 8, lon: 22.5, distance: 1.6 }
       sources: [scotese-2018, tarquini-2023]

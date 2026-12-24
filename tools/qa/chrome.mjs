@@ -77,6 +77,7 @@ const WATCH_GL = `(() => {
     wrap('texImage2D', (...x) => { const t = cur(x[0]); if (!t || x[1] !== 0) return; const s = x.length < 9 ? x[5] : null;
       c.tex.set(t, { b: (s ? s.width * s.height : x[3] * x[4]) * (BPP[x[2]] ?? 4), m: false }); });
     wrap('texStorage2D', (t, l, f, w, h) => { const x = cur(t); if (x) c.tex.set(x, { b: w * h * (BPP[f] ?? 4), m: l > 1 }); });
+    wrap('texStorage3D', (t, l, f, w, h, d) => { const x = cur(t); if (x) c.tex.set(x, { b: w * h * d * (BPP[f] ?? 4), m: l > 1 }); });
     wrap('generateMipmap', (t) => { const x = c.tex.get(cur(t)); if (x) x.m = true; });
     wrap('deleteTexture', (x) => c.tex.delete(x));
     wrap('bindRenderbuffer', (_, x) => { rb = x; });

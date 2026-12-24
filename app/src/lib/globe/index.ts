@@ -11,7 +11,7 @@
 import * as THREE from 'three';
 import type { SceneEngine, SceneState, EngineStatus, TimeUnit, GlobeCamera, TerrainCamera, LayerRef, ViewPadding } from '../scene-api';
 import {
-  globeVertexShader, globeFragmentShader, atmosphereVertexShader, atmosphereFragmentShader, MAX_LATITUDES,
+  globeVertexShader, globeFragmentShader, atmosphereVertexShader, atmosphereFragmentShader,
 } from './shaders';
 import { SliceStore, type MotionIndex } from './slices';
 import { Flow } from './flow';
@@ -22,7 +22,6 @@ import { Boundaries } from './boundaries';
 import { Marker } from './marker';
 import { Labels } from './labels';
 import { paletteTexture } from './palette';
-import { DEG } from './geo';
 import { fetchData, fetchJson } from '../fetch-data';
 
 export { BOUNDARY_STYLE, OLDEST_BOUNDARY_MA } from './boundaries';
@@ -32,7 +31,7 @@ export interface GlobeOptions {
   dataBase?: string;
   /** prefers-reduced-motion: single flights (setCamera with a duration) jump, default false */
   reduceMotion?: boolean;
-  /** flat UI strings; the globe uses play.marker, play.equator, play.handle and play.guess */
+  /** flat UI strings; the globe uses stage.globe.marker and stage.globe.equator */
   strings?: Record<string, string>;
   /** expose internals as window.__globe (dev page and QA) */
   debug?: boolean;
@@ -53,8 +52,6 @@ export interface GlobeRuntime {
   stats(): GlobeStats;
   /** where the marker is on screen, CSS pixels (QA) */
   markerScreen(): { x: number; y: number } | null;
-  /** the latitude toy's marker, moved by the slider in the card; no callback */
-  setLatitudeGuess(lat: number): void;
   setLocked(v: boolean): void;
 }
 
@@ -67,7 +64,10 @@ const MAX_RATIO = 1.5;
 const MAX_TEXEL_PX = 4;
 const TEXEL_DEG = 360 / 2048;
 /** From this age on the finer maps of the Alps are loaded, for the way down to them. */
-const ALPS_MA = 40;
+const ALPS_MA = 100;
+/** Between these distances from the centre (radius 1) the lines of the plate model fade. */
+const LINES_GONE = 1.2;
+const LINES_FULL = 1.6;
 /** Full maps on the GPU at most, 11 MB each; and while the maps of the Alps are there too. */
 const CAPACITY = 4;
 const CAPACITY_ALPS = 3;
@@ -83,7 +83,7 @@ interface MotionMeta { attribution: Record<string, string>; labels: Record<strin
 
 export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & GlobeRuntime {
   const dataBase = (options.dataBase ?? '/data').replace(/\/+$/, '');
-  const text = (k: string, fallback: string) => options.strings?.[`play.${k}`] ?? fallback;
+  const text = (k: string, fallback: string) => options.strings?.[`stage.globe.${k}`] ?? fallback;
   const phone = window.matchMedia('(pointer: coarse)').matches;
 
   let container: HTMLElement | null = null;
@@ -99,7 +99,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   let boundaries: Boundaries | null = null;
   let marker: Marker | null = null;
   let labels: Labels | null = null;
-  let nameLabel: ReturnType<Labels['add']> | null = null;
   let equatorLabel: ReturnType<Labels['add']> | null = null;
   let store: SliceStore | null = null;
   let rotations: Rotations | null = null;
@@ -138,13 +137,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   const contextListeners = new Set<(s: 'lost' | 'failed' | 'restored') => void>();
   let status: EngineStatus = { loading: true, attributions: [] };
   let waiters: Array<() => void> = [];
-
-  // toy
-  let guess: number | null = null;
-  let onGuess: ((lat: number) => void) | undefined;
-  let guessGoal: number | null = null;
-  let guessLabel: ReturnType<Labels['add']> | null = null;
-  let answers: Array<{ lat: number; label: ReturnType<Labels['add']>; shown: number; target: number; slot: number }> = [];
 
   // ------------------------------------------------------------ frames
 
@@ -206,13 +198,16 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       -0.62 * e[1] + 0.42 * e[5] + 0.60 * e[9],
       -0.62 * e[2] + 0.42 * e[6] + 0.60 * e[10],
     ).normalize();
-    marker?.frame(camera, (2 * HALF_TAN) / height);
+    // plate boundaries and the path are drawn for a whole globe: close to the Alps they would be ruled across the plain
+    const lines = THREE.MathUtils.smoothstep(controls.view.distance, LINES_GONE, LINES_FULL);
+    boundaries?.setStrength(lines);
+    marker?.frame(camera, (2 * HALF_TAN) / height, lines);
     if (equatorLabel) Labels.onParallel(0, controls.view.lon - 52, equatorLabel.at);
-    labels?.frame(camera, guess === null ? null : marker?.at ?? null);
+    labels?.frame(camera);
     renderer.render(scene, camera);
   }
 
-  /** Fades that belong to the engine: relief over the neutral sphere, full maps over their small version, and the lines of the toy. */
+  /** Fades that belong to the engine: relief over the neutral sphere, full maps over their small version. */
   function stepFades(dt: number): boolean {
     if (!globe) return false;
     const u = globe.uniforms;
@@ -233,19 +228,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       u.ready.value = ready * ready * (3 - 2 * ready);
       moving = true;
       if (ready === 1) refreshStatus();
-    }
-    if (guess !== null && guessGoal !== null) {
-      const d = guessGoal - guess;
-      moveGuess(Math.abs(d) < 0.05 ? guessGoal : guess + d * (1 - Math.exp(-dt / 180)));
-      if (guess === guessGoal) guessGoal = null;
-      moving = true;
-    }
-    for (const a of answers) {
-      if (a.shown === a.target) continue;
-      a.shown = a.target > a.shown ? Math.min(a.target, a.shown + dt / 400) : a.target;
-      u.latitudes.value[a.slot].z = Math.max(0, a.shown) * 0.95;
-      a.label.el.style.visibility = a.shown > 0 ? 'visible' : 'hidden';
-      moving = true;
     }
     return moving;
   }
@@ -326,7 +308,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     ma = t;
     updateWanted();
     marker?.setAge(t);
-    if (guess !== null) moveGuess(guess);
     boundaries?.setAge(t, direction);
     markDirty();
     refreshStatus();
@@ -364,12 +345,9 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       rotations = rot;
       marker = new Marker(rot, idx.plate_ids.indexOf(idx.dolomites.plate_id), idx.dolomites.lat, idx.dolomites.lon);
       scene.add(marker.group);
-      nameLabel = labels!.add(text('marker', 'Dolomites'), 18, 0, '#fff6e8', 14);
-      nameLabel.at = marker.at;
-      if (guess !== null) nameLabel.el.style.visibility = 'hidden';
+      labels!.add(text('marker', 'Dolomites'), 18, 0, '#fff6e8', 14).at = marker.at;
       equatorLabel = labels!.add(text('equator', 'Equator'), 0, -10, '#f0e8dc', 13);
       if (ma >= 0) marker.setAge(ma);
-      if (guess !== null) moveGuess(guess);
     } catch (err) {
       if (disposed) return;
       console.warn('[globe] relief data unavailable', err);
@@ -487,68 +465,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     boundaries?.setVisible(styles.includes('boundaries'));
   }
 
-  // ------------------------------------------------------------ latitude toy
-
-  function moveGuess(lat: number) {
-    guess = lat;
-    marker?.setGuess(lat);
-    if (guessLabel && marker) {
-      guessLabel.at = marker.at;
-      guessLabel.el.textContent = `${text('guess', 'Your guess')}: ${formatLat(lat)}`;
-    }
-    if (globe) globe.uniforms.latitudes.value[MAX_LATITUDES - 1].set(lat * DEG, 0, 0.8, 1.5);
-    labels?.handle.setAttribute('aria-valuenow', String(Math.round(lat)));
-    labels?.handle.setAttribute('aria-valuetext', formatLat(lat));
-    markDirty();
-  }
-
-  function readerGuess(lat: number) {
-    guessGoal = null;
-    moveGuess(Math.min(80, Math.max(-60, lat)));
-    onGuess?.(guess!);
-  }
-
-  function setupHandle(el: HTMLElement) {
-    el.setAttribute('role', 'slider');
-    el.setAttribute('tabindex', '0');
-    el.setAttribute('aria-orientation', 'vertical');
-    el.setAttribute('aria-valuemin', '-60');
-    el.setAttribute('aria-valuemax', '80');
-    el.setAttribute('aria-label', text('handle', 'Latitude of the Dolomites'));
-    let grab = 0;
-    el.addEventListener('pointerdown', (e) => {
-      if (!marker || !labels) return;
-      e.preventDefault();
-      el.setPointerCapture(e.pointerId);
-      el.focus({ preventScroll: true });
-      const s = labels.project(marker.at, camera);
-      grab = s ? e.clientY - s.y : e.clientY;
-    });
-    el.addEventListener('pointermove', (e) => {
-      if (!el.hasPointerCapture(e.pointerId) || guess === null || !marker || !labels) return;
-      // the marker follows the finger: solve for the latitude whose place on screen is at the pointer
-      const want = e.clientY - grab;
-      const lon = Math.atan2(-marker.at.z, marker.at.x) / DEG;
-      let lo = Math.max(-60, storyView.lat - 80);
-      let hi = Math.min(80, storyView.lat + 80);
-      const v = new THREE.Vector3();
-      for (let i = 0; i < 18; i++) {
-        const mid = (lo + hi) / 2;
-        v.copy(Labels.onParallel(mid, lon, v)).project(camera);
-        if (((1 - v.y) / 2) * height > want) lo = mid;
-        else hi = mid;
-      }
-      readerGuess((lo + hi) / 2);
-    });
-    el.addEventListener('keydown', (e) => {
-      const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key];
-      if (!step || guess === null) return;
-      e.preventDefault();
-      e.stopPropagation();
-      readerGuess(Math.round(guess) + step);
-    });
-  }
-
   // ------------------------------------------------------------ engine
 
   function onLost(e: Event) {
@@ -598,8 +514,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
           mapA: v(blank), mapB: v(blank), overview: v(none), layer: v(new THREE.Vector2()), sharp: v(new THREE.Vector2()), size: v(new THREE.Vector2(1, 1)),
           flow: v(still), share: v(0), phiEps: v(0.02), palette: v(blank), iceMap: v(blank), today: v(0), ready: v(0), coastCode: v(new THREE.Vector3()),
           alps0: v(blank), alps1: v(blank), alps2: v(blank), alpsOn: v(new THREE.Vector3()), alpsBox: v([0, 1, 2].map(() => new THREE.Vector4())), alpsRow: v([1 / 1024, 1 / 5400, 1 / 10800]), lightDir: v(lightDir),
-          latitudes: v(Array.from({ length: MAX_LATITUDES }, () => new THREE.Vector4())),
-          latitudeColor: v(Array.from({ length: MAX_LATITUDES }, () => new THREE.Color())),
           equator: v(0.34),
         },
       });
@@ -622,7 +536,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       boundaries = new Boundaries(dataBase, markDirty);
       scene.add(boundaries.group);
       labels = new Labels();
-      setupHandle(labels.handle);
       if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
       el.append(labels.root);
 
@@ -706,59 +619,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
 
     resize,
 
-    latitudeGuess(on, cb) {
-      onGuess = cb;
-      if (!on) {
-        guess = guessGoal = null;
-        marker?.setGuess(null);
-        if (guessLabel) { labels?.remove(guessLabel); guessLabel = null; }
-        if (globe) globe.uniforms.latitudes.value[MAX_LATITUDES - 1].z = 0;
-        if (nameLabel) nameLabel.el.style.visibility = 'visible';
-        markDirty();
-        return;
-      }
-      if (guess !== null || !globe || !labels) return;
-      globe.uniforms.latitudeColor.value[MAX_LATITUDES - 1].set('#f0a067');
-      guessLabel = labels.add('', 20, -16, '#fff1e2', 14);
-      if (nameLabel) nameLabel.el.style.visibility = 'hidden';
-      // start where the Dolomites are today: a neutral place that gives no answer away
-      moveGuess(marker ? Math.asin(marker.at.y) / DEG : TODAY_LAT);
-      guessGoal = options.reduceMotion ? null : TODAY_LAT;
-      if (options.reduceMotion) moveGuess(TODAY_LAT);
-    },
-
-    setLatitudeGuess(lat) {
-      if (guess === null) return;
-      guessGoal = null;
-      moveGuess(lat);
-    },
-
-    showLatitudes(lines) {
-      for (const a of answers) {
-        labels?.remove(a.label);
-        if (globe) globe.uniforms.latitudes.value[a.slot].z = 0;
-      }
-      answers = [];
-      markDirty();
-      if (!lines || !globe || !labels) return;
-      const p = marker?.at ?? new THREE.Vector3(1, 0, 0);
-      const lon = Math.atan2(-p.z, p.x) / DEG;
-      lines.slice(0, MAX_LATITUDES - 1).forEach((l, slot) => {
-        // a band with an error comes from measurements, a plain line from a model: the colours of the labels
-        const color = l.err ? '#a9cf8c' : '#9dbcf5';
-        globe!.uniforms.latitudes.value[slot].set(l.lat * DEG, (l.err ?? 0) * DEG, 0, 1.6);
-        globe!.uniforms.latitudeColor.value[slot].set(color);
-        const label = labels!.add(l.label, 0, 0, color, 12);
-        label.el.style.background = 'rgba(18,21,28,.82)';
-        label.el.style.padding = '0 6px';
-        label.el.style.borderRadius = '8px';
-        Labels.onParallel(l.lat, lon + 9, label.at);
-        label.el.style.visibility = 'hidden';
-        // one after the other, 250 ms apart
-        answers.push({ lat: l.lat, label, shown: options.reduceMotion ? 0.99 : -slot * 0.65, target: 1, slot });
-      });
-    },
-
     stats: () => ({
       frames,
       uploads: store?.uploads ?? 0,
@@ -800,11 +660,4 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     },
   };
   return engine;
-}
-
-const TODAY_LAT = 46.5;
-
-function formatLat(lat: number): string {
-  const n = Math.round(Math.abs(lat));
-  return n === 0 ? '0°' : `${n}° ${lat > 0 ? 'N' : 'S'}`;
 }

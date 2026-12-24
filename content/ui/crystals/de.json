@@ -128,7 +128,7 @@
       "none": "Für diese Stelle gibt es keine detaillierte offene geologische Karte. Wir können nichts sagen."
     },
     "rock": "Das Gestein",
-    "map": "Geologische Karte, Autonome Provinz Bozen",
+    "map": "Geologische Karte Südtirol (CARG)",
     "visible": "Sieht man es?",
     "bare": "Auf dem Foto von 2023 liegen etwa {pct} % dieses Quadrats offen: Fels, Schutt oder Erde.",
     "covered": "Bedeckt. Das Foto von 2023 zeigt Gras, Bäume oder Gebäude.",

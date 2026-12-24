@@ -4,7 +4,7 @@ lang: it
 ---
 
 <!-- beat:one-continent -->
-Trecento milioni di anni fa quasi tutte le terre emerse formavano un solo continente: la Pangea. Il punto segna il pezzo di crosta che un giorno diventerà le Dolomiti. In questo modello parte da circa dieci gradi a sud dell'equatore [@scotese-2018]. Scorri, e si mette in viaggio verso nord.
+Circa trecento milioni di anni fa quasi tutte le terre emerse formavano un solo continente: la Pangea. Il punto segna il pezzo di crosta che un giorno diventerà le Dolomiti. In questo modello parte da circa dieci gradi a sud dell'equatore [@scotese-2018]. Scorri, e si mette in viaggio verso nord.
 
 <!-- beat:bolzano-volcanoes -->
 Dove oggi c'è Bolzano la crosta si tende e si spacca. Per circa dieci milioni di anni i vulcani riempiono la conca di lava e cenere rovente [@marocchi-2008], in certi punti per tre chilometri di spessore [@brandner-keim-2011]. Di quel periodo, il Permiano, è il più grande distretto vulcanico d'Europa [@chiaro-2024].
