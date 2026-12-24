@@ -11,8 +11,8 @@ facts:
   - beat: one-continent
     text:
       en: "Latitude of the Dolomites (46.5° N, 11.8° E today) in the PALEOMAP plate model, computed by this project from the published rotations. The model gives no error margin."
-      de: "Breite der Dolomiten (heute 46,5° N, 11,8° O) im Plattenmodell PALEOMAP, von diesem Projekt aus den veröffentlichten Rotationen berechnet. Das Modell nennt keine Fehlerspanne."
-      it: "Latitudine delle Dolomiti (oggi 46,5° N, 11,8° E) nel modello a placche PALEOMAP, calcolata da questo progetto con le rotazioni pubblicate. Il modello non indica un margine d'errore."
+      de: "Geografische Breite der Dolomiten (heute 46,5° N, 11,8° O) im Plattenmodell PALEOMAP, von diesem Projekt aus den veröffentlichten Rotationen berechnet. Das Modell nennt keine Fehlerspanne."
+      it: "Latitudine delle Dolomiti (oggi 46,5° N, 11,8° E) nel modello delle placche PALEOMAP, calcolata da questo progetto con le rotazioni pubblicate. Il modello non indica un margine d'errore."
     value:
       en: "9.9° S at 300 million years ago"
       de: "9,9° S vor 300 Millionen Jahren"
@@ -79,7 +79,7 @@ facts:
   - beat: last-eruption
     text:
       en: "Latitude of the Dolomites in the PALEOMAP model, computed by this project. Other models would give another date."
-      de: "Breite der Dolomiten im Modell PALEOMAP, von diesem Projekt berechnet. Andere Modelle ergäben einen anderen Zeitpunkt."
+      de: "Geografische Breite der Dolomiten im Modell PALEOMAP, von diesem Projekt berechnet. Andere Modelle ergäben einen anderen Zeitpunkt."
       it: "Latitudine delle Dolomiti nel modello PALEOMAP, calcolata da questo progetto. Altri modelli darebbero un'altra data."
     value:
       en: "0.3° S at 275, 0.0° at 274 million years ago"

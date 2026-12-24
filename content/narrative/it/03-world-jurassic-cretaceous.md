@@ -4,7 +4,7 @@ lang: it
 ---
 
 <!-- beat:pangea-breaks -->
-La Pangea si strappa. Si apre l'Atlantico, e un suo braccio si spinge a nord-est, tra l'Europa e Adria: così si chiama il pezzo di crosta che porta le Dolomiti. Da adesso ha un oceano a ovest e uno a est [@brandner-keim-2011].
+La Pangea si spezza. Si apre l'Atlantico, e un suo braccio si spinge a nord-est, tra l'Europa e Adria: così si chiama il pezzo di crosta che porta le Dolomiti. Da adesso ha un oceano a ovest e uno a est [@brandner-keim-2011].
 
 <!-- beat:narrow-ocean -->
 Il nuovo oceano a ovest, tra Europa e Adria, era stretto. In un modello dettagliato il suo fondo non superò mai circa 250 chilometri di larghezza, poco più che da Bolzano a Bologna [@lebreton-2021]. Il vasto mare a est del punto è un altro. Ricorda quei 250.

@@ -23,7 +23,7 @@ facts:
   - beat: guess-the-latitude
     text:
       en: "The moment is our choice: one of the globe's maps falls exactly on it, and the reefs were growing. The four answers come with the next card."
-      de: "Den Zeitpunkt haben wir gewählt: Genau auf ihn fällt eine der Karten des Globus, und die Riffe wuchsen. Die vier Antworten stehen auf der nächsten Karte."
+      de: "Den Zeitpunkt haben wir gewählt: Genau auf ihn fällt eine der Karten des Globus, und die Riffe wuchsen. Die vier Antworten kommen gleich danach."
       it: "Il momento lo abbiamo scelto noi: vi cade esattamente una delle carte del globo, e le scogliere stavano crescendo. Le quattro risposte arrivano con la scheda successiva."
     value:
       en: "240 million years ago"
@@ -59,7 +59,7 @@ facts:
   - beat: answers-disagree
     text:
       en: "Merdith et al. 2021, same method and age. The three models measure against different reference frames. From 1.4° to 27.5° is about 2,900 km."
-      de: "Merdith et al. 2021, gleiche Methode, gleiches Alter. Die drei Modelle messen gegen verschiedene Bezugssysteme. Von 1,4° bis 27,5° sind es rund 2900 km."
+      de: "Merdith et al. 2021, gleiche Methode, gleiches Alter. Die drei Modelle nutzen verschiedene Bezugssysteme. Von 1,4° bis 27,5° sind es rund 2900 km."
       it: "Merdith et al. 2021, stesso metodo e stessa età. I tre modelli usano sistemi di riferimento diversi. Da 1,4° a 27,5° ci sono circa 2900 km."
     value:
       en: "11.8° N"
@@ -84,7 +84,7 @@ facts:
     text:
       en: "Grid of the PaleoDEM, the elevation map of the ancient Earth on this globe. Its authors call the heights estimates and give no error per cell. At this time it even paints dry land beside the dot, where the rocks show a sea."
       de: "Raster des PaleoDEM, der Höhenkarte der alten Erde auf diesem Globus. Die Autoren nennen die Höhen Schätzungen und geben keinen Fehler pro Kästchen an. Zu dieser Zeit malt sie neben dem Punkt sogar trockenes Land, wo die Gesteine ein Meer zeigen."
-      it: "Griglia del PaleoDEM, la carta altimetrica della Terra antica su questo globo. Gli autori definiscono le quote stime e non danno un errore per cella. In questo momento dipinge addirittura terra asciutta accanto al punto, dove le rocce mostrano un mare."
+      it: "Griglia del PaleoDEM, la carta altimetrica della Terra antica su questo globo. Per gli autori le quote sono stime; un errore per cella non lo indicano. In questo momento dipinge addirittura terra asciutta accanto al punto, dove le rocce mostrano un mare."
     value:
       en: "0.1° per cell, about 11 km"
       de: "0,1° pro Kästchen, rund 11 km"
