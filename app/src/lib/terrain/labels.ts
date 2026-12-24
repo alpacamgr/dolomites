@@ -9,9 +9,9 @@ import type { ViewPadding } from '../scene-api';
 import { easeTo, type Eased } from './ease';
 
 const FADE_MS = 400;
-/** On a wide screen the age plate and the closed key lie at the right edge (components/TimeRail, MapKey): [width, height] px */
-const AGE_PLATE = [300, 214];
-const MAP_KEY = [500, 104];
+/** On a wide screen the age stands at the top right, [width, height] px, and the timeline at the bottom (components/TimeRail, MapKey) */
+const AGE = [320, 160];
+const BOTTOM = 100;
 /** metres between a summit and its name; seen level and from close by that is a good part of the screen */
 const ABOVE_M = 120;
 /** kept free between a name that appears and the padding edge, px; once there it stays until it touches the edge */
@@ -53,6 +53,10 @@ export const FAULT_NAMES = {
   paint: { 'text-color': '#fff4e4', 'text-halo-color': '#7a1f0f', 'text-halo-width': 2.2, 'text-opacity': 1 },
 } as maplibregl.SymbolLayerSpecification;
 
+/** Light names, and dark ones for a land under ice. */
+const LIGHT = { 'text-color': '#fffdf8', 'text-halo-color': '#1b212c' } as const;
+const DARK = { 'text-color': '#1b2430', 'text-halo-color': '#e4ecf4' } as const;
+
 interface Peak { id: string; at: [number, number]; width: number; lines: number; opacity: Eased }
 
 export class PeakLabels {
@@ -61,11 +65,14 @@ export class PeakLabels {
   /** ids in the layer's filter: wanted ones and those still fading out */
   private filtered = '';
   private startAt = 0;
-  /** text size at zoom 13, px; far names are drawn up to a quarter smaller and stay above 12 px */
+  /** the peak the card is about, the first of `wanted`: the only one with its height. It changes while its name is not seen. */
+  private main = '';
+  private dark = false;
+  /** text size at zoom 13, px; far names are drawn a little smaller */
   private readonly size: number;
 
   constructor(private readonly map: maplibregl.Map, private readonly locale: string, private readonly limit: number, small: boolean) {
-    this.size = small ? 18 : 20;
+    this.size = small ? 16 : 17;
   }
 
   install(fc: GeoJSON.FeatureCollection) {
@@ -73,9 +80,8 @@ export class PeakLabels {
     ctx.font = `600 ${this.size}px "${FONT_FAMILY}", Georgia, serif`;
     for (const f of fc.features) {
       const p = f.properties as Record<string, string | number | null>;
-      // English pages use the German name; the Ladin one follows where the file has it (Val Gardena)
-      const name = String(this.locale === 'it' ? p.name_it : p.name_de);
-      p.label = p.name_lld && p.name_lld !== name ? `${name} / ${p.name_lld}` : name;
+      // English pages use the German name; the Ladin one stands in the card of a pressed rock (story/RockCard)
+      p.label = String(this.locale === 'it' ? p.name_it : p.name_de);
       p.height = p.ele_m == null ? '' : `\n${p.ele_m} m`;
       const id = String(p.id);
       this.peaks.set(id, {
@@ -87,9 +93,9 @@ export class PeakLabels {
     this.map.addLayer({
       id: 'peaks', type: 'symbol', source: 'peaks', filter: ['in', ['get', 'id'], ['literal', []]],
       layout: {
-        'text-field': ['format', ['get', 'label'], {}, ['get', 'height'], { 'font-scale': 0.88 }],
+        'text-field': this.field(),
         'text-font': [FONT_FAMILY],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 9, this.size - 3, 11, this.size - 1.5, 13, this.size],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 9, this.size - 2, 11, this.size - 1, 13, this.size],
         'text-max-width': 30,
         'text-line-height': 1.15,
         // always centred above the summit: a name that may slip sideways could slip under a card
@@ -100,11 +106,23 @@ export class PeakLabels {
         'symbol-sort-key': ['get', 'rank'],
       },
       paint: {
-        // a solid edge without blur: on ice and sunlit rock a soft one turns into a grey smudge
-        'text-color': '#fffdf8', 'text-halo-color': '#10141d', 'text-halo-width': 1.9,
+        // a thin solid edge without blur: on sunlit rock a soft one turns into a grey smudge
+        ...LIGHT, 'text-halo-width': 1.4,
         'text-opacity': ['number', ['feature-state', 'opacity'], 0],
       },
     });
+  }
+
+  private field(): maplibregl.ExpressionSpecification {
+    return ['format', ['get', 'label'], {}, ['case', ['==', ['get', 'id'], this.main], ['get', 'height'], ''], { 'font-scale': 0.86 }];
+  }
+
+  /** `ice`: most of the land is white. */
+  tone(ice: boolean) {
+    if (ice === this.dark || !this.map.getLayer('peaks')) return;
+    this.dark = ice;
+    const colors = ice ? DARK : LIGHT;
+    for (const k of ['text-color', 'text-halo-color'] as const) this.map.setPaintProperty('peaks', k, colors[k]);
   }
 
   /** Names to show, most important first, at most `limit` of those that fit. They start to fade in after `delayMs`. */
@@ -129,14 +147,23 @@ export class PeakLabels {
     };
     let busy = false;
     const shown = new Set<string>();
+    // a height that comes or goes moves the name: fade it out, change it, fade it in
+    const next = this.wanted[0] ?? this.main;
+    const changing = next === this.main ? [] : [this.main, next];
+    if (changing.length && changing.every((id) => !this.peaks.get(id)?.opacity.value)) {
+      this.main = next;
+      this.map.setLayoutProperty('peaks', 'text-field', this.field());
+      changing.length = 0;
+    }
     for (const id of this.wanted) {
+      if (changing.includes(id)) { busy = true; continue; }
       const p = this.peaks.get(id);
       if (!p || shown.size === this.limit) continue;
       const q = this.map.project(p.at);
       const margin = p.opacity.value ? 0 : MARGIN;
       const half = p.width / 2 + margin;
-      const top = q.y - above(p.at) - this.size * (0.6 + p.lines * 1.15) - margin;
-      const covered = w > 900 && ((q.x + half > w - AGE_PLATE[0] && top < AGE_PLATE[1]) || (q.x + half > w - MAP_KEY[0] && q.y > h - MAP_KEY[1]));
+      const top = q.y - above(p.at) - this.size * (0.6 + (id === this.main ? p.lines : 1) * 1.15) - margin;
+      const covered = w > 900 && ((q.x + half > w - AGE[0] && top < AGE[1]) || q.y > h - BOTTOM);
       if (q.x - half > padding.left && q.x + half < w - padding.right && top > padding.top && q.y < h - padding.bottom && !covered) shown.add(id);
     }
     const early = now < this.startAt && dt !== Infinity;

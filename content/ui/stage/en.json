@@ -1,11 +1,9 @@
 {
   "hero": {
     "title": "These mountains grew in a sea.",
-    "line": "Scroll through 300 million years, or go straight to Val Gardena and find out where crystals could have grown.",
+    "line": "Scroll through 300 million years, from the whole planet down to a crystal in the rock.",
     "start": "Start the story",
-    "crystals": "Crystals of Val Gardena",
-    "credit": "Relief measured: {sources}. Light and colour are illustrative.",
-    "credit_dtm": "South Tyrol terrain model 2.5 m"
+    "crystals": "Crystals of Val Gardena"
   },
   "skip": "Skip to the story",
   "map": "Map",
@@ -14,17 +12,13 @@
     "million_years_to_today": "million years ago to today",
     "years_ago": "years ago",
     "years_to_today": "years ago to today",
-    "today": "Today",
-    "map_today": "The map shows today's mountains",
-    "map_sea": "Today's mountains, the sea drawn in",
-    "map_rise": "Today's mountains, drawn low"
+    "today": "Today"
   },
   "rail": {
     "timeline": "Chapters on the timeline",
     "chapter": "Chapter {n} of {total}",
     "prev": "Previous chapter",
     "next": "Next chapter",
-    "inset": "The last {years} years, magnified",
     "today": "today"
   },
   "beat": {
@@ -32,10 +26,8 @@
     "press_keyboard": "Pick a rock with the keyboard"
   },
   "hollow": {
-    "note": "Rock and hollow are invented. Crystal shapes and order after a study from 1910.",
     "undated": "No date",
-    "undated_what": "for these crystals",
-    "lava": "The lava: about 238 million years"
+    "undated_what": "for these crystals"
   },
   "source": {
     "open": "Source",
@@ -45,15 +37,28 @@
     "marker": "Dolomites",
     "equator": "Equator"
   },
+  "says": {
+    "relief": "Measured relief",
+    "sea": "Today's mountains, sea drawn in",
+    "rise": "Today's mountains, drawn lower",
+    "reefs": "Reef rock, mapped",
+    "volcanics": "Lava rock, mapped",
+    "ice": "Ice from a computer model",
+    "glaciers_today": "Glaciers in 2003, measured",
+    "glaciers_1850": "Around 1850, reconstructed",
+    "faults": "Faults, as researchers see them",
+    "globe": "The Earth back then, reconstructed",
+    "hollow": "Invented hollow, crystals after a study from 1910"
+  },
   "key": {
     "hollow": "Hollow in the lava",
     "hollow_note": "The rock on the way down, this hollow, its size, its light and the place of every crystal are invented. The shapes of the crystals and the order in which they grow follow the source.",
-    "open": "Key",
+    "open": "About this picture",
     "title": "What you see",
     "relief": "Relief: observed. Light and colour: illustrative.",
     "relief_note": "Heights: a 2.5 m model around Val Gardena and the Seiser Alm, a 10 m model on the Trentino side and in the rest of Italy.",
     "sea": "The sea of about 240 million years ago",
-    "sea_note": "Today's mountains, with the sea of that time drawn in. Illustration. At its highest the shore lies at 2,480 m on today's mountains: a level chosen so that the named reefs stand in it as islands and banks. For the lava it draws back.",
+    "sea_note": "Today's mountains, with the sea of that time drawn in. At its highest the shore lies at 2,480 m on today's mountains: a level chosen so that the named reefs stand in it as islands and banks. For the lava it draws back.",
     "rise": "Land rising out of the sea",
     "rise_note": "Illustration on today's relief. The peaks were carved while the land rose and never lay this low in today's shape. Sea, shore and pace of the rise are drawn, not measured.",
     "reefs": "Reef rock of the Middle Triassic",
@@ -78,7 +83,8 @@
     "scales": "Coarser maps in view: {list}.",
     "credits": "Credits",
     "geology_download": "Our merged geological map as vector tiles, CC BY-SA 4.0",
-    "chapters": "Chapters"
+    "chapters": "Chapters",
+    "time_scale": "On the line of time the last {years} years are stretched."
   },
   "rock": {
     "unnamed": "Rock without a name on the map",
@@ -92,6 +98,7 @@
     "withheld": "The map states an age, but it is not reliable enough to use.",
     "interval": "The interval covers the whole rock unit. Nobody can name the year.",
     "map": "Map",
+    "near": "Nearest summit: {peak}",
     "basis": {
       "source": "Age as stated on the map.",
       "legend_join": "Age taken from the legend of another map.",

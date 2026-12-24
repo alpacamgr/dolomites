@@ -1,6 +1,6 @@
 <!--
-  The stage: two engine slots under the opening's still picture, and the HUD above the cards (rail, age, key,
-  sheet). Its two root elements share the grid cell of .story (styles/global.css). The motion clock is
+  The stage: two engine slots under the opening's still picture, the soft shades that carry the text, and the HUD above the
+  cards (age and timeline, the line about the picture, sheet). Its two root elements share the grid cell of .story (styles/global.css). The motion clock is
   lib/story/controller.ts; this file only shows its state.
 -->
 <script lang="ts">
@@ -21,12 +21,13 @@
   import type { GeologyKeyData } from '@/lib/story/geologyKey';
   import { keyEntries } from '@/lib/story/key';
   import type { LicenseLink } from '@/lib/story/licenseText';
-  import { SCENES } from '@/lib/story/sea';
   import { start3d } from '@/lib/story/start3d';
-  import type { ClientChapter } from '@/lib/story/types';
+  import { axisSpec } from '@/lib/story/timeAxis';
+  import type { ClientChapter, PeakName } from '@/lib/story/types';
 
-  let { chapters, locale, uiStrings, ics, licenses, poster, languages }: {
+  let { chapters, peaks, locale, uiStrings, ics, licenses, poster, languages }: {
     chapters: ClientChapter[];
+    peaks: PeakName[];
     locale: Locale;
     uiStrings: Record<string, string>;
     ics: IcsChart | null;
@@ -149,8 +150,11 @@
   {#if reason}
     <PosterFallback chapter={inside ? 'hollow' : evening ? chapters[0].id : chapters[chapter].id} {opening} {reason} {uiStrings} onretry={retry} />
   {/if}
-  <!-- shade behind the opening's title: it stays with the picture and fades with the text, also over the still picture -->
+  <!-- Shades under the text, part of the picture: behind the opening's title, where they fade with it; at the edges, for age
+       and timeline; and at the side of the card that is being read (class .reading, NarrativeSection.astro). -->
   <div class="shade" data-opening-text></div>
+  <div class={['shade edges', { gone: opening }]}></div>
+  <div class="shade side"></div>
   <div class="ink" class:closed={s?.ink}></div>
 </div>
 
@@ -159,16 +163,16 @@
     {#if s}
       <TimeRail
         {chapters} {chapter} {ics} {locale} {uiStrings}
-          shownMa={s.shownMa} interval={s.ink ? null : s.frame.interval} scene={SCENES[s.frame.shot.id]} undated={(s.frame.hollow?.grow ?? 0) > 0.03}
+        shownMa={s.shownMa} interval={s.ink ? null : s.frame.interval} undated={(s.frame.hollow?.grow ?? 0) > 0.03}
         onjump={jump} onstep={(delta) => story?.step(delta)}
       />
     {/if}
-    {#if s?.frame.hollow}<HollowScale alpha={s.frame.hollow.cover} metres={reason ? null : s.frame.hollow.scale} {locale} {uiStrings} />{/if}
-    <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.loading ?? false} onopen={openKey} />
+    {#if s?.frame.hollow && !reason}<HollowScale alpha={s.frame.hollow.cover} metres={s.frame.hollow.scale} {locale} />{/if}
     {#if s?.canReturn}
       <button type="button" class="btn btn-primary back" onclick={() => story?.goBack()}>{t('stage.rock.back')}</button>
     {/if}
   </div>
+  <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.loading ?? false} onopen={openKey} />
   <p class="sr-only" aria-live="polite">{chapter > 0 ? chapters[chapter].title : ''}</p>
 </div>
 
@@ -180,12 +184,13 @@
   {uiStrings}
 >
   {#if pick}
-    <RockCard {pick} {locale} {uiStrings} ongo={go} />
+    <RockCard {pick} {peaks} {locale} {uiStrings} ongo={go} />
   {:else}
     <KeyPanel
       {entries} terrain={view === 'terrain'} {geology} ageMap={reason ? null : ageMap}
       attributions={s?.attributions ?? []} {licenses} {ics} {locale} {uiStrings} {languages}
-      chapters={chapters.map((c) => c.title)} {chapter} onjump={jump}
+      chapters={chapters.map((c) => c.title)} {chapter} onjump={jump} onleave={() => (height = 'closed')}
+      stretched={axisSpec(chapters).insetMa * 1e6}
       onagemap={(on) => { ageMap = on; story?.setAgeMap(on); }}
     />
   {/if}
@@ -203,42 +208,78 @@
   .poster { transition: opacity 260ms, visibility 0s 1s; }
   .poster.gone { opacity: 0; }
   .poster.live { visibility: hidden; }
-  /* 4.5:1 behind the text, measured on the brightest peaks; the right side stays clear */
+  /* 4.5:1 behind the text, measured on the brightest peaks and on white ice; the rest of the picture stays clear. The steps
+     of every shade follow a smooth curve: a plain gradient shows an edge where it begins. */
   .shade {
+    --s: 14, 20, 34;
     pointer-events: none;
     background:
-      radial-gradient(ellipse 62% 74% at 8% 16%, rgba(18, 21, 28, 0.8) 40%, rgba(18, 21, 28, 0.55) 66%, transparent),
-      linear-gradient(rgba(18, 21, 28, 0.55), transparent 30%),
-      linear-gradient(transparent 80%, rgba(18, 21, 28, 0.78));
+      radial-gradient(ellipse max(66vw, 940px) 92% at 0 42%, rgba(var(--s), 0.80) 46%, rgba(var(--s), 0.72) 57%, rgba(var(--s), 0.52) 68%, rgba(var(--s), 0.28) 78%, rgba(var(--s), 0.08) 89%, transparent 100%),
+      radial-gradient(ellipse 480px 190px at 100% 100%, rgba(var(--s), 0.76) 40%, rgba(var(--s), 0.68) 52%, rgba(var(--s), 0.49) 64%, rgba(var(--s), 0.27) 76%, rgba(var(--s), 0.08) 88%, transparent 100%);
   }
+  .edges {
+    --low: var(--edge);
+    background:
+      linear-gradient(rgba(var(--s), 0.45), rgba(var(--s), 0.2) 70px, rgba(var(--s), 0.05) 130px, transparent 170px),
+      radial-gradient(ellipse calc(var(--edge) + 440px) calc(var(--edge) + 260px) at 100% 0, rgba(var(--s), 0.78) 42%, rgba(var(--s), 0.70) 54%, rgba(var(--s), 0.51) 65%, rgba(var(--s), 0.27) 77%, rgba(var(--s), 0.08) 88%, transparent 100%),
+      linear-gradient(to top, rgba(var(--s), 0.72) calc(var(--low) + 10px), rgba(var(--s), 0.65) calc(var(--low) + 34px), rgba(var(--s), 0.47) calc(var(--low) + 58px), rgba(var(--s), 0.25) calc(var(--low) + 82px), rgba(var(--s), 0.07) calc(var(--low) + 106px), transparent calc(var(--low) + 130px));
+    transition: opacity 300ms ease-out;
+  }
+  .edges.gone { opacity: 0; }
+  .side {
+    opacity: 0; transition: opacity 300ms 350ms ease-out;
+    background: radial-gradient(ellipse calc(var(--card-left) + var(--card-w) + 340px) 105svh at 0 38svh, rgba(var(--s), 0.68) 50%, rgba(var(--s), 0.61) 60%, rgba(var(--s), 0.44) 70%, rgba(var(--s), 0.24) 80%, rgba(var(--s), 0.07) 90%, transparent 100%);
+  }
+  :global(.reading) .side { opacity: 1; transition-delay: 0s; }
+  @media (scripting: none) { .side { opacity: 1; } }
   @media (max-width: 900px) and (orientation: portrait) {
-    .shade {
-      /* the upper half ends with the text, wherever that is: Hero.astro */
-      background: linear-gradient(transparent 62%, rgba(18, 21, 28, 0.82) 88%);
+    /* the upper half ends with the text, wherever that is: Hero.astro */
+    .shade { background: linear-gradient(to top, rgba(var(--s), 0.82) 14%, rgba(var(--s), 0.74) 19%, rgba(var(--s), 0.53) 24%, rgba(var(--s), 0.29) 30%, rgba(var(--s), 0.08) 35%, transparent 40%); }
+    .edges {
+      background:
+        linear-gradient(rgba(var(--s), 0.72) calc(var(--rail-end) - 24px), rgba(var(--s), 0.65) calc(var(--rail-end) - 5px), rgba(var(--s), 0.47) calc(var(--rail-end) + 14px), rgba(var(--s), 0.25) calc(var(--rail-end) + 32px), rgba(var(--s), 0.07) calc(var(--rail-end) + 51px), transparent calc(var(--rail-end) + 70px)),
+        linear-gradient(to top, rgba(var(--s), 0.74) calc(env(safe-area-inset-bottom) + 44px), rgba(var(--s), 0.67) calc(env(safe-area-inset-bottom) + 63px), rgba(var(--s), 0.48) calc(env(safe-area-inset-bottom) + 82px), rgba(var(--s), 0.26) calc(env(safe-area-inset-bottom) + 102px), rgba(var(--s), 0.07) calc(env(safe-area-inset-bottom) + 121px), transparent calc(env(safe-area-inset-bottom) + 140px));
     }
+    .side { display: none; }
   }
   @media (orientation: landscape) and (max-height: 500px) {
-    .shade { background: linear-gradient(rgba(18, 21, 28, 0.8) 38%, rgba(18, 21, 28, 0.2) 72%, rgba(18, 21, 28, 0.75)); }
+    .shade { background: linear-gradient(rgba(var(--s), 0.8) 38%, rgba(var(--s), 0.2) 72%, rgba(var(--s), 0.75)); }
+    .edges {
+      background:
+        radial-gradient(ellipse 380px 160px at 100% 0, rgba(var(--s), 0.72) 40%, rgba(var(--s), 0.65) 52%, rgba(var(--s), 0.47) 64%, rgba(var(--s), 0.25) 76%, rgba(var(--s), 0.07) 88%, transparent 100%),
+        linear-gradient(to top, rgba(var(--s), 0.74) 30px, rgba(var(--s), 0.67) 44px, rgba(var(--s), 0.48) 58px, rgba(var(--s), 0.26) 72px, rgba(var(--s), 0.07) 86px, transparent 100px);
+    }
+    .side { background: linear-gradient(90deg, rgba(var(--s), 0.72) calc(var(--card-left) + var(--card-w) - 30px), rgba(var(--s), 0.65) calc(var(--card-left) + var(--card-w) + 6px), rgba(var(--s), 0.47) calc(var(--card-left) + var(--card-w) + 42px), rgba(var(--s), 0.25) calc(var(--card-left) + var(--card-w) + 78px), rgba(var(--s), 0.07) calc(var(--card-left) + var(--card-w) + 114px), transparent calc(var(--card-left) + var(--card-w) + 150px)); }
   }
   .ink { background: var(--ink); opacity: 0; pointer-events: none; transition: opacity 380ms; }
   .ink.closed { opacity: 1; transition-duration: 200ms; }
 
-  .controls { position: absolute; inset: 0; transition: opacity 300ms, visibility 0s; }
+  .controls { position: absolute; inset: 0; transition: opacity 300ms ease-out, visibility 0s; }
   .controls.hidden { opacity: 0; visibility: hidden; transition-delay: 0s, 300ms; }
-  .back { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); pointer-events: auto; }
-  @media (max-width: 900px), (orientation: landscape) and (max-height: 500px) {
-    .back { left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); transform: none; }
+  /* an open source note is read alone: it runs down to where the timeline and the line about the picture stand */
+  .controls :global(.rail), .hud > :global(.about) { transition: opacity 200ms ease-out, visibility 0s; }
+  :global(.story:has(.card.on > .source[open])) .hud > :global(.about) { opacity: 0; visibility: hidden; transition-delay: 0s, 200ms; }
+  @media (min-width: 901px) {
+    :global(.story:has(.card.on > .source[open])) .controls :global(.rail) { opacity: 0; visibility: hidden; transition-delay: 0s, 200ms; }
   }
+  .back { position: absolute; left: 50%; bottom: calc(var(--edge) + 48px); transform: translateX(-50%); pointer-events: auto; }
+  @media (max-width: 900px), (orientation: landscape) and (max-height: 500px) { .back { bottom: calc(60px + env(safe-area-inset-bottom)); } }
   @media (prefers-reduced-motion: reduce) {
-    .ink, .ink.closed, .controls, .poster { transition-duration: 150ms; }
+    .ink, .ink.closed { transition-duration: 150ms; }
+    .shade, .controls, .poster { transition: none !important; }
   }
 
-  /* 12 px below the age; only as tall as its text, which may use two lines for the name of a rock */
-  :global(:root) { --sheet-top: 219px; --sheet-bottom: auto; }
+  /* above the line that opens it; only as tall as its text */
   @media (min-width: 901px) and (min-height: 501px) {
-    :global(:root .sheet) { max-height: calc(100svh - 279px); }
-    :global(:root .sheet .bar) { height: auto; min-height: 48px; flex: none; }
-    :global(:root .sheet h2) { padding-block: 10px; white-space: normal; }
-    :global(:root .sheet .content) { padding-bottom: 24px; mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
+    :global(:root) { --sheet-top: auto; --sheet-bottom: calc(var(--edge) + 32px); }
+    :global(:root body .sheet) { right: var(--edge); width: 360px; max-height: calc(100svh - 2 * var(--edge) - 124px); }
+    :global(:root body .sheet .bar) { height: auto; min-height: 56px; flex: none; }
+    :global(:root body .sheet h2) { margin-left: 24px; padding-block: 16px 8px; white-space: normal; }
+    :global(:root body .sheet .content) { padding: 0 24px 24px; mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
+  }
+  /* the line about the picture stands above the timeline */
+  @media (min-width: 901px) and (max-width: 1279px) and (min-height: 501px) {
+    :global(:root) { --sheet-bottom: calc(var(--edge) + 64px); }
+    .edges { --low: calc(var(--edge) + 34px); }
   }
 </style>

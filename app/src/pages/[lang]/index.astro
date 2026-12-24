@@ -18,7 +18,7 @@ import { PUBLIC_DATA_DIR } from '@/lib/content/paths';
 import type { LayerRef } from '@/lib/content/schema';
 import { pickUi } from '@/lib/content/ui-strings';
 import { LOCALES, loadUi, type Locale } from '@/lib/i18n';
-import type { ClientChapter, ClientLayer, Shot } from '@/lib/story/types';
+import type { ClientChapter, ClientLayer, PeakName, Shot } from '@/lib/story/types';
 
 export function getStaticPaths() {
   return LOCALES.map((lang) => ({ params: { lang } }));
@@ -52,6 +52,12 @@ function clientChapter({ chapter: ch, beats }: (typeof chapters)[number]): Clien
   };
 }
 
+const { features } = JSON.parse(fs.readFileSync(path.join(PUBLIC_DATA_DIR, 'terrain/peaks.geojson'), 'utf8'));
+const peaks: PeakName[] = features.map(({ geometry, properties: p }: any) => {
+  // English pages use the German name
+  const name = locale === 'it' ? p.name_it : p.name_de;
+  return { at: geometry.coordinates, text: [p.name_lld && p.name_lld !== name ? `${name} / ${p.name_lld}` : name, p.ele_m && `${p.ele_m} m`].filter(Boolean).join(', ') };
+});
 const poster = fs.existsSync(path.join(PUBLIC_DATA_DIR, '..', 'posters', `${opening.chapter.id}-desktop.avif`));
 const start = `#chapter-${story[0].chapter.id}`;
 // the engines read the last five groups
@@ -62,7 +68,7 @@ const uiStrings = pickUi(strings, ['stage.', 'sheet.', 'label.', 'nav.', 'alt_',
   <SiteHeader locale={locale} overOpening />
   <main>
     <div class="story">
-      <Stage client:load chapters={chapters.map(clientChapter)} locale={locale} uiStrings={uiStrings} ics={loadIcs()} licenses={loadLicenseLinks()} poster={poster}>
+      <Stage client:load chapters={chapters.map(clientChapter)} peaks={peaks} locale={locale} uiStrings={uiStrings} ics={loadIcs()} licenses={loadLicenseLinks()} poster={poster}>
         <LanguageSwitcher slot="languages" locale={locale} />
       </Stage>
       <div class="narrative" data-narrative>
@@ -73,5 +79,4 @@ const uiStrings = pickUi(strings, ['stage.', 'sheet.', 'label.', 'nav.', 'alt_',
     <AboutData locale={locale} />
     <SourcesDrawer chapters={chapters} locale={locale} />
   </main>
-  <footer class="site-footer">{strings['site.title']}</footer>
 </BaseLayout>

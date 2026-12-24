@@ -182,6 +182,7 @@
     "link": "Zur Geschichte auf Deutsch"
   },
   "sources_list": {
+    "maps": "Karten und Daten",
     "license": "Lizenz",
     "data_files": "Datendateien",
     "data_files_note": "Diese Kurvendateien liegen im Datenordner der Seite; derzeit stellt keine Seite sie dar.",

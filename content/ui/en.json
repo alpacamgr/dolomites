@@ -140,6 +140,7 @@
     "link": "Go to the story in English"
   },
   "sources_list": {
+    "maps": "Maps and data",
     "license": "Licence",
     "data_files": "Data files",
     "data_files_note": "These curve files ship in the site's data folder; no page draws them at present.",

@@ -158,9 +158,9 @@ Built from `content/peaks.yaml` (top level `peaks:`, a list of entries with `id`
 | `ele_m` | integer, or null when the official height and the highest 2.5 m cell within 60 m differ by more than 15 m |
 | `rank` | 1 = most important; the smaller rank wins when names collide |
 
-Phones show the first four of a beat's names that fit; on every screen a name that would touch the age, the rail or the key stays hidden.
+Four of a beat's names are shown, three on a phone, the first ones that fit. On a wide screen a name that would touch the age or the timeline stays hidden.
 
-Label text: the name in the page language (English pages use the German name), then " / " and `name_lld` if it is filled and different, and the height on a second line if it is filled ("Langkofel / Sas Lonch", "3181 m").
+Label text: the name in the page language (English pages use the German name). Only the first name of the beat, the peak the card is about, has its height on a second line. The Ladin name (`name_lld`) and the height of every peak stand in the card of a pressed rock near the summit ("Langkofel / Sas Lonch, 3181 m").
 
 Ids that scenes may use. WP-E delivers all of them or reports the ones it cannot verify; engines ignore unknown ids:
 

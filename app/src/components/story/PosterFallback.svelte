@@ -39,11 +39,16 @@
 <style>
   .still { position: absolute; inset: 0; background: linear-gradient(#2b3a52, #6b5a5c 45%, #2a2f3c 78%); }
   img { width: 100%; height: 100%; object-fit: cover; }
+  /* above the line about the picture */
   .message {
-    position: absolute; right: 16px; top: 220px; display: grid; gap: 10px; justify-items: start; max-width: 300px;
-    padding: 14px 16px; border-radius: var(--r-card); background: var(--card); pointer-events: auto;
+    position: absolute; right: var(--edge); bottom: calc(var(--edge) + 48px); z-index: 1; max-width: 340px;
+    display: grid; gap: 12px; justify-items: end; text-align: right; text-wrap: balance; pointer-events: auto;
   }
-  p { margin: 0; font: var(--type-note); }
-  @media (max-width: 900px) { .message { left: 12px; right: 12px; top: calc(max(8px, env(safe-area-inset-top)) + 76px); max-width: none; } .opening { top: 47svh; } }
-  @media (orientation: landscape) and (max-height: 500px) { .message { left: auto; right: 12px; top: 56px; max-width: 45vw; } .opening { top: auto; bottom: 64px; max-width: 220px; } }
+  .message::before { content: ""; position: absolute; z-index: -1; inset: -72px -64px -64px -96px; background: radial-gradient(closest-side, rgba(18, 21, 28, 0.8) 50%, rgba(18, 21, 28, 0.4) 76%, transparent); }
+  p { margin: 0; font: 400 14px/1.5 var(--font-sans); }
+  @media (max-width: 900px) and (orientation: portrait) {
+    .message { left: var(--edge); bottom: auto; top: calc(var(--rail-end) + 32px); max-width: none; justify-items: start; text-align: left; }
+    .opening { top: 47svh; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) { .message { bottom: 56px; max-width: 45vw; } .opening { max-width: 240px; } }
 </style>

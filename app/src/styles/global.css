@@ -2,10 +2,13 @@
  * Base layout of the story page and the plain pages. Colours, type and buttons: tokens.css.
  *
  * .story is one grid cell that three things share: the sticky stage (map), the cards that scroll over it,
- * and the sticky HUD (rail, age, key) above both. Two reading layouts:
- *   desktop          card column at the left, clear map beside it
- *   900 px and less  cards rise from the lower half, the map stays visible above them
+ * and the sticky HUD (time, age, the line about the picture) above both. Two reading layouts:
+ *   desktop          text column at the left, clear map beside it
+ *   900 px and less  text rises from the lower half, the map stays visible above it
  * Landscape phones (up to 500 px high) use the desktop idea with a wider column.
+ *
+ * Text has no box. It stands on a soft shade: at the left side of the picture (Stage.svelte), on phones behind the text.
+ * Only the card that is being read is there (class .on, NarrativeSection.astro); between two cards the picture is alone.
  */
 
 * { box-sizing: border-box; }
@@ -15,7 +18,8 @@ body {
   background: var(--ink); color: var(--paper);
   font: var(--type-beat); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
 }
-a { color: var(--glow); text-underline-offset: 3px; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
+a:hover { text-decoration-color: currentColor; }
 img { max-width: 100%; height: auto; display: block; }
 
 .sr-only {
@@ -35,18 +39,19 @@ img { max-width: 100%; height: auto; display: block; }
 .narrative { position: relative; z-index: var(--z-cards); padding-bottom: 75svh; pointer-events: none; }
 
 .card {
-  width: var(--card-w); margin-left: var(--card-left); padding: 28px;
+  position: relative; isolation: isolate; width: var(--card-w); margin-left: var(--card-left); padding-right: 36px;
   scroll-margin-top: var(--read-top);
-  background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card);
-  overflow-wrap: break-word; hyphens: auto; pointer-events: auto;
+  overflow-wrap: break-word; hyphens: auto; pointer-events: auto; transition: opacity 250ms ease-out;
 }
+.fading .card:not(.on, :focus-within) { opacity: 0; pointer-events: none; }
 .card:focus { outline: none; }
 .card p { margin: 0 0 14px; hyphens: manual; text-wrap: pretty; }
-.card sup { font-size: 12px; line-height: 0; color: var(--paper-2); }
 .title-card { margin-top: var(--gap-chapter); }
 .title-card h2 { margin: 0; font: var(--type-title); letter-spacing: -0.01em; text-wrap: balance; }
-.title-card p { margin-bottom: 12px; color: var(--paper-2); font: 400 20px/1.3 var(--font-serif); font-variant-numeric: tabular-nums; }
-.beat { margin-top: var(--gap); padding-bottom: 22px; }
+/* the age at the edge of the picture says it; without scripts there is none */
+.title-card p { display: none; margin-bottom: 12px; color: var(--quiet); font: 400 18px/1.3 var(--font-serif); }
+@media (scripting: none) { .title-card p { display: block; } }
+.beat { margin-top: var(--gap); }
 /* the way to the next card: at least `--d`, which NarrativeSection.astro sets from the time that passes on it */
 .leg { min-height: calc(var(--d, 0px) - var(--gap)); }
 .leg:last-child { min-height: calc(var(--d, 0px) - var(--gap-chapter)); }
@@ -60,36 +65,28 @@ img { max-width: 100%; height: auto; display: block; }
   /* A card is read low on the screen, just clear of the key button, and the one before it has faded out below the rail. */
   .story { --rail-end: calc(max(8px, env(safe-area-inset-top)) + 72px); --read-top: max(52svh, 100svh - 330px); --gap: calc(var(--read-top) - 60px); --gap-chapter: 70svh; --gap-short: 40svh; --ma: 38px; --ka: 59px; --flight: 1650px; --rise: 2050px; --plunge: 1750px; }
   .stage-wrap { height: 100vh; } /* also fills the strip that the browser bar leaves free when it folds away; the rest keeps to svh */
-  .card { margin-inline: auto; padding: 16px 18px; border: 1px solid var(--line); }
-  .card p { margin-bottom: 10px; }
-  .title-card p { font-size: 17px; margin-bottom: 8px; }
-  .beat { padding-bottom: 14px; }
+  .card { margin-inline: auto; padding: 0; }
+  .card p { margin-bottom: 8px; }
   .narrative { padding-bottom: 40svh; }
 }
-/* A card that reaches the rail stays there and fades out over the next 110 px of scroll. A tall one moves on until its
-   end is in the upper half. Older browsers: class .past, set in NarrativeSection.astro. */
 @media (max-width: 900px) and (min-height: 501px), (max-width: 900px) and (orientation: portrait) {
-  @supports (animation-timeline: view()) {
-    .card {
-      animation: card-leaves linear both, card-gone linear both; animation-timeline: view(block var(--rail-end) 0px);
-      animation-range: exit-crossing max(0%, 100% - 45svh) exit-crossing max(110px, 100% - 45svh + 110px);
-    }
-  }
-  @supports not (animation-timeline: view()) {
-    .card { transition: opacity 200ms; }
-    .card.past { opacity: 0; pointer-events: none; }
+  .card::before {
+    content: ""; position: absolute; z-index: -1; inset: -120px calc(50% - 50vw) -260px; pointer-events: none;
+    --s: 14, 20, 34;
+    background:
+      linear-gradient(to top, rgba(var(--s), 0.72) 0%, rgba(var(--s), 0.65) 20%, rgba(var(--s), 0.47) 40%, rgba(var(--s), 0.25) 60%, rgba(var(--s), 0.07) 80%, transparent 100%) 0 0 / 100% 120px no-repeat,
+      linear-gradient(rgba(var(--s), 0.72) 0 0) 0 120px / 100% calc(100% - 320px) no-repeat,
+      linear-gradient(rgba(var(--s), 0.72) 0%, rgba(var(--s), 0.65) 20%, rgba(var(--s), 0.47) 40%, rgba(var(--s), 0.25) 60%, rgba(var(--s), 0.07) 80%, transparent 100%) 0 100% / 100% 200px no-repeat;
   }
 }
-@keyframes card-leaves { to { opacity: 0; transform: translateY(110px); } }
-@keyframes card-gone { to { pointer-events: none; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .story {
-    --card-w: calc(44vw - env(safe-area-inset-left) - 12px); --card-left: max(12px, env(safe-area-inset-left));
+    --card-w: calc(44vw - env(safe-area-inset-left) - 20px); --card-left: max(20px, env(safe-area-inset-left));
     --read-top: 56px; --gap: 60svh; --gap-chapter: 100svh; --gap-short: 60svh;
-    --type-title: 600 26px/1.12 var(--font-serif); --type-beat: 400 16px/1.5 var(--font-sans);
+    --type-title: 400 26px/1.15 var(--font-serif); --type-beat: 400 16px/1.5 var(--font-sans);
   }
   .stage-wrap { height: 100vh; }
-  .card { margin-left: var(--card-left); padding: 14px 18px; font: var(--type-beat); }
+  .card { margin-left: var(--card-left); font: var(--type-beat); }
 }
 
 /* the step from the last card into the crystal map, and between the languages, is a fade and not a cut */
@@ -99,13 +96,15 @@ img { max-width: 100%; height: auto; display: block; }
 }
 
 /* without the flights there is nothing to see on the long ways */
-@media (prefers-reduced-motion: reduce) { .story { --rise: 100svh; --flight: 0px; --plunge: 0px; } }
+@media (prefers-reduced-motion: reduce) { .story { --rise: 100svh; --flight: 0px; --plunge: 0px; } .card { transition: none; } }
 
 /* --- Light reading ground: About the data, Sources --------------------------- */
 
-.read-inner { max-width: 760px; margin: 0 auto; padding: 64px 24px 72px; }
+.read-inner { max-width: 688px; margin: 0 auto; padding: 88px 24px; }
 .read h1, .read h2 { margin: 0 0 20px; font: var(--type-title); }
-.read h3 { margin: 40px 0 10px; font: 600 22px/1.25 var(--font-serif); }
-.read + .read { border-top: 1px solid rgba(29, 31, 38, 0.14); }
-
-.site-footer { padding: 24px; color: var(--paper-2); font: var(--type-note); text-align: center; }
+.read h3 { margin: 40px 0 8px; font: 600 20px/1.3 var(--font-serif); }
+.read-inner p { margin: 0 0 16px; text-wrap: pretty; }
+.read .cite { margin-left: -0.2em; font-size: 13px; line-height: 0; }
+.read .cite a { text-decoration: none; }
+.read + .read .read-inner { padding-top: 0; }
+@media (max-width: 900px) { .read-inner { padding: 56px 20px; } }

@@ -392,6 +392,7 @@ export function startStory(opts: StartOptions): StoryController {
   });
   ro.observe(narrative);
   ro.observe(stage);
+  ro.observe(document.body); // the folded sources change the length of the page
 
   // ---- start -------------------------------------------------------------------------------
   render(performance.now(), true);

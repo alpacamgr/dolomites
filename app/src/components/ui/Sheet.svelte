@@ -216,8 +216,7 @@
     height: calc(100svh - 56px);
     transform: translateY(calc(100% - var(--shown)));
     visibility: visible;
-    background: var(--ink); color: var(--paper);
-    border: solid var(--line); border-width: 1px 1px 0; border-radius: var(--r-card) var(--r-card) 0 0;
+    background: var(--sheet); color: var(--paper); border-radius: var(--r-card) var(--r-card) 0 0;
     font: var(--type-beat);
     transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1), visibility 0s;
   }
@@ -237,12 +236,13 @@
   .handle { position: absolute; inset: 0; width: 100%; border-radius: inherit; touch-action: none; }
   .handle::before {
     content: ""; position: absolute; top: 5px; left: calc(50% - 20px);
-    width: 40px; height: 4px; border-radius: 2px; background: var(--glow);
+    width: 36px; height: 4px; border-radius: 2px; background: var(--paper-2); opacity: 0.6;
   }
   .handle:focus-visible { outline-offset: -4px; }
-  .close { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; color: var(--glow); }
+  .close { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; color: var(--paper-2); }
+  .close:hover { color: var(--paper); }
   .close:focus-visible { outline-offset: -6px; }
-  .close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
+  .close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 
   .content {
     --room: 112px;
@@ -260,10 +260,10 @@
     .sheet {
       inset: var(--sheet-top, 60px) 16px var(--sheet-bottom, 16px) auto;
       display: flex; flex-direction: column; width: 340px; height: auto;
-      transform: none; background: var(--card);
-      border-width: 1px; border-radius: var(--r-card);
+      transform: none; border-radius: var(--r-card);
+      transition: opacity 200ms ease-out, transform 200ms ease-out, visibility 0s;
     }
-    .closed { transform: translateX(calc(100% + 16px)); }
+    .closed { opacity: 0; transform: translateY(8px); transition-delay: 0s, 0s, 200ms; }
     .handle { display: none; }
     h2 { margin-top: 0; }
     .sheet .content { flex: 1; height: auto; overflow-y: auto; }
@@ -271,11 +271,10 @@
   @media (orientation: landscape) and (max-height: 500px) {
     .sheet {
       inset: 0 0 0 auto; width: calc(340px + env(safe-area-inset-right));
-      padding-right: env(safe-area-inset-right); background: var(--ink);
-      border-width: 0 0 0 1px; border-radius: 0;
+      padding-right: env(safe-area-inset-right); border-radius: 0;
     }
-    .left { inset: 0 auto 0 0; width: calc(44vw + 4px); padding: 0 0 0 env(safe-area-inset-left); border-width: 0 1px 0 0; }
-    .left.closed { transform: translateX(-100%); }
+    .left { inset: 0 auto 0 0; width: calc(44vw + 4px); padding: 0 0 0 env(safe-area-inset-left); }
+    .left.closed { transform: translateX(-8px); }
   }
   @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
 </style>

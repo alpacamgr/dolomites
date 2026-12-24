@@ -47,4 +47,7 @@ export interface ClientChapter {
   shots: Shot[];
 }
 
+/** A summit with all its names and its height, "Langkofel / Sas Lonch, 3181 m". */
+export interface PeakName { at: [number, number]; text: string }
+
 export const toMa = (unit: TimeUnit, v: number) => (unit === 'ka' ? v / 1000 : v);
