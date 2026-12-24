@@ -174,8 +174,8 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       if (store?.pendingUploads()) schedule();
       else {
         bind();
-        // nobody sees it: no fade from the plain sphere when the globe comes on screen
-        if (shownA && ready < 1) { ready = 1; globe!.uniforms.ready.value = 1; refreshStatus(); }
+        // nobody sees it: all fades are over when the globe comes on screen
+        stepFades(Infinity);
         draw();
       }
       return;
