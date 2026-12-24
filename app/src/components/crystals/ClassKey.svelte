@@ -18,7 +18,7 @@
   ul { display: grid; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; font: var(--type-note); }
   li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; color: var(--paper-2); }
   strong { color: var(--paper); font-size: 15px; }
-  .swatch { height: 20px; margin-top: 2px; border-radius: 5px; border: 1px solid var(--line); }
+  .swatch { forced-color-adjust: none; height: 20px; margin-top: 2px; border-radius: 5px; border: 1px solid var(--line); }
   .c-2 { background: var(--crystal); }
   .c-1 { background: repeating-linear-gradient(135deg, var(--crystal) 0 2px, #1f4c50 2px 7px); }
   .c-0 { background: #6a6763; }

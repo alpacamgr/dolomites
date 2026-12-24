@@ -65,7 +65,7 @@
   <h3>{t('place.rock')}</h3>
   {#if unit}
     {#if place.site}<p class="name">{unit[`name_${lang}`]}</p>{/if}
-    <p>{#if reef}{uiStrings['stage.rock.title.reef']}. {/if}{t(`kind.${unit.kind}`)} {#if unit.loose && unit.kind !== 'water'}{t(`place.uphill.${uphill(cell)}`)}{/if}</p>
+    <p>{reef ? `${uiStrings['stage.rock.title.reef']}. ` : ''}{t(`kind.${unit.kind}`)} {#if unit.loose && unit.kind !== 'water'}{t(`place.uphill.${uphill(cell)}`)}{/if}</p>
     {#if quote}<p class="quote">{t('place.quote')}{#if lang === 'en'}&nbsp;({t('place.translated')}){/if}: <q>{quote}</q></p>{/if}
     <Meter label={t('place.meter_rock')} word={t(`place.meter.${rockWord}`)} value={rockWord} />
   {:else}
@@ -130,7 +130,7 @@
   p { margin: 0; font: 400 15px/1.5 var(--font-sans); color: var(--paper); }
   p + p { margin-top: 6px; }
   .head { min-height: 46px; margin-bottom: 12px; }
-  .swatch { float: right; width: 30px; height: 30px; margin: 4px 0 0 12px; border: 1px solid var(--line); border-radius: 8px; }
+  .swatch { forced-color-adjust: none; float: right; width: 30px; height: 30px; margin: 4px 0 0 12px; border: 1px solid var(--line); border-radius: 8px; }
   .swatch.c-2 { background: var(--crystal); }
   .swatch.c-1 { background: repeating-linear-gradient(135deg, var(--crystal) 0 2px, #1f4c50 2px 7px); }
   .swatch.c-0 { background: #6a6763; }

@@ -45,7 +45,7 @@
     border: 0; background: none; color: var(--paper); font: 400 14px/1.4 var(--font-sans); text-align: left; cursor: pointer;
   }
   li button b { font-size: 15px; color: var(--glow); }
-  .dot { display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); font: 600 14px/1 var(--font-serif); color: var(--paper); }
+  .dot { forced-color-adjust: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; border: 1px solid var(--line); font: 600 14px/1 var(--font-serif); color: var(--paper); }
   .c-2 { background: var(--crystal); color: var(--ink); }
   .c-1 { background: repeating-linear-gradient(135deg, #2f7f80 0 2px, #1f4c50 2px 7px); }
   .buttons { display: flex; flex-wrap: wrap; gap: 10px; margin: 16px 0; }

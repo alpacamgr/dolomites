@@ -11,7 +11,7 @@
 <style>
   .meter { display: flex; align-items: center; gap: 10px; margin: 8px 0 0; font: var(--type-note); color: var(--paper-2); }
   .bars { display: flex; gap: 3px; }
-  i { width: 22px; height: 8px; border-radius: 3px; background: rgba(244, 237, 226, 0.18); }
+  i { forced-color-adjust: none; width: 22px; height: 8px; border-radius: 3px; background: rgba(244, 237, 226, 0.18); }
   .on { background: var(--crystal); }
   b { color: var(--paper); font-weight: 600; }
 </style>
