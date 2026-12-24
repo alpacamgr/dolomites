@@ -1,0 +1,17 @@
+{
+  "marker": "Dolomites",
+  "equator": "Equator",
+  "handle": "Latitude of the Dolomites 240 million years ago",
+  "guess": "Your guess",
+  "latitude": {
+    "slider": "Your guess, in degrees of latitude",
+    "show": "Show the answers",
+    "again": "Guess again",
+    "model": "Model",
+    "rock": "Rocks",
+    "how_computed": "How these values were found",
+    "closing": "Four careful answers, and they disagree. Models use different reference frames, and rocks carry their own errors.",
+    "method_rock": "Rocks: beds on the Seiser Alm, about 238 million years old, still carry the direction of the magnetic field in which they formed. It gives their latitude, with an error.",
+    "method_model": "Models: computed for this site. The plate that carries the Dolomites today is turned back 240 million years with the published rotations of each model."
+  }
+}
