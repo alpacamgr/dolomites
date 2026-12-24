@@ -52,10 +52,10 @@ export class PeakLabels {
         'text-size': ['interpolate', ['linear'], ['zoom'], 9, this.size - 3, 11, this.size - 1.5, 13, this.size],
         'text-max-width': 30,
         'text-line-height': 1.15,
-        // beside the summit where the place above it is taken, so close neighbours keep both names
-        'text-variable-anchor-offset': ['bottom', [0, -0.6], 'bottom-left', [-0.6, -0.6], 'bottom-right', [0.6, -0.6]],
-        'text-justify': 'center',
-        'text-padding': 3,
+        // always centred above the summit: a name that may slip sideways could slip under a card
+        'text-anchor': 'bottom',
+        'text-offset': [0, -0.6],
+        'text-padding': 1,
         'symbol-height-offset': 120,
         'symbol-sort-key': ['get', 'rank'],
       },
