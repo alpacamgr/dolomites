@@ -80,7 +80,7 @@ try {
     for (const lang of ['en', 'de', 'it']) {
       for (const s of meta.site_check) {
         const f = finds.find((x) => x.id === s.id);
-        await open(`/${lang}/crystals/#p=${f.lat},${f.lon}&z=14`, `!!document.querySelector('.head .rock')`);
+        await open(`/${lang}/crystals/#p=${f.lat},${f.lon}&z=14`, `!!document.querySelector('.top details')`);
         const card = await ev(`({ title: document.querySelector('.panel h2').textContent, name: document.querySelector('.head .rock').textContent, rule: document.querySelector('.head .rule').textContent, cls: document.querySelector('.class').textContent,
           parts: [...document.querySelectorAll('.top section, .top details')].map((x) => [x.innerText.slice(0, 30), !!x.querySelector('.source'), !!x.querySelector('.source')?.textContent.trim()]) })`);
         const t = ui[lang];

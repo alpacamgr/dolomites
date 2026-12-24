@@ -3,6 +3,7 @@
   Within 250 m of a protected monument the documented site comes first (docs/04 section 7.4).
 -->
 <script lang="ts">
+  import { onMount } from 'svelte';
   import Meter from './Meter.svelte';
   import Source from './Source.svelte';
   import { roundMetres, strength, uphill, type Place } from '@/lib/crystals/place';
@@ -10,6 +11,10 @@
   import type { Lang } from '@/lib/crystals/types';
 
   let { t, lang, uiStrings, place }: { t: T; lang: Lang; uiStrings: Strings; place: Place } = $props();
+
+  // the two lines a phone shows come first, the rest a frame later: a slow phone answers a press sooner
+  let rest = $state(false);
+  onMount(() => { requestAnimationFrame(() => setTimeout(() => (rest = true))); });
 
   const cell = $derived(place.cell);
   const unit = $derived(cell.unit);
@@ -35,6 +40,7 @@
   {/if}
 </div>
 
+{#if rest}
 {#if place.site}
   <section>
     <p>{place.site.inside ? t('place.site_at') : t('place.site_near', { m: m(place.site.metres) })} {place.site.find.statement[lang]}</p>
@@ -111,6 +117,7 @@
     <p>{t('place.sum_cuts')}</p>
     <Source label="interpreted" text={t('by_project')} {uiStrings} />
   </details>
+{/if}
 {/if}
 
 <style>
