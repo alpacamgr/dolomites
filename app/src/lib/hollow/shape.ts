@@ -8,6 +8,9 @@
  */
 import * as THREE from 'three';
 
+/** Gives the page its turn when a piece of work gets long. */
+export type Rest = () => Promise<void>;
+
 /** Edge of the opening, cm. The same line as lipRadius() in shaders.ts. */
 export const lipRadius = (a: number) => 3.3 * (1 + 0.13 * Math.cos(2 * a - 0.5) + 0.07 * Math.sin(3 * a + 2) + 0.045 * Math.sin(5 * a + 1) + 0.02 * Math.sin(11 * a));
 /** The camera looks at this point at the back of the hollow. */
@@ -50,13 +53,14 @@ export function wall(a: number, t: number, point: THREE.Vector3, normal?: THREE.
 }
 
 /** Wall and face of the rock as one skin. Outside, the rings grow with the distance, up to a hundred kilometres. */
-export function rockGeometry(around: number, inner: number, outer: number): THREE.BufferGeometry {
+export async function rockGeometry(around: number, inner: number, outer: number, rest: Rest): Promise<THREE.BufferGeometry> {
   const rows = inner + outer + 1;
   const position = new Float32Array(rows * around * 3);
   const inside = new Float32Array(rows * around);
   const index: number[] = [];
   const p = new THREE.Vector3();
   for (let i = 0; i < rows; i++) {
+    await rest();
     for (let k = 0; k < around; k++) {
       const a = (k / around) * 2 * Math.PI;
       const at = i * around + k;
@@ -182,7 +186,7 @@ const PLATES: [x: number, y: number, size: number, from: number, flat: number][]
   [0.3, -1.45, 0.3, 0.72, 0], [-2.2, 0.15, 0.36, 0.69, 1], [1.75, 1.35, 0.4, 0.66, 0], [0.05, 1.35, 0.27, 0.73, 1], [-0.05, 0.42, 0.24, 0.74, 0], [2.2, -1.4, 0.36, 0.67, 0], [-1.9, 1.7, 0.36, 0.68, 1],
 ];
 
-export function crystals(light: boolean) {
+export async function crystals(light: boolean, rest: Rest) {
   const r = random(23);
   const turned = () => new THREE.Quaternion(r() - 0.5, r() - 0.5, r() - 0.5, r() - 0.5).normalize();
   const around = (n: THREE.Vector3, spread: number) => new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).multiplyScalar(2 * spread).add(n).normalize();
@@ -194,6 +198,7 @@ export function crystals(light: boolean) {
   // a crust of smaller ones, thick at the bottom of the hollow and open towards the edge, where the lining shows
   const most = light ? 300 : 620;
   for (let tries = 0; analcime.length < most && tries < 9000; tries++) {
+    if (tries % 20 === 0) await rest();
     const [point, out] = [new THREE.Vector3(), new THREE.Vector3()];
     const t = Math.sqrt(r()) * 0.93;
     wall(r() * 2 * Math.PI, t, point, out);
@@ -206,6 +211,7 @@ export function crystals(light: boolean) {
   // nearest to the reader first: what is hidden behind them is then not computed
   analcime.sort((a, b) => b.root.z - a.root.z);
 
+  await rest();
   const natrolite: Needle[] = SPRAYS.flatMap(([x, y, length, from, needles]) => {
     const { point, out } = under(x, y);
     const root = point.addScaledVector(out, 0.03);
@@ -216,6 +222,7 @@ export function crystals(light: boolean) {
     });
   });
 
+  await rest();
   const plates: (Body & { flat: number })[] = PLATES.map(([x, y, radius, from, flat]) => {
     const { point, out } = under(x, y);
     const size = 1.15 * radius;

@@ -43,6 +43,14 @@ const LAMP = new THREE.Vector3(-8.2, 7.9, 11.1);
 const PLATES = [0.1, 0.17];
 
 const breathe = () => new Promise((r) => setTimeout(r, 16));
+/** Work in pieces of a few milliseconds, so that the reader's scroll never waits for it. */
+const PIECE_MS = 5;
+let pieceStart = 0;
+async function rest() {
+  if (performance.now() - pieceStart < PIECE_MS) return;
+  await breathe();
+  pieceStart = performance.now();
+}
 
 export function createHollow({ light }: { light: boolean }): Hollow {
   const taps = light ? 5 : 10;
@@ -86,9 +94,18 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     return m;
   }
 
+  /** Compile in the driver's own threads. A program belongs to the kind of target it draws into. */
+  async function compiled(target: THREE.WebGLRenderTarget | null, ...objects: THREE.Object3D[]) {
+    renderer!.setRenderTarget(target);
+    const jobs = objects.map((o) => renderer!.compileAsync(o, camera));
+    renderer!.setRenderTarget(null);
+    await Promise.all(jobs);
+    await breathe();
+  }
+
   // ------------------------------------------------------------ textures
 
-  function bake(size: number, heightShader: string, steep: number): THREE.Texture {
+  async function bake(size: number, heightShader: string, steep: number): Promise<THREE.Texture> {
     const target = () => new THREE.WebGLRenderTarget(size, size, { depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
     const raw = target();
     const out = target();
@@ -98,16 +115,18 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     out.texture.anisotropy = Math.min(light ? 2 : 6, renderer!.capabilities.getMaxAnisotropy());
     const quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
     quad.frustumCulled = false;
-    const pass = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>, to: THREE.WebGLRenderTarget) => {
+    const pass = async (fragmentShader: string, uniforms: Record<string, THREE.IUniform>, to: THREE.WebGLRenderTarget) => {
       const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: bakeVertex, fragmentShader, uniforms, depthTest: false, depthWrite: false });
       quad.material = m;
+      await compiled(to, quad);
+      if (disposed) return;
       renderer!.setRenderTarget(to);
       renderer!.render(quad, camera);
+      renderer!.setRenderTarget(null);
       m.dispose();
     };
-    pass(heightShader, {}, raw);
-    pass(slopes, { source: { value: raw.texture }, texel: { value: 1 / size }, steep: { value: steep * size / 1024 } }, out);
-    renderer!.setRenderTarget(null);
+    await pass(heightShader, {}, raw);
+    await pass(slopes, { source: { value: raw.texture }, texel: { value: 1 / size }, steep: { value: steep * size / 1024 } }, out);
     raw.dispose();
     quad.geometry.dispose();
     disposables.push(out);
@@ -216,24 +235,27 @@ export function createHollow({ light }: { light: boolean }): Hollow {
 
   async function build() {
     const size = light ? 512 : 1024;
-    shared.rock.value = bake(size, rockHeight, 26);
+    shared.rock.value = await bake(size, rockHeight, 26);
     await breathe();
-    shared.pits.value = bake(size, pitHeight, 15);
-    await breathe();
-    const stone = rockGeometry(light ? 144 : 240, light ? 56 : 96, light ? 40 : 56);
+    shared.pits.value = await bake(size, pitHeight, 15);
+    if (disposed) return;
+    const stone = await rockGeometry(light ? 144 : 240, light ? 56 : 96, light ? 40 : 56, rest);
     disposables.push(stone);
     rockMesh = new THREE.Mesh(stone, material(rockVertex, rockFragment));
     rockMesh.frustumCulled = false;
     rockMesh.renderOrder = 1;
     scene.add(rockMesh);
     await breathe();
-    const all = crystals(light);
+    const all = await crystals(light, rest);
+    await breathe();
+    if (disposed) return;
     add(scene, bodies(analcimeBody(), all.analcime), material(bodyVertex, analcimeFragment), bodyVertex, firstOf(all.analcime));
     const n = all.natrolite;
     add(scene, instanced(needleBody(), {
       root: { size: 3, values: n.flatMap((c) => c.root.toArray()) }, way: { size: 3, values: n.flatMap((c) => c.way.toArray()) },
       size: { size: 2, values: n.flatMap((c) => [c.length, c.width]) }, span: { size: 2, values: n.flatMap((c) => c.span) }, seed: { size: 1, values: n.map((c) => c.seed) },
     }, n.length), material(needleVertex, needleFragment), needleVertex, firstOf(n));
+    await breathe();
     PLATES.forEach((flatness, i) => {
       const list = all.plates.filter((c) => c.flat === i);
       add(plates, bodies(apophylliteBody(flatness), list), material(bodyVertex, apophylliteFragment, { flatness: { value: flatness } }), bodyVertex, firstOf(list));
@@ -261,14 +283,20 @@ export function createHollow({ light }: { light: boolean }): Hollow {
       await build();
       if (disposed) return;
       resize();
-      // shaders compile in the driver's own threads; then one picture with everything in it, while nobody looks
-      await Promise.all([renderer.compileAsync(scene, camera), renderer.compileAsync(plates, camera)]);
+      // then one tiny picture with everything in it, while nobody looks
+      await compiled(null, scene, plates);
       if (disposed) return;
+      for (const c of casters) c.mesh.material = c.dark;
+      await compiled(shadow, scene, plates);
+      if (disposed) return;
+      for (const c of casters) c.mesh.material = c.seen;
       ready = true;
       shadowOf = -1;
       const wanted = last;
       last = { scale: 6e-5, pitch: 5, bearing: HOLLOW_NORTH, padding: { top: 0, right: 0, bottom: 0, left: 0 }, grow: 1 };
+      renderer.setViewport(0, 0, 64, 64);
       draw();
+      renderer.setViewport(0, 0, width, height);
       last = wanted;
       await breathe();
       if (last) draw();
