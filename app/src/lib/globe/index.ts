@@ -546,6 +546,9 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       canvas.addEventListener('webglcontextlost', onLost);
       canvas.addEventListener('webglcontextrestored', onRestored);
       el.append(canvas);
+      // the context alone takes a slow phone 25 ms: the rest waits for the next task
+      await new Promise((r) => setTimeout(r));
+      if (disposed) return;
 
       const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
       const still = new THREE.DataTexture(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1]), 1, 2, THREE.RGBAFormat, THREE.FloatType);
