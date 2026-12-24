@@ -28,7 +28,7 @@ export const PROFILES = {
 
 /** Runs in the page before its own scripts: collects paints, shifts, long tasks, interactions, frames. */
 const OBSERVE = `(() => {
-  const P = window.__qa = { lcp: 0, cls: 0, shifts: [], long: [], events: [], slow: [], frames: [], on: false, probe: null };
+  const P = window.__qa = { lcp: 0, cls: 0, shifts: [], long: [], events: [], slow: [], frames: [], on: false };
   const watch = (type, cb, o = {}) => { try { new PerformanceObserver((l) => l.getEntries().forEach(cb)).observe({ type, buffered: true, ...o }); } catch {} };
   watch('largest-contentful-paint', (e) => { P.lcp = Math.round(e.startTime); });
   watch('layout-shift', (e) => { if (e.hadRecentInput) return; P.cls += e.value;
@@ -38,14 +38,14 @@ const OBSERVE = `(() => {
   watch('long-animation-frame', (e) => P.slow.push([Math.round(e.startTime), Math.round(e.duration),
     (e.scripts || []).filter((s) => s.duration > 8).map((s) => Math.round(s.duration) + ' ms ' + (s.sourceFunctionName || s.invoker || '?') + ' ' + s.sourceURL.split('/').pop()).join('; ') || 'no script: style, paint or GPU']));
   watch('event', (e) => { if (e.interactionId) P.events.push([e.name, Math.round(e.duration)]); }, { durationThreshold: 16 });
-  const tick = (t) => { if (!P.on) return; P.frames.push([t, ...(P.probe ? P.probe() : [])]); requestAnimationFrame(tick); };
+  const tick = (t) => { if (!P.on) return; P.frames.push(t); requestAnimationFrame(tick); };
   P.start = () => { P.frames = []; P.on = true; requestAnimationFrame(tick); };
   P.stop = () => { P.on = false; return P.frames; };
 })();`;
 
 /**
- * The page's story controller, there with ?debug=1: __s its state, __made the animation frame that made it, __n how
- * many there were, __e the mounted engines. Hooked at the moment the page sets it, so that no engine is missed.
+ * The page's story controller, there with ?debug=1: __s its state, __n how many there were, __e the
+ * mounted engines. Hooked at the moment the page sets it, so that no engine is missed.
  */
 const WATCH_STORY = `(() => {
   let story;
@@ -53,7 +53,7 @@ const WATCH_STORY = `(() => {
     story = v;
     window.__n = 0;
     window.__e = {};
-    v.subscribe((s) => { window.__s = s; __n++; window.__made = document.timeline.currentTime; });
+    v.subscribe((s) => { window.__s = s; __n++; });
     for (const k of ['globe', 'terrain']) v.engines?.onEngine(k, (e) => { __e[k] = e; });
   } });
 })();`;

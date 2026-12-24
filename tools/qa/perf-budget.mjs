@@ -6,7 +6,7 @@
  *   node tools/qa/serve.mjs --dist app/dist --port 4343 &
  *   node tools/qa/perf-budget.mjs --url http://localhost:4343 --port 9343 [--only desktop,phone,crystals]
  *        [--lang en] [--json out.json] [--profile <folder for the Chrome profile>]
- *   ... --slow      also draws the globe and terrain chapters without a GPU (software rendering) and reports
+ *   ... --slow      also draws one globe and one terrain chapter without a GPU (software rendering) and reports
  *                   that run without judging it: a floor for visitors with weak graphics
  *
  * How it reads the page: `?debug=1` exposes window.__story, whose state holds the age and camera of every
@@ -46,27 +46,36 @@ function check(where, what, value, limit, unit = '', atLeast = false) {
   console.log(`${ok ? 'pass' : 'FAIL'}  ${where.padEnd(8)} ${what.padEnd(34)} ${String(value ?? 'not reached').padStart(9)} ${unit.padEnd(3)} limit ${atLeast ? '>=' : '<='} ${limit}`);
 }
 
-/** The state is read with the time of the frame that made it: the story may draw after this probe has run. */
+/** What the story showed in each animation frame, by the time of the frame. */
 const PROBE = `(() => {
-  __qa.probe = () => {
-    const s = window.__s, g = s.frame.cameras?.globe, t = s.frame.cameras?.terrain;
-    return [__made, s.chapter, s.ink ? 1 : 0, s.shownMa, s.frame.view === 'globe' ? 0 : 1,
-      ...(s.frame.view === 'globe' ? [s.frame.time.value, g?.lat ?? 0, g?.lon ?? 0, (g?.distance ?? 0) * 20] : [(t?.lat ?? 0) * 100, (t?.lon ?? 0) * 70, (t?.zoom ?? 0) * 20, (t?.pitch ?? 0), (t?.bearing ?? 0)])];
-  };
+  const shown = window.__shown = new Map();
+  __story.subscribe((s) => {
+    const g = s.frame.cameras?.globe, t = s.frame.cameras?.terrain;
+    shown.set(document.timeline.currentTime, [s.chapter, s.ink ? 1 : 0, s.shownMa, s.frame.view === 'globe' ? 0 : 1,
+      ...(s.frame.view === 'globe' ? [s.frame.time.value, g?.lat ?? 0, g?.lon ?? 0, (g?.distance ?? 0) * 20] : [(t?.lat ?? 0) * 100, (t?.lon ?? 0) * 70, (t?.zoom ?? 0) * 20, (t?.pitch ?? 0), (t?.bearing ?? 0)])]);
+  });
 })()`;
+const FRAMES = `(() => { const f = __qa.stop().map((t) => [t, __shown.get(t) ?? null]); __shown.clear(); return f; })()`;
 
 /** Frames of one pass to numbers per chapter. */
 function motion(frames, into, late) {
+  let last = null; // the frame that drew the picture on screen
   for (let i = 1; i < frames.length; i++) {
-    const [t, made, ch, ink, ma, view, ...cam] = frames[i];
-    const [t0, made0, ch0, , , view0, ...cam0] = frames[i - 1];
-    const dt = t - t0;
+    const [t, state] = frames[i];
+    const dt = t - frames[i - 1][0];
+    const [ch, ink, ma, view, ...cam] = state ?? last?.state ?? [];
+    if (ch === undefined) continue;
     const c = (into[ch] ??= { dt: [], seq: [] });
     c.dt.push(dt);
-    if (dt > 50) late.push([Math.round(t0), Math.round(dt), ch, +ma.toFixed(1)]);
-    // one unit = 1 Myr, 1 degree of the globe or about 1 km of terrain
-    const moved = cam.reduce((s, v, k) => s + Math.min(Math.abs(v - cam0[k]), Math.abs(360 - Math.abs(v - cam0[k]))), 0);
-    c.seq.push(ink || ch !== ch0 || view !== view0 ? null : { v: made > made0 ? moved / (made - made0) : 0, moved, drawn: made > made0 });
+    if (dt > 50) late.push([Math.round(t - dt), Math.round(dt), ch, +ma.toFixed(1)]);
+    if (!state) { c.seq.push(ink ? null : { v: 0, moved: 0, drawn: false }); continue; }
+    if (last) {
+      const [ch0, , , view0, ...cam0] = last.state;
+      // one unit = 1 Myr, 1 degree of the globe or about 1 km of terrain
+      const moved = cam.reduce((s, v, k) => s + Math.min(Math.abs(v - cam0[k]), Math.abs(360 - Math.abs(v - cam0[k]))), 0);
+      c.seq.push(ink || ch !== ch0 || view !== view0 ? null : { v: moved / (t - last.t), moved, drawn: true });
+    }
+    last = { t, state };
   }
 }
 
@@ -150,13 +159,13 @@ async function story(name, { slow = false } = {}) {
     const end = Math.round(last.top + last.h - view.height * 0.8);
     const per = {};
     const late = [];
-    const record = async (o) => { await b.ev('__qa.start()'); await scrollPass(b, view, o); motion(await b.ev('__qa.stop()'), per, late); };
+    const record = async (o) => { await b.ev('__shown.clear(); __qa.start()'); await scrollPass(b, view, o); motion(await b.ev(FRAMES), per, late); };
     let peak = 0;
     const weigh = async () => { peak = Math.max(peak, await b.ev('__gl.texMB()')); };
 
     if (slow) {
-      // two globe chapters and two terrain chapters are enough to see the floor
-      for (const c of [chapters[2], chapters[4], chapters[5], chapters[7]].filter(Boolean)) {
+      // one globe chapter and one terrain chapter are enough to see the floor
+      for (const c of [chapters[2], chapters[5]]) {
         await b.ev(`scrollTo({ top: ${c.top}, behavior: 'instant' })`);
         await sleep(4000);
         await record({ to: c.top + 1600, speed: 1200, burst: false });
