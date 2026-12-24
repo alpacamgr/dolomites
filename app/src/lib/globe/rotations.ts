@@ -5,12 +5,11 @@
  * globe/motion/rotations.bin: gzip; Int16 differences along time of the quaternion components
  * x, y, z, w (component by component, plate by plate), 32767 = 1, one value per full Myr.
  */
+import { fetchData } from '../fetch-data';
+
 const X = 0, Y = 1, Z = 2, W = 3;
 
-async function gunzip(resp: Response): Promise<ArrayBuffer> {
-  if (!resp.ok || !resp.body) throw new Error(`HTTP ${resp.status} ${resp.url}`);
-  return new Response(resp.body.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
-}
+const gunzip = (r: Response) => new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 
 export class Rotations {
   /** [plate * steps + ma] * 4: rotation from today to that age, in the globe's axes */
@@ -37,7 +36,7 @@ export class Rotations {
   }
 
   static async load(url: string, plateIds: number[]): Promise<Rotations> {
-    return new Rotations(new Int16Array(await gunzip(await fetch(url))), plateIds);
+    return new Rotations(new Int16Array(await fetchData(url, gunzip)), plateIds);
   }
 
   /** Rotation of a plate (index in plateIds) from today to `ma`, into `out`. */

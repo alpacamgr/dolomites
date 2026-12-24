@@ -8,6 +8,7 @@
  */
 
 import { AJAXError } from 'maplibre-gl';
+import { fetchJson as fetchFile } from '../fetch-data';
 
 export type Bounds = [number, number, number, number];
 
@@ -18,7 +19,6 @@ export interface ResolvedTileJson {
   maxzoom: number;
   bounds: Bounds;
   attribution: string;
-  encoding?: 'mapbox' | 'terrarium';
   tileSize?: number;
   /** tiles from this zoom on exist only where they touch `detailBounds` (contract 2.1) */
   detailMinZoom: number | null;
@@ -28,11 +28,8 @@ export interface ResolvedTileJson {
 }
 
 export interface DetectedTerrain extends ResolvedTileJson {
-  encoding: 'mapbox' | 'terrarium';
   tileSize: number;
   label: string;
-  /** true when the global stand-in tiles are used instead of the project DEM */
-  fallback: boolean;
   /**
    * Inner "core" bbox where high-zoom tiles exist. Outside this, tiles are only built up to
    * `ringMaxZoom`; the engine short-circuits requests for higher zooms so MapLibre falls
@@ -69,19 +66,8 @@ export interface Meta {
 /** Contract 2.1 bbox, used when a TileJSON lacks bounds. */
 export const DOLOMITES_BBOX: Bounds = [10.3, 45.8, 12.7, 47.2];
 
-const TILEZEN_ATTRIBUTION =
-  'STAND-IN elevation: AWS Terrain Tiles by Tilezen/Mapzen (SRTM, GMTED, EU-DEM, ETOPO1 and national sources; ' +
-  'github.com/tilezen/joerd/blob/master/docs/attribution.md)';
-
-export async function fetchJson<T>(url: string): Promise<T | null> {
-  try {
-    const r = await fetch(url);
-    if (!r.ok) return null;
-    return (await r.json()) as T;
-  } catch {
-    return null;
-  }
-}
+/** null when the file is missing, or still unreadable after a few attempts */
+export const fetchJson = <T>(url: string): Promise<T | null> => fetchFile<T>(url).catch(() => null);
 
 /** Plain text from a TileJSON attribution, which may contain entities and links. */
 function plainText(html: string): string {
@@ -97,7 +83,7 @@ function plainText(html: string): string {
 export async function readTileJson(dataBase: string, path: string): Promise<ResolvedTileJson | null> {
   const tj = await fetchJson<{
     tiles?: string[]; minzoom?: number; maxzoom?: number; bounds?: number[];
-    attribution?: string; encoding?: 'mapbox' | 'terrarium'; tileSize?: number;
+    attribution?: string; tileSize?: number;
     detail_min_zoom?: number; detail_bbox?: number[]; tiles_present?: string[];
   }>(`${dataBase}/${path}`);
   const template = tj?.tiles?.[0];
@@ -112,7 +98,6 @@ export async function readTileJson(dataBase: string, path: string): Promise<Reso
     maxzoom: tj.maxzoom ?? 22,
     bounds: asBounds(tj.bounds) ?? DOLOMITES_BBOX,
     attribution: tj.attribution ? plainText(tj.attribution) : '',
-    encoding: tj.encoding,
     tileSize: tj.tileSize,
     detailMinZoom: tj.detail_min_zoom ?? null,
     detailBounds: asBounds(tj.detail_bbox),
@@ -124,41 +109,20 @@ function asBounds(b: number[] | undefined): Bounds | null {
   return b?.length === 4 && b[2] > b[0] && b[3] > b[1] ? (b as Bounds) : null;
 }
 
+/** The elevation is the one thing the map cannot do without: throws when its description cannot be read. */
 export async function detectTerrain(dataBase: string): Promise<DetectedTerrain> {
   const [tj, meta] = await Promise.all([
     readTileJson(dataBase, 'terrain/elevation/tiles.json'),
     fetchJson<TerrainMeta>(`${dataBase}/terrain/dolomites-terrain.meta.json`),
   ]);
-  const coreBounds = asBounds(meta?.core_bbox_wgs84);
-  const ringMaxZoom = typeof meta?.ring_max_zoom === 'number' ? meta.ring_max_zoom : null;
-  if (tj) {
-    return {
-      ...tj,
-      encoding: tj.encoding ?? 'mapbox',
-      tileSize: tj.tileSize ?? 512,
-      attribution: meta?.attribution ?? tj.attribution,
-      label: meta?.label ?? 'observed',
-      fallback: false,
-      coreBounds,
-      ringMaxZoom,
-    };
-  }
-  console.info('[terrain] terrain/elevation/tiles.json unavailable; using AWS Terrain Tiles as a stand-in');
+  if (!tj) throw new Error('terrain/elevation/tiles.json unavailable');
   return {
-    tiles: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
-    encoding: 'terrarium',
-    tileSize: 256,
-    minzoom: 0,
-    maxzoom: 12,
-    bounds: DOLOMITES_BBOX,
-    attribution: TILEZEN_ATTRIBUTION,
-    label: 'observed',
-    fallback: true,
-    coreBounds: null,
-    ringMaxZoom: null,
-    detailMinZoom: null,
-    detailBounds: null,
-    present: null,
+    ...tj,
+    tileSize: tj.tileSize ?? 512,
+    attribution: meta?.attribution ?? tj.attribution,
+    label: meta?.label ?? 'observed',
+    coreBounds: asBounds(meta?.core_bbox_wgs84),
+    ringMaxZoom: typeof meta?.ring_max_zoom === 'number' ? meta.ring_max_zoom : null,
   };
 }
 

@@ -8,7 +8,8 @@
  *    returns to while it is still fading comes back from its current opacity.
  *  - The first picture of the page fades in over the poster, so it waits until its tiles are there.
  *  - There is no stand-in engine: a failed start or a lost context is reported through `onHealth`, and the
- *    stage shows the chapter's still picture instead.
+ *    stage shows the chapter's still picture instead. Health and status are kept per engine, and the page hears
+ *    those of the engine in view.
  */
 import type { EngineStatus, GlobeCamera, SceneEngine, SceneState, TerrainCamera, TimeUnit } from '../scene-api';
 import { importWithReload } from './chunkReload';
@@ -32,6 +33,8 @@ interface Slot {
   mounting: Promise<SceneEngine> | null;
   offs: (() => void)[];
   pauseTimer: number;
+  health: Health;
+  status: EngineStatus | null;
 }
 
 export interface EngineManager {
@@ -67,7 +70,7 @@ export function createEngineManager(
 ): EngineManager {
   const { reduceMotion } = options;
   const slots = Object.fromEntries((['globe', 'terrain'] as const).map((k) =>
-    [k, { el: els[k], engine: null, mounting: null, offs: [], pauseTimer: 0 }])) as unknown as Record<EngineKind, Slot>;
+    [k, { el: els[k], engine: null, mounting: null, offs: [], pauseTimer: 0, health: 'ok', status: null }])) as unknown as Record<EngineKind, Slot>;
   let active: EngineKind | null = null;
   let current: SceneState | null = null;
   /** nothing but the poster has been on screen */
@@ -77,7 +80,13 @@ export function createEngineManager(
   const engineCbs: Record<EngineKind, ((e: SceneEngine | null) => void)[]> = { globe: [], terrain: [] };
   const statusCbs: ((s: EngineStatus) => void)[] = [];
   const healthCbs: ((h: Health) => void)[] = [];
-  const setHealth = (h: Health) => healthCbs.forEach((cb) => cb(h));
+  /** Tell the page about the engine in view. */
+  function sendHealth() { if (active) for (const cb of healthCbs) cb(slots[active].health); }
+  function sendStatus() { const s = active && slots[active].status; if (s) for (const cb of statusCbs) cb(s); }
+  function setHealth(kind: EngineKind, health: Health) {
+    slots[kind].health = health;
+    if (kind === active) sendHealth();
+  }
 
   function fade(kind: EngineKind, opacity: 0 | 1, ms: number) {
     const { style } = slots[kind].el;
@@ -95,14 +104,18 @@ export function createEngineManager(
       const engine = await createEngine(kind, { dataBase: '/data', reduceMotion, ...options.engineOptions });
       await engine.mount(host);
       slot.engine = engine;
+      setHealth(kind, 'ok');
       slot.offs = [
-        engine.onStatus((s) => { if (active === kind) statusCbs.forEach((cb) => cb(s)); }),
-        engine.onContext?.((s) => { if (active === kind) setHealth(s === 'lost' ? 'lost' : 'ok'); }) ?? (() => {}),
+        engine.onStatus((s) => { slot.status = s; if (kind === active) sendStatus(); }),
+        engine.onContext?.((s) => setHealth(kind, s === 'restored' ? 'ok' : s)) ?? (() => {}),
       ];
       if (active !== kind) engine.pause();
       engineCbs[kind].forEach((cb) => cb(engine));
       return engine;
-    })();
+    })().catch((err) => {
+      unmount(kind); // so that the next call starts again
+      throw err;
+    });
     return slot.mounting;
   }
 
@@ -115,6 +128,8 @@ export function createEngineManager(
     slot.engine?.dispose();
     slot.engine = null;
     slot.mounting = null;
+    slot.health = 'ok';
+    slot.status = null;
     slot.el.replaceChildren();
   }
 
@@ -146,14 +161,15 @@ export function createEngineManager(
       if (active) leave(active, instant);
       active = kind;
       window.clearTimeout(slots[kind].pauseTimer);
+      sendHealth();
+      sendStatus();
     }
     let engine: SceneEngine;
     try {
       engine = slots[kind].engine ?? (await mount(kind));
     } catch (err) {
       console.error(`[stage] the ${kind} engine did not start`, err);
-      unmount(kind);
-      setHealth('failed');
+      setHealth(kind, 'failed');
       return;
     }
     if (current !== state) return; // the reader moved on while it was loading
@@ -183,7 +199,7 @@ export function createEngineManager(
       if (!current) return;
       const state = current;
       unmount(state.view);
-      setHealth('ok');
+      sendHealth();
       await apply({ ...state });
     },
     isMounted: (kind) => slots[kind].mounting !== null,

@@ -38,6 +38,7 @@ import {
   mixLooks, HIGHLIGHTS, geologyIsDatedExpression, isDatedColor, faultColorExpression, GEOLOGY_UNDATED_FILL,
 } from './palette';
 import { checkElevationTile, detectTerrain, fetchJson, noTile, readTileJson, type DetectedTerrain, type IceIndex, type Meta } from './data';
+import { fetchData } from '../fetch-data';
 import { IceLayer } from './ice';
 import { FAULT_NAMES, faultNames, PeakLabels, PEAK_FONT } from './labels';
 import { unitKey, type GeologyFocus, type GeologyKeyData } from '../story/geologyKey';
@@ -602,7 +603,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const v = mixLooks(0);
     firstView = [];
     m.addSource('dem', {
-      type: 'raster-dem', tiles: [t.tiles], tileSize: t.tileSize, encoding: t.encoding,
+      type: 'raster-dem', tiles: [t.tiles], tileSize: t.tileSize, encoding: 'mapbox',
       minzoom: t.minzoom, maxzoom: Math.min(t.maxzoom, maxTileZoom), bounds: t.bounds,
     });
     m.setTerrain({ source: 'dem', exaggeration: 1 });
@@ -662,7 +663,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
 
   async function installGroups() {
     const [ok, meta] = await Promise.all([addTiles(GROUPS), geologyMeta()]);
-    if (!ok) return;
+    if (!ok) return false;
     if (meta) metas.set(GEOLOGY, meta);
     for (const id of Object.keys(HIGHLIGHTS) as HighlightId[]) {
       const h = HIGHLIGHTS[id];
@@ -674,6 +675,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       });
       addFade(id, COLOR_MS, (v) => { drawLayers([{ id: layer, type: 'fill' }], [h.opacity], v); drawLook(); });
     }
+    return true;
   }
 
   async function installGeology() {
@@ -681,7 +683,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       readTileJson(dataBase, 'terrain/geology/tiles.json'),
       geologyMeta(),
     ]);
-    if (!tj || !map) return;
+    if (!tj || !map) return false;
     if (meta) metas.set(GEOLOGY, meta);
     for (const s of meta?.sources ?? []) {
       const den = scaleDenominator(s.scale);
@@ -724,6 +726,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     });
     extras.push('geology-extent');
     ageExtras = extras;
+    return true;
   }
   let ageExtras: string[] = [];
   let geologyBounds: [number, number, number, number] | null = null;
@@ -822,14 +825,16 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const url = `${dataBase}/terrain/${o.file}.geojson`;
     const [meta, ok, fc] = await Promise.all([
       fetchJson<Meta>(`${dataBase}/terrain/${o.file}.meta.json`),
-      !o.tiles || addTiles(o.tiles),
+      // a file without a transform is only brought into the browser's cache: MapLibre's worker reads it from there
+      o.tiles ? addTiles(o.tiles) : o.transform || fetchData(url, (r) => r.arrayBuffer()).catch(() => null),
       o.transform ? fetchJson<FeatureCollection>(url) : null,
     ]);
-    if (!map || !ok || (o.transform && !fc)) return;
+    if (!map || !ok || (o.transform && !fc)) return false;
     if (meta) metas.set(id, meta);
-    if (o.tiles) { addOverlay(id, o); return; }
+    if (o.tiles) { addOverlay(id, o); return true; }
     addSpeck(id, o);
     map.getSource<maplibregl.GeoJSONSource>(id)!.setData(fc ? o.transform!(fc, strings) as GeoJSON.GeoJSON : url);
+    return true;
   }
 
   async function installIce() {
@@ -837,7 +842,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       fetchJson<IceIndex>(`${dataBase}/terrain/ice/index.json`),
       fetchJson<Meta>(`${dataBase}/terrain/ice/meta.json`),
     ]);
-    if (!index?.ages_ka?.length || !map) return;
+    if (!index?.ages_ka?.length || !map) return false;
     if (meta) metas.set(ICE, meta);
     iceRange = [Math.min(...index.ages_ka), Math.max(...index.ages_ka)];
     ice = new IceLayer(map, dataBase, index, touch);
@@ -846,27 +851,36 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear' },
     });
     addFade(ICE, COLOR_MS, (v) => drawLayers([{ id: 'ice', type: 'raster' }], [1], v));
+    return true;
   }
 
   async function installPeaks() {
     const fc = await fetchJson<GeoJSON.FeatureCollection>(`${dataBase}/terrain/peaks.geojson`);
-    if (!fc || !map) return;
+    if (!fc || !map) return false;
     // the widths are measured with the real font
     await document.fonts.load('600 16px "Source Serif 4"').catch(() => {});
-    if (!map) return;
+    if (!map) return false;
     const { clientWidth: w, clientHeight: h } = map.getContainer();
     const phone = Math.min(w, h) < 600;
     labels = new PeakLabels(map, locale, phone ? 4 : 8, phone);
     labels.install(fc);
+    return true;
   }
 
-  /** Add the sources and layers of a dataset the first time it is needed. Missing data leaves it off. */
+  /**
+   * Add the sources and layers of a dataset the first time it is needed. A job answers false when its files could
+   * not be read: the layer stays off, and the next state that needs it tries again.
+   */
   function install(id: string): Promise<void> {
     let p = installs.get(id);
     if (!p) {
       const job = id === GEOLOGY ? installGeology() : id === GROUPS ? installGroups() : id === ICE ? installIce() : id === 'peaks' ? installPeaks()
-        : OVERLAYS[id] ? installOverlay(id, OVERLAYS[id]) : Promise.resolve();
-      p = job.then(() => { installed.add(id); if (live) { sync(); emitStatus(); } });
+        : OVERLAYS[id] ? installOverlay(id, OVERLAYS[id]) : Promise.resolve(true);
+      p = job.then((ok) => {
+        if (!ok) { installs.delete(id); return; }
+        installed.add(id);
+        if (live) { sync(); emitStatus(); }
+      });
       installs.set(id, p);
     }
     return p;
@@ -876,9 +890,9 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
    * 10 to 40 ms on a fast machine, which would otherwise be a dropped frame in the middle of a scroll.
    */
   async function warm(id: string) {
-    if (warmed.has(id)) return;
-    warmed.add(id);
     const mine = id === GEOLOGY ? ['ages'] : id === GROUPS ? Object.keys(HIGHLIGHTS) : [id];
+    if (warmed.has(id) || !(id === 'peaks' ? labels : fades.has(mine[0]))) return;
+    warmed.add(id);
     const idle = () => mine.flatMap((k) => { const f = fades.get(k); return f && !f.value && !f.to ? [f] : []; });
     await whenIdle();
     if (!live) return;
@@ -1112,7 +1126,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
         workerConfigured = true;
       }
       terrain = await detectTerrain(dataBase);
-      metas.set(DEM, { attribution: terrain.attribution, label: terrain.fallback ? 'observed, stand-in' : terrain.label });
+      metas.set(DEM, { attribution: terrain.attribution, label: terrain.label });
       if (!disposed) await createMap();
     },
 

@@ -31,7 +31,8 @@ export interface Slice {
 }
 
 const MAX_ACTIVE = 3;
-const MAX_ATTEMPTS = 3;
+/** pause after the first, the second and every further failure of a slice: it is never given up */
+const RETRY_MS = [700, 1400, 10_000];
 
 export class SliceStore {
   private readonly slices = new Map<number, Slice>();
@@ -53,7 +54,7 @@ export class SliceStore {
     private readonly anisotropy: number,
     /** a decoded slice waits for its upload: draw a frame */
     private readonly onDecoded: () => void,
-    /** a slice became usable, or failed for good */
+    /** a slice became usable */
     private readonly onSettled: () => void,
   ) {
     this.worker.onmessage = (e: MessageEvent<SliceResponse>) => this.receive(e.data);
@@ -62,11 +63,6 @@ export class SliceStore {
   get(age: number): Slice | null {
     const s = this.slices.get(age);
     return s?.state === 'ready' ? s : null;
-  }
-
-  failed(age: number): boolean {
-    const s = this.slices.get(age);
-    return s?.state === 'error' && s.attempts >= MAX_ATTEMPTS;
   }
 
   /** The nearest usable slice at or on one side of `ma`, null if there is none within `reach` Myr. */
@@ -87,7 +83,7 @@ export class SliceStore {
     return n;
   }
 
-  /** Slices the engine wants, most important first. Downloads that dropped off the list stop. */
+  /** Slices the engine wants, most important first. Downloads and retries that dropped off the list stop. */
   setWanted(ages: number[]): void {
     this.wanted = ages;
     for (let i = ages.length - 1; i >= 0; i--) {
@@ -95,19 +91,21 @@ export class SliceStore {
       if (s) s.lastUsed = ++this.clock;
     }
     for (const s of this.slices.values()) {
-      if (s.state === 'loading' && !ages.includes(s.age)) {
-        this.worker.postMessage({ cancel: s.job });
-        this.jobs.delete(s.job);
-        this.slices.delete(s.age);
-      }
+      if ((s.state === 'loading' || s.state === 'error') && !ages.includes(s.age)) this.drop(s);
     }
     this.pump();
     this.evict();
   }
 
   /** The slices on screen are never evicted. */
-  setShown(a: number, b: number): void {
-    this.shown = [a, b];
+  setShown(ages: number[]): void {
+    this.shown = ages;
+  }
+
+  /** The network is back: do not wait for the next retry. */
+  retryNow(): void {
+    for (const s of this.slices.values()) if (s.state === 'error') s.retryAt = 0;
+    this.retryLater();
   }
 
   uploadOne(renderer: THREE.WebGLRenderer): void {
@@ -131,10 +129,10 @@ export class SliceStore {
   /** Free everything that is not on screen; with `all`, that too (lost context, dispose). */
   release(all = false): void {
     for (const s of [...this.slices.values()]) if (all || !this.shown.includes(s.age)) this.drop(s);
+    this.retryLater();
   }
 
   dispose(): void {
-    clearTimeout(this.retryTimer);
     this.release(true);
     this.worker.terminate();
   }
@@ -142,9 +140,9 @@ export class SliceStore {
   private pump(): void {
     const now = performance.now();
     for (const age of this.wanted) {
-      if (this.jobs.size >= MAX_ACTIVE) return;
+      if (this.jobs.size >= MAX_ACTIVE) break;
       const s = this.slices.get(age);
-      if (s && (s.state !== 'error' || s.attempts >= MAX_ATTEMPTS || now < s.retryAt)) continue;
+      if (s && (s.state !== 'error' || now < s.retryAt)) continue;
       const next: Slice = s ?? {
         age, state: 'loading', relief: null, plates: null, bytes: 0, lastUsed: ++this.clock, attempts: 0, retryAt: 0, job: 0,
       };
@@ -156,6 +154,15 @@ export class SliceStore {
       const req: SliceRequest = { id: next.job, relief: url(this.index.relief_pattern), plates: url(this.index.plates_pattern) };
       this.worker.postMessage(req);
     }
+    this.retryLater();
+  }
+
+  /** One timer, for the slice whose retry comes first. While all places are taken, the next answer calls pump(). */
+  private retryLater(): void {
+    clearTimeout(this.retryTimer);
+    if (this.jobs.size >= MAX_ACTIVE) return;
+    const next = Math.min(...[...this.slices.values()].filter((s) => s.state === 'error').map((s) => s.retryAt));
+    if (next < Infinity) this.retryTimer = window.setTimeout(() => this.pump(), Math.max(0, next - performance.now()) + 1);
   }
 
   private receive(r: SliceResponse): void {
@@ -175,15 +182,8 @@ export class SliceStore {
       this.onDecoded();
     } else {
       s.state = 'error';
-      s.attempts++;
-      s.retryAt = performance.now() + 700 * s.attempts;
-      if (s.attempts >= MAX_ATTEMPTS) {
-        console.warn(`[globe] slice ${s.age} Ma unavailable: ${r.error}`);
-        this.onSettled();
-      } else {
-        clearTimeout(this.retryTimer);
-        this.retryTimer = window.setTimeout(() => this.pump(), 750 * s.attempts);
-      }
+      s.retryAt = performance.now() + RETRY_MS[Math.min(s.attempts++, RETRY_MS.length - 1)];
+      if (s.attempts === RETRY_MS.length) console.warn(`[globe] slice ${s.age} Ma still unavailable: ${r.error}`);
     }
     this.pump();
   }

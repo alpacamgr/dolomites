@@ -22,7 +22,7 @@ import { Marker } from './marker';
 import { Labels } from './labels';
 import { paletteTexture } from './palette';
 import { DEG } from './geo';
-import { fetchJson } from './fetch-json';
+import { fetchData, fetchJson } from '../fetch-data';
 
 export { BOUNDARY_STYLE, OLDEST_BOUNDARY_MA } from './boundaries';
 
@@ -130,7 +130,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   let ratioCap = MAX_RATIO;
 
   const statusListeners = new Set<(s: EngineStatus) => void>();
-  const contextListeners = new Set<(s: 'lost' | 'restored') => void>();
+  const contextListeners = new Set<(s: 'lost' | 'failed' | 'restored') => void>();
   let status: EngineStatus = { loading: true, attributions: [] };
   let waiters: Array<() => void> = [];
 
@@ -261,10 +261,18 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     const u = globe.uniforms;
     const a = store.nearest(ma, -1, REACH_MA) ?? store.nearest(ma, 1, REACH_MA);
     const b = store.nearest(ma, 1, REACH_MA) ?? a;
+    if (!a && shownA) {
+      // relief of another period would be a wrong map: better the plain globe until the right one is here
+      shownA = shownB = null;
+      store.setShown([]);
+      ready = u.ready.value = 0;
+      dirty = true;
+      refreshStatus();
+    }
     if (a && b && (a !== shownA || b !== shownB)) {
       shownA = a;
       shownB = b;
-      store.setShown(a.age, b.age);
+      store.setShown([a.age, b.age]);
       u.reliefA.value = a.relief;
       u.reliefB.value = b.relief;
       u.platesA.value = a.plates;
@@ -298,20 +306,26 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   }
 
   async function load() {
+    const again = failed;
+    failed = false;
     try {
       const base = `${dataBase}/globe/motion`;
       const [idx, info] = await Promise.all([fetchJson<MotionIndex>(`${base}/index.json`), fetchJson<MotionMeta>(`${base}/meta.json`)]);
       if (disposed || !renderer || !globe) return;
       index = idx;
       meta = info;
+      startStore();
+      const [rot] = await Promise.all([
+        Rotations.load(`${dataBase}/${idx.rotations}`, idx.plate_ids),
+        // only the ice cover of today's map: the globe can do without it
+        loadIce().catch((err) => console.warn('[globe] ice cover unavailable', err)),
+      ]);
+      if (disposed) return;
       const c = idx.elevation_code;
       const palette = paletteTexture(c);
       disposables.push(palette);
       globe.uniforms.palette.value = palette;
       globe.uniforms.coastCode.value.set(c.sea_top / 255, c.coast / 255, c.land_low / 255);
-      startStore();
-      const [rot] = await Promise.all([Rotations.load(`${dataBase}/${idx.rotations}`, idx.plate_ids), loadIce()]);
-      if (disposed) return;
       rotations = rot;
       const w = idx.plate_ids.length + 1;
       spin = new THREE.DataTexture(new Float32Array(w * 2 * 4), w, 2, THREE.RGBAFormat, THREE.FloatType);
@@ -326,11 +340,28 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       if (ma >= 0) marker.setAge(ma);
       if (guess !== null) moveGuess(guess);
     } catch (err) {
-      console.warn('[globe] relief data unavailable; the globe stays plain', err);
+      if (disposed) return;
+      console.warn('[globe] relief data unavailable', err);
       failed = true;
+      store?.dispose();
+      store = index = null;
     }
     markDirty();
     refreshStatus();
+    if (failed) report();
+    else if (again) void whenSettled().then(report);
+  }
+
+  function report() {
+    if (disposed) return;
+    for (const cb of contextListeners) cb(lost ? 'lost' : failed ? 'failed' : 'restored');
+  }
+
+  /** The network is back, or the reader comes back to the globe: what failed is tried again now. */
+  function retry() {
+    if (failed) void load();
+    store?.retryNow();
+    boundaries?.retryNow();
   }
 
   function startStore() {
@@ -344,7 +375,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   }
 
   async function loadIce() {
-    const blob = await (await fetch(`${dataBase}/${index!.ice}`)).blob();
+    const blob = await fetchData(`${dataBase}/${index!.ice}`, (r) => r.blob());
     const tex = new THREE.Texture(await createImageBitmap(blob, { colorSpaceConversion: 'none' }));
     tex.flipY = false;
     tex.wrapS = THREE.RepeatWrapping;
@@ -360,7 +391,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     if (failed || !(ma >= 0)) return false;
     if (!store || !rotations) return true;
     const [a, b] = slicePair(ma);
-    return [a, b].some((x) => !store!.get(x) && !store!.failed(x)) || ready < 1;
+    return [a, b].some((x) => !store!.get(x)) || ready < 1;
   }
 
   function refreshStatus() {
@@ -510,7 +541,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     lost = true;
     cancelAnimationFrame(raf);
     raf = 0;
-    for (const cb of contextListeners) cb('lost');
+    report();
   }
 
   function onRestored() {
@@ -520,9 +551,9 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     shownA = shownB = null;
     ready = 0;
     if (globe) globe.uniforms.ready.value = 0;
-    startStore();
+    if (failed) void load(); else startStore();
     markDirty();
-    void whenSettled().then(() => { for (const cb of contextListeners) cb('restored'); });
+    void whenSettled().then(report);
   }
 
   const engine: SceneEngine & GlobeRuntime = {
@@ -584,6 +615,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
 
       ro = new ResizeObserver(resize);
       ro.observe(el);
+      window.addEventListener('online', retry);
       resize();
       void load();
       await new Promise((r) => setTimeout(r, 16));
@@ -640,6 +672,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       paused = false;
       wantedKey = '';
       updateWanted();
+      retry();
       markDirty();
     },
 
@@ -651,6 +684,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
 
     onContext(cb) {
       contextListeners.add(cb);
+      if (failed) cb('failed');
       return () => { contextListeners.delete(cb); };
     },
 
@@ -727,6 +761,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       disposed = true;
       cancelAnimationFrame(raf);
       ro?.disconnect();
+      window.removeEventListener('online', retry);
       controls?.dispose();
       boundaries?.dispose();
       marker?.dispose();

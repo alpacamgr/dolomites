@@ -3,6 +3,7 @@
  * from their alpha channel, and draws the ice for any moment. Between two frames, which lie 1,000 years
  * apart, the thickness is blended linearly, so the ice edge moves instead of jumping.
  */
+import { fetchData } from '../fetch-data';
 import { ICE_DISPLAY_STOPS } from './palette';
 
 export interface IceInit {
@@ -20,14 +21,15 @@ export interface IceReply { ka: number; image: ImageBitmap; exact: boolean }
 
 const BIN_M = 5;
 const PARALLEL = 4;
+const RETRY_MS = 10_000;
 
 let init: IceInit;
 let ages: number[] = [];
 let ka = 0;
 let width = 0;
 let height = 0;
-/** decoded alpha per age; null = the file is missing */
-const frames = new Map<number, Uint8ClampedArray | null>();
+/** decoded alpha per age */
+const frames = new Map<number, Uint8ClampedArray>();
 const requested = new Set<number>();
 const thickness = new Float32Array(256);
 const colors = new Uint32Array(1024);
@@ -64,16 +66,20 @@ async function pump() {
     for (const a of ages) if (!requested.has(a) && (next == null || Math.abs(a - ka) < Math.abs(next - ka))) next = a;
     if (next == null) return;
     requested.add(next);
-    frames.set(next, await load(next));
-    schedule();
+    const frame = await load(next);
+    if (frame) {
+      frames.set(next, frame);
+      schedule();
+    } else {
+      await new Promise((go) => setTimeout(go, RETRY_MS));
+      requested.delete(next);
+    }
   }
 }
 
 async function load(age: number): Promise<Uint8ClampedArray | null> {
   try {
-    const r = await fetch(init.url.replace('{ka}', String(age)));
-    if (!r.ok) throw new Error(String(r.status));
-    const img = await createImageBitmap(await r.blob());
+    const img = await createImageBitmap(await fetchData(init.url.replace('{ka}', String(age)), (r) => r.blob()));
     [width, height] = [img.width, img.height];
     const ctx = new OffscreenCanvas(width, height).getContext('2d', { willReadFrequently: true })!;
     ctx.drawImage(img, 0, 0);

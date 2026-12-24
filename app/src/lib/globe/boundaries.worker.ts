@@ -2,6 +2,7 @@
  * Worker: plate boundaries of one age as line segments on the sphere, by kind. All ages come in one small
  * file, globe/motion/boundaries.bin (format: data/scripts/plates/build_boundaries.py), read once.
  */
+import { fetchData } from '../fetch-data';
 import { DEG, lonLatToArray } from './geo';
 
 export type BoundaryKind = 'subduction' | 'ridge' | 'transform' | 'other';
@@ -45,9 +46,7 @@ const scope = self as unknown as {
 let file: Promise<{ data: Int16Array; starts: number[] }> | null = null;
 
 async function load(url: string) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(`HTTP ${r.status}`);
-  const data = new Int16Array(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const data = new Int16Array(await fetchData(url, (r) => new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()));
   const starts: number[] = [];
   for (let i = 0; i < data.length;) {
     starts.push(i);
