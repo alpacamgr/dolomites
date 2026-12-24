@@ -13,6 +13,8 @@ uniform vec4 lights[${LIGHTS}];
 /** the eye in the space of the flow, and the end: 0 the picture, 1 the ink of space */
 uniform vec3 lens;
 uniform float black;
+/** how dark the side of the card is */
+uniform float aside;
 vec3 hot(float t) {
   t = clamp(t, 0.0, 1.0);
   return vec3(1.0, 0.11, 0.012) * (0.10 * t + 1.6 * t * t) + vec3(1.0, 0.34, 0.045) * 3.2 * pow(t, 5.0) + vec3(1.0, 0.62, 0.22) * 2.4 * pow(t, 14.0);
@@ -40,7 +42,13 @@ vec3 film(vec3 c) {
   c = 1.0 - exp(-max(c, 0.0) * 1.25);
   return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
-vec4 last(vec3 c) { return vec4(mix(c, vec3(18.0, 21.0, 28.0) / 255.0, black) + (dither(gl_FragCoord.xy + 7.0) - 0.5) / 160.0, 1.0); }
+uniform vec2 screen;
+vec4 last(vec3 c) {
+  // the side where the card stands lies in the dark
+  vec2 middle = frame.xy * frame.zw, q = (gl_FragCoord.xy / screen * 2.0 - 1.0) * frame.zw - middle;
+  c *= 1.0 - aside * smoothstep(0.25, 0.70, -dot(q, middle) / max(length(middle), 1e-4) * 0.5);
+  return vec4(mix(c, vec3(18.0, 21.0, 28.0) / 255.0, black) + (dither(gl_FragCoord.xy + 7.0) - 0.5) / 160.0, 1.0);
+}
 `;
 
 /** The same floor and light as the last picture of grave.ts, and the crack in it. */
@@ -93,8 +101,8 @@ void main() {
   vec3 soil = mudColor(q) * (0.90 + 0.20 * fine);
   vec2 away = (q - spot) * vec2(0.80, 1.0);
   float pool = exp(-dot(away, away) * 0.150) * (1.0 - smoothstep(2.6, 7.0, length(q - spot)));
-  vec3 c = soil * vec3(1.0, 0.89, 0.74) * max(dot(n, l), 0.0) * pool * 2.35 + soil * vec3(0.30, 0.50, 0.62) * 0.9 * (0.62 + 0.38 * n.y) * 0.34 * (0.35 + 0.65 * pool);
-  vec3 stay = exp(-LOSS * t * 0.55);
+  vec3 c = soil * vec3(1.0, 0.89, 0.74) * max(dot(n, l), 0.0) * pool * 3.7 + soil * vec3(0.30, 0.50, 0.62) * 0.9 * (0.62 + 0.38 * n.y) * 0.34 * (0.35 + 0.65 * pool);
+  vec3 stay = exp(-LOSS * (t * 0.5 + max(t - 6.0, 0.0) * 2.2));
   c = finish(c * lamp.w * stay + open(d) * (1.0 - stay));
 
   // what glows
@@ -189,7 +197,7 @@ void main() {
   gl_Position = age > 0.0 ? projectionMatrix * viewMatrix * modelMatrix * vec4(vPos, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 
-export const pillowFragment = WATER + MUD + HEAT + /* glsl */`
+export const pillowFragment = WATER + DUSK + MUD + HEAT + /* glsl */`
 in vec3 vPos, vNormal, vShape;
 in vec3 vAlong;
 flat in vec3 vOwn;

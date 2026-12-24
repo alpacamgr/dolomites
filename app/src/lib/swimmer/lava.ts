@@ -34,10 +34,10 @@ function heap(light: boolean) {
         const [px, ps] = [x + (r() - 0.5) * 0.4, s + (r() - 0.5) * 0.36];
         const size = (0.27 + 0.14 * r()) * (1 + 0.04 * (s - 2));
         const ahead = ps < SOURCE ? SOURCE - ps : (ps - SOURCE) * 0.7;
-        const born = 0.25 + ahead + layer * LAG + Math.abs(px - 0.2) * 0.5 + wobble(px, ps) + 0.25 * r();
+        const born = 0.25 + ahead + layer * LAG + Math.abs(px - 0.2) * 0.5 + wobble(px, ps) * Math.min(1, 0.15 + ahead * 0.6) + 0.25 * r();
         if (born > LAST + 0.6) continue;
         list.push({
-          spot: [px, LOW.mud + 0.10 + layer * 0.27 + (r() - 0.5) * 0.10, -ps, size],
+          spot: [px, LOW.mud + 0.05 + layer * 0.27 + (r() - 0.5) * 0.10, -ps, size],
           own: [born, Math.PI / 2 + (r() - 0.5) * 1.5 + 0.10 * px, list.length + 1, 0.75 + 0.35 * r()],
         });
       }
@@ -53,8 +53,8 @@ export const createLava: MakePart = ({ gl, light, shared }) => {
   const camera = new THREE.PerspectiveCamera(44, 1, 0.03, 40);
   const geometries: THREE.BufferGeometry[] = [];
   const own = {
-    flesh: { value: null as THREE.Texture | null }, crust: { value: null as THREE.Texture | null }, lamp: { value: new THREE.Vector4(-2.1, 1.75, -2.6, 0.12) }, spot: { value: new THREE.Vector2(0.3, 0.1) },
-    mud: { value: LOW.mud }, crack: { value: new THREE.Vector2() }, travel: { value: 0 }, lens: { value: new THREE.Vector3() }, black: { value: 0 }, ember: { value: 1 },
+    flesh: { value: null as THREE.Texture | null }, crust: { value: null as THREE.Texture | null }, lamp: { value: new THREE.Vector4(-2.1, 1.75, -2.6, 0.14) }, spot: { value: new THREE.Vector2(0.3, 0.1) },
+    mud: { value: LOW.mud }, crack: { value: new THREE.Vector2() }, travel: { value: 0 }, lens: { value: new THREE.Vector3() }, black: { value: 0 }, aside: { value: 0 }, ember: { value: 1 },
     lights: { value: Array.from({ length: LIGHTS }, () => new THREE.Vector4()) }, from: { value: new THREE.Matrix4() }, into: { value: new THREE.Matrix4() },
   };
   let u: Awaited<ReturnType<typeof shared.water>>;
@@ -83,7 +83,7 @@ export const createLava: MakePart = ({ gl, light, shared }) => {
       const m = shared.material(pillowVertex, pillowFragment, all);
       const meshes = [
         shared.quad(floorFragment, all, { defines: { WALK: light ? 10 : 18 } }),
-        pillows([CLOSING], 72, m), pillows(list.slice(0, near), light ? 28 : 44, m), pillows(list.slice(near), light ? 16 : 24, m),
+        pillows([CLOSING], 72, m), pillows(list.slice(0, near), light ? 28 : 38, m), pillows(list.slice(near), light ? 16 : 20, m),
         shared.drift(light ? 400 : 1000, u),
       ];
       meshes.forEach((o, i) => { o.renderOrder = i; });
@@ -111,6 +111,7 @@ export const createLava: MakePart = ({ gl, light, shared }) => {
       own.crack.value.set(smooth(0.0, 0.22, t), 0.075 * open);
       const out = smooth(0.84, 0.97, t);
       own.black.value = smooth(0.92, 0.99, t);
+      own.aside.value = 0.8 * smooth(0.03, 0.3, t);
       own.ember.value = 1 - 0.9 * out;
       u.clock.value = clock;
       u.bright.value = 0;

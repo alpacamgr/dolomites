@@ -35,9 +35,9 @@ const FLIGHT = [
   [0.555, 0, 0, 0.05, 0, 0, 0],
   [0.6, -0.12, 0.05, 0.55, 0, 40, 3],
   [0.64, -0.75, 0.1, 1.5, -6, 78, 9],
-  [0.68, -1.9, 0.0, 3.1, -14, 88, 17],
-  [0.72, -3.4, -0.5, 5.2, -24, 92, 26],
-  [0.76, -5.8, -1.6, 8.2, -30, 92, 30],
+  [0.675, -2.1, 0.0, 3.1, -14, 88, 17],
+  [0.71, -4.2, -0.5, 5.2, -22, 92, 24],
+  [0.745, -8.2, -1.8, 8.4, -26, 92, 28],
 ];
 function flight(t: number) {
   const n = FLIGHT.length - 1;
@@ -65,7 +65,7 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
   let upright = false;
   let disposed = false;
 
-  const size = light ? [1024, 640] : [1280, 800];
+  const size = light ? [896, 560] : [1280, 800];
   const texture = (w: number, h: number, format: THREE.PixelFormat, mips: boolean, wrap: THREE.Wrapping = THREE.ClampToEdgeWrapping, type: THREE.TextureDataType = THREE.UnsignedByteType) => {
     const t = new THREE.WebGLRenderTarget(w, h, {
       format, type, depthBuffer: false, wrapS: wrap, wrapT: wrap, generateMipmaps: mips, magFilter: THREE.LinearFilter,
@@ -163,6 +163,8 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
 
   return {
     async warm() {
+      await rest(true);
+
       const raw = new THREE.WebGLRenderTarget(512, 512, { depthBuffer: false, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.NearestFilter, magFilter: THREE.NearestFilter });
       await bake(raw, material(bakeVertex, rockHeight, { uniforms: {} }), 1);
       await bake(rock, material(bakeVertex, slopes, { uniforms: { source: { value: raw.texture }, texel: { value: 1 / 512 }, steep: { value: 13 } } }), 1);
@@ -213,15 +215,16 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
       uniforms.cover.value = cover;
       uniforms.spot.value.set(c.at[0], c.at[1], c.scale * Math.max(width - padding.left - padding.right, height - padding.top - padding.bottom) * 0.5);
       uniforms.zoom.value = Math.log(c.scale * 100) / Math.log(4);
-      const [rise, sink] = [smooth(0.41, 0.56, t), smooth(0.68, 0.79, t)];
+      const [rise, sink] = [smooth(0.41, 0.56, t), smooth(0.70, 0.80, t)];
       uniforms.reach.value = 6.6 * rise ** 1.4 * (1 - sink) ** 1.4;
-      uniforms.sea.value = smooth(0.44, 0.56, t) * (1 - smooth(0.7, 0.78, t));
+      uniforms.sea.value = smooth(0.44, 0.56, t) * (1 - smooth(0.72, 0.79, t));
 
       // it fills in from the bones, stirs, turns its back up and swims off
       const [x, y, z, heading, roll, pitch] = flight(t);
       const free = smooth(0.555, 0.64, t);
       uniforms.filled.value = lerp(-0.05, 0.72, smooth(0.465, 0.56, t));
-      uniforms.solid.value = smooth(0.545, 0.6, t);
+      // it goes with the water light: never a body over dry stone
+      uniforms.solid.value = smooth(0.545, 0.6, t) * (1 - smooth(0.71, 0.745, t));
       uniforms.swim.value.set(clock * 2.6 + t * 95, 0.25 * smooth(0.535, 0.57, t) + 0.75 * free, 1 - free);
       turn.set(rad(roll), -rad(pitch), rad(heading), 'ZYX');
       // its snout points to +x in its own space, and to -x on the slab
