@@ -11,7 +11,7 @@ Every claim in this story has a source. The Source button on each card opens it,
 
 The relief is measured, and we do not exaggerate its height. Around Val Gardena it comes from the province's 2.5-metre terrain model [@bz-dtm-25], in the rest of Italy from the 10-metre model TINITALY [@tarquini-2023], beyond the border from Copernicus [@copernicus-dem].
 
-The rocks come from public geological maps of South Tyrol [@bolzano-geologia], Trentino [@pat-geologia], Veneto [@veneto-litologia], Italy [@ispra-geologia-100k], Switzerland [@swisstopo-geocover] and Austria [@geosphere-ge-500k]. Some are detailed, some are coarse. We merged them, and publish the result under CC BY-SA 4.0.
+The rocks come from public geological maps of South Tyrol [@bolzano-geologia], Trentino [@pat-geologia], Veneto [@veneto-litologia], Italy [@ispra-geologia-100k], Switzerland [@swisstopo-geocover] and Austria [@geosphere-ge-500k]. Some are detailed, some are coarse. We merged them, and publish the [result](/data/terrain/geology/tiles.json) under CC BY-SA 4.0.
 
 ## The globe
 

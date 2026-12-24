@@ -14,7 +14,7 @@ const [w, h] = (args.size ?? '1440x900').split('x').map(Number);
 const [part, parts] = (args.part ?? '1/1').split('/').map(Number);
 const lang = args.lang ?? 'en', out = resolve(args.out);
 mkdirSync(out, { recursive: true });
-const touch = Math.min(w, h) < 768;
+const touch = Math.min(w, h) < 768 && !(w > 900 && h > 500);
 const b = await launch({ width: w, height: h, dpr: touch ? 2 : 1, touch }, { port: Number(args.port ?? 9343) });
 const files = [];
 try {

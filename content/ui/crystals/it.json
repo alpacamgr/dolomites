@@ -37,7 +37,7 @@
     "ring": "Sito di cristalli protetto. L'anello di 100 m è una nostra stima: il registro non dice quanto sia esatto il suo punto.",
     "area": "Zona in cui il museo colloca un ritrovamento",
     "zones": "Confine di un parco naturale, del piano dell'Alpe di Siusi o del Trentino",
-    "relief": "Rilievo: osservato. Luce e colore: illustrativi.",
+    "relief": "Rilievo: osservato, da un modello a 2,5 m in Alto Adige e a 10 m sul lato trentino. Luce e colore: illustrativi.",
     "open": "Legenda e regole",
     "signs": "Linee e anelli"
   },
@@ -92,7 +92,7 @@
       "strong": "forte",
       "medium": "media",
       "weak": "debole",
-      "none": "no"
+      "none": "nessuna"
     },
     "find_at": "{name}: a circa {m} m",
     "find_in": "{name}: questo punto è dentro la zona",

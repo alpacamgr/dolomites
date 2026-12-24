@@ -240,5 +240,12 @@
     .ink, .ink.closed, .controls, .poster { transition-duration: 150ms; }
   }
 
-  :global(:root) { --sheet-top: 196px; --sheet-bottom: 60px; }
+  /* 12 px below the age; only as tall as its text, which may use two lines for the name of a rock */
+  :global(:root) { --sheet-top: 219px; --sheet-bottom: auto; }
+  @media (min-width: 901px) and (min-height: 501px) {
+    :global(:root .sheet) { max-height: calc(100svh - 279px); }
+    :global(:root .sheet .bar) { height: auto; min-height: 48px; flex: none; }
+    :global(:root .sheet h2) { padding-block: 10px; white-space: normal; }
+    :global(:root .sheet .content) { padding-bottom: 24px; mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
+  }
 </style>

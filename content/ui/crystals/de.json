@@ -37,7 +37,7 @@
     "ring": "Geschützte Kristallfundstelle. Der Ring von 100 m ist unsere Schätzung, das Verzeichnis sagt nicht, wie exakt sein Punkt ist.",
     "area": "Gebiet, in dem das Museum einen Fund einordnet",
     "zones": "Grenze eines Naturparks, des Landschaftsplans Seiser Alm oder des Trentino",
-    "relief": "Relief: gemessen. Licht und Farbe: illustrativ.",
+    "relief": "Relief: gemessen, in Südtirol nach einem 2,5-m-Modell, auf der Trentiner Seite nach einem 10-m-Modell. Licht und Farbe: illustrativ.",
     "open": "Legende und Regeln",
     "signs": "Linien und Ringe"
   },
@@ -92,7 +92,7 @@
       "strong": "stark",
       "medium": "mittel",
       "weak": "schwach",
-      "none": "nein"
+      "none": "kein"
     },
     "find_at": "{name}: etwa {m} m entfernt",
     "find_in": "{name}: Diese Stelle liegt in dem Gebiet",

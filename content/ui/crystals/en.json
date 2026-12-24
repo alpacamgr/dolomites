@@ -37,7 +37,7 @@
     "ring": "Protected crystal site. The ring of 100 m is our estimate, the register does not say how exact its point is.",
     "area": "Area where the museum places a find",
     "zones": "Border of a nature park, the Seiser Alm plan or Trentino",
-    "relief": "Relief: observed. Light and colour: illustrative.",
+    "relief": "Relief: observed, from a 2.5 m model in South Tyrol and a 10 m model on the Trentino side. Light and colour: illustrative.",
     "open": "Key and rules",
     "signs": "Lines and rings"
   },
@@ -77,7 +77,7 @@
     "translated": "our translation",
     "no_rock": "No open geological map covers this spot.",
     "uphill": {
-      "much": "Uphill lies a lot of crystal-bearing lava rock.",
+      "much": "Uphill lies a lot of lava that can hold crystal cavities.",
       "some": "Uphill lies some volcanic rock of the right kind.",
       "none": "None of the right rock lies uphill."
     },

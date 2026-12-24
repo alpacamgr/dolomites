@@ -11,7 +11,7 @@ Ogni affermazione di questa storia ha una fonte. Il pulsante «Fonte» su ogni s
 
 Il rilievo è misurato e le altezze non sono esagerate. Intorno alla Val Gardena viene dal modello del terreno a 2,5 metri della Provincia di Bolzano [@bz-dtm-25], nel resto d'Italia dal modello a 10 metri TINITALY [@tarquini-2023], oltre confine da Copernicus [@copernicus-dem].
 
-Le rocce vengono da carte geologiche pubbliche dell'Alto Adige [@bolzano-geologia], del Trentino [@pat-geologia], del Veneto [@veneto-litologia], dell'Italia [@ispra-geologia-100k], della Svizzera [@swisstopo-geocover] e dell'Austria [@geosphere-ge-500k]. Alcune sono dettagliate, altre grossolane. Le abbiamo unite e pubblichiamo il risultato con licenza CC BY-SA 4.0.
+Le rocce vengono da carte geologiche pubbliche dell'Alto Adige [@bolzano-geologia], del Trentino [@pat-geologia], del Veneto [@veneto-litologia], dell'Italia [@ispra-geologia-100k], della Svizzera [@swisstopo-geocover] e dell'Austria [@geosphere-ge-500k]. Alcune sono dettagliate, altre grossolane. Le abbiamo unite e pubblichiamo il [risultato](/data/terrain/geology/tiles.json) con licenza CC BY-SA 4.0.
 
 ## Il globo
 

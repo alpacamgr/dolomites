@@ -37,26 +37,28 @@
     "open": "Legenda",
     "title": "Che cosa vedi",
     "relief": "Rilievo: osservato. Luce e colore: illustrativi.",
+    "relief_note": "Quote: un modello a 2,5 m intorno alla Val Gardena e all'Alpe di Siusi, uno a 10 m sul lato trentino e nel resto d'Italia.",
     "reefs": "Roccia di scogliera del Triassico Medio",
     "reefs_note": "Colorata per unità rocciosa dalle carte geologiche. In Veneto la carta comprende anche rocce più giovani, perciò lì è più chiara.",
     "volcanics": "Lave e altre rocce vulcaniche del Triassico",
     "volcanics_note": "Colorate per unità rocciosa dalle carte geologiche.",
     "ice": "Ghiaccio nel modello",
-    "ice_limit": "Limite del ghiaccio cartografato",
-    "glaciers_today": "Ghiacciai oggi",
+    "glaciers_today": "Ghiacciai nel 2003",
     "glaciers_1850": "Ghiacciai intorno al 1850",
-    "faults": "Faglie",
+    "faults": "Faglie capaci di forti terremoti",
+    "faults_note": "Da una banca dati di possibili sorgenti sismiche, non una carta di tutte le faglie.",
     "globe": "Terre e mari del passato",
     "globe_note": "Rilievo: PaleoDEM, ogni 5 milioni di anni. Movimento intermedio: rotazioni dello stesso modello delle placche.",
     "plates": "Continenti e margini di placca",
     "plates_note": "Il modello contiene i margini di placca solo a partire da 100 milioni di anni fa.",
     "marker": "Le Dolomiti",
-    "marker_note": "Il luogo di oggi, riportato indietro nel tempo dal modello delle placche.",
+    "marker_note": "Il punto: il luogo dove si trovano oggi, riportato indietro nel tempo dal modello delle placche.",
     "age_map_on": "Mostra tutte le rocce per età",
     "age_map_off": "Nascondi le età delle rocce",
     "age_map": "Rocce per età, secondo le carte",
     "scales": "Carte meno dettagliate in vista: {list}.",
     "credits": "Crediti",
+    "geology_download": "La nostra carta geologica unificata in tasselli vettoriali, CC BY-SA 4.0",
     "chapters": "Capitoli"
   },
   "rock": {
@@ -85,6 +87,11 @@
       "ispra-geologia-100k-inspire": "Carta geologica d'Italia 1:100.000 (ISPRA)",
       "geosphere-geologicunits-500k": "Unità geologiche dell'Austria, 1:500.000 (GeoSphere Austria)"
     }
+  },
+  "fault": {
+    "ATCS010": "Periadriatica occidentale",
+    "ITCS048": "Giudicarie",
+    "ATCS012": "Brennero"
   },
   "still": {
     "lost": "La vista 3D si è fermata.",
