@@ -181,6 +181,11 @@
     .span { top: -4px; height: 12px; }
     em { top: -2px; height: 8px; }
   }
+  /* "247–237 Millionen Jahre vor heute" in full on the smallest phones */
+  @media (max-width: 380px) {
+    .age { column-gap: 6px; }
+    .numeral { font-size: 24px; }
+  }
   @media (orientation: landscape) and (max-height: 500px) {
     .rail {
       inset: 0 max(8px, env(safe-area-inset-right)) auto auto; width: calc(56vw - 24px); height: 44px; padding: 0;

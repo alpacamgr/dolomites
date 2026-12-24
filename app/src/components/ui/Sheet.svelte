@@ -230,7 +230,7 @@
 
   .bar { position: relative; display: flex; align-items: center; height: 48px; }
   h2 {
-    flex: 1; min-width: 0; margin: 10px 8px 0 18px; font: 600 18px/19px var(--font-serif);
+    flex: 1; min-width: 0; margin: 13px 8px 0 18px; padding-bottom: 3px; font: 600 18px/19px var(--font-serif);
     display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   }
   button { appearance: none; border: 0; background: none; cursor: pointer; }
