@@ -220,7 +220,7 @@
   @media (max-width: 900px) and (orientation: portrait) {
     .shade {
       background:
-        linear-gradient(rgba(18, 21, 28, 0.78) 34%, rgba(18, 21, 28, 0.6) 46%, transparent 62%),
+        linear-gradient(rgba(18, 21, 28, 0.78) 240px, rgba(18, 21, 28, 0.6) 320px, transparent 430px),
         linear-gradient(transparent 62%, rgba(18, 21, 28, 0.82) 88%);
     }
   }

@@ -115,7 +115,8 @@ export function startStory(opts: StartOptions): StoryController {
     }));
     // the opening fills the screen and leaves at the first touch of the wheel
     places[0][0][1] = 0;
-    track = buildTrack(chapters, places, screen, phone);
+    // a portrait tablet has room for the framing of the desktop
+    track = buildTrack(chapters, places, screen, landscape || (portrait && window.innerWidth <= 600));
     // the camera centres in what the card column and the rail leave free
     const card = cards.at(-1)!.at(-1)!;
     const column = card.getBoundingClientRect();
