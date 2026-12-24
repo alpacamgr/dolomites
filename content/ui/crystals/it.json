@@ -3,7 +3,6 @@
   "description": "28 luoghi in Val Gardena e sull'Alpe di Siusi, ordinati per roccia e vecchi ritrovamenti: che cosa cercare con gli occhi, chi ha trovato che cosa e che cosa è permesso.",
   "back": "Torna alla storia",
   "question": "Che cosa cerchi?",
-  "press": "Scegli un luogo dall'elenco o premi un pendio sulla mappa.",
   "honest": "Classifica da roccia e ritrovamenti, non una promessa.",
   "map_label": "Mappa della Val Gardena e dell'Alpe di Siusi. Le frecce spostano la mappa, più e meno cambiano lo zoom, Invio chiede del punto sotto la croce.",
   "map_keys": "Frecce per spostarsi, Invio per chiedere",
@@ -21,28 +20,27 @@
     "pyrite": "Pirite"
   },
   "tags": {
-    "good": "Terreno buono",
-    "possible": "Possibile",
-    "photo": "Foto 2023: Provincia di Bolzano, CC BY 4.0"
+    "good": "terreno buono",
+    "possible": "possibile",
+    "photo": "foto, Provincia di Bolzano, CC BY 4.0",
+    "relief": "rilievo"
   },
   "places": {
-    "count": "{n} luoghi, dai più promettenti",
-    "one": "1 luogo",
-    "outside": "Solo fuori dalle aree protette",
-    "outside_note": "Anche fuori serve un'autorizzazione personale della Provincia, e il proprietario può vietarlo.",
-    "none": "Per questo nessun luogo del nostro elenco è fuori dalle aree protette. Nei parchi e sull'Alpe di Siusi si può solo guardare.",
-    "all": "Mostra tutti e {n}",
+    "outside": "Fuori dalle aree protette",
+    "outside_note": "Serve comunque un'autorizzazione personale della Provincia, e il proprietario può vietarlo.",
+    "none": "Per questo nessuno dei nostri luoghi è fuori dalle aree protette. Lì si può solo guardare.",
+    "all": "Tutti i {n} luoghi",
     "search": "Cerca luogo, cima o cristallo",
     "found": "{n} luoghi in elenco",
     "found_one": "1 luogo in elenco",
     "found_none": "Nessun luogo del nostro elenco ha questo nome.",
-    "names": "Sulla mappa: e qui?"
+    "names": "Sulla mappa"
   },
   "elsewhere": {
-    "title": "Cubi documentati più vicini, fuori mappa",
+    "title": "Cubi segnalati più vicini, fuori mappa",
     "tours": "Visite guidate alla miniera",
-    "here": "{n} luoghi in valle con una vecchia segnalazione, senza cubi",
-    "note": "In linea d'aria da Ortisei. Le segnalazioni sono vecchie: non sappiamo se ci siano ancora cubi. A parte la visita guidata, non entrare mai in vecchie miniere, gallerie o cave."
+    "here": "In valle: {n} luoghi, niente cubi",
+    "note": "In linea d'aria da Ortisei. Le segnalazioni sono vecchie; non sappiamo se ci siano ancora cubi. A parte la visita guidata, non entrare mai in vecchie miniere, gallerie o cave."
   },
   "sign": {
     "look": "Protetto: solo guardare",
@@ -52,10 +50,8 @@
   },
   "mark": {
     "rock": "Roccia",
-    "finds": "Ritrovamenti",
-    "of": "{n} su 3",
-    "title": "Due voti",
-    "also": "Altri tipi qui"
+    "finds": "Reperti",
+    "of": "{n} su 3"
   },
   "why": {
     "VABa": "lava scura",
@@ -75,11 +71,9 @@
     "finds0": "nessun ritrovamento noto"
   },
   "place": {
-    "back": "Torna all'elenco",
-    "rank": "Numero {n} di {total}",
+    "back": "Tutti i luoghi",
     "prev": "Luogo precedente",
     "next": "Luogo successivo",
-    "where": "Dove",
     "height": "da {a} a {b} m di quota",
     "faces": "pendii rivolti a {sides}",
     "landmark": "Circa {m} a {side} di {name}",
@@ -89,18 +83,18 @@
     "no_route": "Numeri dei sentieri, non un percorso fino alla roccia.",
     "streams": "Ruscello: {names}",
     "why": "Perché qui",
-    "finds": "Che cosa è stato trovato qui",
+    "finds": "Trovato qui",
     "look": "Che cosa osservare",
-    "law": "Che cosa è permesso",
-    "share": "Circa il {pct} % del terreno buono:",
-    "sliver": "Un piccolo margine del terreno buono:",
-    "danger": "Che cosa è pericoloso",
+    "share": "{pct} % del terreno",
+    "sliver": "un piccolo margine",
+    "danger": "Pericolo",
     "paths": "Resta sui sentieri segnati.",
-    "unknown": "Che cosa nessuno sa",
     "unknown_text": "Se oggi qui ci siano ancora cristalli. Molti vecchi siti sono stati svuotati, e nessuno ha annotato dove ha cercato invano.",
     "spot_unknown": "Non conosciamo il punto esatto di questi ritrovamenti: la fonte indica solo la zona.",
     "circle": "Il cerchio chiaro sulla mappa è la zona indicata dal museo, non un punto.",
-    "ring": "L'anello tratteggiato segna la località protetta. I suoi 100 m sono una nostra stima."
+    "ring": "L'anello tratteggiato segna la località protetta. I suoi 100 m sono una nostra stima.",
+    "more_finds": "Altri {n}",
+    "details": "Altri dettagli"
   },
   "side": {
     "N": "nord",
@@ -123,7 +117,6 @@
     "NW": "nord-ovest"
   },
   "spot": {
-    "back": "Torna all'elenco",
     "title": {
       "2": "Terreno buono",
       "1": "Possibile, ma debole",
@@ -138,7 +131,6 @@
     },
     "rock": "La roccia",
     "map": "Carta geologica dell'Alto Adige (CARG)",
-    "visible": "Si vede?",
     "bare": "Nella foto del 2023 circa il {pct} % di questo quadrato è nudo: roccia, detrito o terra.",
     "covered": "Coperta. La foto del 2023 mostra erba, alberi o edifici.",
     "blind": "La foto non aiuta: ombra, oppure qui non c'è immagine.",
@@ -178,7 +170,6 @@
     "water": "Lago o ghiaccio. Qui non si vede roccia."
   },
   "about": {
-    "how": "Come nasce la classifica",
     "interpreted": "Elaborato da questo progetto. Non ancora verificato da un geologo.",
     "checked": "L'abbiamo controllata?",
     "key": "Che cosa mostra la mappa",
@@ -187,26 +178,22 @@
     "listed": "Con \"Tutto\" è colorato solo il terreno dei luoghi in elenco. Scegli un tipo per vedere tutto il suo terreno.",
     "zones": "Confine di un parco naturale, del piano dell'Alpe di Siusi o del Trentino",
     "number": "Luogo dell'elenco. Il numero è un'etichetta, non un punto di ritrovamento.",
-    "museum": "I pezzi veri sono al Museum Gherdëina di Ortisei"
-  },
-  "photo": {
-    "by": "Foto",
-    "modified": "rimpicciolita",
-    "none": "L'immagine in alto è un disegno: non abbiamo trovato una foto libera di un pezzo di qui."
+    "museum": "I pezzi veri sono al Museum Gherdëina di Ortisei",
+    "open": "Su questa mappa",
+    "more": "Altro"
   },
   "rules": {
     "title": "Guardare, non prendere.",
     "text": "In Alto Adige non si possono raccogliere fossili e per i minerali serve un'autorizzazione personale. Nei parchi naturali e sull'Alpe di Siusi i collezionisti non possono ottenerla. La maggior parte del terreno favorevole di questa mappa è lì. Oltre il confine, in Trentino, valgono altre regole.",
     "danger_title": "Terreno ripido, caduta sassi.",
-    "danger_text": "Questa mappa mostra rocce, non percorsi sicuri. Resta sui sentieri segnati. In caso di emergenza chiama il 112.",
     "checked": "Regole controllate: 24 dicembre 2026.",
     "law_bz": "Legge provinciale 6/2010, art. 23-25",
     "law_bz_copy": "copia di aprile 2024",
     "law_park": "Regole dei parchi naturali",
     "law_tn": "Legge trentina 37/1983",
     "source_112": "Numero di emergenza 112",
-    "more": "Mostra le regole",
-    "less": "Nascondi le regole"
+    "open": "Regole e sicurezza",
+    "sources": "Le leggi"
   },
   "controls": {
     "group": "Comandi della mappa",
@@ -214,8 +201,8 @@
     "out": "Allontana",
     "flat": "Mappa piatta, nord in alto",
     "tilted": "Vista inclinata",
-    "photo_on": "Mostra la foto aerea del 2023",
-    "photo_off": "Mostra il rilievo"
+    "photo_on": "Foto",
+    "photo_off": "Rilievo"
   },
   "list": {
     "open": "Tutto come testo",
@@ -231,8 +218,10 @@
   },
   "credits": {
     "title": "Dati e licenze",
-    "text": "Rocce: carta geologica CARG, Ufficio Geologia e prove materiali, Provincia autonoma di Bolzano (CC BY-SA 3.0, modificata). Terreno nudo: foto aerea 2023, Provincia autonoma di Bolzano (CC BY 4.0, modificata). Rilievo 2,5 m, nomi, ruscelli, sentieri, uso del suolo e aree protette: Provincia autonoma di Bolzano (CC0). Rilievo in Trentino: TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0). Confine del Trentino: carta geologica, Provincia autonoma di Trento (CC BY 4.0). I nostri file dei cristalli: CC BY-SA 4.0.",
-    "download": "Scarica i dati dei cristalli",
-    "photo": "Foto aerea 2023: Provincia autonoma di Bolzano, CC BY 4.0 (modificata)"
+    "text": "Rocce: carta geologica CARG, Ufficio Geologia e prove materiali, Provincia autonoma di Bolzano (CC BY-SA 3.0, modificata). Terreno nudo: foto aerea 2023, Provincia autonoma di Bolzano (CC BY 4.0, modificata). Rilievo 2,5 m, nomi, ruscelli, sentieri, uso del suolo e aree protette: Provincia autonoma di Bolzano (CC0). Rilievo in Trentino: TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0). Confine del Trentino: carta geologica, Provincia autonoma di Trento (CC BY 4.0). I nostri file dei cristalli: CC BY-SA 4.0. Le foto dei minerali sono rimpicciolite.",
+    "download": "Scarica i dati dei cristalli"
+  },
+  "info": {
+    "back": "Indietro"
   }
 }

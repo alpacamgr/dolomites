@@ -1,22 +1,24 @@
 <!--
-  The crystal finder (ADR 0010). The map fills the window; one content area shows the ranked list, one place, or one pressed
-  spot. Desktop: a panel at the left, what the ranking is worth and the rules in a strip below the map. Phone: the site's Sheet
-  with that strip folded just above it. Everything is also there as plain text in the page (PlacesText.astro); this island opens it.
+  The crystal finder (ADR 0010). The map fills the window; one content area shows the ranked list, one place, one pressed
+  spot, the full rules, or how the map was made. Desktop: a column at the left. Phone: the site's Sheet. On the map itself
+  stand only the key, the credit of the photo and "Look, don't take.", which opens the rules.
+  Everything is also there as plain text in the page (PlacesText.astro); this island opens it.
 -->
 <script lang="ts" module>
   /** panel at the left; everything smaller, and flat landscape windows, use the sheet */
   const WIDE = '(min-width: 901px) and (min-height: 501px)';
-  const PANEL_W = 400;
+  /** the way the map looks at rest: the compass shows only when it is turned away from this */
+  const REST = 165;
 </script>
 
 <script lang="ts">
   import { onMount, tick, untrack, type Snippet } from 'svelte';
   import Sheet, { type SheetHeight } from '../ui/Sheet.svelte';
-  import LabelBadge from '../ui/LabelBadge.svelte';
   import About from './About.svelte';
+  import Icon from './Icon.svelte';
   import PlaceCard from './PlaceCard.svelte';
   import PlaceList from './PlaceList.svelte';
-  import RulesNote from './RulesNote.svelte';
+  import Rules from './Rules.svelte';
   import SpotCard from './SpotCard.svelte';
   import { loadGrid, loadNames, loadOutlines } from '@/lib/crystals/data';
   import type { FinderGrid } from '@/lib/crystals/grid';
@@ -36,7 +38,10 @@
 
   let choice = $state.raw<Choice>({ kind: 'all', outside: false });
   let query = $state('');
+  let searching = $state(false);
   let view = $state<'list' | 'place' | 'spot'>('list');
+  /** opened over the view, which stays as it is below */
+  let info = $state<'rules' | 'about' | null>(null);
   let place = $state.raw<Place | null>(null);
   let spot = $state.raw<Spot | null>(null);
   /** why there is no answer for the last press */
@@ -45,8 +50,7 @@
   let wide = $state(true);
   let height = $state<SheetHeight>('closed');
   let cover = $state({ right: 0, bottom: 0 });
-  let rulesOpen = $state(true);
-  let rulesH = $state(0);
+  let footH = $state(0);
 
   let mapState = $state<'loading' | 'ready' | 'failed' | 'lost'>('loading');
   let map = $state.raw<CrystalMap | null>(null);
@@ -59,6 +63,7 @@
 
   let el: HTMLDivElement;
   let panelEl = $state<HTMLElement>();
+  let panelW = $state(0);
   let outlines = new Map<string, LngLat[][]>();
   let gridJob: Promise<FinderGrid> | null = null;
   /** the camera before the first flight, to go back to */
@@ -67,22 +72,25 @@
   const rows = $derived(ranked(finder, choice));
   const at = $derived(rows.findIndex((r) => r.place === place));
   const spotTitle = $derived(spot ? t(`spot.title.${spot.cell.unit ? spot.level : 'none'}`) : t(trouble === 'outside' ? 'spot.outside' : 'spot.loading_title'));
-  const title = $derived(view === 'place' ? place!.title : view === 'spot' ? spotTitle : t('question'));
+  const title = $derived(info ? t(`${info}.open`) : view === 'place' ? place!.title : view === 'spot' ? spotTitle : t('page_title'));
+  const interpreted = $derived(`${uiStrings['label.interpreted']}. ${t('about.interpreted')}`);
+  const turned = $derived(flat || Math.abs(((bearing - REST + 540) % 360) - 180) > 4);
 
   $effect(() => { map?.places(rows.map((r, i) => ({ place: r.place, n: i + 1 }))); });
   $effect(() => { if (map && grid) map.ground(grid, choice.kind, choice.outside); });
   $effect(() => { map?.open(view === 'place' ? place : null, finder.finds.filter((f) => place?.finds.includes(f.id))); });
 
-  /** pixels of the map that are covered right now */
-  function covered() {
-    return wide
-      ? { top: 56, right: 60, bottom: rulesH + 60, left: PANEL_W + 32 }
-      : { top: 96, right: cover.right, bottom: cover.bottom + (cover.right ? 0 : rulesH), left: 0 };
-  }
+  /** pixels of the map that lie under something right now */
+  const covered = $derived(wide
+    ? { top: 48, right: 0, bottom: footH, left: panelW }
+    : { top: 52, right: cover.right, bottom: cover.bottom + footH, left: 0 });
+  $effect(() => { map?.cover(covered); });
+  /** the same with some air, for the camera */
+  const airy = () => ({ top: covered.top + 16, right: covered.right + (wide ? 72 : 0), bottom: covered.bottom + 8, left: covered.left + (wide ? 24 : 0) });
   /** the part of the window the camera rests in while nothing is open */
   function frame() {
-    if (wide) return { top: 48, right: 0, bottom: 110, left: PANEL_W + 16 };
-    return window.innerWidth > window.innerHeight ? { top: 0, right: 344, bottom: 0, left: 0 } : { top: 60, right: 0, bottom: Math.round(0.46 * window.innerHeight) + 60, left: 0 };
+    if (wide) return { top: 48, right: 0, bottom: 72, left: panelW };
+    return window.innerWidth > window.innerHeight ? { top: 0, right: 344, bottom: 40, left: 0 } : { top: 44, right: 0, bottom: Math.round(0.46 * window.innerHeight) + 76, left: 0 };
   }
 
   function getGrid() {
@@ -114,7 +122,6 @@
   function showSheet() {
     if (wide) return;
     height = 'half';
-    rulesOpen = false;
   }
 
   function openPlace(id: string) {
@@ -123,17 +130,19 @@
     before ??= map?.view() ?? null;
     place = p;
     spot = null;
+    info = null;
     view = 'place';
     map?.pin(null);
     showSheet();
     setHash(`place=${id}`);
     fromTop();
-    afterPaint(() => { if (place === p) map?.visit(p, covered()); });
+    afterPaint(() => { if (place === p) map?.visit(p, airy()); });
   }
   const step = (by: number) => openPlace(rows[(at + by + rows.length) % rows.length].place.id);
 
   async function press(p: LngLat) {
     view = 'spot';
+    info = null;
     place = null;
     spot = null;
     trouble = 'loading';
@@ -152,16 +161,16 @@
   async function goToSpot(p: LngLat) {
     before ??= map!.view();
     await press(p);
-    afterPaint(() => map?.show(p, covered()));
+    afterPaint(() => map?.show(p, airy()));
   }
   /** a press moves the map only when the panel or sheet would cover the pin */
-  const onPress = (p: LngLat) => void press(p).then(() => afterPaint(() => map?.keepVisible(p, covered())));
+  const onPress = (p: LngLat) => void press(p).then(() => afterPaint(() => map?.keepVisible(p, airy())));
 
   /** the camera beside the list: where the reader left it, or on the few places of a kind that has an answer (pyrite) */
   function rest() {
     if (finder.kinds.find((k) => k.id === choice.kind)?.answer && rows.length > 1) {
       before ??= map?.view() ?? null;
-      map?.visitAll(rows.map((r) => r.place), covered());
+      map?.visitAll(rows.map((r) => r.place), airy());
     } else {
       if (before) map?.goBack(before);
       before = null;
@@ -171,6 +180,29 @@
     const other = c.kind !== choice.kind;
     choice = c;
     if (other) afterPaint(rest);
+  }
+
+  let infoOpener: HTMLElement | null = null;
+  function openInfo(what: 'rules' | 'about') {
+    if (!info) infoOpener = document.activeElement as HTMLElement | null;
+    info = what;
+    if (!wide) height = 'full';
+    fromTop();
+  }
+  function closeInfo() {
+    info = null;
+    if (!wide) height = 'half';
+    fromTop();
+    if (infoOpener?.isConnected) void tick().then(() => infoOpener!.focus({ preventScroll: true }));
+  }
+  const back = () => (info ? closeInfo() : home());
+
+  /** The search takes the place of nothing: its field opens above the kinds. Closing it forgets the words. */
+  function search() {
+    searching = !searching;
+    if (!searching) query = '';
+    if (!wide) height = searching ? 'full' : 'half';
+    fromTop();
   }
 
   function home() {
@@ -202,7 +234,8 @@
   function windowKey(e: KeyboardEvent) {
     if (e.key !== 'Escape' || e.defaultPrevented) return;
     if (document.documentElement.classList.contains('list-open')) list(false);
-    else if (view !== 'list') home();
+    else if (info || view !== 'list') back();
+    else if (searching) search();
   }
 
   onMount(() => {
@@ -210,8 +243,7 @@
     const layout = () => {
       wide = mq.matches;
       height = wide ? 'closed' : height === 'closed' ? 'half' : height;
-      rulesOpen = wide;
-      void tick().then(() => map?.frame(frame()));
+      void tick().then(() => { panelW = panelEl?.offsetWidth ?? 0; map?.frame(frame()); });
     };
     layout();
     mq.addEventListener('change', layout);
@@ -227,7 +259,7 @@
         touch: window.matchMedia('(pointer: coarse)').matches,
         reduceMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         padding: frame(),
-        startZoom: wide ? Math.min(12, 11.6 + Math.log2(Math.max(1, (window.innerWidth - PANEL_W) / 1040))) : Math.min(11.6, 10.6 + Math.log2((window.innerWidth - frame().right) / 390)),
+        startZoom: wide ? Math.min(12, 11.6 + Math.log2(Math.max(1, (window.innerWidth - panelW) / 1040))) : Math.min(11.6, 10.6 + Math.log2((window.innerWidth - frame().right) / 390)),
         onCredits: (lines) => { if (lines.join() !== credits.join()) credits = lines; },
         onPlace: openPlace,
         onPress,
@@ -249,7 +281,7 @@
       document.documentElement.classList.add('no-map'); // the text hides its "show on the map"
       readHash();
     });
-    const resize = () => map?.resize();
+    const resize = () => { panelW = panelEl?.offsetWidth ?? 0; map?.resize(); };
     window.addEventListener('resize', resize);
     return () => {
       gone = true;
@@ -263,31 +295,42 @@
 <svelte:document onclick={documentClick} />
 <svelte:window onkeydown={windowKey} />
 
-{#snippet arrows()}
+{#snippet searchButton()}
+  <button type="button" class="icon" aria-label={t('places.search')} title={t('places.search')} aria-expanded={searching} onclick={search}><Icon name={searching ? 'close' : 'search'} /></button>
+{/snippet}
+
+{#snippet steps()}
   <div class="steps">
-    <button type="button" class="back" onclick={home}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg>{t('place.back')}</button>
-    {#if view === 'place' && rows.length > 1}
-      <button type="button" class="step" aria-label={t('place.prev')} title={t('place.prev')} onclick={() => step(-1)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 10l5-5 5 5" /></svg></button>
-      <button type="button" class="step" aria-label={t('place.next')} title={t('place.next')} onclick={() => step(1)}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 6l5 5 5-5" /></svg></button>
+    <button type="button" class="back" onclick={back}><Icon name="back" />{t(info ? 'info.back' : 'place.back')}</button>
+    {#if !info && view === 'place' && rows.length > 1}
+      <button type="button" class="icon step" aria-label={t('place.prev')} title={t('place.prev')} onclick={() => step(-1)}><Icon name="back" /></button>
+      <button type="button" class="icon step" aria-label={t('place.next')} title={t('place.next')} onclick={() => step(1)}><Icon name="next" /></button>
     {/if}
   </div>
 {/snippet}
 
 {#snippet content()}
-  {#if view === 'list'}
-    <PlaceList {t} {lang} kinds={finder.kinds} {rows} places={finder.places} {names} phone={!wide} bind:choice={() => choice, choose} bind:query onplace={openPlace} onname={(n) => void goToSpot(n.at)} />
-    <About {t} {uiStrings} {finder} {credits} {licenses} />
+  {#if info === 'rules'}
+    <Rules {t} {lang} {finder} />
+  {:else if info === 'about'}
+    <About {t} {interpreted} {finder} {credits} {licenses} />
+  {:else if view === 'list'}
+    <p class="honest">{t('honest')}</p>
+    <PlaceList {t} {lang} {finder} {rows} {names} {searching} bind:choice={() => choice, choose} bind:query onplace={openPlace} onname={(n) => void goToSpot(n.at)} onpoint={(id) => map?.point(id)} onabout={() => openInfo('about')} />
     {#if !wide}{@render languages?.()}{/if}
-  {:else if view === 'place' && place}
-    {#key place}<PlaceCard {t} {lang} {uiStrings} {finder} {place} kind={choice.kind} n={at + 1} total={rows.length} {licenses} />{/key}
-  {:else if spot}
-    <SpotCard {t} {lang} {uiStrings} {finder} {spot} onplace={openPlace} />
   {:else}
-    <p class="text">{t(trouble === 'outside' ? 'spot.outside_text' : trouble === 'failed' ? 'spot.failed' : 'spot.loading')}</p>
+    {#if place?.ladin}<p class="ladin" lang="lld">{place.ladin}</p>{/if}
+    {#if view === 'place' && place}
+      {#key place}<PlaceCard {t} {lang} {interpreted} {finder} {place} kind={choice.kind} {licenses} />{/key}
+    {:else if spot}
+      <SpotCard {t} {lang} {interpreted} {finder} {spot} onplace={openPlace} />
+    {:else}
+      <p class="text">{t(trouble === 'outside' ? 'spot.outside_text' : trouble === 'failed' ? 'spot.failed' : 'spot.loading')}</p>
+    {/if}
   {/if}
 {/snippet}
 
-<div class="explorer" class:wide class:reading={!wide && rulesOpen} style:--cover={`${wide ? 0 : cover.bottom}px`} style:--side={`${wide ? 0 : cover.right}px`} style:--above={`${rulesH + 26}px`}>
+<div class="explorer" class:wide style:--cover={`${wide ? 0 : cover.bottom}px`} style:--side={`${wide ? 0 : cover.right}px`}>
   <div class="map" bind:this={el} class:ready={mapState === 'ready' || mapState === 'lost'}></div>
   <div class="cross" aria-hidden="true"><i></i><span>{t('map_keys')}</span></div>
   {#if mapState !== 'ready'}
@@ -298,156 +341,145 @@
     </div>
   {/if}
 
-  {#if wide}
-    <aside class="panel">
-      <div class="top" bind:this={panelEl} tabindex="-1">
-        {#if view === 'list'}
-          <h1>{t('page_title')}</h1>
-          {#if mapState !== 'failed'}<p class="press">{t('press')}</p>{/if}
-        {:else}
-          {@render arrows()}
-          <h2>{title}</h2>
-          {#if place?.ladin}<p class="ladin" lang="lld">{place.ladin}</p>{/if}
-        {/if}
-        {@render content()}
-      </div>
-    </aside>
-    <div class="foot" bind:clientHeight={rulesH}><RulesNote {t} {lang} danger={finder.law.danger} /></div>
-  {:else}
-    <div class="bar">
-      <a href={`/${lang}/`} aria-label={t('back')}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg></a>
-      <h1>{t('page_title')}</h1>
-    </div>
-    <div class="note" bind:clientHeight={rulesH}><RulesNote {t} {lang} danger={finder.law.danger} bind:open={rulesOpen} foldable /></div>
-    <Sheet bind:height {title} {uiStrings} grabFocus={false} oncover={(c) => (cover = c)}>
-      {#if view !== 'list'}
-        {@render arrows()}
-        {#if place?.ladin}<p class="ladin" lang="lld">{place.ladin}</p>{/if}
-      {/if}
-      {@render content()}
-    </Sheet>
-  {/if}
-
-  {#if mapState === 'ready'}
-    <div class="tags">
-      <p><i class="good"></i>{t('tags.good')} <i class="possible"></i>{t('tags.possible')} <LabelBadge label="interpreted" {uiStrings} /></p>
-      {#if photo}<p>{t('tags.photo')} <LabelBadge label="observed" {uiStrings} /></p>{/if}
-    </div>
-  {/if}
-  <p class="sr-only" role="status">{view === 'list' ? '' : title}</p>
+  <div class="foot" bind:clientHeight={footH}>
+    <p class="look"><Icon name="eye" /><strong>{t('rules.title')}</strong> <button type="button" onclick={() => openInfo('rules')}>{t('rules.open')}</button></p>
+    {#if mapState === 'ready'}
+      <p class="key">{uiStrings['label.interpreted']}: <i class="good"></i>{t('tags.good')} <i class="possible"></i>{t('tags.possible')}</p>
+      <p class="credit">{uiStrings['label.observed']}: {t(photo ? 'tags.photo' : 'tags.relief')}
+        {#if map?.hasPhoto}<button type="button" onclick={() => map!.photo((photo = !photo))}>{t(photo ? 'controls.photo_off' : 'controls.photo_on')}</button>{/if}</p>
+    {/if}
+  </div>
 
   {#if mapState !== 'failed'}
     <div class="controls" role="group" aria-label={t('controls.group')}>
       {#if wide}
-        <button type="button" aria-label={t('controls.in')} title={t('controls.in')} onclick={() => map?.zoom(1)}><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></button>
-        <button type="button" aria-label={t('controls.out')} title={t('controls.out')} onclick={() => map?.zoom(-1)}><svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg></button>
+        <div class="zoom">
+          <button type="button" class="icon" aria-label={t('controls.in')} title={t('controls.in')} onclick={() => map?.zoom(1)}><Icon name="plus" /></button>
+          <button type="button" class="icon" aria-label={t('controls.out')} title={t('controls.out')} onclick={() => map?.zoom(-1)}><Icon name="minus" /></button>
+        </div>
       {/if}
-      <button type="button" aria-label={t(flat ? 'controls.tilted' : 'controls.flat')} title={t(flat ? 'controls.tilted' : 'controls.flat')} onclick={() => map?.tilt()}>
-        <svg class="compass" viewBox="0 0 24 24" style:transform={`rotate(${-bearing}deg)`}><circle cx="12" cy="12" r="10.5" /><path class="n" d="M12 4l3.2 8H8.8z" /><path d="M8.8 12h6.4L12 20z" /></svg>
+      <button type="button" class={{ icon: true, turn: true, turned }} aria-label={t(flat ? 'controls.tilted' : 'controls.flat')} title={t(flat ? 'controls.tilted' : 'controls.flat')} onclick={() => map?.tilt()}>
+        <svg class="compass" viewBox="0 0 24 24" style:transform={`rotate(${-bearing}deg)`}><path class="n" d="M12 3l3.600 9H8.400z" /><path d="M8.400 12h7.200L12 21z" /></svg>
       </button>
-      {#if map?.hasPhoto}
-        <button type="button" aria-pressed={!photo} aria-label={t(photo ? 'controls.photo_off' : 'controls.photo_on')} title={t(photo ? 'controls.photo_off' : 'controls.photo_on')} onclick={() => map!.photo((photo = !photo))}>
-          <svg viewBox="0 0 24 24"><path d="M2.5 19L9 7l4 7 2.5-4 6 9z" /></svg>
-        </button>
-      {/if}
-      {#if !wide && height === 'closed'}
-        <button type="button" aria-label={t('place.back')} onclick={() => (height = 'half')}>
-          <svg viewBox="0 0 24 24"><path d="M4 6h3M4 12h3M4 18h3M11 6h9M11 12h9M11 18h9" /></svg>
-        </button>
-      {/if}
     </div>
   {/if}
+
+  {#if wide}
+    <aside class="panel" bind:this={panelEl} tabindex="-1">
+      {#if info || view !== 'list'}
+        {@render steps()}
+        <h2>{title}</h2>
+      {:else}
+        <div class="name"><h1>{t('page_title')}</h1>{@render searchButton()}</div>
+      {/if}
+      {@render content()}
+    </aside>
+  {:else}
+    <h1 class="sr-only">{t('page_title')}</h1>
+    <a class="icon leave" href={`/${lang}/`} aria-label={t('back')}><Icon name="back" /></a>
+    {#if height === 'closed'}<button type="button" class="btn reopen" onclick={() => (height = 'half')}>{t('place.back')}</button>{/if}
+    <Sheet bind:height {title} {uiStrings} grabFocus={false} oncover={(c) => (cover = c)} action={!info && view === 'list' ? searchButton : undefined}>
+      <div class="in">
+        {#if info || view !== 'list'}{@render steps()}{/if}
+        {@render content()}
+      </div>
+    </Sheet>
+  {/if}
+  <p class="sr-only" role="status">{!info && view === 'list' ? '' : title}</p>
 </div>
 
 <style>
   .explorer { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#2b3a52, #6f5f62 34%, #4a4552 46%, #2a2c38); color: var(--paper); }
-  .map { position: absolute; inset: 0; isolation: isolate; opacity: 0; forced-color-adjust: none; transition: opacity 500ms; }
+  .map { position: absolute; inset: 0; isolation: isolate; opacity: 0; forced-color-adjust: none; transition: opacity 300ms ease-out; }
   .map.ready { opacity: 1; }
   .map :global(canvas:focus-visible) { outline: 2px solid var(--glow); outline-offset: -3px; }
 
   .cross { position: absolute; display: none; inset: 0 var(--side) var(--cover) 0; place-items: center; pointer-events: none; }
-  .wide .cross { left: 416px; top: 48px; bottom: 110px; } /* the same box as frame() */
+  .wide .cross { left: var(--panel); top: 48px; bottom: 72px; } /* the same box as frame() */
   .map:has(:global(canvas:focus-visible)) + .cross { display: grid; }
   .cross i, .cross span { grid-area: 1 / 1; }
   .cross i { width: 34px; height: 34px; background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 2px no-repeat; filter: drop-shadow(0 0 2px #000); }
-  .cross span { margin-top: 74px; padding: 4px 10px; border-radius: 99px; background: var(--card); font: var(--type-note); }
+  .cross span { margin-top: 74px; padding: 4px 10px; border-radius: 8px; background: var(--ink); font: var(--type-note); }
   :global(.explorer .tg-cross) { display: none !important; } /* the engine's own cross; this page has one with a hint */
 
-  .status { position: absolute; inset: 0 var(--side) var(--cover) 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; pointer-events: none; }
-  .wide .status { left: 416px; }
-  .status p { margin: 0; max-width: 40ch; padding: 10px 16px; border-radius: 12px; background: var(--card); font: var(--type-control); }
+  .status { position: absolute; inset: 0 var(--side) var(--cover) 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; pointer-events: none; background: radial-gradient(closest-side, rgba(18, 21, 28, 0.8), rgba(18, 21, 28, 0.5) 50%, transparent); }
+  .wide .status { left: var(--panel); }
+  .status p { margin: 0; max-width: 40ch; font: 400 16px/1.5 var(--font-sans); }
   .status button { pointer-events: auto; }
 
+  .explorer, .in { --pad: 18px; }
+  .icon { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-btn); background: none; color: var(--paper-2); cursor: pointer; transition: color 180ms ease-out; }
+  .icon:hover { color: var(--paper); }
+  .icon:active { color: var(--glow); }
+
+  /* the column: a solid ground for the list, its left edge in line with the name of the site in the header */
+  .wide { --panel: calc(var(--card-left) + 360px + 28px); --pad: 28px; }
   .panel {
-    position: absolute; inset: calc(var(--bar-h) + 12px) auto 16px 16px; width: 400px; display: flex; flex-direction: column;
-    border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card); overflow: hidden;
+    position: absolute; inset: 0 auto 0 0; width: var(--panel); padding: calc(var(--bar-h) + 24px) var(--pad) 24px var(--card-left);
+    background: var(--ink); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(244, 237, 226, 0.24) transparent;
   }
-  .top { --pad: 22px; flex: 1; min-height: 0; padding: 18px var(--pad) 32px; overflow-y: auto; mask-image: linear-gradient(#000 calc(100% - 32px), transparent); scrollbar-width: thin; scrollbar-color: rgba(244, 237, 226, 0.3) transparent; }
-  .top:focus { outline: none; }
-  .foot { position: absolute; left: 432px; right: 16px; bottom: 16px; max-width: 940px; padding: 11px 18px 12px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card); }
-  .foot :global(.rules) { display: grid; grid-template-columns: 1.15fr 1fr; gap: 4px 28px; }
-  .foot :global(.honest), .foot :global(.small) { grid-column: 1 / -1; }
-  .panel h1 { margin: 0 0 4px; font: 600 28px/1.1 var(--font-serif); }
-  .panel h2 { margin: 2px 0 2px; font: 600 26px/1.15 var(--font-serif); }
-  .press { margin: 0; font: var(--type-note); color: var(--paper-2); }
-  .ladin { margin: 0 0 6px; font: 400 16px/1.35 var(--font-serif); color: var(--paper-2); }
-  .steps { display: flex; gap: 8px; margin: 2px 0 4px; }
-  .panel .steps { margin-top: -8px; }
-  .steps button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; border: 0; background: none; color: var(--glow); font: var(--type-control); cursor: pointer; }
-  .back { margin: 0 auto 0 -4px; padding: 0 10px 0 0; }
-  .steps .step { width: 44px; border: 1px solid var(--line); border-radius: var(--r-btn); }
-  .steps .step:hover { background: rgba(240, 160, 103, 0.14); }
-  svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  .steps svg { width: 16px; height: 16px; }
+  .panel:focus { outline: none; }
+  .name { display: flex; align-items: flex-start; }
+  .panel h1, .panel h2 { flex: 1; margin: 0; font: 600 26px/1.2 var(--font-serif); letter-spacing: -0.005em; text-wrap: balance; }
+  .panel h1 { padding-top: 6px; }
+  .name .icon { margin-right: -12px; }
+  .honest { margin: 2px 0 10px; font: var(--type-note); color: var(--paper-2); }
+  .ladin { margin: 0; font: 400 16px/1.4 var(--font-serif); color: var(--paper-2); }
+  .steps { display: flex; margin: -10px -12px 6px 0; }
+  .in .steps { margin: -8px -12px 2px 0; }
+  .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 auto 0 -6px; padding: 0 8px 0 0; border: 0; background: none; color: var(--paper-2); font: var(--type-note); cursor: pointer; }
+  .back:hover { color: var(--paper); }
 
-  .bar { position: absolute; inset: max(8px, env(safe-area-inset-top)) var(--side) auto 0; display: flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 64px; pointer-events: none; }
-  .bar a { position: absolute; left: max(12px, env(safe-area-inset-left)); display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--card); color: var(--glow); pointer-events: auto; }
-  .bar h1 { margin: 0; padding: 8px 16px 9px; border-radius: 99px; background: var(--card); font: 600 17px/1.2 var(--font-serif); text-align: center; }
-  @media (max-width: 380px) { .bar { padding: 0 12px 0 68px; } }
+  .leave { isolation: isolate; position: absolute; left: max(6px, env(safe-area-inset-left)); top: max(4px, env(safe-area-inset-top)); color: var(--paper); }
+  .leave::before { content: ""; position: absolute; z-index: -1; inset: -30px -40px -30px -40px; background: radial-gradient(closest-side, rgba(18, 21, 28, 0.75), rgba(18, 21, 28, 0.5) 45%, transparent); pointer-events: none; }
 
-  .note { position: absolute; left: 8px; bottom: 6px; width: min(100vw - 16px - var(--side), 616px); max-height: calc(100svh - 120px); overflow-y: auto; padding: 9px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transform: translateY(calc(-1 * max(var(--cover), env(safe-area-inset-bottom)))); transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1); }
-  @media (min-width: 640px) { .note { left: max(12px, (100vw - 616px - var(--side)) / 2); } }
+  /* the lines on the map: no box, a soft darkness that ends above them */
+  .foot {
+    position: absolute; left: 0; right: var(--side); bottom: 0; padding: 40px var(--pad) 8px;
+    display: grid; justify-items: start; gap: 2px;
+    background: linear-gradient(to top, rgba(18, 21, 28, 0.88), rgba(18, 21, 28, 0.78) 45%, rgba(18, 21, 28, 0.42) 75%, transparent);
+    font: var(--type-note); color: var(--paper); pointer-events: none;
+    transform: translateY(calc(-1 * max(var(--cover), env(safe-area-inset-bottom)))); transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1);
+  }
+  .wide .foot { left: var(--panel); padding: 48px 24px 20px; grid-template-columns: 1fr auto; align-items: end; gap: 2px 32px; }
+  .wide .look { grid-row: 1 / 3; }
+  .wide .key, .wide .credit { justify-self: end; }
+  .foot p { display: flex; align-items: center; margin: 0; }
+  .foot strong { margin: 0 12px 0 8px; font-weight: 600; }
+  .foot button { min-width: 44px; min-height: 44px; margin: -13px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: rgba(244, 237, 226, 0.5); text-underline-offset: 4px; cursor: pointer; pointer-events: auto; }
+  .foot button:hover { text-decoration-color: currentColor; }
+  .credit button { margin-left: 12px; }
+  .key i { forced-color-adjust: none; width: 10px; height: 10px; margin: 0 6px 0 10px; border-radius: 3px; }
+  .key .good { background: var(--crystal); }
+  .key .possible { background: #397370; }
 
-  .tags { position: absolute; left: 432px; bottom: var(--above); display: flex; flex-wrap: wrap; gap: 6px; pointer-events: none; }
-  .tags p { display: flex; align-items: center; gap: 6px; margin: 0; padding: 4px 6px 4px 10px; border-radius: 10px; background: var(--card); font: 400 12px/1.5 var(--font-sans); }
-  .tags i { forced-color-adjust: none; width: 14px; height: 14px; border-radius: 4px; }
-  .tags .good { background: var(--crystal); }
-  .tags .possible { margin-left: 6px; background: rgba(95, 208, 197, 0.35); }
-  /* phone: the key under the title, the credit of the photo just above the note */
-  .explorer:not(.wide) .tags { display: contents; }
-  .explorer:not(.wide) .tags p { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 54px); left: calc((100% - var(--side)) / 2); width: max-content; max-width: calc(100% - 16px - var(--side)); transform: translateX(-50%); pointer-events: none; }
-  .explorer:not(.wide) .tags p + p { top: auto; bottom: 0; left: 8px; max-width: calc(100% - 84px - var(--side)); transform: translateY(calc(-1 * (max(var(--cover), env(safe-area-inset-bottom)) + var(--above) - 8px))); transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1); }
-
-  .reading :is(.tags, .controls) { visibility: hidden; } /* the rules need their room */
-
-  .controls { position: absolute; right: calc(12px + var(--side)); bottom: 0; display: grid; gap: 8px; transform: translateY(calc(-1 * (max(var(--cover), env(safe-area-inset-bottom)) + var(--above) - 8px))); transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1); }
-  .wide .controls { top: 64px; right: 16px; bottom: auto; transform: none; }
-  .controls button { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--glow); cursor: pointer; }
-  .wide .controls button { width: 44px; height: 44px; }
-  .controls button:hover { background: var(--ink); }
-  .controls [aria-pressed="true"], .controls [aria-pressed="true"]:hover { background: var(--glow); color: var(--ink); }
-  @media (forced-colors: active) { .controls [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
-  .compass { width: 28px; height: 28px; stroke-width: 1.4; }
+  .controls { position: absolute; right: calc(6px + var(--side)); top: max(4px, env(safe-area-inset-top)); display: grid; gap: 8px; }
+  .wide .controls { top: calc(var(--bar-h) + 16px); right: 16px; }
+  .zoom { display: grid; border-radius: var(--r-btn); background: var(--ink); }
+  .turn { border-radius: 50%; background: var(--ink); color: var(--paper); opacity: 0; visibility: hidden; transition: opacity 200ms ease-out, visibility 200ms; }
+  .turn.turned { opacity: 1; visibility: visible; }
+  .compass { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.2; stroke-linejoin: round; }
   .n { fill: currentColor; }
+  .reopen { position: absolute; left: 50%; bottom: calc(96px + env(safe-area-inset-bottom)); transform: translateX(-50%); border: 0; background: var(--ink); color: var(--paper); }
 
-  .text { margin: 0 0 12px; font: 400 15px/1.5 var(--font-sans); }
-  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .text { margin: 14px 0; font: 400 16px/1.5 var(--font-sans); }
 
-  :global(.crystal-pin) { width: 18px; height: 18px; border: 3px solid #fff; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px rgba(18, 21, 28, 0.7), 0 2px 8px rgba(0, 0, 0, 0.6); pointer-events: none; }
-  /* 44 px to press; the badge inside is smaller. The list says the same to keyboard and screen reader. */
+  :global(.crystal-pin) { width: 18px; height: 18px; border: 3px solid #fff; border-radius: 50%; background: var(--glow); box-shadow: 0 0 0 1.500px rgba(18, 21, 28, 0.7), 0 2px 8px rgba(0, 0, 0, 0.6); pointer-events: none; }
+  /* 44 px to press; the disc inside is smaller. The list says the same to keyboard and screen reader. */
   :global(.crystal-mark) { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
-  :global(.crystal-mark b) { grid-area: 1 / 1; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--glow); border-radius: 50%; background: var(--ink); color: var(--glow); font: 600 14px/1 var(--font-sans); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
-  :global(.crystal-mark span) { position: absolute; left: 40px; opacity: 0; visibility: hidden; transition: opacity 160ms, visibility 160ms; padding: 3px 8px 4px; border-radius: 8px; background: rgba(18, 21, 28, 0.82); color: var(--paper); font: 600 13px/1.3 "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
+  :global(.crystal-mark b) { grid-area: 1 / 1; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--ink); color: var(--paper); font: 600 13px/1 var(--font-sans); font-variant-numeric: tabular-nums; box-shadow: 0 0 0 1.500px rgba(244, 237, 226, 0.85); transition: background-color 180ms ease-out, color 180ms ease-out; }
+  /* the edge of the letters keeps them readable on snow and rock without a box */
+  :global(.crystal-mark span) { position: absolute; left: 42px; opacity: 0; visibility: hidden; transition: opacity 180ms ease-out, visibility 180ms; color: #fffdf8; font: 600 16px/1.2 var(--font-serif); white-space: nowrap; -webkit-text-stroke: 3px rgba(16, 20, 29, 0.85); paint-order: stroke fill; }
   :global(.crystal-mark.named span) { opacity: 1; visibility: visible; }
-  :global(.crystal-mark.flip span) { left: auto; right: 40px; }
-  :global(.crystal-mark.dot b) { width: 12px; height: 12px; border-width: 2px; font-size: 0; }
-  :global(.crystal-mark:hover b), :global(.crystal-mark.open b) { background: var(--glow); color: var(--ink); }
-  :global(.crystal-mark.open span) { background: var(--ink); }
+  :global(.crystal-mark.flip span) { left: auto; right: 42px; }
+  :global(.crystal-mark.dot b) { width: 8px; height: 8px; background: var(--paper); box-shadow: 0 0 0 1.500px rgba(18, 21, 28, 0.85); font-size: 0; }
+  :global(.crystal-mark:hover b) { background: var(--paper); color: var(--ink); }
+  :global(.crystal-mark.open b) { background: var(--glow); color: var(--ink); box-shadow: 0 0 0 1.500px var(--ink); }
 
-  @media (prefers-reduced-motion: reduce) { .map, .note, .controls { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .map, .foot, .icon, .turn { transition: none; } }
 
   /* without JavaScript: no map and no working controls; PlacesText.astro is the page */
   :global(html:not(.js)) .explorer { display: none; }
   /* the server sends the wide layout; phones show it only for a moment before the island starts */
-  @media (max-width: 900px), (max-height: 500px) { :global(html.js) :is(.panel, .foot), :global(html.js) .wide :is(.controls, .status) { visibility: hidden; } }
+  @media (max-width: 900px), (max-height: 500px) { :global(html.js) :is(.panel), :global(html.js) .wide :is(.controls, .status, .foot) { visibility: hidden; } }
 </style>
