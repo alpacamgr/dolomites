@@ -3,9 +3,8 @@
  *
  *  - Data: the height of the ice surface on a 1 km grid, every 1,000 years (docs/04 section 2.3). All snapshots lie in
  *    one array texture, so the time is a single number and any moment can be drawn at once, forwards and backwards.
- *  - When the time changes, two small passes make the surface of that moment: `BLEND` interpolates between four
- *    snapshots with a monotone cubic, so that the speed does not change with a jerk at every full 1,000 years, and
- *    `SHAPE` rounds the 1 km squares and adds the slope for the light.
+ *  - When the time changes, two small passes make the surface of that moment: `BLEND` interpolates between the
+ *    snapshots, and `SHAPE` rounds the 1 km squares and adds the slope for the light.
  *  - The surface is drawn on the relief's own triangles, lifted to the ice where the ice is higher. Relief and ice
  *    therefore never fight for the same depth, and the edge is found for every pixel as "ice height minus ground
  *    height" from the elevation tile itself: ice fills the valleys, rock stands out where it is higher.
@@ -22,6 +21,12 @@ import { ICE_COLORS, LOOKS } from './palette';
 
 /** subtracted from the heights in 16-bit float textures, which are finest near 0 */
 const MIDDLE_M = 1600;
+/**
+ * The height runs evenly from one snapshot to the next, which moves the edge of the ice most evenly (a smooth curve
+ * through the snapshots stops and starts at each of them). Only the corner at a snapshot is rounded, over this many
+ * thousand years on both sides; there the height misses the snapshot by a sixteenth of the change of slope.
+ */
+const ROUND = 0.25;
 /** pixels of the finished surface per 1 km cell */
 const FINE = { touch: 2, mouse: 3 };
 /** grains per tile and direction, and metres per grain at the equator */
@@ -38,11 +43,10 @@ uniform ivec4 u_layers;
 uniform float u_t;
 out vec4 color;
 float at(int layer) { return float(texelFetch(u_snapshots, ivec3(gl_FragCoord.xy, layer), 0).r); }
-float slope(float a, float b) { return a * b > 0. ? 2. * a * b / (a + b) : 0.; }
 void main() {
   float a = at(u_layers.x), b = at(u_layers.y), c = at(u_layers.z), d = at(u_layers.w);
-  float m0 = slope(b - a, c - b), m1 = slope(c - b, d - c), t = u_t, s = 1. - t;
-  float h = b * (1. + 2. * t) * s * s + c * t * t * (3. - 2. * t) + m0 * t * s * s - m1 * t * t * s;
+  float before = max(0., ${ROUND} - u_t), after = max(0., u_t - 1. + ${ROUND});
+  float h = mix(b, c, u_t) + ((a - 2. * b + c) * before * before + (b - 2. * c + d) * after * after) / (4. * ${ROUND});
   color = vec4(h / ${ICE_HEIGHT_UNITS}. - ${MIDDLE_M}., 0., 0., 1.);
 }`;
 
