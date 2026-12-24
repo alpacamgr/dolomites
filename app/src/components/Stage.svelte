@@ -107,13 +107,17 @@
 
   onMount(() => {
     debug = new URLSearchParams(location.search).get('debug') === '1';
-    start(false);
+    // on a slow connection this can run before the last cards have arrived, and the film is measured on all of them
+    const begin = () => start(false);
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', begin, { once: true });
+    else begin();
     const focusMap = (e: MouseEvent) => {
       if (!(e.target as Element).closest('[data-focus-map]')) return;
       terrainEl.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
     };
     document.addEventListener('click', focusMap);
     return () => {
+      document.removeEventListener('DOMContentLoaded', begin);
       document.removeEventListener('click', focusMap);
       story?.destroy();
     };
