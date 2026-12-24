@@ -120,6 +120,6 @@ scene:
       camera: { lat: 14, lon: 22, distance: 2 }
       sources: [bosellini-2003, muller-2019, scotese-2018, merdith-2021, maron-2019]
     - id: too-small-to-see
-      time: 238
+      time: 239
       camera: { lat: 8, lon: 22.5, distance: 1.6 }
       sources: [scotese-2018, tarquini-2023]
