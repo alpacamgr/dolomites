@@ -105,9 +105,9 @@ scene:
     end: 0
     # nearly all the ice of the model melts between 17 and 14 ka, and nothing is left to melt after it
     tail:
-      - { time: 14, scroll: 15 }
-      - { time: 11, scroll: 4 }
-      - { time: 0, scroll: 8 }
+      - { time: 14, scroll: 19 }
+      - { time: 11, scroll: 5 }
+      - { time: 0, scroll: 9 }
   look: day
   camera:
     terrain: { lon: 11.6, lat: 46.47, zoom: 9.3, pitch: 56, bearing: 20 }
@@ -121,19 +121,19 @@ scene:
       labels: [marmolada, schlern, langkofel, latemar]
       sources: [seguinot-2018]
     - id: ice-above-bolzano
-      time: 24.5
+      time: 24
       camera: { lon: 11.45, lat: 46.49, zoom: 10.7, pitch: 64, bearing: 80 }
       camera_phone: { lon: 11.45, lat: 46.455, zoom: 9.5, pitch: 60, bearing: 75 }
       labels: [schlern, rosengarten, latemar, langkofel]
       sources: [seguinot-2018, tarquini-2023]
     - id: did-the-peaks-stand-free
-      time: 21
+      time: 20.6
       camera: { lon: 11.75, lat: 46.52, zoom: 11.3, pitch: 65, bearing: 165 }
       camera_phone: { lon: 11.78, lat: 46.505, zoom: 10.35, pitch: 60, bearing: 155 }
       labels: [langkofel, piz-boe, marmolada, plattkofel, rosengarten]
       sources: [seguinot-2018, tarquini-2023]
     - id: ice-lets-go
-      time: 17
+      time: 16.8
       camera: { lon: 11.88, lat: 46.56, zoom: 11.1, pitch: 64, bearing: 205 }
       labels: [sassongher, piz-boe, pisciadu, marmolada, langkofel]
       sources: [rossato-2025, seguinot-2018]
