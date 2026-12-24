@@ -69,13 +69,15 @@ const CAMERA_HEIGHTS = 1.5;
 const KM_PER_PX = 40075.017 / 512;
 /** Extent of the elevation tiles: the terrain can be shown while the whole screen lies inside. */
 const DATA = { west: 9, south: 45, east: 14, north: 48 };
+/** The left edge of the screen may lie this much further away than the data reach: the cards before and after draw the camera in. */
+const WEST = 1.05;
 const ALPS = { lon: 11.62, lat: 46.5 };
 const NONE: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 /** From this distance on a chapter means "the whole Earth": it is then fitted into the free part of the screen. */
 const WHOLE = 2.2;
 const PHONE_ZOOM = 0.7;
-/** Free height of the phone that the cards are framed for (390 x 844), px. With less the camera stands further off, half as much as would keep all of the height: the views are tilted. */
-const PHONE_FREE = 442;
+/** Free part of the phone that the cards are framed for (390 x 844), px. In a smaller one the camera stands further off: it holds the same area of land. */
+const PHONE_FREE = 390 * 442;
 /** Zoom levels over which the two pictures fade into each other, and over which the terrain then finds its own light. */
 const FADE_LEVELS = 1.4;
 const LIGHT_LEVELS = 1.7;
@@ -206,11 +208,14 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const own = phone && s.shot.cameraPhone;
     const c = own || s.shot.camera;
     if ('distance' in c) return { ...globePose(c, p), ...strengthsOf(s.shot), ...inside };
-    const free = height - p.top - p.bottom;
+    const free = (width - p.left - p.right) * (height - p.top - p.bottom);
     const zoom = c.zoom - (phone && !own ? PHONE_ZOOM : 0) + (phone && c.elevation === undefined ? Math.min(0, Math.log2(free / PHONE_FREE) / 2) : 0);
     const camera = hollow
       && { scale: Math.log2((hollow.width_cm * (phone ? 0.82 : 1) * 1e-5) / Math.min(width - p.left - p.right, height - p.top - p.bottom)), pitch: hollow.pitch, bearing: hollow.bearing };
-    return { ...terrainPose({ ...c, zoom }), ...camera, ...p, ...strengthsOf(s.shot), ...inside };
+    const pose = terrainPose({ ...c, zoom });
+    // the wider the screen, the closer: beyond its western end the elevation data have nothing to show
+    pose.scale = Math.min(pose.scale, Math.log2((WEST * kmEast * (c.lon - DATA.west)) / ((width + p.left - p.right) / 2)));
+    return { ...pose, ...camera, ...p, ...strengthsOf(s.shot), ...inside };
   }
 
   /** The scale at which the terrain just covers the screen, straight from above the Alps. MapLibre keeps the middle of the whole screen inside too. */

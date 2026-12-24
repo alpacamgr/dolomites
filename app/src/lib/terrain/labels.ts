@@ -13,7 +13,7 @@ const FADE_MS = 400;
  * The age stands at the top right, [width, height] px, and the timeline or the key at the bottom (components/TimeRail, MapKey):
  * on a wide screen, and on a phone that lies on its side. Upright, all of it is in the padding.
  */
-const HUD = { wide: { age: [320, 160], bottom: 100 }, low: { age: [230, 70], bottom: 48 } };
+const HUD = { wide: { age: [320, 160], bottom: 100 }, low: { age: [230, 62], bottom: 48 } };
 /** metres between a summit and its name; seen level and from close by that is a good part of the screen */
 const ABOVE_M = 120;
 /** kept free between a name that appears and the padding edge, px; once there it stays until it touches the edge */
@@ -76,12 +76,16 @@ export class FaultLabels {
   constructor(private readonly map: maplibregl.Map, fc: GeoJSON.FeatureCollection<GeoJSON.Geometry | null>) {
     const ctx = document.createElement('canvas').getContext('2d')!;
     ctx.font = `600 ${FAULT_SIZE}px "${FONT_FAMILY}", Georgia, serif`;
-    const most = FAULT_LINE * FAULT_SIZE;
     this.names = fc.features.filter((f) => f.geometry?.type === 'Point').map((f) => {
-      const { width } = ctx.measureText(f.properties!.label);
+      const width = (text: string) => ctx.measureText(text).width;
+      const lines = [''];
+      for (const word of (f.properties!.label as string).split(' ')) {
+        const longer = `${lines.at(-1)} ${word}`.trim();
+        if (width(longer) > FAULT_LINE * FAULT_SIZE) lines.push(word); else lines[lines.length - 1] = longer;
+      }
       return {
         id: Number(f.id), at: (f.geometry as GeoJSON.Point).coordinates as [number, number],
-        half: Math.min(width, most) / 2, height: FAULT_SIZE * (0.55 + 1.1 * Math.ceil(width / most)), opacity: { value: 0, speed: 0 },
+        half: Math.max(...lines.map(width)) / 2, height: FAULT_SIZE * (0.55 + 1.1 * lines.length), opacity: { value: 0, speed: 0 },
       };
     });
   }
