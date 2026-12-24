@@ -79,6 +79,24 @@
       "class_rule": "Età dedotta dal tipo di deposito."
     },
     "back": "Torna alla montagna",
+    "water": "Qui non si vede roccia.",
+    "title": {
+      "reef": "Roccia di scogliera",
+      "loose": "Terreno sciolto",
+      "water": "Acqua o ghiaccio",
+      "dolomite": "Dolomia",
+      "limestone": "Calcare",
+      "marl": "Marna",
+      "sandstone": "Arenaria",
+      "conglomerate": "Conglomerato",
+      "volcanic": "Roccia vulcanica",
+      "granite": "Roccia granitica",
+      "gneiss": "Gneiss",
+      "schist": "Scisto",
+      "phyllite": "Fillade",
+      "layers": "Roccia a strati",
+      "rock": "Roccia"
+    },
     "source": {
       "bz-geology-carg": "Carta geologica dell'Alto Adige (CARG)",
       "pat-geology-carta-geologica": "Carta geologica del Trentino",

@@ -79,6 +79,24 @@
       "class_rule": "Alter aus der Art der Ablagerung abgeleitet."
     },
     "back": "Zurück zum Berg",
+    "water": "Hier ist kein Gestein zu sehen.",
+    "title": {
+      "reef": "Riffgestein",
+      "loose": "Lockerer Boden",
+      "water": "Wasser oder Eis",
+      "dolomite": "Dolomit",
+      "limestone": "Kalkstein",
+      "marl": "Mergel",
+      "sandstone": "Sandstein",
+      "conglomerate": "Konglomerat",
+      "volcanic": "Vulkangestein",
+      "granite": "Granitisches Gestein",
+      "gneiss": "Gneis",
+      "schist": "Schiefer",
+      "phyllite": "Phyllit",
+      "layers": "Geschichtetes Gestein",
+      "rock": "Gestein"
+    },
     "source": {
       "bz-geology-carg": "Geologische Karte Südtirol (CARG)",
       "pat-geology-carta-geologica": "Geologische Karte des Trentino",

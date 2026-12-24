@@ -10,7 +10,7 @@
 </script>
 
 <script lang="ts">
-  import { onMount, tick, untrack } from 'svelte';
+  import { onMount, tick, untrack, type Snippet } from 'svelte';
   import Sheet, { type SheetHeight } from '../ui/Sheet.svelte';
   import LabelBadge from '../ui/LabelBadge.svelte';
   import GameResult from './GameResult.svelte';
@@ -23,8 +23,13 @@
   import type { CrystalGrid, LngLat } from '@/lib/crystals/score';
   import { makeT, type Strings } from '@/lib/crystals/text';
   import type { Find, Lang, Mineral } from '@/lib/crystals/types';
+  import type { LicenseLink } from '@/lib/story/licenseText';
 
-  let { lang, uiStrings, finds, minerals }: { lang: Lang; uiStrings: Strings; finds: Find[]; minerals: Mineral[] } = $props();
+  let { lang, uiStrings, finds, minerals, licenses, languages }: {
+    lang: Lang; uiStrings: Strings; finds: Find[]; minerals: Mineral[]; licenses: LicenseLink[];
+    /** phones: the header with its language links is not shown there */
+    languages?: Snippet;
+  } = $props();
   const t = $derived(makeT(uiStrings));
 
   type View = 'intro' | 'place' | 'mineral' | 'game' | 'result';
@@ -153,6 +158,8 @@
   }
 
   function play() {
+    // the pressed button goes away: a keyboard player continues on the map
+    const byKey = document.activeElement?.matches(':focus-visible');
     clearPlace();
     flags = [];
     missed = false;
@@ -163,6 +170,7 @@
     void getGrid().catch(() => {});
     map?.colours(false);
     scrollTop();
+    if (byKey) el.querySelector('canvas')?.focus();
   }
   function undo() {
     flags = flags.slice(0, -1);
@@ -276,9 +284,9 @@
 
 {#snippet content()}
   {#if view === 'intro'}
-    <Intro {t} {lang} {uiStrings} {minerals} phone={!wide} {credits} onplay={play} onmineral={openMineral} onlist={() => list(true)} />
+    <Intro {t} {lang} {uiStrings} {minerals} phone={!wide} {credits} {licenses} {languages} onplay={play} onmineral={openMineral} onlist={() => list(true)} />
   {:else if view === 'mineral'}
-    <MineralCard {t} {lang} mineral={mineral!} {finds} onfind={goToFind} />
+    <MineralCard {t} {lang} mineral={mineral!} {finds} {licenses} onfind={goToFind} />
     {#if !wide}<button type="button" class="btn" onclick={home}>{t('place.back')}</button>{/if}
   {:else if view === 'game'}
     <p class="game-row">
@@ -336,7 +344,7 @@
   {#if photo}<p class="photo-credit" style:--above={`${rulesH + 28}px`}><LabelBadge label="observed" {uiStrings} /> {t('credits.photo')}</p>{/if}
 
   {#if view === 'game' && (missed || !flags.length)}
-    <p class="banner" role="status">{missed ? `${t('place.outside')}. ${t('place.outside_text')}` : t('game.intro')}</p>
+    <p class="banner" role="status">{missed ? `${t('place.outside')}. ${t('place.outside_text')}` : wide ? t('game.intro') : `${t('game.intro')} ${t('game.hint')}`}</p>
   {/if}
   <p class="sr-only" role="status">{view === 'place' && !trouble ? `${title}. ${place?.cell.unit?.[`name_${lang}`] ?? ''}` : view === 'game' || view === 'result' ? title : ''}</p>
 

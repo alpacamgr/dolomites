@@ -1,13 +1,16 @@
 <!-- First view of the panel: what the map shows, the game, specimens, and the two honest questions. -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import LabelBadge from '../ui/LabelBadge.svelte';
+  import LicensedText from '../ui/LicensedText.svelte';
   import ClassKey from './ClassKey.svelte';
   import { DATA } from '@/lib/crystals/data';
   import { LINKS, type Strings, type T } from '@/lib/crystals/text';
   import type { Lang, Mineral } from '@/lib/crystals/types';
+  import type { LicenseLink } from '@/lib/story/licenseText';
 
-  let { t, lang, uiStrings, minerals, phone, credits, onplay, onmineral, onlist }: {
-    t: T; lang: Lang; uiStrings: Strings; minerals: Mineral[]; phone: boolean; credits: string[];
+  let { t, lang, uiStrings, minerals, phone, credits, licenses, languages, onplay, onmineral, onlist }: {
+    t: T; lang: Lang; uiStrings: Strings; minerals: Mineral[]; phone: boolean; credits: string[]; licenses: LicenseLink[]; languages?: Snippet;
     onplay: () => void; onmineral: (m: Mineral) => void; onlist: () => void;
   } = $props();
 </script>
@@ -57,8 +60,9 @@
 </ul>
 <p class="note">{t('key.relief')}</p>
 <h2>{t('credits.title')}</h2>
-<p class="note">{t('credits.text')} <a href={`${DATA}/README.txt`}>{t('credits.download')}</a>.</p>
-{#each credits as c}<p class="note">{c}</p>{/each}
+<p class="note"><LicensedText text={t('credits.text')} {licenses} /> <a href={`${DATA}/README.txt`}>{t('credits.download')}</a>.</p>
+{#each credits as c}<p class="note"><LicensedText text={c} {licenses} /></p>{/each}
+{#if phone}{@render languages?.()}{/if}
 
 <style>
   p { margin: 0 0 14px; font: 400 15px/1.5 var(--font-sans); color: var(--paper); }

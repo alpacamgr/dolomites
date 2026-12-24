@@ -185,5 +185,9 @@
     "data_files": "Datendateien",
     "data_files_note": "Diese Kurvendateien liegen im Datenordner der Seite; derzeit stellt keine Seite sie dar."
   },
+  "share": {
+    "story": "Die Dolomiten in der Dämmerung: die letzte Sonne auf den hohen Gipfeln, die Täler schon im Schatten",
+    "crystals": "Reliefkarte von Gröden und der Seiser Alm, die für Kristalle günstigen Flächen in Türkis"
+  },
   "language_nav": "Sprache"
 }

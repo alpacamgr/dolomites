@@ -10,6 +10,7 @@
   import MapKey from './story/MapKey.svelte';
   import PosterFallback, { type StillReason } from './story/PosterFallback.svelte';
   import RockCard from './story/RockCard.svelte';
+  import { rockTitle } from './story/rockTitle';
   import TimeRail from './TimeRail.svelte';
   import DebugOverlay from './DebugOverlay.svelte';
   import type { IcsChart } from '@/lib/content/ics';
@@ -181,7 +182,7 @@
 
 <Sheet
   bind:height
-  title={pick ? (pick.unitName ?? t(pick.source ? 'stage.rock.unnamed' : 'stage.rock.no_map')) : t('stage.key.title')}
+  title={pick ? rockTitle(pick, locale, uiStrings) : t('stage.key.title')}
   grabFocus={!pick}
   side="left"
   {uiStrings}

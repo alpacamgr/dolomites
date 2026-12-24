@@ -9,6 +9,7 @@
   import { roundMetres, strength, uphill, type Place } from '@/lib/crystals/place';
   import { LINKS, decimals, type Strings, type T } from '@/lib/crystals/text';
   import type { Lang } from '@/lib/crystals/types';
+  import { HIGHLIGHTS } from '@/lib/terrain/palette';
 
   let { t, lang, uiStrings, place }: { t: T; lang: Lang; uiStrings: Strings; place: Place } = $props();
 
@@ -18,6 +19,8 @@
 
   const cell = $derived(place.cell);
   const unit = $derived(cell.unit);
+  /** painted as reef rock in the story: the same words here */
+  const reef = $derived(!!unit?.code && HIGHLIGHTS.reefs.units['bz-geology-carg'].includes(unit.code));
   const cls = $derived(String(cell.class ?? 'none'));
   const n = $derived(decimals(lang));
   const quote = $derived(unit?.[`quote_${lang}`] ?? null);
@@ -62,7 +65,7 @@
   <h3>{t('place.rock')}</h3>
   {#if unit}
     {#if place.site}<p class="name">{unit[`name_${lang}`]}</p>{/if}
-    <p>{t(`kind.${unit.kind}`)} {#if unit.loose && unit.kind !== 'water'}{t(`place.uphill.${uphill(cell)}`)}{/if}</p>
+    <p>{#if reef}{uiStrings['stage.rock.title.reef']}. {/if}{t(`kind.${unit.kind}`)} {#if unit.loose && unit.kind !== 'water'}{t(`place.uphill.${uphill(cell)}`)}{/if}</p>
     {#if quote}<p class="quote">{t('place.quote')}{#if lang === 'en'}&nbsp;({t('place.translated')}){/if}: <q>{quote}</q></p>{/if}
     <Meter label={t('place.meter_rock')} word={t(`place.meter.${rockWord}`)} value={rockWord} />
   {:else}
@@ -135,6 +138,10 @@
   .head p { font-size: 14px; line-height: 1.4; margin: 0; }
   .rock { font-weight: 600; }
   .rule { color: var(--paper-2); }
+  /* bottom sheet at peek: a long name must not push the rule off the screen */
+  @media (max-width: 900px) and (min-height: 501px), (max-width: 900px) and (orientation: portrait) {
+    :global(.sheet.peek) .rock { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  }
   .name { font-weight: 600; }
   .area { margin-top: 12px; }
   section, details { padding: 14px 0; border-top: 1px solid var(--line); }
