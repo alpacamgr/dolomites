@@ -77,7 +77,6 @@
     void [cover.bottom, cover.right, wide];
     const p = untrack(() => (view === 'place' ? place : null));
     if (p) map?.keepVisible(p.lngLat, untrack(covered));
-    else if (untrack(() => view === 'result')) map?.showAll(flags.map((f) => f.lngLat), untrack(covered));
   });
 
   /** the part of the window the camera rests in while nothing is pressed */
@@ -145,7 +144,10 @@
     if (flags.length < 3) return;
     view = 'result';
     map!.colours(true);
-    if (!wide) height = 'half';
+    if (!wide) {
+      height = 'half';
+      void tick().then(() => afterPaint(() => map?.showAll(flags.map((f) => f.lngLat), covered())));
+    }
     void scrollTop();
   }
 
@@ -427,5 +429,5 @@
   :global(html:not(.js)) :is(.map, .status, .controls, .cross) { display: none; }
   :global(html:not(.js)) .panel { position: static; width: auto; max-width: 720px; margin: 60px auto 0; border: 0; }
   /* the server sends the wide layout; phones show it only for a moment before the island starts */
-  @media (max-width: 900px), (max-height: 500px) { :global(html.js) .panel, :global(html.js) .wide .controls { visibility: hidden; } }
+  @media (max-width: 900px), (max-height: 500px) { :global(html.js) .panel, :global(html.js) .wide :is(.controls, .status) { visibility: hidden; } }
 </style>
