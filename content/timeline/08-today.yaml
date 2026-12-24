@@ -95,13 +95,16 @@ scene:
     terrain: { lon: 11.84, lat: 46.475, zoom: 11.2, pitch: 62, bearing: 195 }
   layers:
     - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
-    - { id: rgi7-region11, label: observed, source_ref: rgi-7 }
-    - { id: reinthaler-paul-2025-lia, label: interpreted, source_ref: reinthaler-paul-2025 }
   beats:
+    # the glaciers of 2003 and the lines of 1850 come only once the clock has reached today, at the title before this card
     - id: glaciers-then-and-now
       camera: { lon: 11.82, lat: 46.475, zoom: 11.1, pitch: 62, bearing: 200 }
       camera_phone: { lon: 11.83, lat: 46.47, zoom: 9.8, pitch: 56, bearing: 208 }
       labels: [marmolada, piz-boe, pisciadu, langkofel]
+      layers:
+        - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
+        - { id: rgi7-region11, label: observed, source_ref: rgi-7 }
+        - { id: reinthaler-paul-2025-lia, label: interpreted, source_ref: reinthaler-paul-2025 }
       sources: [reinthaler-paul-2025, rgi-7]
     - id: nine-glaciers-left
       camera: { lon: 11.85, lat: 46.44, zoom: 11.8, pitch: 66, bearing: 261 }

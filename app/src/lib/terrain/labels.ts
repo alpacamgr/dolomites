@@ -9,9 +9,11 @@ import type { ViewPadding } from '../scene-api';
 import { easeTo, type Eased } from './ease';
 
 const FADE_MS = 400;
-/** On a wide screen the age stands at the top right, [width, height] px, and the timeline at the bottom (components/TimeRail, MapKey) */
-const AGE = [320, 160];
-const BOTTOM = 100;
+/**
+ * The age stands at the top right, [width, height] px, and the timeline or the key at the bottom (components/TimeRail, MapKey):
+ * on a wide screen, and on a phone that lies on its side. Upright, all of it is in the padding.
+ */
+const HUD = { wide: { age: [320, 160], bottom: 100 }, low: { age: [230, 70], bottom: 48 } };
 /** metres between a summit and its name; seen level and from close by that is a good part of the screen */
 const ABOVE_M = 120;
 /** kept free between a name that appears and the padding edge, px; once there it stays until it touches the edge */
@@ -33,25 +35,71 @@ export function drawLetters(map: maplibregl.Map, idle: (cb: () => void) => void,
   });
 }
 
+/** Is a place on the screen free for a name: inside the picture, and not under a card, the age or the timeline? */
+function isFree({ clientWidth: w, clientHeight: h }: HTMLElement, pad: ViewPadding, left: number, right: number, top: number, bottom: number): boolean {
+  if (left <= pad.left || right >= w - pad.right || top <= pad.top || bottom >= h - pad.bottom) return false;
+  const hud = w > h && h <= 500 ? HUD.low : w > 900 ? HUD.wide : null;
+  return !hud || (!(right > w - hud.age[0] && top < hud.age[1]) && bottom <= h - hud.bottom);
+}
+
+/** The faults that the card names, as far as the database has them: Periadriatic and Giudicarie. The others are drawn thin, without a name. */
+const NAMED = ['ATCS010', 'ITCS048'];
+export const isNamedFault = ['in', ['get', 'idsource'], ['literal', NAMED]];
+
 /**
- * Fault names from the name field of the fault database, one per composite source, at the point of its line
- * nearest to the middle of the Dolomites. `strings` can hold a translation of a name, never a new one.
+ * Fault names from the name field of the fault database, at the point of the line nearest to the middle of the
+ * Dolomites. `strings` can hold a translation of a name, never a new one.
  */
 export function faultNames(fc: GeoJSON.FeatureCollection<GeoJSON.Geometry | null>, strings: Record<string, string>): GeoJSON.Feature[] {
   const [lon, lat] = [11.85, 46.45];
   return fc.features.flatMap((f): GeoJSON.Feature[] => {
     const p = f.properties;
-    if (p?.type !== 'composite_top' || !p.name || f.geometry?.type !== 'LineString') return [];
+    if (!NAMED.includes(p?.idsource) || !p!.name || f.geometry?.type !== 'LineString') return [];
     const off = ([x, y]: GeoJSON.Position) => ((x - lon) * 0.69) ** 2 + (y - lat) ** 2;
     const at = f.geometry.coordinates.reduce((a, b) => (off(b) < off(a) ? b : a));
-    return [{ type: 'Feature', properties: { label: strings[`stage.fault.${p.idsource}`] ?? p.name }, geometry: { type: 'Point', coordinates: at } }];
+    return [{ type: 'Feature', id: NAMED.indexOf(p!.idsource) + 1, properties: { label: strings[`stage.fault.${p!.idsource}`] ?? p!.name }, geometry: { type: 'Point', coordinates: at } }];
   });
 }
+const FAULT_SIZE = 15;
+/** letters in a line of a fault name, in em */
+const FAULT_LINE = 9;
 export const FAULT_NAMES = {
   id: 'faults-names', type: 'symbol', source: 'diss-3-3-1', filter: ['==', ['geometry-type'], 'Point'],
-  layout: { 'text-field': ['get', 'label'], 'text-font': [FONT_FAMILY], 'text-size': 15, 'text-anchor': 'bottom', 'text-offset': [0, -0.55], 'text-max-width': 9, 'text-line-height': 1.1 },
+  layout: { 'text-field': ['get', 'label'], 'text-font': [FONT_FAMILY], 'text-size': FAULT_SIZE, 'text-anchor': 'bottom', 'text-offset': [0, -0.55], 'text-max-width': FAULT_LINE, 'text-line-height': 1.1 },
   paint: { 'text-color': '#fff4e4', 'text-halo-color': '#7a1f0f', 'text-halo-width': 2.2, 'text-opacity': 1 },
 } as maplibregl.SymbolLayerSpecification;
+
+/** Hides a fault name where it would lie under a card or the age, or be cut off. */
+export class FaultLabels {
+  private readonly names: { id: number; at: [number, number]; half: number; height: number; opacity: Eased }[];
+
+  constructor(private readonly map: maplibregl.Map, fc: GeoJSON.FeatureCollection<GeoJSON.Geometry | null>) {
+    const ctx = document.createElement('canvas').getContext('2d')!;
+    ctx.font = `600 ${FAULT_SIZE}px "${FONT_FAMILY}", Georgia, serif`;
+    const most = FAULT_LINE * FAULT_SIZE;
+    this.names = fc.features.filter((f) => f.geometry?.type === 'Point').map((f) => {
+      const { width } = ctx.measureText(f.properties!.label);
+      return {
+        id: Number(f.id), at: (f.geometry as GeoJSON.Point).coordinates as [number, number],
+        half: Math.min(width, most) / 2, height: FAULT_SIZE * (0.55 + 1.1 * Math.ceil(width / most)), opacity: { value: 0, speed: 0 },
+      };
+    });
+  }
+
+  /** One step of the fades; true while more steps are needed. */
+  step(dt: number, padding: ViewPadding): boolean {
+    let busy = false;
+    for (const { id, at, half, height, opacity } of this.names) {
+      const q = this.map.project(at);
+      const margin = opacity.value ? 0 : MARGIN;
+      const to = isFree(this.map.getContainer(), padding, q.x - half - margin, q.x + half + margin, q.y - height - margin, q.y) ? 1 : 0;
+      if (opacity.value === to) continue;
+      if (easeTo(opacity, to, dt, FADE_MS)) busy = true;
+      this.map.setFeatureState({ source: FAULT_NAMES.source as string, id }, { opacity: opacity.value });
+    }
+    return busy;
+  }
+}
 
 /** Light names, and dark ones for a land under ice. */
 const LIGHT = { 'text-color': '#fffdf8', 'text-halo-color': '#1b212c' } as const;
@@ -135,7 +183,8 @@ export class PeakLabels {
   /** One step of the fades; true while more steps are needed. `dt` Infinity finishes at once. */
   step(now: number, dt: number, padding: ViewPadding): boolean {
     if (!this.map.getLayer('peaks')) return false;
-    const { clientWidth: w, clientHeight: h } = this.map.getContainer();
+    const container = this.map.getContainer();
+    const w = container.clientWidth;
     const { transform: tr } = this.map.painter;
     const camera = tr.getCameraLngLat();
     const [sin, cos] = [Math.sin(tr.pitchInRadians), Math.cos(tr.pitchInRadians)];
@@ -173,8 +222,7 @@ export class PeakLabels {
       const margin = p.opacity.value ? 0 : MARGIN;
       const half = p.width / 2 + margin;
       const top = q.y - above(p.at) - this.size * (0.6 + (id === this.main ? p.lines : 1) * 1.15) - margin;
-      const covered = w > 900 && ((q.x + half > w - AGE[0] && top < AGE[1]) || q.y > h - BOTTOM);
-      if (q.x - half > padding.left && q.x + half < w - padding.right && top > padding.top && q.y < h - padding.bottom && !covered) shown.add(id);
+      if (isFree(container, padding, q.x - half, q.x + half, top, q.y)) shown.add(id);
     }
     const early = now < this.startAt && dt !== Infinity;
     for (const p of this.peaks.values()) {
