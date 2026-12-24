@@ -249,6 +249,13 @@ export async function crystals(light: boolean, rest: Rest) {
   const natrolite: Needle[] = SPRAYS.flatMap(([x, y, length, from, needles]) => {
     const { point, out } = under(x, y);
     const root = point.addScaledVector(out, 0.03);
+    // a bunch stands on the analcime, not in it: on the face that this has when the needles start
+    for (const c of analcime) {
+      const t = Math.min(1, (from + 0.1 - c.span[0]) / c.span[1]);
+      const middle = c.root.clone().addScaledVector(c.out, c.lift);
+      const inside = 0.86 * c.size * t * (2 - t) - root.distanceTo(middle);
+      if (t > 0 && inside > 0) root.addScaledVector(root.clone().sub(middle).addScaledVector(out, 0.5 * c.size).normalize(), inside);
+    }
     return Array.from({ length: Math.round(needles * (light ? 1.4 : 4)) }, (): Needle => {
       const way = around(out, 0.98);
       if (way.dot(out) < 0.12) way.addScaledVector(out, 0.5).normalize();

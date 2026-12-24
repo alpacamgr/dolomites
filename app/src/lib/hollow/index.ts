@@ -212,7 +212,7 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     shared.cover.value = cover;
     shared.zoom.value = Math.log(pixel) / Math.log(4);
     shared.night.value = 0.3 + 0.7 * THREE.MathUtils.smoothstep(shared.zoom.value, -1, 3);
-    shared.finest.value = (pixel * 0.6) / renderer.getPixelRatio();
+    shared.finest.value = (pixel * 0.46) / renderer.getPixelRatio();
     shared.toScreen.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     for (const c of casters) c.mesh.visible = grow > c.from;
     drawShadow();

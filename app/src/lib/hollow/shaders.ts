@@ -476,8 +476,8 @@ void main() {
   float foot = smoothstep(-0.1, 0.8, vHeight / R) * touching(vNear1, N) * touching(vNear2, N);
 
   // white to a pale flesh red, with rust in the veins, as on the pieces from the Seiser Alm
-  float red = smoothstep(0.45, 1.0, fract(vSeed * 3.7));
-  vec3 tone = mix(vec3(0.93, 0.96, 0.98), vec3(0.98, 0.75, 0.68), 0.8 * red);
+  float red = smoothstep(0.3, 1.0, fract(vSeed * 3.7));
+  vec3 tone = mix(vec3(0.96, 0.955, 0.93), vec3(0.99, 0.74, 0.64), 0.8 * red);
 
   // into the crystal and through it. What stands around it is lit too: every face shows another piece of that
   vec3 first = refract(-back(vSpin, V), vFace, 1.0 / 1.487), ray = first;
@@ -492,11 +492,11 @@ void main() {
     vec3 o = refract(ray, -m, 1.487);
     float f = dot(o, o) < 0.5 ? 1.0 : mirror(dot(o, m), 1.487);
     float piece = fract(dot(m, vec3(5.3, 11.9, 17.1)) + vSeed * 11.0);
-    clear += left * (1.0 - f) * (around(turn(vSpin, o), 0.7) + (0.12 + 1.3 * piece * piece * piece * piece) * (0.1 + sun) * mix(vec3(0.42, 0.66, 0.54), vec3(0.95, 0.88, 0.78), step(0.4, piece))) * exp(-far * 0.2);
+    clear += left * (1.0 - f) * (around(turn(vSpin, o), 0.7) + (0.12 + 1.3 * piece * piece * piece * piece) * (0.1 + sun) * mix(vec3(0.5, 0.64, 0.56), vec3(0.95, 0.88, 0.78), step(0.4, piece))) * exp(-far * 0.2);
     left *= f;
     ray = reflect(ray, m);
   }
-  clear += left * vec3(0.1, 0.13, 0.11) * (0.2 + sun);
+  clear += left * vec3(0.1, 0.115, 0.105) * (0.2 + sun);
   clear *= mix(vec3(1.0), tone, 0.5);
 
   // cloudy inside, clear under the faces and where it is thin: veils on the way through, that slide against each other as the camera moves
@@ -522,19 +522,19 @@ void main() {
   // no two faces shine alike
   float own = 0.5 + 0.9 * fract(dot(vFace, vec3(7.7, 13.1, 23.3)) + vSeed * 9.0);
   float vein = texture(rock, vec2(dot(vBody, tx), dot(vBody, ty)) * 0.23 + vSeed * 5.0).b;
-  tone = mix(tone, vec3(0.72, 0.33, 0.2), (0.08 + 0.4 * red) * smoothstep(0.075, 0.0, abs(vein - 0.5)) * smoothstep(0.42, 0.62, skin.a));
+  tone = mix(tone, vec3(0.72, 0.33, 0.2), (0.14 + 0.5 * red) * smoothstep(0.075, 0.0, abs(vein - 0.5)) * smoothstep(0.42, 0.62, skin.a));
   tone *= 0.95 + 0.2 * (skin.b - 0.5);
   // light goes far into them: the shadow side is warm and not black
   vec3 inside = mix(tone, tone * tone * vec3(1.0, 0.9, 0.82), 0.6);
   vec3 inner = tone * WARM * own * face * face * lit * 0.8
-    + inside * (WARM * (sun * mix(0.3, 1.0, shade) * 1.7 * glow + 0.3 * bounce(vWorld, N)) + COOL * 0.17 * sky + vec3(0.013, 0.012, 0.012));
+    + inside * (WARM * (sun * mix(0.3, 1.0, shade) * 1.2 * glow + 0.6 * bounce(vWorld, N)) + COOL * 0.17 * sky + vec3(0.013, 0.012, 0.012));
   // where they stand in the crowd it is dark
   vec3 crowd = mix(vec3(0.08, 0.085, 0.08), vec3(1.0), foot);
 
   float f = mirror(nv, 1.487);
   float h = max(0.0, dot(N, normalize(L + V)));
   vec3 c = mix(clear, inner, white) * crowd * (1.0 - f) + around(reflect(-V, N), 0.93) * min(1.0, 3.6 * f) * foot;
-  c += WARM * lit * (pow(h, 900.0) * 7.0 + pow(h, 90.0) * 0.25);
+  c += WARM * lit * (pow(h, 500.0) * 7.0 + pow(h, 60.0) * 0.22);
   // glass has deep darks beside bright lights
   c *= pow(max(dot(c, vec3(0.3, 0.59, 0.11)), 1e-3) * 2.0, mix(0.15, 0.4, white) * min(1.0, 0.1 + sun));
   result = film(c);
@@ -572,18 +572,19 @@ void main() {
   vec3 q = abs(vBody / vSize);
   float way = min(1.6, 2.0 * flatness / max(0.12, abs(dot(D, turn(vSpin, vec3(0.0, 0.0, 1.0))))));
   float zone = texture(rock, vec2(max(q.x, q.y) * 0.13 + vSeed, vSeed * 3.0)).a;
-  float haze = 1.0 - exp(-way * mix(1.2, 3.2, fract(vSeed * 5.3)) * (0.35 + 0.8 * zone + 0.8 * skin.b));
+  float haze = 1.0 - exp(-way * mix(0.5, 1.5, fract(vSeed * 5.3)) * (0.35 + 0.8 * zone + 0.8 * skin.b));
   vec3 tone = mix(vec3(0.97, 0.98, 0.95), vec3(0.98, 0.9, 0.85), fract(vSeed * 2.9));
   vec3 inner = tone * (WARM * (lit * (0.3 + 0.42 * abs(dot(N, L))) + 0.42 * bounce(vWorld, N)) + COOL * 0.2 * openness(vWorld, N) + 0.013);
-  vec3 c = mix(seen(vWorld, D * 0.4) * 0.92, inner, base ? haze : 0.55 + 0.45 * haze);
+  vec3 c = mix(seen(vWorld, D * 0.55) * 0.9, inner, base ? haze : 0.3 + 0.4 * haze);
   float f = mirror(nv, 1.535);
   vec3 H = normalize(L + V);
   float h = max(0.0, dot(N, H));
   // the light that runs along the edges of a clear plate
   float rim = base ? max(smoothstep(0.975, 1.0, max(q.x, q.y)), smoothstep(CUT * 1.95, CUT * 2.0, q.x + q.y)) : smoothstep(0.8, 1.0, q.z / flatness);
-  c += tone * rim * (WARM * lit * 0.22 + COOL * 0.05);
-  vec3 pearl = base ? vec3(0.9, 0.95, 1.0) * pow(h, 26.0) * 0.34 * lit : vec3(0.0);
-  c = c * (1.0 - f) + around(reflect(-V, N), 0.88) * f * 1.6 + pearl + WARM * pow(h, 520.0) * 9.0 * lit;
+  c += tone * rim * (WARM * lit * 0.42 + COOL * 0.08);
+  // the large face has the shine of a pearl: broad, and its colour turns a little with the angle
+  vec3 pearl = base ? mix(vec3(1.0, 0.86, 0.84), vec3(0.8, 0.95, 1.0), smoothstep(0.75, 0.98, h + 0.3 * (zone - 0.5))) * (0.07 + 0.14 * pow(h, 6.0) + 0.42 * pow(h, 26.0)) * (0.7 + 0.6 * skin.a) * lit : vec3(0.0);
+  c = c * (1.0 - f) + around(reflect(-V, N), 0.88) * min(1.0, f * 3.0) + pearl + WARM * pow(h, 520.0) * 9.0 * lit;
   result = film(c * smoothstep(-0.25, 0.35, vHeight / vSize));
 }`;
 
@@ -596,6 +597,7 @@ in vec2 span;
 in float seed;
 out vec3 vWorld;
 out vec3 vAcross;
+flat out vec3 vWay;
 out float vAlong;
 out float vSeed;
 uniform float finest;
@@ -610,7 +612,7 @@ void main() {
   // the point is as long as the needle is wide: the faces are flat
   float z = size.x * k * position.z - (1.0 - step(0.999, position.z)) * w * 0.6 * step(0.5, position.z);
   vec3 p = root + way * z + across * w;
-  vWorld = p; vAlong = position.z; vSeed = seed;
+  vWorld = p; vWay = way; vAlong = position.z; vSeed = seed;
   vAcross = (a * c + b * s) * normal.x + (b * c - a * s) * normal.y + way * normal.z;
   gl_Position = k > 0.0 ? projectionMatrix * viewMatrix * vec4(p, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
 }`;
@@ -618,6 +620,7 @@ void main() {
 export const needleFragment = COMMON + /* glsl */`
 in vec3 vWorld;
 in vec3 vAcross;
+flat in vec3 vWay;
 in float vAlong;
 in float vSeed;
 out vec4 result;
@@ -628,8 +631,11 @@ void main() {
   float d = dot(N, L);
   float root = smoothstep(0.0, 0.62, vAlong);
   vec3 c = vec3(0.93, 0.91, 0.87) * (WARM * (lit * (0.42 + 0.5 * max(0.0, d) + 0.2 * max(0.0, -d)) + 0.4 * bounce(vWorld, N)) + COOL * 0.16 * openness(vWorld, N) + 0.015);
-  c *= mix(0.62, 1.0, root) * (0.75 + 0.4 * fract(vSeed * 13.7));
-  c += WARM * lit * pow(max(0.0, dot(N, normalize(L + V))), 90.0) * 1.1 * root;
+  // deep in the bunch it is dark, no two needles are alike, and the tips let light through
+  c *= mix(0.2, 0.8, root) * (0.6 + 0.75 * fract(vSeed * 13.7)) * (1.0 + 0.35 * smoothstep(0.75, 1.0, vAlong));
+  // silk: a band of light that wanders over the bunch, because every needle shines along its whole side
+  float t = dot(vWay, normalize(L + V));
+  c += vec3(1.0, 0.95, 0.88) * lit * (pow(1.0 - t * t, 60.0) * 0.75 + pow(max(0.0, dot(N, normalize(L + V))), 90.0) * 0.9) * root;
   result = film(c);
 }`;
 
