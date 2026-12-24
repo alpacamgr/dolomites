@@ -220,16 +220,18 @@ scene:
     - id: ice-at-24-ka                 # lower-case words with hyphens, unique in the chapter
       camera: { lon: 11.35, lat: 46.5, zoom: 10, pitch: 60, bearing: 20 }   # flat; globe: { lat, lon, distance }
       camera_phone: { ... }            # optional; without it terrain zoom is 0.7 lower
+                                       # terrain cameras may add `elevation` (m): the middle of the view, for views of the sea
       look: dusk                       # day | dusk
       highlight: null                  # reefs | volcanics | null
       labels: [schlern, langkofel]     # peak ids of section 2.6, most important first, at most 8; phones show 4
       layers: [ ... ]                  # replaces the whole list
       time: 24                         # anchor, in scene.time.unit
+      lead: 2.8                        # least way from the card before, in screens: room for a scene in between
       sources: [seguinot-2018]         # bibliography keys, at least one
       action: crystals                 # crystals | latitude-guess | time-machine
 ```
 
-Only `id` and `sources` are required. **A field that is left out keeps what the previous beat showed**; the first beat starts from the chapter's scene, with no highlight and no names. `highlight: null` and `labels: []` switch off again. A new `camera` without `camera_phone` also ends the previous beat's phone camera. `time`, `sources` and `action` are never carried over.
+Only `id` and `sources` are required. **A field that is left out keeps what the previous beat showed**; the first beat starts from the chapter's scene, with no highlight and no names. `highlight: null` and `labels: []` switch off again. A new `camera` without `camera_phone` also ends the previous beat's phone camera. `time`, `lead`, `sources` and `action` are never carried over.
 
 **Time.** A beat with `time` is an anchor: the clock reads about that time when its card is at the reading position. Time never stands still in a chapter with a clock. Neighbouring chapters of one unit share one clock, a smooth curve through their anchors (`app/src/lib/story/track.ts`), and the page gives more scroll to a gap in which more time passes (`--ma` and `--ka` in `global.css`, pixels per million and per thousand years). Where the cards of a screen size stand too close for an even speed, their times give way by a few steps, so a text must hold for a few million years around its anchor (a few thousand in the ice ages). Give two beats different times. `tools/qa/film-check.mjs` fails when the fastest turn of the wheel passes more than three times as much time as the slowest.
 
@@ -278,12 +280,16 @@ Both engines implement `SceneEngine` from that file. The story controller only t
 | `onContext` | both | WebGL context `lost`; globe only: base data `failed` to load; `restored` after either |
 | `GlobeCamera.pitch`, `bearing` | globe | as in MapLibre, around the point in the middle; both engines look through the same field of view (36.87 degrees), so the same camera gives the same picture |
 | `GlobeCamera.padding`, `TerrainCamera.padding` | both | like `SceneState.padding`, for a caller that moves it with the camera |
+| `TerrainCamera.elevation`, `.aloft` | terrain | height of the middle of the view in m instead of the ground, and how far it counts (0 to 1, for the way between the two kinds of camera) |
 | `setLayerProgress` | terrain | strength of a light or layer, set by the caller (below) |
+| `setSea` | terrain | the drawn-in sea and the height of the relief, on every frame if need be (below) |
 | `latitudeGuess`, `showLatitudes` | globe | the latitude toy |
 
 **One motion clock.** The caller (the story shell, or the crystal page) runs the only loop that eases scroll into time and camera. On every frame in which something changes it calls `setTime` and `setCamera(camera)` with the values for that frame. Engines draw them as they are: no easing, no flight started by `setState`. `GlobeCamera.distance` is drawn as it is; the story fits the whole Earth into the free part of the screen itself. Between globe and terrain the story flies one camera and cross-fades the two pictures (`engineManager.ts`). Two things stay in the engine: the short fades of look, layers, highlight and names, which can turn round at any moment, and `setCamera(camera, durationMs)` for a single flight, for example on the crystal page.
 
 A caller that wants a layer to follow the scroll itself calls `setLayerProgress(id, 0..1)` on the terrain engine, on every frame if need be, for a dataset id, a highlight, `look` or `space` (1 = the light and colours of the globe, for the cross-fade). The story does so for all of them; `null` gives the layer back to the engine's own fade.
+
+**The drawn sea** (`app/src/lib/terrain/sea.ts`; when it comes and goes: `app/src/lib/story/sea.ts`) is an illustration on today's relief and carries that label in the key. `setSea({ level, relief, dark })`: `level` is the height of the shore in metres on today's mountains, at -80 and below there is no water; `relief` scales all heights (1 = today) and takes the shore with it; `dark` is the mood of the volcanoes. The reef sea stands at 2,480 m. That is a choice, not a measurement: there the high plain of the Schlern (2,350 to 2,560 m) lies up to about 130 m under water with only its top out, Rosengarten, Latemar and Marmolada are islands, and the middle of the Seiser Alm (1,860 m) lies some 620 m deep. The later shore stands at 2,600 m, the height of the shore rocks on Monte Parei. The pace of the rise follows the scroll; no source gives heights over time. Names are hidden while the relief is lowered. Like the ice, the layer uses parts of MapLibre that are public but undocumented: check it after an update.
 
 `RockPick` copies the tile attributes of section 2.2: `ageBasis` is `age_basis`; both ages are null for `withheld` and `none`. The interval is always shown as an interval, never as one year.
 
