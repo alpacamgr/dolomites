@@ -279,7 +279,7 @@ Engine options are engine-specific. Agreed between WP-B and WP-F: `createTerrain
 
 ## 7. Crystals of Val Gardena — `crystals/` (v2)
 
-Written by `data/scripts/crystals/`, read by `/[lang]/crystals/`. Decisions and label: ADR 0010, and ADR 0007 where 0010 does not replace it. **7.1 to 7.5 are the first map (one score), 7.6 to 7.12 are the finder.** Both sets lie side by side. The finder needs `units.json`, `zones.geojson`, `minerals.json` and `photos/` from the first set; `classes.geojson`, `finds.json`, `meta.json` and the slope and upslope planes of `grid.bin` are only for the first page (`grid.bin` also feeds `build_finder.py`). Every file in this folder is CC BY-SA 4.0 (ADR 0008), except the photos, which keep their own licence. Area: E 697000-716000, N 5151500-5166000, EPSG:25832.
+Written by `data/scripts/crystals/`, read by `/[lang]/crystals/`. Decisions and label: ADR 0010, and ADR 0007 where 0010 does not replace it. **7.1 to 7.5 are the first map (one score), 7.6 to 7.12 are the finder, 7.13 are the names and the overview photo.** The page shows the finder only. From the first set it still reads `units.json`, `zones.geojson`, `minerals.json`, `photos/`, the grid position in `meta.json` and the `unit` plane of `grid.bin`. No page reads `classes.geojson`, `finds.json` or the other planes of `grid.bin` any more; `build_finder.py` still needs `grid.bin`. Every file in this folder is CC BY-SA 4.0 (ADR 0008), except the photos, which keep their own licence. Area: E 697000-716000, N 5151500-5166000, EPSG:25832.
 
 ### 7.1 Score
 
@@ -483,4 +483,10 @@ const zeolite = bytes[cell] & 3, geode = (bytes[cell] >> 2) & 3, blocks = (bytes
 
 ### 7.12 Checks
 
-`check_finder.py` compares the four files with each other (ranking, sums, laws, links, planes, size) and prints every place as text: `check_finder.py de`. `check_words.py` reads the new files too. `build_finder.py` stops when a name is not in the official registers or when the list of misses in the check no longer matches its sentence.
+`check_finder.py` compares the four files with each other (ranking, sums, laws, links, planes, size) and prints every place as text: `check_finder.py de`. `check_words.py` reads the new files too. `build_finder.py` stops when a name is not in the official registers or when the list of misses in the check no longer matches its sentence. `check_browser.mjs` draws the places with the page's own `grid.ts` and compares their areas with `places.geojson`; `check_page.mjs` opens the page.
+
+### 7.13 `names.json` and `photo-overview.webp`
+
+`names.json`, written by `build_names.py`: `[{ kind: "town" | "hamlet" | ..., lad, de, it, at: [lon, lat] }]`. Official names of the province (CC0 1.0) for the search field and the town labels, abbreviations written out; a language the register does not give is null. The page works without this file, the search then finds only places of the list.
+
+`photo-overview.webp`, written by `build_photo_overview.py`: the zoom 12 tiles of the aerial photo of 2023 joined to one picture of 1536 px, about 18 m per pixel, for views from further out. CC BY 4.0, Autonomous Province of Bolzano, modified.

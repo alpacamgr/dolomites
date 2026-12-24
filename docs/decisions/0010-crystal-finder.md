@@ -30,4 +30,4 @@ The owner rejected the first page ("the game is bad") and asked for "a system or
 - Building sites and felled forest change. A new photo needs a new look at the bare patches.
 - A geologist still has to review the host levels.
 - The rules need a new check every year, as in ADR 0007.
-- The old files stay until the page no longer reads them (docs/04 section 7).
+- The page replaces the first one completely; the game with three flags is gone. `classes.geojson` and `finds.json` are no longer read by any page and can go (docs/04 section 7).

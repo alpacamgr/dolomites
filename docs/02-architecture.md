@@ -31,7 +31,7 @@ Version 2 (2026-12-24, [ADR 0009](decisions/0009-beats-and-full-bleed-stage.md))
 
 The scroll position drives a single `time` value. A beat can anchor it to a time, and two beats with the same time hold it (docs/04 section 5.2).
 
-**Crystal page** (`/[lang]/crystals/`): the terrain engine alone, no globe, no page scroll. It shows a ranked score that this project derives from the provincial geological map and the terrain (ADR 0007, docs/04 section 7).
+**Crystal page** (`/[lang]/crystals/`): the terrain engine alone, no globe, no page scroll. It is a finder: 26 named places, ranked by this project from rock and documented finds, each with its reasons, sources and rules; any other spot can be pressed or searched (ADR 0010, docs/04 section 7).
 
 ## Data pipeline (Python, in `data/scripts/`)
 
@@ -68,4 +68,4 @@ Chapters, beats and interface strings: docs/04 section 5. The build rejects a la
 2. CARG vector data: no downloadable vector databases exist for the Dolomites sheets outside South Tyrol; Trentino and Veneto open maps are used instead (docs/04 section 2.2).
 3. Terrain and data hosting: static tiles as Cloudflare Workers static assets (ADR 0006).
 4. Ladin appears in peak names only; there is no Ladin interface (version 2 brief).
-5. Crystal favourability is a ranked, interpreted score (ADR 0007); provincial geology is treated as CC BY-SA (ADR 0008); beats and full-bleed stage (ADR 0009).
+5. The crystal page ranks named places from rock and finds, interpreted, without percentages (ADR 0007, ADR 0010); provincial geology is treated as CC BY-SA (ADR 0008); beats and full-bleed stage (ADR 0009).

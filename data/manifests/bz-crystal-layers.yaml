@@ -46,3 +46,6 @@ processing:
   - step: "Land use, names, trails, streams, protected areas per cell and per place"
     script: data/scripts/crystals/build_ground.py, data/scripts/crystals/build_finder.py
     output: app/public/data/crystals/{finder.json,places.geojson,documented.json,finder.bin}
+  - step: "Town and hamlet names for the search, abbreviations written out (summits and passes come from bz-geographical-names)"
+    script: data/scripts/crystals/build_names.py
+    output: app/public/data/crystals/names.json
