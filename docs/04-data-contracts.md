@@ -10,6 +10,8 @@ Every dataset directory contains a `meta.json` with: `dataset_id` (matches `data
 
 ### 1.1 Paleogeography textures — `globe/textures/`
 
+Version 1. The version 2 globe draws `globe/motion/` (section 1.4) instead, and the published site leaves this folder out (`NOT_SERVED` in `app/astro.config.mjs`).
+
 - `index.json`:
   ```json
   {
@@ -35,7 +37,7 @@ Every dataset directory contains a `meta.json` with: `dataset_id` (matches `data
   - `boundary` (line; from resolved topologies) with `type` in `subduction | ridge | transform | other` and, for subduction, `polarity` in `left | right | unknown`;
   - `dolomites` (point) with `lat`, `lon`, `paleolat`.
   Target size after simplification: under 200 kB per file.
-- The app does not load these files. It reads the boundaries of all ages from `globe/motion/boundaries.bin` (0.2 MB), packed by `data/scripts/plates/build_boundaries.py`, which describes the format.
+- The app does not load these files and the published site leaves them out; they are the input of the next step. The app reads the boundaries of all ages from `globe/motion/boundaries.bin` (0.2 MB), packed by `data/scripts/plates/build_boundaries.py`, which describes the format.
 
 ### 1.3 Dolomites trajectory — `globe/dolomites-path.json`
 
@@ -43,7 +45,14 @@ Every dataset directory contains a `meta.json` with: `dataset_id` (matches `data
 
 ### 1.4 Plate motion between the slices (v2)
 
-Brief section 14 A: every 5 Myr slice moves with the rotations of the same PALEOMAP plate model, so the continents glide. WP-C chooses the format after a prototype, writes it to its own folder below `globe/` with a `meta.json` (label `modeled`, `source_ref: scotese-2018`), and reports the final description for this section. Fixed already: at every exact 5 Myr age the picture equals the original slice, and where the model has no plate the two slices blend.
+Every 5 Myr slice moves with the rotations of the same PALEOMAP plate model, so the continents glide. At every exact 5 Myr age the picture equals the original slice; where the model has no plate the two slices blend. The relief at a full 5 Myr is interpreted, at 0 Ma observed (ETOPO 2022), and the movement in between is modeled. Written to `globe/motion/` by `data/scripts/plates/build_motion.py` and `build_boundaries.py`:
+
+- `index.json`: `ages_ma`, `size`, the path patterns, `plate_ids`.
+- `relief/{age}.webp`: two stacked grey planes of 2048 x 1024, elevation code above and shading below; sea 0-116, coast 128, land 140-255.
+- `plates/{age}.bin`: gzip Uint8, plate index of each cell, 0 = none.
+- `rotations.bin`: gzip Int16 quaternions, 150 plates at 301 full Myr.
+- `boundaries.bin`: the boundaries of section 1.2, all ages in one file.
+- `ice.webp`, `meta.json` (labels, attributions, caveats) and `check.json` (how well moved slices match their neighbours, ADR 0005).
 
 ## 2. Terrain (Dolomites)
 
@@ -99,7 +108,7 @@ Until the merged archive exists, `geology-suedtirol.pmtiles` stays in place with
 
 - `glaciers-rgi7.geojson`: RGI 7.0 region 11 outlines clipped to the terrain bbox; `properties.name`, `area_km2`.
 - `glaciers-lia.geojson`: Little Ice Age outlines (Reinthaler and Paul 2025) clipped; `properties.year_ref`.
-- `glaciers/{z}/{x}/{y}.pbf` + `tiles.json`: both sets of outlines as vector tiles (layers `rgi` and `lia`, z7-11, no attributes), which the app draws instead of the two GeoJSON files. Built by `data/scripts/terrain/build_glacier_tiles.py`. `tiles_present` lists the tiles that exist.
+- `glaciers/{z}/{x}/{y}.pbf` + `tiles.json`: both sets of outlines as vector tiles (layers `rgi` and `lia`, z7-11, no attributes), which the app draws instead of the two GeoJSON files; those are the input and are not published. Built by `data/scripts/terrain/build_glacier_tiles.py`. `tiles_present` lists the tiles that exist.
 - `lgm-extent.geojson`: LGM ice extent polygon(s) clipped to the Alps; source in `meta.json`.
 - `faults.geojson`: DISS 3.3.1 sources clipped; `properties.name`, `type`.
 - `localities.geojson`: hand-curated points from `content/localities.yaml` (GSSPs, geosites, viewpoints); `properties.id`, `kind`, `name`, `source_ref`. Built by `data/scripts/content/build_localities.py`; entries without `source_url` and `verified` are skipped. Metadata in `localities.meta.json`.
@@ -109,7 +118,7 @@ Until the merged archive exists, `geology-suedtirol.pmtiles` stays in place with
 `SceneState.highlight` paints units by code, never by age. This list is the source of truth: `data/scripts/terrain/build_rock_groups.py` reads it and cuts the polygons out of the geology tiles into `terrain/rock-groups/` (layers `reefs` and `volcanics`), which the app draws. Run it again after a change here. Computed 2026-12-24 from the z11 tiles, 11.3-12.3 E, 46.25-46.75 N; not yet reviewed by a geologist.
 
 ```
-reefs:                          (--reef at .78)
+reefs:                          (--reef at .88)
   bz-geology-carg:              SCI, SCIa, CTR, CAT, CATa, CAT1, TRR, TRRa
   pat-geology-carta-geologica:  SCI, SCII, SCIIa, SCIS, SCISa, SCIb, CTR
   veneto-litologia-250k:        "20"   (mixed class, also holds younger Cassian dolomite: draw at .45, note in the key)
@@ -134,6 +143,8 @@ Built from `content/peaks.yaml` (top level `peaks:`, a list of entries with `id`
 | `name_lld` | Ladin name, only for summits in and around Val Gardena; otherwise null |
 | `ele_m` | integer, or null when the official height and the highest 2.5 m cell within 60 m differ by more than 15 m |
 | `rank` | 1 = most important; the smaller rank wins when names collide |
+
+Phones show the first four of a beat's names that fit; on every screen a name that would touch the age, the rail or the key stays hidden.
 
 Label text: the name in the page language (English pages use the German name), then " / " and `name_lld` if it is filled and different, and the height on a second line if it is filled ("Langkofel / Sas Lonch", "3181 m").
 
@@ -293,7 +304,7 @@ Outside mapped geology there is no score: "not assessed". Slope and uphill share
 | `zones.geojson` | `properties: { zone: "park" | "seiser-alm" | "trentino", name_de, name_it }`, simplified to 10 m |
 | `finds.json` | `[{ id, names: { de, it, lad }, minerals: [mineral id], display, lat, lon, radius_m, host_basis, source_ref, source_url, statement: { en, de, it } }]` |
 | `minerals.json` | `[{ id, name: { en, de, it }, formula, photo, photo_credit: { author, license, url }, finds: [find id], note: { en, de, it } }]`; `photo` and `photo_credit` are null without a local open photo |
-| `photos/*.webp` | `<name>-480.webp` and `<name>-960.webp`; `photo` in `minerals.json` is `<name>` |
+| `photos/*.webp` | `<name>-480.webp`, the largest size on hand without upscaling; `photo` in `minerals.json` is `<name>` |
 
 `meta.json`:
 

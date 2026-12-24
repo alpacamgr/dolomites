@@ -50,8 +50,9 @@ const dataFiles = loadCurveFiles();
         <ul>
           {dataFiles.map((d) => (
             <li>
-              <strong>{d.files.join(', ')}</strong>
+              <strong>{d.title}</strong>
               <span>{d.attribution}</span>
+              <small>{d.files.map((f, i) => <>{i > 0 && ', '}<a href={`/data/${f}`}>{f}</a></>)}</small>
               {d.licenseName && (
                 <small>{t['sources_list.license']}: {d.licenseUrl ? <a href={d.licenseUrl} rel="license noopener">{d.licenseName}</a> : d.licenseName}</small>
               )}

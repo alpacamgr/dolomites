@@ -13,7 +13,7 @@ import YAML from 'yaml';
 import { PUBLIC_DATA_DIR, REPO_DIR } from './paths';
 import type { LicenseLink } from '@/lib/story/licenseText';
 
-interface ManifestLicense { id: string; name: string; url: string | null }
+interface ManifestLicense { id: string; title: string; name: string; url: string | null }
 
 let manifestCache: ManifestLicense[] | null = null;
 
@@ -24,10 +24,10 @@ function manifestLicenses(): ManifestLicense[] {
   if (fs.existsSync(dir)) {
     for (const f of fs.readdirSync(dir).filter((n: string) => n.endsWith('.yaml') && n !== 'TEMPLATE.yaml').sort()) {
       try {
-        const doc = YAML.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as { id?: string; license?: { name?: unknown; url?: unknown } };
+        const doc = YAML.parse(fs.readFileSync(path.join(dir, f), 'utf8')) as { id?: string; title?: string; license?: { name?: unknown; url?: unknown } };
         const name = typeof doc?.license?.name === 'string' ? doc.license.name.trim() : '';
         const url = typeof doc?.license?.url === 'string' && /^https?:\/\//.test(doc.license.url) ? doc.license.url.trim() : null;
-        if (name) out.push({ id: String(doc.id ?? f.replace(/\.yaml$/, '')), name, url });
+        if (name) out.push({ id: String(doc.id ?? f.replace(/\.yaml$/, '')), title: String(doc.title ?? ''), name, url });
       } catch {
         /* a malformed manifest is reported by the pipeline tools, not here */
       }
@@ -51,6 +51,7 @@ export function loadLicenseLinks(): LicenseLink[] {
 
 export interface DataFileGroup {
   datasetId: string;
+  title: string;
   files: string[];
   attribution: string;
   licenseName: string;
@@ -72,6 +73,7 @@ export function loadCurveFiles(): DataFileGroup[] {
       if (!g) {
         g = {
           datasetId: id,
+          title: manifest?.title || id,
           files: [],
           attribution: doc.attribution ?? id,
           licenseName: manifest?.name ?? doc.license ?? '',

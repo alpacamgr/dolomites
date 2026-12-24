@@ -322,7 +322,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       nameLabel = labels!.add(text('marker', 'Dolomites'), 18, 0, '#fff6e8', 14);
       nameLabel.at = marker.at;
       if (guess !== null) nameLabel.el.style.visibility = 'hidden';
-      equatorLabel = labels!.add(text('equator', 'Equator'), 0, -10, '#d9cfc0', 12);
+      equatorLabel = labels!.add(text('equator', 'Equator'), 0, -10, '#f0e8dc', 13);
       if (ma >= 0) marker.setAge(ma);
       if (guess !== null) moveGuess(guess);
     } catch (err) {
@@ -669,7 +669,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       }
       if (guess !== null || !globe || !labels) return;
       globe.uniforms.latitudeColor.value[MAX_LATITUDES - 1].set('#f0a067');
-      guessLabel = labels.add('', 20, -16, '#f0a067');
+      guessLabel = labels.add('', 20, -16, '#fff1e2', 14);
       if (nameLabel) nameLabel.el.style.visibility = 'hidden';
       // start where the Dolomites are today: a neutral place that gives no answer away
       moveGuess(marker ? Math.asin(marker.at.y) / DEG : TODAY_LAT);

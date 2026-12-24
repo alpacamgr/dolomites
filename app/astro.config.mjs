@@ -4,14 +4,18 @@ import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 
 /** Engine test benches under src/pages/en/dev/ and the labelled stand-in data they can use
- *  (public/data/_sample/) are for development only: drop both from the static output. */
-const stripDevPages = {
-  name: 'strip-dev-pages',
+ *  (public/data/_sample/) are for development only, and some data files are only the input of a later pipeline
+ *  step (docs/04): drop them from the static output. */
+const NOT_SERVED = [
+  'en/dev/', 'data/_sample/', 'data/globe/plates/', 'data/globe/textures/',
+  'data/terrain/glaciers-lia.geojson', 'data/terrain/glaciers-rgi7.geojson',
+];
+const stripUnserved = {
+  name: 'strip-unserved',
   hooks: {
     'astro:build:done': async ({ dir }) => {
       const { rm } = await import('node:fs/promises');
-      await rm(new URL('en/dev/', dir), { recursive: true, force: true });
-      await rm(new URL('data/_sample/', dir), { recursive: true, force: true });
+      for (const path of NOT_SERVED) await rm(new URL(path, dir), { recursive: true, force: true });
     },
   },
 };
@@ -19,7 +23,7 @@ const stripDevPages = {
 export default defineConfig({
   output: 'static',
   devToolbar: { enabled: false },
-  integrations: [svelte(), stripDevPages],
+  integrations: [svelte(), stripUnserved],
   i18n: {
     defaultLocale: 'en',
     locales: ['de', 'it', 'en'],

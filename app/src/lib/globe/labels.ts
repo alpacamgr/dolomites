@@ -7,7 +7,7 @@ import * as THREE from 'three';
 import { lonLatToVec3 } from './geo';
 
 /** A dark edge drawn under the letters. Not a blurred shadow: that costs the first frame it appears in about 150 ms. */
-const EDGE = '-webkit-text-stroke:4px rgba(14,17,24,.72);paint-order:stroke fill;stroke-linejoin:round';
+const EDGE = '-webkit-text-stroke:4px #10141d;paint-order:stroke fill;stroke-linejoin:round';
 
 export class Labels {
   readonly root = document.createElement('div');
