@@ -22,10 +22,20 @@ const LAST = 6.2;
 
 const { lerp } = THREE.MathUtils;
 
-/** [x, height, z, size], [travel at birth, heading, number, travel to swell] of every pillow, near ones first */
+interface Pillow { spot: number[]; own: number[]; start: number[] }
+/** The middle of the crack, as `way` in lavaShaders.ts. */
+const crackAt = (s: number) => {
+  const zigzag = (x: number) => Math.abs(x - Math.floor(x) - 0.5) - 0.25;
+  return 0.16 * (s - 3) + (0.55 * zigzag(s * 0.43 + 0.12) + 0.16 * zigzag(s * 1.37)) / (1 + 0.5 * Math.max(s - 2.6, 0) ** 1.5);
+};
+/**
+ * [x, height, z, size], [travel at birth, heading, number, travel to swell] and [x, height, z] of the beginning of every
+ * pillow, near ones first. Each comes out of an older one next to it or below it, the first ones out of the crack; one
+ * that would hang in the water is left out.
+ */
 function heap(light: boolean) {
   const r = random(19);
-  const list: { spot: number[]; own: number[] }[] = [];
+  const wanted: { x: number; y: number; s: number; size: number; layer: number; born: number }[] = [];
   const wobble = (x: number, s: number) => 0.36 * Math.sin(x * 1.7 + s * 0.6) + 0.24 * Math.sin(x * 3.9 + 1.3);
   for (let layer = 0; layer < 5; layer++) {
     for (let s = 0.9 + layer * 0.6; s < (light ? 7.2 : 8.4); s += 0.5) {
@@ -34,19 +44,30 @@ function heap(light: boolean) {
         const [px, ps] = [x + (r() - 0.5) * 0.4, s + (r() - 0.5) * 0.36];
         const size = (0.27 + 0.14 * r()) * (1 + 0.04 * (s - 2));
         const ahead = ps < SOURCE ? SOURCE - ps : (ps - SOURCE) * 0.7;
-        const born = 0.25 + ahead + layer * LAG + Math.abs(px - 0.2) * 0.5 + wobble(px, ps) * Math.min(1, 0.15 + ahead * 0.6) + 0.25 * r();
-        if (born > LAST + 0.6) continue;
-        list.push({
-          spot: [px, LOW.mud + 0.05 + layer * 0.27 + (r() - 0.5) * 0.10, -ps, size],
-          own: [born, Math.PI / 2 + (r() - 0.5) * 1.5 + 0.10 * px, list.length + 1, 0.75 + 0.35 * r()],
-        });
+        const born = 0.1 + ahead + layer * LAG + Math.abs(px - crackAt(ps)) * 0.5 + wobble(px, ps) * Math.min(1, 0.15 + ahead * 0.6) + 0.25 * r();
+        wanted.push({ x: px, y: LOW.mud + 0.05 + layer * 0.27 + (r() - 0.5) * 0.10, s: ps, size, layer, born });
       }
     }
+  }
+  const list: (Pillow & { layer: number })[] = [];
+  for (const p of wanted.sort((a, b) => a.born - b.born)) {
+    const older = list.filter((o) => o.layer <= p.layer && o.layer >= p.layer - 1)
+      .map((o) => ({ o, off: Math.hypot(o.spot[0] - p.x, (o.spot[2] + p.s) * 0.9, (o.spot[1] - p.y) * 0.8) / (o.spot[3] + p.size) })).sort((a, b) => a.off - b.off);
+    const under = p.layer ? older.find(({ o, off }) => o.layer < p.layer && off < 0.9) : undefined;
+    const parent = (under ?? older[0]);
+    const swell = 1.0 + 0.45 * r();
+    const crack = p.layer === 0 && Math.abs(p.x - crackAt(p.s)) < 0.4 && p.s > 3.4;
+    if (!crack && (!parent || parent.off > 1.15 || (p.layer && !under))) continue;
+    const start = crack ? [crackAt(p.s), LOW.mud - 0.12, -p.s] : parent!.o.spot.slice(0, 3);
+    const born = crack ? p.born : Math.max(p.born, parent!.o.own[0] + 0.4 * parent!.o.own[3]);
+    if (born > LAST + 0.6) continue;
+    const heading = Math.atan2(Math.max(0, -p.s - start[2]) + 0.35, p.x - start[0]);
+    list.push({ spot: [p.x, p.y, -p.s, p.size], own: [born, heading + (r() - 0.5) * 0.7, list.length + 1, swell], start, layer: p.layer });
   }
   return list.sort((a, b) => b.spot[2] - a.spot[2]);
 }
 /** The last pillow swells up right in front of the lens. */
-const CLOSING = { spot: [0.0, 0.72, -1.8, 1.55], own: [LAST - 1.1, Math.PI / 2 - 0.06, 82, 2.8] };
+const CLOSING: Pillow = { spot: [0.0, 0.72, -1.8, 1.55], own: [LAST - 1.1, Math.PI / 2 - 0.06, 82, 2.8], start: [0.0, LOW.mud + 0.3, -3.7] };
 
 export const createLava: MakePart = ({ gl, light, shared }) => {
   const scene = new THREE.Scene();
@@ -54,18 +75,19 @@ export const createLava: MakePart = ({ gl, light, shared }) => {
   const geometries: THREE.BufferGeometry[] = [];
   const own = {
     flesh: { value: null as THREE.Texture | null }, crust: { value: null as THREE.Texture | null }, lamp: { value: new THREE.Vector4(-2.1, 1.75, -2.6, 0.14) }, spot: { value: new THREE.Vector2(0.3, 0.1) },
-    mud: { value: LOW.mud }, crack: { value: new THREE.Vector2() }, travel: { value: 0 }, lens: { value: new THREE.Vector3() }, black: { value: 0 }, aside: { value: 0 }, ember: { value: 1 },
+    mud: { value: LOW.mud }, crack: { value: new THREE.Vector2() }, travel: { value: 0 }, lens: { value: new THREE.Vector3() }, black: { value: new THREE.Vector2() }, aside: { value: 0 }, ember: { value: 1 },
     lights: { value: Array.from({ length: LIGHTS }, () => new THREE.Vector4()) }, from: { value: new THREE.Matrix4() }, into: { value: new THREE.Matrix4() },
   };
   let u: Awaited<ReturnType<typeof shared.water>>;
   const look = new THREE.Vector3();
 
-  function pillows(list: { spot: number[]; own: number[] }[], round: number, m: THREE.Material) {
+  function pillows(list: Pillow[], round: number, m: THREE.Material) {
     const ball = new THREE.SphereGeometry(1, round, Math.round(round * 0.62)).rotateZ(Math.PI / 2);
     const g = new THREE.InstancedBufferGeometry();
     g.setAttribute('position', ball.getAttribute('position'));
     g.setIndex(ball.getIndex());
     g.setAttribute('spot', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((p) => p.spot)), 4));
+    g.setAttribute('start', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((p) => p.start)), 3));
     g.setAttribute('own', new THREE.InstancedBufferAttribute(new Float32Array(list.flatMap((p) => p.own)), 4));
     g.instanceCount = list.length;
     geometries.push(g);
@@ -109,9 +131,10 @@ export const createLava: MakePart = ({ gl, light, shared }) => {
       const travel = own.travel.value = (LAST + 1.9) * clamp((t - 0.2) / 0.72);
       const open = smooth(0.03, 0.24, t);
       own.crack.value.set(smooth(0.0, 0.22, t), 0.075 * open);
-      const out = smooth(0.84, 0.97, t);
-      own.black.value = smooth(0.92, 0.99, t);
-      own.aside.value = 0.8 * smooth(0.03, 0.3, t);
+      const out = smooth(0.85, 0.98, t);
+      // the ink is there before the last ember has gone: it is never darker than space
+      own.black.value.set(smooth(0.76, 0.90, t), smooth(0.90, 0.99, t));
+      own.aside.value = smooth(0.03, 0.3, t);
       own.ember.value = 1 - 0.9 * out;
       u.clock.value = clock;
       u.bright.value = 0;
@@ -128,7 +151,7 @@ export const createLava: MakePart = ({ gl, light, shared }) => {
       u.near.value = 0.75;
       u.fall.value = 3.2 + 1.2 * t;
       u.much.value = 1.1;
-      u.tint.value.set(0.21, 0.24, 0.22).lerp(look.set(0.62, 0.27, 0.10), smooth(0.05, 0.3, t)).multiplyScalar(1 - own.black.value);
+      u.tint.value.set(0.21, 0.24, 0.22).lerp(look.set(0.62, 0.27, 0.10), smooth(0.05, 0.3, t)).multiplyScalar(1 - own.black.value.y);
       gl.render(scene, camera);
     },
     dispose() { for (const g of geometries) g.dispose(); },

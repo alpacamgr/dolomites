@@ -10,9 +10,9 @@ export const LIGHTS = 5;
 const HEAT = /* glsl */`
 /** where it glows, and how strongly */
 uniform vec4 lights[${LIGHTS}];
-/** the eye in the space of the flow, and the end: 0 the picture, 1 the ink of space */
+/** the eye in the space of the flow, and the end: how much of the ink of space is there, how much of the picture is gone */
 uniform vec3 lens;
-uniform float black;
+uniform vec2 black;
 /** how dark the side of the card is */
 uniform float aside;
 vec3 hot(float t) {
@@ -43,11 +43,13 @@ vec3 film(vec3 c) {
   return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
 uniform vec2 screen;
-vec4 last(vec3 c) {
-  // the side where the card stands lies in the dark
+/** The side where the card stands lies in the dark. It takes from the light, before the film: orange stays orange. */
+float side() {
   vec2 middle = frame.xy * frame.zw, q = (gl_FragCoord.xy / screen * 2.0 - 1.0) * frame.zw - middle;
-  c *= 1.0 - aside * smoothstep(0.25, 0.70, -dot(q, middle) / max(length(middle), 1e-4) * 0.5);
-  return vec4(mix(c, vec3(18.0, 21.0, 28.0) / 255.0, black) + (dither(gl_FragCoord.xy + 7.0) - 0.5) / 160.0, 1.0);
+  return exp(-4.4 * aside * smoothstep(-0.05, 0.85, -dot(q, middle) / max(length(middle), 1e-4) * 0.5));
+}
+vec4 last(vec3 c) {
+  return vec4(c * (1.0 - black.y) + vec3(18.0, 21.0, 28.0) / 255.0 * black.x + (dither(gl_FragCoord.xy + 7.0) - 0.5) / 160.0, 1.0);
 }
 `;
 
@@ -62,12 +64,13 @@ uniform vec2 spot;
 uniform float mud;
 /** how far the crack has run towards us, 0 to 1, and how wide it stands open, m */
 uniform vec2 crack;
-float way(float s) { return 0.16 * (s - 3.0) + 0.55 * (abs(fract(s * 0.43 + 0.12) - 0.5) - 0.25) + 0.16 * (abs(fract(s * 1.37) - 0.5) - 0.25); }
+/** far off it runs straighter: seen so flat, every bend would be a line across */
+float way(float s) { return 0.16 * (s - 3.0) + (0.55 * (abs(fract(s * 0.43 + 0.12) - 0.5) - 0.25) + 0.16 * (abs(fract(s * 1.37) - 0.5) - 0.25)) / (1.0 + 0.5 * pow(max(s - 2.6, 0.0), 1.5)); }
 /** distance to the middle of the crack less half its width */
 float gap(vec2 p) {
   float s = -p.y, n = texture(noise, p * 0.45).a - 0.5, k = texture(noise, p * 0.17 + 0.3).r - 0.5;
   float run = mix(7.6, 1.9, crack.x), open_ = crack.y * smoothstep(run - 0.05, run + 1.8, s) * (0.55 + 1.6 * abs(k)) * (0.6 + 0.10 * s);
-  float d = abs(p.x - way(s) - 0.10 * k - 0.03 * n) * 0.8;
+  float d = abs(p.x - way(s) - (0.10 * k + 0.03 * n) / (1.0 + 0.4 * max(s - 2.6, 0.0))) * 0.8;
   // a side branch
   float b = max(abs(p.x - way(4.1) - (s - 4.1) * -0.75 - 0.12 * k - 0.03 * n) * 0.7, max(4.1 - s, s - 5.6));
   return min(d - open_, b - 0.45 * open_ * smoothstep(5.6, 4.1, s)) + (s < run ? (run - s) * 0.4 : 0.0);
@@ -78,12 +81,12 @@ float ground(vec2 q) {
   if (all(lessThan(abs(m - 0.5), vec2(0.498)))) bed += textureLod(flesh, m, 0.0).g * 0.30;
   float g = gap((into * vec4(q.x, 0.0, q.y, 1.0)).xz);
   // the edges are pushed up a little
-  return bed + step(0.001, crack.y) * (0.05 * exp(-max(g, 0.0) * 9.0) * min(1.0, crack.y * 24.0) - 0.16 * smoothstep(0.02, -0.03, g));
+  return bed + step(0.001, crack.y) * 0.05 * exp(-max(g, 0.0) * 9.0) * min(1.0, crack.y * 24.0);
 }
 void main() {
   vec4 w = unproject * vec4(at, 1.0, 1.0);
   vec3 d = normalize(w.xyz / w.w - eye), v = mat3(into) * d;
-  if (d.y > -0.004) { color = last(1.0 - (1.0 - finish(open(d))) * (1.0 - film(haze(v, 14.0)))); return; }
+  if (d.y > -0.004) { float s = side(); color = last(1.0 - (1.0 - finish(open(d)) * sqrt(s)) * (1.0 - film(haze(v, 14.0) * s))); return; }
   float t = (eye.y - mud - 0.14) / -d.y, end = min((eye.y - mud + 0.16) / -d.y, 30.0), before = t;
   vec3 p = eye + d * t;
   for (int i = 0; i < WALK && t < end; i++) {
@@ -109,11 +112,14 @@ void main() {
   vec3 o = (into * vec4(p, 1.0)).xyz;
   float g = gap(o.xz);
   vec3 lit = soil * soil * 1.6 * (glare(o, mat3(into) * n) + step(0.001, crack.y) * crack.y * 22.0 * vec3(1.0, 0.30, 0.07) * exp(-max(g, 0.0) * 3.4) / (1.0 + 40.0 * max(g, 0.0)));
-  float core = smoothstep(0.012, -0.035, g) * step(0.001, crack.y);
+  // The slot is not dug out of the floor: we look through its mouth at what glows 9 cm below, or at its wall. So its edge is as fine as the picture.
+  float soft = 0.002 + t * 1.6 / screen.y, inner = gap(o.xz + v.xz / max(-v.y, 0.3) * 0.09);
+  float core = smoothstep(soft, -soft, g) * step(0.001, crack.y);
   float churn = texture(noise, o.xz * 0.5 + vec2(clock * 0.012, 0.0)).r * 0.6 + texture(noise, o.xz * 1.9 - vec2(0.0, clock * 0.03)).g * 0.4;
-  lit = mix(lit, hot(0.45 + 0.75 * churn * smoothstep(0.0, -0.05, g)), core);
+  lit = mix(lit, hot((0.42 + 0.75 * churn * smoothstep(0.0, -0.05, inner)) * mix(0.62, 1.0, smoothstep(0.03, -0.01, inner))), core);
   lit = lit * exp(-t * vec3(0.02, 0.05, 0.08)) + haze(v, t);
-  color = last(1.0 - (1.0 - c) * (1.0 - film(lit)));
+  float s = side();
+  color = last(1.0 - (1.0 - c * sqrt(s)) * (1.0 - film(lit * s)));
 }`;
 
 /** Skin of a pillow: slopes (r, g), distance to the next tear (b), light and dark (a). u goes round it, v along it. */
@@ -155,6 +161,8 @@ precision highp float;
 in vec4 spot;
 /** the travel of the flow at which it is born, heading, own number, travel in which it swells */
 in vec4 own;
+/** where it comes from: inside an older pillow, or in the crack */
+in vec3 start;
 uniform float travel;
 uniform vec3 lens;
 out vec3 vPos, vNormal, vShape;
@@ -179,16 +187,14 @@ void main() {
   const float E = 0.06;
   vec3 b = egg(q), n = normalize(cross(egg(normalize(q + t2 * E)) - b, egg(normalize(q + t1 * E)) - b));
   if (dot(n, q) < 0.0) n = -n;
-  // squeezed out of the pillow behind it: first long, then thick
-  b *= vec3(mix(0.55, 1.0, grown), vec2(mix(0.5, 1.0, grown * grown))) * smoothstep(0.0, 0.3, grown);
-  b.x -= (1.0 - grown) * len * 1.25;
-  b.y -= (1.0 - grown) * 0.5;
+  // squeezed out of the pillow behind it, in which it begins: first long, then thick
+  b *= vec3(mix(0.30, 1.0, grown), vec2(mix(0.22, 1.0, grown)));
   float dip = -0.10 - 0.28 * seed.y, c = cos(dip), s = sin(dip);
   b.xy = mat2(c, s, -s, c) * b.xy; n.xy = mat2(c, s, -s, c) * n.xy;
   c = cos(own.y); s = sin(own.y);
   mat2 turn = mat2(c, s, -s, c);
   b.xz = turn * b.xz; n.xz = turn * n.xz;
-  vPos = spot.xyz + b * spot.w;
+  vPos = mix(start, spot.xyz, grown) + b * spot.w;
   vNormal = n;
   vShape = q;
   vOwn = vec3(age, seed.x, fract(seed.y * 7.31));
@@ -218,8 +224,14 @@ void main() {
   // the angle jumps where it closes: its slopes are worked out by hand
   vec2 turn = vec2(rx.x * r.y - r.x * rx.y, ry.x * r.y - r.x * ry.y) / (6.28318 * max(dot(r, r), 1e-3));
   vec4 k = mix(textureGrad(crust, uv, vec2(turn.x, dFdx(vAlong.x)), vec2(turn.y, dFdy(vAlong.x))), texture(crust, vShape.yz * 0.30 * vSize + vOwn.yz * 5.0), cap);
+  // near the lens the skin has finer cracks of its own, and the seams have sharp lips
+  float near = smoothstep(2.6, 1.2, t);
+  vec4 f = vec4(0.5);
+  if (near > 0.0) f = mix(textureGrad(crust, uv * vec2(4.0, 3.7) + 0.3, 4.0 * vec2(turn.x, dFdx(vAlong.x)), 4.0 * vec2(turn.y, dFdy(vAlong.x))), texture(crust, vShape.yz * 1.15 * vSize + 0.4), cap);
   vec3 n = normalize(vNormal), T = normalize(cross(n, vec3(0.31, 0.2, 0.93))), B = cross(n, T);
-  vec2 slope = k.xy * 2.0 - 1.0;
+  vec2 slope = k.xy * 2.0 - 1.0 + (f.xy * 2.0 - 1.0) * 0.6 * near;
+  k.a = clamp(k.a + (f.a - 0.5) * 0.5 * near, 0.0, 1.0);
+  k.b = clamp(k.b + (f.a - 0.5) * 0.16 * near, 0.0, 1.0);
   n = normalize(n + (T * slope.x + B * slope.y) * 0.85);
   float seed = vOwn.y, age = vOwn.x - 0.16 * (1.0 - vShape.x), patchy = textureLod(noise, uv * vec2(1.0, 0.8) + 0.3, 1.0).r * 0.6 + 0.4 * k.a;
 
@@ -228,7 +240,7 @@ void main() {
   float burst = exp(-pow((age - 0.85 - 0.3 * seed) / 0.28, 2.0)) * smoothstep(0.0, 0.75, vShape.x);
   float cool = exp(-max(age - 0.3, 0.0) * mix(1.15, 0.34, seed * seed));
   float w = 0.05 + 0.20 * cool + 0.40 * burst;
-  float seam = (1.0 - smoothstep(w * 0.12, w, k.b)) * smoothstep(0.05, 0.25, cool + burst);
+  float seam = (1.0 - smoothstep(w * 0.12, w, k.b)) * mix(1.0, 0.35 + 0.80 * (1.0 - smoothstep(w * 0.42, w * 0.42 + 0.03 + fwidth(k.b), k.b)), near) * smoothstep(0.05, 0.25, cool + burst);
   float heat = max(skin * (0.40 + 0.42 * patchy) * (0.62 + 0.38 * abs(dot(n, v))), seam * (0.30 + 0.66 * max(cool, burst)));
   heat *= 0.95 + 0.05 * sin(clock * 1.3 + seed * 40.0);
   vec3 glow = hot(heat) * ember;
@@ -245,5 +257,5 @@ void main() {
   }
   c += glow;
   c = c * exp(-t * vec3(0.05, 0.09, 0.13)) + haze(v, t);
-  color = last(film(c));
+  color = last(film(c * side()));
 }`;
