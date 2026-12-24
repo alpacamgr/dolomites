@@ -7,6 +7,7 @@
  */
 import * as THREE from 'three';
 import { bakeVertex, NOISE, rockHeight } from '../hollow/shaders';
+import { random } from '../hollow/shape';
 import { bodyGeometry, boneGeometry, LENGTH, MAP, type BoneOf } from './animal';
 import type { View } from './part';
 
@@ -50,7 +51,7 @@ export const way = (keys: number[][]) => (t: number): number[] => {
 export const WATER = /* glsl */`
 precision highp float;
 precision highp int;
-/** r: soft hills, g: finer hills, b: cells with seams */
+/** r: soft hills, g: finer hills, b: cells with seams, a: grain */
 uniform sampler2D noise;
 uniform float clock;
 uniform vec3 eye;
@@ -108,7 +109,10 @@ export const POSE = /* glsl */`
 in vec3 own;
 uniform vec3 swim;
 const float LENGTH = ${LENGTH.toFixed(1)};
-float restLine(float u) { return 0.42 * sin((u - 0.1) * 3.9) - 0.713 * pow(max(u - 0.6, 0.0) / 0.4, 2.1) - 0.12; }
+float kink(float u) { return -0.05 * log(1.0 + exp((u - 0.775) / 0.022)); }
+float restLine(float u) { return 0.30 * sin((u - 0.02) * 4.1) - 0.1; }
+/** the back in its pose; a living tail bends less */
+float spine(float u) { return kink(u) * mix(0.6, 1.0, swim.z) + restLine(u) * swim.z; }
 float wave(float u) { return swim.y * (0.035 + 0.02 * (1.0 - u) + 0.40 * u * u) * sin(u * 7.2 - swim.x + 0.6) - swim.y * 0.03 * sin(swim.x - 0.8); }
 mat2 turn(float a) { float c = cos(a), s = sin(a); return mat2(c, s, -s, c); }
 /** x to the snout, y to the back, z to the right */
@@ -118,16 +122,16 @@ vec3 pose(inout vec3 n) {
   n = normal;
   if (own.y != 0.0) {
     float side = sign(own.y), hind = abs(own.y) - 1.0;
-    float flap = mix(0.10 * sin(swim.x * 0.5 + hind * 1.5) + 0.16, 1.25 + 0.2 * side, swim.z) * side - swim.y * side * 0.06 * sin(swim.x + own.z * 1.6);
+    float flap = mix(0.10 * sin(swim.x * 0.5 + hind * 1.5) + 0.16, 1.58 + 0.12 * side, swim.z) * side - swim.y * side * 0.06 * sin(swim.x + own.z * 1.6);
     mat2 r = turn(flap);
     o.yz = r * o.yz; n.yz = r * n.yz;
     o.x -= abs(mix(0.12 * sin(swim.x * 0.5 + hind) * swim.y, 0.1 + 0.16 * side, swim.z)) * own.z * 0.25;
   }
   const float E = 0.004;
-  mat2 ry = turn(-atan((restLine(u + E) - restLine(u - E)) * swim.z / (2.0 * E * LENGTH)));
+  mat2 ry = turn(-atan((spine(u + E) - spine(u - E)) / (2.0 * E * LENGTH)));
   mat2 rz = turn(-atan((wave(u + E) - wave(u - E)) / (2.0 * E * LENGTH)));
   o.xy = ry * o.xy; n.xy = ry * n.xy; o.xz = rz * o.xz; n.xz = rz * n.xz;
-  return vec3(along, restLine(u) * swim.z, wave(u)) + o;
+  return vec3(along, spine(u), wave(u)) + o;
 }`;
 export const animalVertex = POSE + /* glsl */`
 out vec3 vPos, vNormal, vOwn;
@@ -138,24 +142,84 @@ void main() {
   gl_Position = projectionMatrix * viewMatrix * w;
 }`;
 
+/** The last light round the sinking animal: the picture in which water.ts hands over to grave.ts. Uniform: middle of the free part, -1 to 1. */
+export const DUSK = /* glsl */`
+uniform vec4 frame;   // middle of the free part and half the size of the picture, in heights
+vec3 dusk(vec2 at) {
+  vec2 q = (at - frame.xy) * frame.zw;
+  return mix(vec3(0.012, 0.034, 0.047), vec3(0.082, 0.195, 0.228), exp(-dot(q, q) * 1.25));
+}`;
+/** The animal as a dark shape: no light from the side, no eye, no skin. \`join\`: how far the picture is the hand-over. */
+const animalFragment = WATER + DUSK + /* glsl */`
+in vec3 vPos, vNormal, vOwn;
+out vec4 color;
+uniform vec2 screen;
+uniform float join;
+void main() {
+  vec3 v = vPos - eye;
+  float t = length(v);
+  v /= t;
+  vec3 n = normalize(vNormal);
+  float k = texture(noise, vec2(vOwn.x * 5.0, vPos.y + vPos.z) * 0.7).r;
+  // light bends round the edge a little
+  float rim = pow(1.0 - abs(dot(n, v)), 3.0);
+  vec3 c = vec3(0.010, 0.019, 0.024) * (0.7 + 0.6 * k) + open(v) * (0.05 + 0.20 * rim);
+  vec3 left = exp(-LOSS * t * (0.42 + 0.02 * t)), behind = mix(open(v), dusk(gl_FragCoord.xy / screen * 2.0 - 1.0), join);
+  color = vec4(finish(c * left + behind * (1.0 - left)), 1.0);
+}`;
+
+/** What drifts in the water: \`near\` = size of the box round the eye in 12 m, \`tint\` its colour, \`fall\` m that it has sunk by scrolling. */
+const driftVertex = /* glsl */`
+in vec3 seed;
+uniform float clock, px, near, fall, much;
+uniform vec3 eye;
+out float vAlpha, vBig;
+void main() {
+  vec3 box = vec3(12.0, 9.0, 12.0) * near;
+  vec3 p = position * box + vec3(sin(clock * 0.13 + seed.x * 9.0) * 0.3, -(clock * 0.035 + fall) * (0.5 + seed.y), cos(clock * 0.11 + seed.z * 9.0) * 0.3);
+  p = eye + mod(p - eye + box * 0.5, box) - box * 0.5;
+  vec4 q = viewMatrix * vec4(p, 1.0);
+  gl_Position = projectionMatrix * q;
+  float d = -q.z, s = (0.010 + 0.022 * seed.x * seed.x) * near * px / max(d, 0.1);
+  vBig = clamp(s / 14.0, 0.0, 1.0);
+  gl_PointSize = clamp(s, 1.6, 26.0);
+  vAlpha = smoothstep(0.35, 1.4, d) * smoothstep(6.0 * near, 2.5 * near, d) * (0.25 + 0.75 * seed.y) * min(1.0, s / 1.6) * mix(1.0, 0.28, vBig) * smoothstep(0.0, 0.08, much - seed.z);
+}`;
+const driftFragment = /* glsl */`
+precision highp float;
+in float vAlpha, vBig;
+out vec4 color;
+uniform vec3 tint;
+void main() { color = vec4(tint * smoothstep(1.0, mix(0.1, 0.75, vBig), length(gl_PointCoord - 0.5) * 2.0) * vAlpha, 0.0); }`;
+
 /**
  * The sea floor: heights over it in m, p = (x, z) with the resting animal round the origin, head to -x, back to -z.
  * Uniforms: shared.water() and shared.floor(). mudHeight and mudColor are the bare floor, for grave.ts and lava.ts alike.
  */
 export const MUD = /* glsl */`
-float mudHeight(vec2 p) {
-  return 0.080 * (textureLod(noise, p * 0.21 + 0.13, 1.0).r - 0.5) + 0.020 * (texture(noise, p * 0.83 + 0.4).r - 0.5) + 0.0085 * (texture(noise, p * 3.1).r - 0.5);
-}
+uniform sampler2D mudTile;
+float mudHeight(vec2 p) { return texture(mudTile, mat2(0.137, 0.052, -0.052, 0.137) * p).r; }
 vec3 mudColor(vec2 p) {
-  float grain = texture(noise, p * 2.9).r * 0.55 + texture(noise, mat2(0.8, 0.6, -0.6, 0.8) * p * 6.1).g * 0.45;
-  return mix(vec3(0.205, 0.232, 0.240), vec3(0.270, 0.288, 0.284), texture(noise, p * 0.55).g) * (0.72 + 0.56 * grain);
+  float grain = texture(noise, mat2(0.92, 0.39, -0.39, 0.92) * p * 2.9).r * 0.55 + texture(noise, mat2(0.8, 0.6, -0.6, 0.8) * p * 6.1).g * 0.45;
+  return mix(vec3(0.200, 0.222, 0.228), vec3(0.286, 0.280, 0.264), texture(noise, mat2(0.7, 0.71, -0.71, 0.7) * p * 0.4).g) * (0.80 + 0.40 * grain);
 }`;
 /** Where a floor point lies in the maps of bones and body. */
 export const MAPPED = /* glsl */`
-vec2 mapped(vec2 p) { return (vec2(p.x, -p.y) - vec2(0.0, ${MAP.midY.toFixed(3)})) / vec2(${MAP.x.toFixed(3)}, ${MAP.y.toFixed(3)}) * 0.5 + 0.5; }`;
+vec2 mapped(vec2 p) { return (vec2(p.x, -p.y) - vec2(${MAP.midX.toFixed(3)}, ${MAP.midY.toFixed(3)})) / vec2(${MAP.x.toFixed(3)}, ${MAP.y.toFixed(3)}) * 0.5 + 0.5; }`;
 
-/** The last picture of the grave and the first of the lava: this camera over this floor, nearly no light. */
-export const LOW = { eye: [-0.3, 0.62, 4.6], look: [0.1, 0.30, 0], up: [0, 1, 0], fov: { wide: 44, tall: 60 }, mud: 0.24 } as const;
+/** The last picture of the grave and the first of the lava: this camera low over this floor, with nearly no light. The mud stands `mud` m high. */
+export const LOW = {
+  wide: { eye: [0.0, 0.57, 4.7], look: [0.35, 0.23, 0], fov: 44 },
+  tall: { eye: [4.9, 0.65, 0.3], look: [0.2, 0.21, 0], fov: 60 },
+  mud: 0.11,
+} as const;
+
+/** Where the dead animal is for the eye when the water hands over to the grave: the same shape against the last light. */
+export function limp(tall: boolean): THREE.Matrix4 {
+  const lying = new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 1, 0), new THREE.Vector3(0, 0, -1));
+  const turn = new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(tall ? 0.16 : 0.1, tall ? 0.1 : 0.16, tall ? -1.45 : 0.14));
+  return new THREE.Matrix4().makeTranslation(tall ? 0.05 : -0.42, tall ? -0.45 : 0.05, tall ? -6.9 : -6.3).multiply(turn).multiply(lying);
+}
 
 const NOISE_TILE = NOISE + /* glsl */`
 in vec2 vUv;
@@ -172,7 +236,35 @@ float hills(vec2 p, float per, int octaves, float less) {
 }
 void main() {
   vec3 c = cells(vUv * 9.0, 9.0, 5.0);
-  result = vec4(hills(vUv, 5.0, 6, 0.55), hills(vUv + 0.37, 7.0, 5, 0.5), c.y - c.x, 1.0);
+  result = vec4(hills(vUv, 5.0, 6, 0.55), hills(vUv + 0.37, 7.0, 5, 0.5), c.y - c.x, hills(vUv + 0.61, 61.0, 3, 0.7));
+}`;
+/** Mud: soft swells and small pits, m; repeats after 6.8 m. */
+const MUD_TILE = NOISE + /* glsl */`
+in vec2 vUv;
+out vec4 result;
+float hills(vec2 p, float per, int octaves, float less) {
+  float sum = 0.0, a = 1.0;
+  for (int i = 0; i < octaves; i++) { sum += a * perlin(p * per + float(i) * 0.37, per); a *= less; per *= 2.0; }
+  return sum;
+}
+void main() {
+  vec2 w = vUv + 0.006 * vec2(perlin(vUv * 13.0, 13.0), perlin(vUv * 13.0 + 5.5, 13.0));
+  float pits = smoothstep(0.30, 0.0, cells(w * 34.0, 34.0, 3.0).x);
+  result = vec4(0.034 * hills(w, 3.0, 3, 0.5) + 0.0075 * hills(w, 23.0, 3, 0.6) + 0.0016 * perlin(w * 180.0, 180.0) - 0.004 * pits, 0.0, 0.0, 1.0);
+}`;
+/** r: the body, g: the bones as mud lies over them, both in m */
+const DRAPE = /* glsl */`
+precision highp float;
+uniform sampler2D source, bones;
+in vec2 vUv;
+out vec4 result;
+void main() {
+  float soft = 0.0;
+  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec2 o = vec2(float(x), float(y)); soft += textureLod(bones, vUv + o * vec2(0.0045, 0.009), 3.0).r * exp(-dot(o, o) * 0.3); }
+  // the edge of the body without the steps of the mesh map
+  float body = 0.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) body += texelFetch(source, clamp(ivec2(gl_FragCoord.xy) + ivec2(x, y), ivec2(0), textureSize(source, 0) - 1), 0).r * (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0);
+  result = vec4(body / 16.0, soft / 8.6, 0.0, 1.0);
 }`;
 const DECODE = /* glsl */`
 precision highp float;
@@ -180,7 +272,7 @@ uniform sampler2D source;
 out vec4 result;
 void main() { vec4 s = texelFetch(source, ivec2(gl_FragCoord.xy), 0); result = vec4((s.r * 256.0 + s.g) / 257.0, s.b, 0.0, 1.0); }`;
 
-const MAP_POSITION = `vec4(p.x / ${MAP.x.toFixed(3)}, (p.y - ${MAP.midY.toFixed(3)}) / ${MAP.y.toFixed(3)}, 1.0 - p.z * 2.0, 1.0)`;
+const MAP_POSITION = `vec4((p.x - ${MAP.midX.toFixed(3)}) / ${MAP.x.toFixed(3)}, (p.y - ${MAP.midY.toFixed(3)}) / ${MAP.y.toFixed(3)}, 1.0 - p.z * 2.0, 1.0)`;
 const boneVertex = /* glsl */`
 out float height;
 void main() { vec3 p = position; height = p.z; gl_Position = ${MAP_POSITION}; }`;
@@ -192,19 +284,21 @@ void main() { result = vec4(max(height, 0.0), 0.0, 0.0, 1.0); }`;
 /** The body as it lies on the floor, seen from above. */
 const lyingVertex = POSE + /* glsl */`
 out float height;
-void main() { vec3 n, q = pose(n), p = vec3(-q.x, q.y, 0.13 - q.z); height = p.z; gl_Position = ${MAP_POSITION}; }`;
+void main() { vec3 n, q = pose(n), p = vec3(-q.x, q.y, 0.10 - q.z); height = p.z; gl_Position = ${MAP_POSITION}; }`;
 /** The skull as heights straight away: a = way from the tip of the snout, y = towards the crown, m. */
 const skullFragment = /* glsl */`
 precision highp float;
 in vec2 at;
 out vec4 result;
 uniform sampler2D noise;
-float restLine(float u) { return 0.42 * sin((u - 0.1) * 3.9) - 0.12; }
+float restLine(float u) { return 0.30 * sin((u - 0.02) * 4.1) - 0.1; }
+/** the skull is drawn 1.1 m long and made smaller */
+const float SCALE = 0.575;
 void main() {
-  vec2 m = at * vec2(${MAP.x.toFixed(3)}, ${MAP.y.toFixed(3)}) + vec2(0.0, ${MAP.midY.toFixed(3)});
-  float a = m.x + 2.1;
+  vec2 m = at * vec2(${MAP.x.toFixed(3)}, ${MAP.y.toFixed(3)}) + vec2(${MAP.midX.toFixed(3)}, ${MAP.midY.toFixed(3)});
+  float a = (m.x + 2.1) / SCALE;
   if (a < -0.01 || a > 1.16) discard;
-  float y = m.y - restLine(a / 5.0), n = texture(noise, m * 0.9).r - 0.5, fine = texture(noise, m * 3.1).r - 0.5, h = 0.0;
+  float y = (m.y - restLine(a * SCALE / 5.0)) / SCALE, n = texture(noise, m * 0.9).r - 0.5, fine = texture(noise, m * 3.1).r - 0.5, h = 0.0;
   // the long upper jaw, widening to the face
   float back = sqrt(max(0.0, 1.0 - pow(max(a - 0.86, 0.0) / 0.235, 2.0)));
   float crown = 0.020 + 0.062 * a * a + 0.070 * smoothstep(0.50, 0.78, a) - 0.055 * smoothstep(0.93, 1.10, a);
@@ -232,7 +326,7 @@ void main() {
   h = max(h, 0.088 * smoothstep(0.016, 0.004, abs(r - 0.086)));
   if (r > 0.032 && r < 0.072) h = max(h, 0.040 + 0.022 * sin((r - 0.032) / 0.040 * 3.1416) - 0.018 * smoothstep(0.40, 0.5, abs(fract(w) - 0.5)) + 0.008 * (fract(w) - 0.5));
   if (h <= 0.001) discard;
-  h += fine * 0.008 + n * 0.006;
+  h = (h + fine * 0.008 + n * 0.006) * 0.8;
   gl_FragDepth = 1.0 - h; result = vec4(h, 0.0, 0.0, 1.0);
 }`;
 
@@ -302,7 +396,8 @@ export function createShared(gl: THREE.WebGLRenderer, light: boolean) {
   }
 
   const once = <T>(make: () => Promise<T>) => { let made: Promise<T> | undefined; return () => (made ??= make()); };
-  const noise = once(async () => (await bake(light ? 384 : 512, light ? 384 : 512, [picture(NOISE_TILE)])).texture);
+  const noise = once(async () => (await bake(light ? 384 : 512, light ? 384 : 512, [picture(NOISE_TILE)], { type: THREE.UnsignedByteType })).texture);
+  const mudTile = once(async () => (await bake(light ? 384 : 512, light ? 384 : 512, [picture(MUD_TILE)], { format: THREE.RedFormat })).texture);
   const rock = once(() => tile(rockHeight, light ? 512 : 768, light ? 512 : 768));
   const body = once(async () => {
     const g = await bodyGeometry(light, rest);
@@ -311,7 +406,7 @@ export function createShared(gl: THREE.WebGLRenderer, light: boolean) {
   });
   /** Heights of bones over the floor, m, seen from above; `mapped()` finds a place in it. Nothing outside: clamp the place. */
   async function boneMap(only?: (b: BoneOf) => boolean, width = light ? 1024 : 1536) {
-    const g = boneGeometry(only);
+    const g = await boneGeometry(rest, only);
     await rest(true);
     const meshes = [mesh(g, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: boneVertex, fragmentShader: heightFragment, side: THREE.DoubleSide }))];
     if (!only) meshes.push(mesh(plane, new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: quadVertex, fragmentShader: skullFragment, uniforms: { noise: { value: await noise() } } })));
@@ -320,30 +415,54 @@ export function createShared(gl: THREE.WebGLRenderer, light: boolean) {
     return map.texture;
   }
   const bones = once(() => boneMap());
-  /** Heights of the body as it lies on the floor, m. */
+  /** r: heights of the body as it lies on the floor, m; g: the bones as mud drapes over them. */
   const flesh = once(async () => {
     const skin = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: lyingVertex, fragmentShader: heightFragment, uniforms: { swim: { value: new THREE.Vector3(0, 0, 1) } }, side: THREE.DoubleSide });
-    return (await bake(768, 384, [mesh(await body(), skin)], { format: THREE.RedFormat, repeat: false, depth: true })).texture;
+    const width = light ? 512 : 768;
+    const raw = await bake(width, width / 2, [mesh(await body(), skin)], { format: THREE.RedFormat, repeat: false, depth: true });
+    const out = await bake(width, width / 2, [picture(DRAPE, { source: { value: raw.texture }, bones: { value: await bones() } })], { format: THREE.RGFormat, repeat: false });
+    raw.dispose();
+    return out.texture;
   });
+
+  /** The animal as a dark shape. Uniforms: a set of water(), which the caller also draws the water with. */
+  async function animal(u: Uniforms) {
+    return mesh(await body(), material(animalVertex, animalFragment, u, { side: THREE.DoubleSide }));
+  }
+  /** Small things that drift round the eye. Uniforms: a set of water() and { near, fall, much, tint, px }. */
+  function drift(count: number, u: Uniforms) {
+    const r = random(23);
+    const g = new THREE.BufferGeometry();
+    for (const name of ['position', 'seed']) g.setAttribute(name, new THREE.BufferAttribute(Float32Array.from({ length: count * 3 }, r), 3));
+    disposables.add(g);
+    const points = new THREE.Points(g, material(driftVertex, driftFragment, u, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
+    points.frustumCulled = false;
+    return points;
+  }
 
   return {
     light, material, mesh, quad, bake, tile, compiled, rest,
     /** textures and meshes, made at the first call */
-    noise, rock, body, bones, boneMap, flesh,
-    /** A new set of the uniforms that WATER asks for. */
+    noise, rock, body, bones, boneMap, flesh, animal, drift,
+    /** A new set of the uniforms that WATER, MUD, DUSK, the animal and what drifts ask for. */
     water: async () => ({
-      noise: { value: await noise() }, clock: { value: 0 }, eye: { value: new THREE.Vector3() }, sun: { value: new THREE.Vector3(-0.30, 0.86, -0.40).normalize() },
-      bright: { value: 1 }, dim: { value: 1 }, unproject: { value: new THREE.Matrix4() },
+      noise: { value: await noise() }, mudTile: { value: await mudTile() }, clock: { value: 0 }, eye: { value: new THREE.Vector3() }, sun: { value: new THREE.Vector3(-0.30, 0.86, -0.40).normalize() },
+      bright: { value: 1 }, dim: { value: 1 }, unproject: { value: new THREE.Matrix4() }, frame: { value: new THREE.Vector4() }, screen: { value: new THREE.Vector2(1, 1) }, join: { value: 0 },
+      swim: { value: new THREE.Vector3() }, near: { value: 1 }, fall: { value: 0 }, much: { value: 1 }, tint: { value: new THREE.Vector3(0.7, 0.9, 0.9) }, px: { value: 900 },
     }),
-    /** Puts a camera into the uniforms after its place, up and fov are set. `shift`: middle of the picture away from the middle of the free part, share of width and height. */
-    aim(camera: THREE.PerspectiveCamera, look: THREE.Vector3, { width, height }: View, u: { eye: THREE.IUniform; unproject: THREE.IUniform }, shift: [number, number] = [0, 0]) {
+    /** Finishes a camera that has its place, direction and fov: its middle goes to the middle of the part that the card leaves free. */
+    aim(camera: THREE.PerspectiveCamera, { width, height, padding }: View, u: Uniforms) {
+      const [x, y] = [(padding.left - padding.right) / 2, (padding.top - padding.bottom) / 2];
       camera.aspect = width / height;
-      camera.lookAt(look);
-      camera.setViewOffset(width, height, -shift[0] * width, shift[1] * height, width, height);
+      camera.setViewOffset(width, height, -x, -y, width, height);
       camera.updateProjectionMatrix();
       camera.updateMatrixWorld();
       u.eye.value.copy(camera.position);
       u.unproject.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
+      u.frame.value.set((2 * x) / width, (-2 * y) / height, width / Math.min(width, height), height / Math.min(width, height));
+      const target = gl.getRenderTarget();
+      if (target) u.screen.value.set(target.width, target.height); else gl.getDrawingBufferSize(u.screen.value);
+      u.px.value = u.screen.value.y / (2 * Math.tan((camera.fov * Math.PI) / 360));
     },
     /** Resolves when no program is being compiled any more. */
     idle: () => compiling,

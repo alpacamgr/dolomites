@@ -10,6 +10,11 @@
  */
 import { lie } from './animal';
 
+/** the hips of the animal along its body, as in animal.ts */
+export const HIPS = 0.47;
+const SIZE = 0.76;
+
+
 /** 0 vertebra from the side, 1 vertebra from the end, 2 rod: arch or piece of a rib, 3 long bone with thick ends, 4 small round bone */
 type Kind = 0 | 1 | 2 | 3 | 4;
 /** `left`: 1 bone broken level with the stone, 0 only its print is left */
@@ -19,14 +24,15 @@ export function foundBones(): Bone[] {
   let state = 11;
   const r = () => (state = (state * 16807) % 2147483647) / 2147483647;
   const out: Bone[] = [];
+  // written down as in the photograph, then set to the size of this animal, with the thigh bone at its hips
   const add = (u: number, v: number, turn: number, kind: Kind, long: number, wide: number, left = 1) => {
-    const [x, y, along] = lie(u, v);
-    out.push({ x, y, turn: along + turn, kind, long, wide, left, seed: r() });
+    const [x, y, along] = lie(HIPS + (u - 0.606) * SIZE, v * SIZE);
+    out.push({ x, y, turn: along + turn, kind, long: long * SIZE, wide: wide * SIZE, left, seed: r() });
   };
   const run = (from: number, count: number, v: number, tilt: number, tall: number, gone: number[] = []) => {
     for (let i = 0; i < count; i++) {
       const size = tall * (0.95 + 0.1 * r());
-      add(from + i * 0.0116 + (r() - 0.5) * 0.0012, v + tilt * i + (r() - 0.5) * 0.006, (r() - 0.5) * 0.1 + tilt * 9, 0, 0.026, size, gone.includes(i) ? 0.15 : 0.8 + 0.2 * r());
+      add(from + i * 0.0112 + (r() - 0.5) * 0.001, v + tilt * i + (r() - 0.5) * 0.006, (r() - 0.5) * 0.1 + tilt * 9, 0, 0.0285, size, gone.includes(i) ? 0.15 : 0.8 + 0.2 * r());
     }
   };
   run(0.459, 8, 0.012, -0.0012, 0.061, [6]);

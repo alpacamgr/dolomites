@@ -1,7 +1,14 @@
 /**
  * The animal, in metres. One spine carries the body, the flippers and the bones, so that the bones lie where the body lay.
  *
- * Invented: this body, its pose and nearly all of its bones. Only part of a skeleton was found (find.ts shows that part).
+ * Invented: this body, its pose and nearly all of its bones. Only part of a skeleton was found (find.ts shows that part)
+ * and its genus is open (https://geo.museumgherdeina.it/en/obj/ge0007).
+ * After relatives of the same time: Besanosaurus from Besano, 5.07 m, with a skull of a third of the length before the
+ * hips, 61 vertebrae there and at least 138 in the tail, which is more than half of the animal and bends down by about 30
+ * degrees near its vertebra 56 to 60, hind flippers of 70 % of the front ones, five and four rows of round finger bones, and
+ * vertebrae at most half as long as high (https://pmc.ncbi.nlm.nih.gov/articles/PMC8106916 for the skull,
+ * https://en.wikipedia.org/wiki/Besanosaurus for the rest); Cymbospondylus, slender, with a small long-snouted head, and
+ * no fluke like later ones (https://en.wikipedia.org/wiki/Cymbospondylus). No back fin and hardly a tail fin are drawn.
  */
 import * as THREE from 'three';
 import { random, type Rest } from '../hollow/shape';
@@ -9,13 +16,18 @@ import { random, type Rest } from '../hollow/shape';
 /** Length. The museum in Ortisei says about 5 m, the press text of the Naturmuseum 6 to 10 m. */
 export const LENGTH = 5;
 /** Half the size and the middle of the ground that the maps of bones and body cover, m. */
-export const MAP = { x: 3.2, y: 1.6, midY: -0.15 };
+export const MAP = { x: 2.7, y: 1.35, midX: 0.38, midY: -0.2 };
+/** Where the skull ends and the hips are, along the body. */
+const NECK = 0.122;
+const HIPS = 0.47;
 
 /** Along the body, snout at u = 0. */
 const spineX = (u: number) => LENGTH * (0.42 - u);
-/** How the back is bent where the animal comes to rest, m. The same line as restLine() below. */
-const restLine = (u: number) => 0.42 * Math.sin((u - 0.1) * 3.9) - 0.713 * (Math.max(u - 0.6, 0) / 0.4) ** 2.1 - 0.12;
+/** The bend of the tail, and with it the curve in which the animal comes to rest, m. The same lines as in shared.ts. */
+const kink = (u: number) => -0.05 * Math.log(1 + Math.exp((u - 0.775) / 0.022));
+const restLine = (u: number) => 0.30 * Math.sin((u - 0.02) * 4.1) - 0.1 + kink(u);
 
+const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
 /** A smooth curve through points [u, value]. */
 const through = (points: [number, number][]) => (u: number) => {
   let i = 0;
@@ -30,14 +42,14 @@ const through = (points: [number, number][]) => (u: number) => {
   return y0 * (2 * t ** 3 - 3 * t * t + 1) + slope(i) * h * (t ** 3 - 2 * t * t + t) + y1 * (3 * t * t - 2 * t ** 3) + slope(i + 1) * h * (t ** 3 - t * t);
 };
 /** height above and below the spine, half the width */
-const above = through([[0, 0.006], [0.02, 0.017], [0.1, 0.032], [0.135, 0.062], [0.165, 0.092], [0.2, 0.098], [0.24, 0.108], [0.3, 0.155], [0.38, 0.2], [0.46, 0.195], [0.56, 0.15], [0.66, 0.112], [0.78, 0.095], [0.87, 0.1], [0.93, 0.075], [0.985, 0.02], [1, 0.004]]);
-const below = through([[0, 0.008], [0.02, 0.02], [0.1, 0.035], [0.15, 0.062], [0.2, 0.088], [0.24, 0.115], [0.3, 0.2], [0.38, 0.265], [0.46, 0.255], [0.56, 0.175], [0.66, 0.1], [0.78, 0.072], [0.87, 0.075], [0.93, 0.06], [0.985, 0.02], [1, 0.004]]);
-const wide = through([[0, 0.008], [0.02, 0.021], [0.1, 0.036], [0.135, 0.062], [0.165, 0.095], [0.2, 0.104], [0.24, 0.112], [0.3, 0.17], [0.38, 0.225], [0.46, 0.215], [0.56, 0.15], [0.66, 0.092], [0.78, 0.05], [0.87, 0.03], [0.93, 0.02], [0.985, 0.008], [1, 0.002]]);
+const above = through([[0, 0.006], [0.015, 0.012], [0.06, 0.018], [0.085, 0.036], [0.105, 0.056], [0.125, 0.060], [0.15, 0.066], [0.20, 0.100], [0.27, 0.128], [0.35, 0.130], [0.43, 0.108], [0.50, 0.086], [0.60, 0.074], [0.70, 0.066], [0.76, 0.070], [0.81, 0.080], [0.87, 0.052], [0.94, 0.026], [0.985, 0.010], [1, 0.003]]);
+const below = through([[0, 0.006], [0.015, 0.014], [0.06, 0.022], [0.085, 0.038], [0.105, 0.052], [0.125, 0.062], [0.15, 0.080], [0.20, 0.150], [0.27, 0.215], [0.35, 0.225], [0.43, 0.165], [0.50, 0.098], [0.60, 0.070], [0.70, 0.056], [0.76, 0.052], [0.81, 0.050], [0.87, 0.040], [0.94, 0.024], [0.985, 0.010], [1, 0.003]]);
+const wide = through([[0, 0.006], [0.015, 0.014], [0.06, 0.022], [0.085, 0.040], [0.105, 0.064], [0.125, 0.068], [0.15, 0.074], [0.20, 0.125], [0.27, 0.172], [0.35, 0.178], [0.43, 0.132], [0.50, 0.080], [0.60, 0.050], [0.70, 0.034], [0.80, 0.020], [0.90, 0.011], [0.985, 0.005], [1, 0.002]]);
 
 /** Flippers: root on the spine (u) and beside it (y, z), length, breadth, how far they are swept back. */
 const FLIPPERS = [
-  { u: 0.285, y: -0.1, z: 0.13, length: 0.86, breadth: 0.25, sweep: 0.62 },
-  { u: 0.585, y: -0.09, z: 0.07, length: 0.55, breadth: 0.165, sweep: 0.8 },
+  { u: 0.19, y: -0.09, z: 0.085, length: 0.66, breadth: 0.165, sweep: 0.55 },
+  { u: HIPS, y: -0.06, z: 0.06, length: 0.46, breadth: 0.115, sweep: 0.75 },
 ];
 
 interface Skin { p: THREE.Vector3; out: THREE.Vector3; own: [number, number, number] }
@@ -65,7 +77,8 @@ export async function bodyGeometry(light: boolean, rest: Rest): Promise<THREE.Bu
     }
   };
   await sheet((s, t) => {
-    const u = s < 0.25 ? s * 0.8 : 0.2 + ((s - 0.25) / 0.75) * 0.8;
+    // closer together at the head
+    const u = s < 0.25 ? s * 0.56 : 0.14 + ((s - 0.25) / 0.75) * 0.86;
     const [c, si] = [Math.cos(t * 2 * Math.PI), Math.sin(t * 2 * Math.PI)];
     return {
       p: new THREE.Vector3(spineX(u), (si > 0 ? above(u) : below(u)) * si, wide(u) * Math.sign(c) * Math.abs(c) ** 0.92),
@@ -110,7 +123,7 @@ export function lie(u: number, v = 0): [number, number, number] {
 export interface BoneOf { kind: 'vertebra' | 'spine' | 'rib' | 'flipper' | 'girdle'; n: number }
 
 /** All the bones without the skull (skullFragment in shared.ts), lying flat, z up. `only` leaves the others out. */
-export function boneGeometry(only: (b: BoneOf) => boolean = () => true): THREE.BufferGeometry {
+export async function boneGeometry(rest: Rest, only: (b: BoneOf) => boolean = () => true): Promise<THREE.BufferGeometry> {
   const r = random(7);
   const [position, index]: number[][] = [[], []];
   /** an egg: middle, half sizes, turn; `waist` narrows the middle like a reel */
@@ -148,60 +161,63 @@ export function boneGeometry(only: (b: BoneOf) => boolean = () => true): THREE.B
   const steps = (n: number, f: (t: number) => number[]) => Array.from({ length: n + 1 }, (_, i) => f(i / n));
 
   // the backbone with its spines, the arches under the tail and the ribs of both sides, fallen on each other
-  let u = 0.212;
-  for (let n = 0; n < 128 && u < 0.99; n++) {
-    const big = u < 0.3 ? 0.026 + (u - 0.212) * 0.24 : u < 0.62 ? 0.047 : 0.047 * (1 - (u - 0.62) / 0.385) ** 0.8 + 0.002;
-    const here = u;
-    const [x, y, a] = lie(here, (r() - 0.5) * 0.008);
-    const [turn, tall] = [a + (r() - 0.5) * 0.1, 0.94 + 0.12 * r()];
-    if (only({ kind: 'vertebra', n })) blob([x, y, 0.046], [big * (u < 0.62 ? 0.53 : 0.5), big, big * 0.95], turn, 0.2, 0.55);
-    if (u < 0.93 && only({ kind: 'spine', n })) {
-      const h = (u < 0.6 ? 0.1 + 0.07 * Math.sin(Math.min(1, (u - 0.2) / 0.25) * 1.57) : 0.17 * (1 - (u - 0.6) / 0.42) ** 0.9) * tall;
-      rod(steps(5, (f) => [...lie(here + (0.012 * f + 0.004 * f * f) * (here < 0.85 ? 1 : 0.6), big * 0.8 + h * f).slice(0, 2), 0.03 - 0.012 * f, (0.0125 + 0.006 * f) * (big / 0.04)]));
-      if (u > 0.62 && u < 0.92) rod(steps(4, (f) => [...lie(here + 0.012 * f, -big * 0.8 - h * 0.55 * f).slice(0, 2), 0.025, 0.008 * (big / 0.04)]));
+  let u = NECK;
+  for (let n = 0; u < 0.993; n++) {
+    const tail = clamp01((u - HIPS) / (1 - HIPS));
+    const big = u < HIPS ? 0.024 + 0.011 * clamp01((u - NECK) / 0.12) : 0.035 * (1 - tail) ** 0.75 + 0.003;
+    const [here, step] = [u, u < HIPS ? (HIPS - NECK) / 61 : 0.0066 * (1 - tail) ** 0.8 + 0.0008];
+    const [x, y, a] = lie(here, (r() - 0.5) * 0.007);
+    const [turn, tall, back] = [a + (r() - 0.5) * 0.1, 0.94 + 0.12 * r(), r()];
+    if (only({ kind: 'vertebra', n })) blob([x, y, 0.046], [step * LENGTH * 0.47, big, big * 0.95], turn, 0.12, 0.55);
+    if (here < 0.95 && only({ kind: 'spine', n })) {
+      const h = here < HIPS ? 0.052 + 0.035 * Math.sin(clamp01((here - NECK) / 0.2) * 1.57) : (0.087 - 0.05 * clamp01(tail / 0.5)) * (1 - tail) ** 0.4;
+      const fat = 0.0068 * (big / 0.035) ** 0.6;
+      rod(steps(4, (f) => [...lie(here + 0.006 * f, big * 0.8 + h * tall * f).slice(0, 2), 0.036 - 0.010 * f, fat * (1 + 0.35 * f)]));
+      if (here > HIPS + 0.02) rod(steps(3, (f) => [...lie(here + 0.009 * f, -big * 0.8 - h * 0.62 * f).slice(0, 2), 0.032, fat * 0.8]));
     }
-    if (u > 0.225 && u < 0.61) {
+    if (here > NECK + 0.012 && here < HIPS) {
       for (const side of [0, 1]) {
-        const w = Math.sin(Math.min(1, (u - 0.2) / 0.15) * 1.57) * Math.min(1, ((0.64 - u) / 0.2) ** 0.8);
-        const long = (0.16 + 0.5 * w) * (0.95 + 0.08 * r());
-        const lean = 0.03 + 0.035 * w + (r() - 0.5) * 0.016 + side * 0.018 + (r() > 0.93 ? 0.03 : 0);
+        const w = Math.sin(clamp01((here - NECK) / 0.15) * 1.57) * clamp01((HIPS + 0.03 - here) / 0.14) ** 0.7;
+        const long = (0.05 + 0.235 * w) * (0.94 + 0.1 * r());
+        const lean = 0.012 + 0.036 * w + (r() - 0.5) * 0.007 + side * 0.017 + (r() > 0.93 ? 0.014 : 0);
         if (!only({ kind: 'rib', n })) continue;
-        rod(steps(12, (f) => [...lie(here + lean * Math.sin(f * 1.9) * (1 - 0.25 * f), -big * 0.4 - long * (f - 0.1 * f * f)).slice(0, 2),
-          0.03 + (side ? 0.05 : 0.012) * Math.sin(f * 3) * w + (1 - f) * 0.02, (0.0125 * (1 - 0.55 * f) + 0.002) * (0.75 + 0.25 * w)]));
+        rod(steps(11, (f) => [...lie(here + lean * Math.sin(f * 1.7), -big * 0.4 - long * (f - 0.12 * f * f)).slice(0, 2),
+          0.022 + (side ? 0.056 : 0.006) * Math.sin(f * 3) * w + (1 - f) * 0.02, (side ? 0.0068 : 0.0056) * (1 - 0.45 * f) * (0.75 + 0.25 * w) + 0.0014]));
       }
     }
-    u += (big * (u < 0.62 ? 1.12 : 1.02)) / LENGTH;
+    u += step * (0.985 + 0.03 * back);
+    if (n % 12 === 0) await rest();
   }
 
-  // flippers: one bone, two bones, then rows of round ones
-  const flipper = (at: number, v: number, dir: number, long: number, size: number) => {
+  // flippers: one short bone, two bones, then rows of round ones
+  const flipper = (at: number, v: number, dir: number, long: number, size: number, fingers: number) => {
     const [ox, oy] = lie(at, v);
     const [c, d] = [Math.cos(dir), Math.sin(dir)];
     const put = (x: number, y: number, z: number) => [ox + c * x - d * y, oy + d * x + c * y, z];
-    blob(put(0.09 * size, 0, 0.03), [0.1 * size, 0.055 * size, 0.035 * size], dir, 0.42);
-    blob(put(0.235 * size, 0.036 * size, 0.028), [0.044 * size, 0.034 * size, 0.026 * size], dir + 0.1, 0.25);
-    blob(put(0.232 * size, -0.038 * size, 0.028), [0.042 * size, 0.036 * size, 0.026 * size], dir - 0.12, 0.22);
-    for (let x = 0.305 * size; x < long;) {
-      const f = (x - 0.3 * size) / (long - 0.3 * size);
-      const s = 0.031 * size * (1 - 0.66 * f);
-      const rows = f < 0.62 ? 5 : f < 0.85 ? 4 : 3;
+    blob(put(0.05 * size, 0, 0.034), [0.058 * size, 0.050 * size, 0.022 * size], dir, 0.34, 0.75);
+    blob(put(0.142 * size, 0.034 * size, 0.034), [0.031 * size, 0.029 * size, 0.017 * size], dir + 0.1, 0.2, 0.75);
+    blob(put(0.140 * size, -0.032 * size, 0.034), [0.029 * size, 0.027 * size, 0.016 * size], dir - 0.12, 0.2, 0.75);
+    for (let x = 0.198 * size; x < long;) {
+      const f = (x - 0.19 * size) / (long - 0.19 * size);
+      const s = 0.0215 * size * (1 - 0.62 * f);
+      const rows = Math.max(2, fingers - (f < 0.6 ? 0 : f < 0.82 ? 1 : 2));
       for (let q = 0; q < rows; q++) {
         const o = q - (rows - 1) / 2;
-        blob(put(x + (r() - 0.5) * 0.006 - Math.abs(o) * 0.014 * size, o * s * 1.78 - f * f * 0.1 * size + (r() - 0.5) * 0.005, 0.02), [s * 0.96, s * 0.88, s * 0.62], dir + (r() - 0.5) * 0.4, 0.1, 0.75);
+        blob(put(x + (r() - 0.5) * 0.006 - Math.abs(o) * 0.011 * size, o * s * 1.9 - f * f * 0.09 * size + (r() - 0.5) * 0.005, 0.032), [s * (0.84 + 0.14 * r()), s * (0.74 + 0.14 * r()), s * 0.5], dir + (r() - 0.5) * 0.5, 0.1, 0.82);
       }
-      x += s * 1.95;
+      x += s * 2.0;
     }
   };
   if (only({ kind: 'flipper', n: -1 })) {
-    flipper(0.3, -0.2, -1.02, 0.86, 1.12);
-    flipper(0.315, -0.08, -0.42, 0.82, 1.06);
-    flipper(0.6, -0.12, -0.95, 0.55, 0.74);
-    flipper(0.61, -0.05, -0.5, 0.5, 0.7);
+    flipper(0.198, -0.13, -1.0, 0.62, 1.1, 5);
+    flipper(0.212, -0.06, -0.46, 0.6, 1.05, 5);
+    flipper(HIPS, -0.06, -0.92, 0.43, 0.8, 4);
+    flipper(HIPS + 0.008, -0.03, -0.48, 0.41, 0.76, 4);
   }
   if (only({ kind: 'girdle', n: -1 })) {
-    for (const [at, v, sizes, turn, waist] of [[0.285, -0.13, [0.05, 0.15, 0.03], 0.35, 0.3], [0.262, -0.24, [0.1, 0.045, 0.022], 0.6, 0.25], [0.597, -0.09, [0.022, 0.085, 0.024], -0.4, 0.3]] as [number, number, number[], number, number][]) {
+    for (const [at, v, sizes, turn, waist] of [[0.186, -0.09, [0.030, 0.080, 0.014], 0.35, 0.3], [0.172, -0.155, [0.062, 0.026, 0.012], 0.5, 0.25], [HIPS, -0.055, [0.017, 0.05, 0.02], -0.4, 0.3]] as [number, number, number[], number, number][]) {
       const [x, y, a] = lie(at, v);
-      blob([x, y, 0.03], sizes, a + turn, waist);
+      blob([x, y, 0.034], sizes, a + turn, waist, 0.75);
     }
   }
   const g = new THREE.BufferGeometry();

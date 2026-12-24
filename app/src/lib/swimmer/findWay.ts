@@ -19,7 +19,7 @@ export const FIND_AT = { lon: 11.72929, lat: 46.60106 };
 /** Metres per pixel at both ends: the relief of the map still holds there. */
 const FAR = 8;
 /** Lengths that have to fit into the free part, metres along and across the animal: the found bones, and all of it. */
-const BONES = { at: [0.88, 0.08], along: 1.95, across: 1.15 };
+const BONES = { at: [0.26, 0.04], along: 1.55, across: 0.95 };
 const BODY = { at: [0.42, -0.3], along: 5.5, across: 2.5 };
 
 const hermite = (keys: number[][], x: number, k: number) => {
