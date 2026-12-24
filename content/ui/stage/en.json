@@ -22,8 +22,6 @@
     "chapter": "Chapter {n} of {total}",
     "prev": "Previous chapter",
     "next": "Next chapter",
-    "globe": "globe",
-    "terrain": "today's mountains",
     "inset": "The last {years} years, magnified",
     "today": "today"
   },
