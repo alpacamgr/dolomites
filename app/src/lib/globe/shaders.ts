@@ -33,7 +33,7 @@ export const globeFragmentShader = /* glsl */ `
   uniform sampler2D palette;   // colour of each elevation code
   uniform sampler2D iceMap;    // ice cover today (observed); only the 0 Ma slice has it
   uniform vec2 ice;            // 1 where slice A, B is today
-  uniform float mixAmount;     // 0 = slice A, 1 = slice B
+  uniform float mixAmount;     // 0 = slice A, 1 = slice B; eased, so that they change over in the middle
   uniform float ready;         // 0 = neutral sphere, 1 = relief
   uniform vec3 coastCode;      // highest sea code, coast, lowest land code
   uniform vec3 lightDir;       // from the ground to the light

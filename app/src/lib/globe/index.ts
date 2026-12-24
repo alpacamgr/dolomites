@@ -273,7 +273,10 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       dirty = true;
     }
     if (!shownA || !shownB) return;
-    u.mixAmount.value = shownA === shownB ? 0 : (ma - shownA.age) / (shownB.age - shownA.age);
+    // Both maps show the same ground at the same place, but where they disagree about it, a long blend is a double
+    // image: each map stands alone around its own age and they change over in the middle.
+    const between = shownA === shownB ? 0 : (ma - shownA.age) / (shownB.age - shownA.age);
+    u.mixAmount.value = THREE.MathUtils.smoothstep(between, 0.3, 0.7);
     const data = spin.image.data as Float32Array;
     const w = spin.image.width;
     rotations.toSlice(ma, shownA.age, data, 0, w);
