@@ -112,7 +112,7 @@ export const createLava: MakePart = ({ gl, light, shared }) => {
       const out = smooth(0.84, 0.97, t);
       own.black.value = smooth(0.92, 0.99, t);
       own.aside.value = 0.8 * smooth(0.03, 0.3, t);
-      own.ember.value == 1 - 0.9 * out;
+      own.ember.value = 1 - 0.9 * out;
       u.clock.value = clock;
       u.bright.value = 0;
       // first the crack shines, then the front of the flow
