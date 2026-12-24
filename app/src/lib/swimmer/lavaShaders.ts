@@ -22,7 +22,7 @@ vec3 glare(vec3 p, vec3 n) {
   for (int i = 0; i < ${LIGHTS}; i++) {
     vec3 d = lights[i].xyz - p;
     float r2 = dot(d, d), r = sqrt(r2), k = max(0.0, 0.18 + 0.82 * dot(n, d) / r);
-    sum += lights[i].w * k * k / (r2 + 0.10) * exp(-r * vec3(0.10, 0.34, 0.6));
+    sum += lights[i].w * k * k / (r2 + 0.45) * exp(-r * vec3(0.10, 0.34, 0.6));
   }
   return sum * vec3(1.0, 0.36, 0.10);
 }
@@ -216,7 +216,7 @@ void main() {
   float seed = vOwn.y, age = vOwn.x - 0.16 * (1.0 - vShape.x), patchy = textureLod(noise, uv * vec2(1.0, 0.8) + 0.3, 1.0).r * 0.6 + 0.4 * k.a;
 
   // all hot at first; a dark skin closes in patches; it tears once more at the front, where the next one comes out; then it cools
-  float skin = 1.0 - smoothstep(-0.02, 0.16 + 0.62 * patchy, age);
+  float skin = 1.0 - smoothstep(0.0, 0.35 + 0.85 * patchy, age);
   float burst = exp(-pow((age - 0.85 - 0.3 * seed) / 0.28, 2.0)) * smoothstep(0.0, 0.75, vShape.x);
   float cool = exp(-max(age - 0.3, 0.0) * mix(1.15, 0.34, seed * seed));
   float w = 0.05 + 0.20 * cool + 0.40 * burst;
@@ -226,7 +226,7 @@ void main() {
   vec3 glow = hot(heat) * ember;
 
   float low = smoothstep(-0.95, 0.35, vShape.y), contact = smoothstep(0.0, 0.16, vPos.y - bed), ao = (0.10 + 0.90 * low) * (0.35 + 0.65 * contact) * (0.5 + 0.5 * smoothstep(0.0, 0.3, k.b));
-  vec3 rock = vec3(0.034, 0.033, 0.035) * (0.5 + 1.1 * k.a);
+  vec3 rock = vec3(0.026, 0.026, 0.029) * (0.4 + 1.2 * k.a);
   vec3 c = rock * (glare(vPos, n) * ao + vec3(0.020, 0.045, 0.060) * (0.3 + 0.7 * max(n.y, 0.0)) * ao);
   // glass
   vec3 R = reflect(v, n);

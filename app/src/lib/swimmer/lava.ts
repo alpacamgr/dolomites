@@ -46,7 +46,7 @@ function heap(light: boolean) {
   return list.sort((a, b) => b.spot[2] - a.spot[2]);
 }
 /** The last pillow swells up right in front of the lens. */
-const CLOSING = { spot: [0.05, 0.55, -2.05, 1.25], own: [LAST, Math.PI / 2 - 0.12, 4.4, 1.7] };
+const CLOSING = { spot: [0.0, 0.72, -1.8, 1.55], own: [LAST - 1.1, Math.PI / 2 - 0.06, 82, 2.8] };
 
 export const createLava: MakePart = ({ gl, light, shared }) => {
   const scene = new THREE.Scene();
@@ -76,7 +76,7 @@ export const createLava: MakePart = ({ gl, light, shared }) => {
     async warm() {
       u = await shared.water();
       own.flesh.value = await shared.flesh();
-      own.crust.value = (await shared.bake(512, 512, [shared.quad(crustFragment, {})], { type: THREE.UnsignedByteType })).texture;
+      own.crust.value = (await shared.bake(light ? 512 : 768, light ? 512 : 768, [shared.quad(crustFragment, {})], { type: THREE.UnsignedByteType })).texture;
       const all = { ...u, ...own };
       const list = heap(light);
       const near = list.findIndex((p) => p.spot[2] < -3.2);
