@@ -100,7 +100,9 @@ interface GeologyMeta extends Meta {
 const ORDER = [
   // rock colours sit under the hillshade so the relief keeps reading through them
   'color-relief', 'geology-fill', 'geology-reefs', 'geology-volcanics', 'hillshade', 'valley-shade', 'geology-gaps', 'geology-line',
-  'geology-extent', 'ice', 'lgm-line', 'lia-casing', 'lia-line', 'rgi-fill', 'rgi-line', 'faults-casing', 'faults-line', 'faults-names', 'pick', 'peaks',
+  'geology-extent', 'lgm-line', 'lia-casing', 'lia-line', 'rgi-fill', 'rgi-line', 'faults-casing', 'faults-line',
+  // from here on nothing lies on the relief: a layer that does, above the ice, would cost every tile a second texture
+  'ice', 'faults-names', 'pick', 'peaks',
 ];
 
 type Position = [number, number];
@@ -843,15 +845,17 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       fetchJson<IceIndex>(`${dataBase}/terrain/ice/index.json`),
       fetchJson<Meta>(`${dataBase}/terrain/ice/meta.json`),
     ]);
-    if (!index?.ages_ka?.length || !map) return false;
+    if (!index?.parts?.length || !map) return false;
     if (meta) metas.set(ICE, meta);
-    iceRange = [Math.min(...index.ages_ka), Math.max(...index.ages_ka)];
+    const ages = index.parts.flatMap((p) => p.ages_ka);
+    iceRange = [Math.min(...ages), Math.max(...ages)];
     ice = new IceLayer(map, dataBase, index, touch);
-    addOrdered({
-      id: 'ice', type: 'raster', source: 'ice', layout: { visibility: 'none' },
-      paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-resampling': 'linear' },
+    addOrdered(ice);
+    map.setLayoutProperty('ice', 'visibility', 'none');
+    addFade(ICE, COLOR_MS, (v) => {
+      ice!.setOpacity(v);
+      map!.setLayoutProperty('ice', 'visibility', v > 0 ? 'visible' : 'none');
     });
-    addFade(ICE, COLOR_MS, (v) => drawLayers([{ id: 'ice', type: 'raster' }], [1], v));
     return true;
   }
 
