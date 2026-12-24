@@ -7,7 +7,7 @@
  *   900 px and less  text rises from the lower half, the map stays visible above it
  * Landscape phones (up to 500 px high) use the desktop idea with a wider column.
  *
- * Text has no box. It stands on a soft shade: at the left side of the picture (Stage.svelte), on phones behind the text.
+ * Text has no box. It stands on a soft shade that comes, goes and scrolls with it.
  * Only the card that is being read is there (class .on, NarrativeSection.astro); between two cards the picture is alone.
  */
 
@@ -35,7 +35,8 @@ img { max-width: 100%; height: auto; display: block; }
 .stage-wrap, .hud, .narrative { grid-area: 1 / 1; }
 .stage-wrap, .hud { position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; }
 .stage-wrap { z-index: var(--z-stage); overflow: hidden; background: var(--ink); }
-.hud { z-index: var(--z-rail); pointer-events: none; }
+/* a shade that reaches over the edge of the screen would make the page wider, and a phone shows all of that width */
+.hud { z-index: var(--z-rail); overflow-x: clip; pointer-events: none; }
 .narrative { position: relative; z-index: var(--z-cards); padding-bottom: 75svh; pointer-events: none; }
 
 .card {
@@ -45,6 +46,16 @@ img { max-width: 100%; height: auto; display: block; }
 }
 .fading .card:not(.on, :focus-within) { opacity: 0; pointer-events: none; }
 .card:focus { outline: none; }
+/* the page as it is with all source notes closed: controller.ts measures it */
+.no-notes .source > :not(summary) { display: none; }
+/* 4.5:1 on white ice behind the text, and from there a long way out: a short one looks like a box. The steps follow a smooth
+   curve, as in Stage.svelte. One plain ellipse like the shades there: a mask or tiles hold the first card up for 0.1 s and more. */
+.card::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  --s: 14, 20, 34; --y: calc(-40% - min(280px, 31svh));
+  inset: var(--y) calc(36px - 33vw) var(--y) calc(-1 * var(--card-left));
+  background: radial-gradient(farthest-side at 0 50%, rgba(var(--s), 0.68) 50%, rgba(var(--s), 0.63) 59%, rgba(var(--s), 0.50) 67%, rgba(var(--s), 0.34) 75%, rgba(var(--s), 0.18) 84%, rgba(var(--s), 0.05) 92%, transparent 100%);
+}
 .card p { margin: 0 0 14px; hyphens: manual; text-wrap: pretty; }
 .title-card { margin-top: var(--gap-chapter); }
 .title-card h2 { margin: 0; font: var(--type-title); letter-spacing: -0.01em; text-wrap: balance; }
@@ -71,12 +82,11 @@ img { max-width: 100%; height: auto; display: block; }
 }
 @media (max-width: 900px) and (min-height: 501px), (max-width: 900px) and (orientation: portrait) {
   .card::before {
-    content: ""; position: absolute; z-index: -1; inset: -120px calc(50% - 50vw) -400px; pointer-events: none;
-    --s: 14, 20, 34;
+    inset: -120px calc(50% - 50vw) -180px;
     background:
-      linear-gradient(to top, rgba(var(--s), 0.72) 0%, rgba(var(--s), 0.65) 20%, rgba(var(--s), 0.47) 40%, rgba(var(--s), 0.25) 60%, rgba(var(--s), 0.07) 80%, transparent 100%) 0 0 / 100% 120px no-repeat,
-      linear-gradient(rgba(var(--s), 0.72) 0 0) 0 120px / 100% calc(100% - 460px) no-repeat,
-      linear-gradient(rgba(var(--s), 0.72) 0%, rgba(var(--s), 0.65) 20%, rgba(var(--s), 0.47) 40%, rgba(var(--s), 0.25) 60%, rgba(var(--s), 0.07) 80%, transparent 100%) 0 100% / 100% 340px no-repeat;
+      linear-gradient(to top, rgba(var(--s), 0.66), rgba(var(--s), 0.58) 20%, rgba(var(--s), 0.42) 40%, rgba(var(--s), 0.22) 60%, rgba(var(--s), 0.06) 80%, transparent) 0 0 / 100% 120px no-repeat,
+      linear-gradient(rgba(var(--s), 0.66) 0 0) 0 120px / 100% calc(100% - 300px) no-repeat,
+      linear-gradient(rgba(var(--s), 0.66), rgba(var(--s), 0.58) 20%, rgba(var(--s), 0.42) 40%, rgba(var(--s), 0.22) 60%, rgba(var(--s), 0.06) 80%, transparent) 0 100% / 100% 180px no-repeat;
   }
 }
 @media (orientation: landscape) and (max-height: 500px) {

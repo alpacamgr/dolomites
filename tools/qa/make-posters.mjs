@@ -9,7 +9,7 @@
  *        [--only <chapter id, hollow or hollow-empty>,…] [--profile <folder for the Chrome profile>]
  *
  * `hollow` is the bubble in the lava at the end of the last chapter, full of crystals; `hollow-empty` the
- * same bubble at its first card, before anything grows in it.
+ * same bubble at its first card, when hardly anything grows in it. Both are what the scroll shows there, to the pixel.
  * The camera is the chapter's first one, free of cards, names and controls: names are drawn by the live map in the
  * reader's language, and a picture that carried them would show them twice while the map fades in.
  */
@@ -58,7 +58,8 @@ for (const [kind, { view, max }] of Object.entries(KINDS)) {
       const ready = await b.until(`__s.chapter === ${i} && !__s.ink && !__s.loading && __s.health === 'ok' && (__s.frame.view === 'globe' || __e.terrain.getMap().areTilesLoaded())`, 30000);
       await b.ev(NO_NAMES);
       await sleep(1800); // fades of look and tiles
-      if (id === 'hollow-empty') { await b.ev('__story.hollow.frame({ ...__s.frame.hollow, grow: 0 })'); await sleep(300); }
+      // reduced motion stands in the card's own camera, the scroll passes beside it
+      if (inside) { await b.ev('__story.hollow.frame(__story.sample(scrollY).hollow, false)'); await sleep(300); }
       const { data } = await b.send('Page.captureScreenshot', { format: 'png' });
       let quality = 64, file;
       do { quality -= 4; file = await sharp(Buffer.from(data, 'base64')).avif({ quality, effort: 6 }).toBuffer(); } while (file.length > max && quality > 24);

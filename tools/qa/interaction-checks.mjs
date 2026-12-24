@@ -11,9 +11,10 @@
  * Layout takes two minutes: `--only layout --part 1/3` checks every third size; the parts run side by side, each on
  * its own --port.
  *
- *   layout  seven screen sizes in three languages: overflow, text of 13 px or more, 44 px controls on touch
- *   mouse   1280x720: jumps both ways, language switch, lost context of both engines and of the hollow
- *   touch   390x844: jumps, a finger on the picture of every chapter, lost context
+ *   layout  nine screen sizes in three languages: the page is as wide as the screen all the way into the hollow, text of
+ *           13 px or more, 44 px controls on touch
+ *   mouse   1280x720: jumps both ways, source notes, language switch, lost context of both engines and of the hollow
+ *   touch   390x844: jumps, source notes, a finger on the picture of every chapter, lost context
  *   faults  a network gap, blocked files, a context lost out of view, credits after a change of view, a turned phone,
  *           time jumps. The network is switched off in the browser, not on the server
  */
@@ -25,6 +26,7 @@ const LANGS = ['en', 'de', 'it'];
 const SIZES = [
   { width: 360, height: 740, dpr: 2, touch: true }, { width: 390, height: 844, dpr: 2, touch: true }, { width: 844, height: 390, dpr: 2, touch: true },
   { width: 820, height: 1180, dpr: 2, touch: true }, { width: 1280, height: 720 }, { width: 1440, height: 900 }, { width: 1920, height: 1080 },
+  { width: 360, height: 640, dpr: 2, touch: true }, { width: 1024, height: 768 },
 ];
 
 let failed = 0, passed = 0;
@@ -99,6 +101,33 @@ async function hollow(b, where) {
   check(where, 'the hollow is gone after a jump out of it', await b.ev(`!__s.frame.hollow && document.querySelectorAll('.slot')[2].style.opacity === '0'`));
 }
 
+/** A source note opened, read on and closed: the film stands still, and the next card is read at its own time. */
+async function sourceNotes(b, where) {
+  const bad = [];
+  const film = 'JSON.stringify([__s.shownMa, __s.frame.cameras, __s.frame.strengths])';
+  const card = (id) => `document.querySelector('[data-beat="${id}"]')`;
+  const at = (id) => b.ev(`(() => { const c = ${card(id)}; return Math.round(c.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(c).scrollMarginTop)); })()`);
+  const go = async (y) => { await b.ev(`scrollTo({ top: ${y}, behavior: 'instant' })`); await sleep(100); await settle(b); };
+  for (const [id, next] of [['bolzano-volcanoes', 'last-eruption'], ['did-the-peaks-stand-free', 'ice-lets-go'], ['glaciers-then-and-now', 'nine-glaciers-left']]) {
+    const time = await b.ev(`__story.sample(${await at(next)}).shownMa`);
+    await go(await at(id) - 20);
+    const before = await b.ev(film);
+    const same = async (when) => { await sleep(100); await settle(b); if (await b.ev(film) !== before) bad.push(`${id}: ${when}`); };
+    const [y, length] = await b.ev(`(() => { const h = document.documentElement.scrollHeight; ${card(id)}.querySelector('summary').click(); return [scrollY, document.documentElement.scrollHeight - h]; })()`);
+    await same('opened');
+    await b.ev(`scrollTo({ top: ${y + Math.round(0.4 * length)}, behavior: 'instant' })`);
+    await same('read on');
+    await go(await at(next));
+    if (Math.abs(await b.ev('__s.shownMa') - time) > 1e-6) bad.push(`${next}: read at another time`);
+    await go(y + Math.round(0.4 * length));
+    await same('scrolled back');
+    await b.ev(`${card(id)}.querySelector('summary').click()`);
+    await same('closed');
+    if (Math.abs(await b.ev('scrollY') - y) > 2) bad.push(`${id}: closed at another place`);
+  }
+  check(where, 'a source note leaves the film alone', bad.length === 0, bad.join('; '));
+}
+
 /** A finger drawn 150 px up over the picture: the page scrolls, the camera stays the story's. */
 async function finger(b, where, count) {
   const bad = [];
@@ -145,8 +174,24 @@ const LAYOUT = (touch) => `(() => {
     const min = e.tagName === 'A' && e.closest('li, dd') && /^[\\w.-]+\\.[a-z]+\\//.test(e.textContent.trim()) ? 23.5 : 43.5;
     if (r.width < min || r.height < min) tight.add(name(e) + ' ' + Math.round(r.width) + 'x' + Math.round(r.height));
   }
-  return { over: document.documentElement.scrollWidth - innerWidth, small: [...small].slice(0, 6), tight: [...tight].slice(0, 8) };
+  return { small: [...small].slice(0, 6), tight: [...tight].slice(0, 8) };
 })()`;
+
+/** Places from the first card to the last where something is wider than the screen. A phone then shows all of that width, and `innerWidth` with it. */
+async function overflow(b) {
+  const wide = [];
+  const ys = await b.ev(`(() => { const c = [...document.querySelectorAll('[data-shot]')], end = c.at(-1).getBoundingClientRect().top + scrollY;
+    const at = Array.from({ length: 4 }, (_, i) => (end * i) / 3); for (let y = 0; y < end; y += 50) if (__story.sample(y).hollow?.cover > 0.5) { at.push(y, (y + end) / 2); break; } return at.map(Math.round); })()`);
+  for (const y of ys) {
+    await b.ev(`scrollTo({ top: ${y}, behavior: 'instant' })`);
+    // in the hollow the scale bar comes with the live rock
+    await b.until(`!__s.ink && Math.abs(scrollY - ${y}) < 2 && (!__s.frame.hollow || __s.rock !== 'wait')`, 12000);
+    await sleep(150);
+    const [w, all] = await b.ev('[document.documentElement.clientWidth, document.documentElement.scrollWidth]');
+    if (w !== all) wide.push(`${all - w} px at ${y}`);
+  }
+  return wide;
+}
 
 async function layout(b) {
   const [part, parts] = (args.part ?? '1/1').split('/').map(Number);
@@ -155,16 +200,16 @@ async function layout(b) {
     for (const lang of LANGS) {
       const where = `${size.width}x${size.height} ${lang}`;
       await open(b, lang);
-      const found = { over: 0, small: new Set(), tight: new Set() };
+      const found = { small: new Set(), tight: new Set() };
       for (const i of [0, 1, 6]) {
         await b.ev(`__story.goToChapter(${i})`);
         await settle(b, 2500);
         const r = await b.ev(LAYOUT(size.touch));
-        found.over = Math.max(found.over, r.over);
         for (const k of ['small', 'tight']) r[k].forEach((x) => found[k].add(x));
         if (args.shots && i) await b.shot(`${args.shots}/${size.width}x${size.height}-${lang}-${i}.jpg`);
       }
-      check(where, 'no sideways scrolling', found.over <= 0, found.over > 0 ? `${found.over} px` : '');
+      const wide = await overflow(b);
+      check(where, 'the page is as wide as the screen, into the hollow', !wide.length, wide.join('; '));
       check(where, 'text of 13 px or more', !found.small.size, [...found.small].join('; '));
       if (size.touch) check(where, 'controls of 44 px', !found.tight.size, [...found.tight].join('; '));
     }
@@ -371,6 +416,7 @@ for (const [kind, size] of [['mouse', SIZES[4]], ['touch', SIZES[1]]]) {
     await b.until('__s.live && !__s.loading', 20000);
     const views = await b.ev(`(async () => { const v = []; for (const c of document.querySelectorAll('[data-chapter]')) v.push(c.dataset.chapter); return v; })()`);
     await jumps(b, kind, views.length);
+    await sourceNotes(b, kind);
     if (kind === 'touch') await finger(b, kind, views.length);
     if (kind === 'mouse') {
       await b.ev('__story.goToChapter(6)');

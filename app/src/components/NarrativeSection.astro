@@ -48,30 +48,26 @@ const legs = times.slice(1).map((t, i) => {
 
 <script>
   // The card that is being read is there, the others are not: a card comes in shortly before its reading position and goes
-  // when it nears the top. A tall one (its sources are open) stays until its end is in the upper half. Never two at once.
-  const story = document.querySelector<HTMLElement>('.story')!;
-  const narrative = story.querySelector<HTMLElement>('[data-narrative]')!;
+  // when it nears the top, on phones clear of the scale bar. A tall one (its sources are open) stays until its end is in the upper half. Never two at once.
+  const narrative = document.querySelector<HTMLElement>('[data-narrative]')!;
   const cards = [...narrative.querySelectorAll<HTMLElement>('.chapter .card')].map((el) => ({ el, top: 0, height: 0, on: false }));
   const phone = matchMedia('(max-width: 900px) and (min-height: 501px), (max-width: 900px) and (orientation: portrait)');
   let [enter, leave, half] = [0, 0, 0];
 
   function show() {
-    let reading = false;
     for (const [i, c] of cards.entries()) {
       const top = c.top - scrollY;
       const next = cards[i + 1];
       const on = top < enter && top + c.height > Math.min(leave + c.height, half) && !(next && next.top - scrollY < enter);
       if (on !== c.on) c.el.classList.toggle('on', (c.on = on));
-      reading ||= on;
     }
-    story.classList.toggle('reading', reading);
   }
   /** offsets are read here only, never while the page scrolls */
   new ResizeObserver(() => {
     const at = scrollY + narrative.getBoundingClientRect().top;
     for (const c of cards) { c.top = c.el.offsetTop + at; c.height = c.el.offsetHeight; }
     const read = parseFloat(getComputedStyle(cards[0].el).scrollMarginTop);
-    [enter, leave, half] = [read + (phone.matches ? 50 : 0.29 * innerHeight), phone.matches ? 92 : 80, 0.45 * innerHeight];
+    [enter, leave, half] = [read + (phone.matches ? 50 : 0.29 * innerHeight), phone.matches ? 128 : 80, 0.45 * innerHeight];
     show();
     narrative.classList.add('fading');
   }).observe(narrative);
