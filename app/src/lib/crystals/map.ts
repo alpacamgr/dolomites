@@ -323,7 +323,7 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
     visitAll(places: Place[], cover: ViewPadding) {
       const box = [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...places.map((p) => p.box[i])));
       const metres = Math.hypot((box[2] - box[0]) * 76500, (box[3] - box[1]) * 111300);
-      const free = Math.min(canvas.clientWidth - cover.left - cover.right, 1.6 * (canvas.clientHeight - cover.top - cover.bottom));
+      const free = Math.min(canvas.clientWidth - cover.left - cover.right, 1.1 * (canvas.clientHeight - cover.top - cover.bottom));
       const zoom = Math.log2((78271.5 * Math.cos((box[1] * Math.PI) / 180) * free * 0.7) / metres);
       fly({ center: [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], zoom, pitch: START.pitch, bearing: START.bearing }, cover);
     },
