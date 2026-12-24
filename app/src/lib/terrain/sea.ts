@@ -17,7 +17,7 @@
 import type * as maplibregl from 'maplibre-gl';
 import type { SeaState } from '../scene-api';
 import { link, mercatorY, rgb, type Program } from './ice';
-import { SEA_COLORS } from './palette';
+import { SEA_COLORS, SEA_SKY } from './palette';
 
 const EARTH_M = 40075017;
 /** below the lowest ground of the elevation tiles: no water anywhere */
@@ -42,10 +42,13 @@ uniform vec3 u_shallow;
 uniform vec3 u_bed;
 uniform vec3 u_foam;
 uniform vec3 u_sky;
+uniform vec3 u_glow;
+/** between the sky and the glow; both come in the light of the moment */
 uniform vec3 u_dusk;
 uniform vec3 u_warm;
 uniform vec3 u_abyss;
 uniform vec3 u_blue;
+uniform vec3 u_light;
 uniform vec3 u_mood;        // dark sea, painted rock glows through, strength of the outer sea
 uniform vec3 u_fog_color;
 uniform vec3 u_horizon_color;
@@ -69,7 +72,7 @@ vec3 skyAt(vec3 d) {
   vec3 c = mix(u_horizon_color, u_dusk, smoothstep(.0, .11, up));
   c = mix(c, u_sky * .82, smoothstep(.06, .34, up));
   float side = max(dot(normalize(d.xy + 1e-5), normalize(u_sun.xy)), 0.);
-  return mix(c, vec3(1., .86, .70), pow(side, 14.) * exp(-up * 9.) * .55);
+  return mix(c, u_glow, pow(side, 14.) * exp(-up * 9.) * .55);
 }
 vec3 seaHaze(vec3 c, vec3 d) { return mix(c, skyAt(vec3(d.xy, 0.)), exp(min(d.z, 0.) * 34.)); }
 /** Slope of the waves at a place, in the two sets of waves whose pattern is some 230 to 460 px wide there. */
@@ -111,42 +114,48 @@ vec3 above(vec3 d, vec2 p, float distance, vec3 ground, float depth) {
 }
 /** Colour of the open water below the surface in a direction. */
 vec3 open(vec3 d) {
-  vec3 c = mix(u_abyss, u_blue, smoothstep(-.75, .22, d.z));
   float side = dot(normalize(d.xy + 1e-5), normalize(u_sun.xy));
-  return c * (1. + .22 * side * smoothstep(-.6, .3, d.z));
+  vec3 c = mix(u_abyss, u_blue, smoothstep(-.55, .10, d.z));
+  c = mix(c, u_light, smoothstep(-.02, .34, d.z + .05 * side));
+  return c * (1. + .16 * side) * mix(1., .72, clamp(-u_camera.x / 700., 0., 1.));
 }
-/** 1 where this pixel looks from below the surface. */
+/** 1 where this pixel looks from below the surface. line: how far it lies below the waterline on the lens, px. */
+float line = 1e4;
 float under() {
   if (u_lens.y <= 0.) return u_camera.x < 0. ? 1. : 0.;
   float y = gl_FragCoord.y / u_lens.x - .5;
   float x = gl_FragCoord.x / u_lens.x;
   float swell = .035 * sin(x * 5.3 + u_lens.w) + .018 * sin(x * 11.7 - u_lens.w * 1.7) + .06 * (x - .8);
-  float line = (-u_camera.x / u_lens.y - y + swell) * u_lens.x;
+  line = (-u_camera.x / u_lens.y - y + swell) * u_lens.x;
   return smoothstep(-1.2, 1.2, line);
 }
 /** Thin light where the waterline lies on the lens, and a soft one on its wet side. */
 vec3 waterline(vec3 c, float wet) {
-  float edge = wet * (1. - wet) * 4.;
-  return mix(c, u_foam, edge * .5);
+  if (wet <= 0.) return c;
+  c = mix(c, u_light, .55 * exp(-max(line, 0.) / 26.));
+  return mix(c, u_foam, wet * (1. - wet) * 2.4);
 }
 /** Shafts of light: the pattern of the waves carried down along the sun, summed up on the way to what is seen. */
 float shafts(vec3 d, float far) {
   float sum = 0.;
   float end = min(far, 3200.);
+  // a still grain between the steps instead of rings
+  float grain = fract(52.98 * fract(dot(gl_FragCoord.xy, vec2(.0671, .00584))));
+  vec2 lean = normalize(u_sun.xy) * .42;
   for (int i = 0; i < SHAFTS; i++) {
-    float t = end * (float(i) + .5) / float(SHAFTS);
+    float t = end * (float(i) + grain) / float(SHAFTS);
     vec3 p = vec3(0., 0., u_camera.x) + d * t;
-    vec2 at = (p.xy + u_origin - u_sun.xy / max(u_sun.z, .5) * p.z) / 1920.;
-    float v = textureLod(u_waves, at + u_drift.xy * .05, 2.).b + textureLod(u_waves, at.yx * 1.7 - u_drift.zw * .05, 2.).b - 1.;
-    sum += smoothstep(.06, .55, v) * exp(-t / 1900.) * exp(min(p.z, 0.) / 420.);
+    vec2 at = (p.xy + u_origin + lean * p.z) / 1500.;
+    float v = textureLod(u_waves, at + u_drift.xy * .05, 3.).b + textureLod(u_waves, at.yx * 1.3 - u_drift.zw * .05, 3.).b - 1.;
+    sum += smoothstep(.12, .6, v) * exp(-t / 2200.) * exp(min(p.z, 0.) / 300.);
   }
   return sum / float(SHAFTS);
 }
 /** A picture from below: \`c\` is the lit thing at distance \`t\`. */
 vec3 below(vec3 c, vec3 d, float t) {
-  vec3 left = exp(-vec3(.00125, .00052, .00046) * t);
+  vec3 left = exp(-vec3(.00105, .00050, .00044) * t);
   c = c * left + open(d) * (1. - left);
-  return c + u_shallow * shafts(d, t) * .62;
+  return c + u_light * shafts(d, t) * .5;
 }
 /** The surface from below. */
 vec3 ceiling(vec3 d, vec2 p, float distance) {
@@ -195,6 +204,8 @@ const LAND = (shafts: number) => `#version 300 es
 ${COMMON}
 ${GROUND}
 uniform float u_dem_metres;
+/** two texels of the elevation tile in units of the drawn one */
+uniform float u_step;
 uniform sampler2D u_drape;
 uniform vec3 u_low;
 uniform vec3 u_meadow;
@@ -255,14 +266,15 @@ void main() {
       sea = below(ceiling(d, d.xy * t, t), d, t);
     } else {
       // seen from inside the water the ground has the light that is left at its depth, with the net of the waves near the surface
-      vec3 n = normalize(vec3(-slope * 1.25, 1.));
+      vec2 wide = vec2(ground(v_pos + vec2(u_step, 0.)).x - ground(v_pos - vec2(u_step, 0.)).x, ground(v_pos + vec2(0., u_step)).x - ground(v_pos - vec2(0., u_step)).x) / (4. * u_dem_metres);
+      vec3 n = normalize(vec3(-wide * 1.25, 1.));
       vec3 sun = normalize(vec3(u_sun.xy, 1.1));
-      float light = .34 + .9 * max(dot(n, sun), 0.);
+      float light = .22 + 1.15 * max(dot(n, sun), 0.);
       float down = max(depth, 0.);
       vec2 at = v_at.xy + u_origin;
       float net = textureGrad(u_waves, at / 420. + u_drift.xy * .12, dFdx(at) / 420., dFdy(at) / 420.).b + textureGrad(u_waves, at.yx / 610. - u_drift.zw * .12, dFdx(at.yx) / 610., dFdy(at.yx) / 610.).b - 1.;
       vec3 rock = mix(u_bed, u_rock, smoothstep(.25, .9, n.z) * .5) * (.75 + .5 * dot(drape, vec3(.33)));
-      rock *= light * mix(vec3(1.), vec3(.42, .78, .86), smoothstep(0., 420., down)) * (1. + net * .9 * exp(-down / 140.));
+      rock *= light * exp(-vec3(.0042, .0021, .0018) * down) * (1. + net * 1.1 * exp(-down / 160.));
       sea = below(rock, d, distance);
     }
     result = mix(alpha > 0. ? result : drape, sea, dive);
@@ -350,6 +362,8 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
   private state: SeaState = { level: DRY, relief: 1, dark: 0 };
   /** strength of the painted reefs, for which the water lets more colour through */
   private glow = 0;
+  /** 0 day, 1 dusk */
+  private look = 1;
   private gpu: { land: Program; beyond: Program; waves: WebGLTexture; mesh: WebGLVertexArrayObject } | null = null;
   private timer = 0;
   /** seconds of moving water: it stands still with reduced motion */
@@ -360,6 +374,7 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
 
   set(state: SeaState) { this.state = state; }
   setGlow(v: number) { this.glow = v; }
+  setLook(v: number) { this.look = v; }
   get visible() { return this.state.level > DRY || this.state.relief < 1; }
 
   onRemove() { window.clearTimeout(this.timer); }
@@ -409,6 +424,10 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
       gl.uniform4f(u.u_drift, run, run * 0.55, -run * 0.62, run * 0.8);
       gl.uniform3f(u.u_sun, Math.sin(sunAt) * Math.cos(sunUp), -Math.cos(sunAt) * Math.cos(sunUp), Math.sin(sunUp));
       for (const [k, hex] of Object.entries(SEA_COLORS)) if (u[`u_${k}`]) gl.uniform3fv(u[`u_${k}`], rgb(hex));
+      for (const k of ['sky', 'dusk', 'glow'] as const) {
+        const [a, c] = [rgb(SEA_SKY.day[k]), rgb(SEA_SKY.dusk[k])];
+        gl.uniform3f(u[`u_${k}`], a[0] + (c[0] - a[0]) * this.look, a[1] + (c[1] - a[1]) * this.look, a[2] + (c[2] - a[2]) * this.look);
+      }
       gl.uniform3f(u.u_mood, dark, this.glow, Math.min(1, Math.max(0, level / 800)));
       gl.uniform3f(u.u_fog_color, ...color('fog-color'));
       gl.uniform3f(u.u_horizon_color, ...color('horizon-color'));
@@ -467,6 +486,7 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
       gl.uniform1f(u.u_dem_dim, data.u_terrain_dim);
       gl.uniform4fv(u.u_unpack, data.u_terrain_unpack);
       gl.uniform1f(u.u_dem_metres, (metres / 2 ** data.tile.tileID.canonical.z) / data.u_terrain_dim);
+      gl.uniform1f(u.u_step, (2 * 8192 * 2 ** (z - data.tile.tileID.canonical.z)) / data.u_terrain_dim);
       gl.uniform4f(u.u_place, (size / 8192) * metres, (size / 8192) * metres, (x * size - cx) * metres, (y * size - cy) * metres);
       gl.uniformMatrix4fv(u.u_matrix, false, tr.getProjectionData({ overscaledTileID: tileID, applyGlobeMatrix: true }).mainMatrix);
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vertexBuffer.buffer);

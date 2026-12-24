@@ -380,6 +380,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const quiet = Math.max(...Object.keys(HIGHLIGHTS).map((id) => fades.get(id)?.value ?? 0));
     const v = mixLooks(fades.get('look')!.value, quiet, fades.get('space')!.value);
     const m = map!;
+    sea?.setLook(fades.get('look')!.value);
     m.setPaintProperty('color-relief', 'color-relief-color', v.relief as never, { validate: false });
     m.setPaintProperty('valley-shade', 'color-relief-color', v.veil as never, { validate: false });
     for (const [k, x] of Object.entries(v.hillshade)) m.setPaintProperty('hillshade', k as 'hillshade-exaggeration', x as never, { validate: false });
@@ -908,6 +909,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (sea || !live || !map) return;
     sea = new SeaLayer(map, touch, reduceMotion);
     sea.set(seaState);
+    sea.setLook(fades.get('look')!.value);
     addOrdered(sea);
     requestAnimationFrame(() => requestAnimationFrame(showSea));
   }
