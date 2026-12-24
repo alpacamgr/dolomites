@@ -103,8 +103,8 @@ const SPACE: GlobeCamera = { lat: 24, lon: 14, distance: 2.7 };
 const ROCK = [12.7, 15.2];
 /** The way down into the lava is even: waypoints by share of the way. */
 const PLUNGE = [0.2, 0.4, 0.6, 0.8];
-/** The opening's view again: waypoints on both sides, by share of the shorter gap, moved by this share of the way between the neighbours. */
-const PASS = { at: 0.36, move: 0.13 };
+/** The opening's view again: waypoints on both sides, by share of the gap, moved by this share of the way between the neighbours. */
+const PASS = { at: 0.42, move: 0.13 };
 /** Evening light on the way out of the rock of the find, at and around that view, from dusk over the last glow to night. */
 const EVENING = { find: 0.04, rise: 0.16, before: 0.3, at: 0.5, after: 0.66, land: 0.86 };
 /**
@@ -362,8 +362,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   if (at > 0) {
     // the mean of two waypoints that lie opposite each other is the view itself: the path goes exactly through it
     const [a, { y, pose }, c] = nodes.slice(at - 1, at + 2);
-    const way = PASS.at * Math.min(y - a.y, c.y - y);
-    const beside = (side: number): Node => ({ y: y + side * way, pose: {
+    const beside = (side: number): Node => ({ y: y + PASS.at * (side < 0 ? a.y - y : c.y - y), pose: {
       ...pose, ...Object.fromEntries(['lon', 'lat', 'scale', 'pitch', 'bearing'].map((k) => [k, pose[k] + side * PASS.move * (c.pose[k] - a.pose[k])])),
       evening: side < 0 ? EVENING.before : EVENING.after,
     } });
