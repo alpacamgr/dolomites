@@ -50,7 +50,8 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
       release();
       if (lost++ === 0) void warm(); else still();
     });
-    await made.mount(el);
+    // given back while it was being made: whatever stops it then is no fault
+    await made.mount(el).catch((err) => { if (made === hollow) throw err; });
     if (made !== hollow) return;
     ready = true;
     if (last) { hollow.frame(last.camera); easeUntil = performance.now() + LATE_FADE_MS; }

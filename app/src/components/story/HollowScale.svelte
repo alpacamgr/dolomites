@@ -46,6 +46,6 @@
     p { font-size: 12px; line-height: 1.3; }
   }
   @media (orientation: landscape) and (max-height: 500px) {
-    .scale { right: 12px; top: 52px; bottom: auto; width: 45vw; }
+    .scale { left: auto; right: 80px; width: 300px; }
   }
 </style>

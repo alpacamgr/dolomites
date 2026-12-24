@@ -69,7 +69,7 @@
   {#key undated ? 'undated' : interval}
   <div class={['age', { ranged: interval }]}>
     {#if undated}
-    <span class="numeral">{t('hollow.undated')}</span>
+    <span class="numeral words">{t('hollow.undated')}</span>
     <span class="unit">{t('hollow.undated_what')}</span>
     <span class="period"><span>{t('hollow.lava')}</span></span>
     {:else}
@@ -167,6 +167,7 @@
     background: var(--card); font: var(--type-control); text-align: right;
   }
   .numeral { font: var(--type-age); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; white-space: nowrap; }
+  @media (min-width: 901px) { .words { font-size: 50px; } }
   .unit { margin-top: 4px; white-space: nowrap; }
   .period span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .period { min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 8px; min-height: 18px; color: var(--paper-2); }

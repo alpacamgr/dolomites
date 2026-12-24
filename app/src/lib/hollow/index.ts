@@ -61,6 +61,7 @@ export function createHollow({ light }: { light: boolean }): Hollow {
   let behind: THREE.FramebufferTexture | null = null;
   let ready = false;
   let disposed = false;
+  let compiling: Promise<unknown> = Promise.resolve();
   let last: HollowCamera | null = null;
   let shadowOf = -1;
   let [width, height] = [1, 1];
@@ -99,7 +100,7 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     renderer!.setRenderTarget(target);
     const jobs = objects.map((o) => renderer!.compileAsync(o, camera));
     renderer!.setRenderTarget(null);
-    await Promise.all(jobs);
+    await (compiling = Promise.all(jobs));
     await breathe();
   }
 
@@ -314,15 +315,18 @@ export function createHollow({ light }: { light: boolean }): Hollow {
       if (disposed) return;
       disposed = true;
       ready = false;
-      behind?.dispose();
-      for (const d of disposables) d.dispose();
-      scene.clear();
-      plates.clear();
-      renderer?.dispose();
-      renderer?.forceContextLoss();
       renderer?.domElement.remove();
-      renderer = null;
       contextListeners.clear();
+      // three asks a material for its program until that is compiled: free nothing before
+      void compiling.then(() => {
+        behind?.dispose();
+        for (const d of disposables) d.dispose();
+        scene.clear();
+        plates.clear();
+        renderer?.dispose();
+        renderer?.forceContextLoss();
+        renderer = null;
+      });
     },
   };
 }

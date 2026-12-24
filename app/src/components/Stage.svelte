@@ -57,6 +57,8 @@
   let view = $derived(s?.frame.view ?? 'terrain');
   /** the rock of the last scene covers the map */
   let inside = $derived((s?.frame.hollow?.alpha ?? 0) > 0.5);
+  /** the opening's view again, at the end */
+  let evening = $derived((s?.frame.strengths.evening ?? 0) > 0.25);
   let opening = $derived(s?.opening ?? true);
   let shot = $derived(s?.frame.shot ?? chapters[0].shots[0]);
   let entries = $derived(keyEntries(shot));
@@ -161,7 +163,7 @@
   <div bind:this={terrainEl} class="slot" aria-label={t('alt_terrain')} aria-hidden={view !== 'terrain' || inside} inert={view !== 'terrain' || inside} role="group"></div>
   <div bind:this={hollowEl} class="slot" aria-label={t('alt_hollow')} aria-hidden={!inside} role="img"></div>
   {#if reason}
-    <PosterFallback chapter={inside ? 'hollow' : chapters[chapter].id} {opening} {reason} {uiStrings} onretry={retry} />
+    <PosterFallback chapter={inside ? 'hollow' : evening ? chapters[0].id : chapters[chapter].id} {opening} {reason} {uiStrings} onretry={retry} />
   {/if}
   <!-- shade behind the opening's title: it stays with the picture and fades with the text, also over the still picture -->
   <div class="shade" data-opening-text></div>
