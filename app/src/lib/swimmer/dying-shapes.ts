@@ -157,7 +157,8 @@ export function crinoid(seed: number, arms: number, flare: number): THREE.Buffer
   const r = random(seed);
   const to = { position: [] as number[], skin: [] as number[], index: [] as number[] };
   const line = (n: number, f: (u: number) => [number, number, number]) => Array.from({ length: n + 1 }, (_, k) => new THREE.Vector3(...f(k / n)));
-  tube(to, line(36, (u) => [0.02 * Math.sin(u * 4), u * 0.66 - 0.02, 0.02 * Math.cos(u * 3)]), (u) => 0.0115 * (1 + 0.7 * (1 - u) ** 6), 7, 0);
+  // it begins in the mud, and small roots hold it there
+  tube(to, line(40, (u) => [0.02 * Math.sin(u * 4), u * 0.75 - 0.11, 0.02 * Math.cos(u * 3)]), (u) => 0.0115 * (1 + 0.8 * Math.exp(-Math.max(0, u * 0.75 - 0.11) / 0.07)), 7, 0);
   tube(to, line(6, (u) => [0.02 * Math.sin(4), 0.63 + 0.075 * u, 0.02 * Math.cos(3)]), (u) => 0.013 + 0.027 * Math.sin(Math.min(1, u * 1.15) * 1.6), 9, 1);
   const p = new THREE.Vector3();
   for (let i = 0; i < arms; i++) {
@@ -181,6 +182,10 @@ export function crinoid(seed: number, arms: number, flare: number): THREE.Buffer
       const q = first + k * 3 + j;
       to.index.push(q, q + 3, q + 1, q + 1, q + 3, q + 4);
     }
+  }
+  for (let i = 0; i < 8; i++) {
+    const [a, long, bow] = [(i + 0.4 * r()) * 0.785, 0.05 + 0.09 * r(), r() - 0.5];
+    tube(to, line(6, (u) => [0.015 + Math.cos(a + bow * u) * long * u, 0.055 - 0.048 * u ** 0.7, 0.02 + Math.sin(a + bow * u) * long * u]), (u) => 0.0065 * (1 - 0.6 * u), 5, 0.3);
   }
   return finished(to.position, to.skin, to.index);
 }

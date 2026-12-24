@@ -262,8 +262,8 @@ void main() {
   float c = cos(open), s = sin(open);
   p.yz = vec2(p.y * c + p.z * s, p.z * c - p.y * s);
   n.yz = vec2(n.y * c + n.z * s, n.z * c - n.y * s);
-  // it topples and lies askew
-  vec4 fall = about(normalize(vec3(sin(root.w * 50.0), 0.0, cos(root.w * 50.0))), gone * (0.25 + 0.9 * own) * mix(1.0, 0.3, smoothstep(2.5, 4.0, size)));
+  // it topples and lies askew; a snail stays on its mouth
+  vec4 fall = about(normalize(vec3(sin(root.w * 50.0), 0.0, cos(root.w * 50.0))), gone * (0.25 + 0.9 * own) * (KIND == 3 ? 0.3 : mix(1.0, 0.3, smoothstep(2.5, 4.0, size))));
   p = turn(fall, turn(spin, p)); n = turn(fall, turn(spin, n));
   vec2 xz = root.xy;
   vPos = vec3(xz.x, land(xz) + stand() + lift * size, xz.y) + p * size;
@@ -292,6 +292,10 @@ void main() {
   vec3 p = position, n = normal;
   vPiece = 0.0;
   if (KIND == 5) {
+#ifdef FROM_ABOVE
+    // the mud lies in a small heap round the foot
+    if (skin.z < 0.1 && position.y < 0.2) p.xz *= 9.0;
+#endif
     // no two crowns stand open alike, and each is tilted its own way
     if (skin.z > 1.5) p.xz *= mix(mix(0.8, 1.15, fract(root.w * 3.7)), 0.36, gone);
     vec4 nod = about(normalize(vec3(other - 0.5, 0.0, 0.9)), smoothstep(0.60, 0.70, position.y) * (0.30 + 0.35 * own + 0.5 * gone));
@@ -329,9 +333,16 @@ ${BODY_END}`;
 export const aboveFragment = /* glsl */`
 precision highp float;
 in float vUp;
+flat in float vSize;
 out vec4 result;
 uniform float most;
-void main() { result = vec4(clamp(vUp, 0.0, most), 0.0, 0.0, 1.0); }`;
+void main() {
+#if KIND == 5
+  // a crown that still stands hides the foot, and the mud does not know of it
+  if (vUp > 0.3 * vSize) discard;
+#endif
+  result = vec4(clamp(vUp, 0.0, most), 0.0, 0.0, 1.0);
+}`;
 export const shadowFragment = /* glsl */`
 precision highp float;
 in vec3 vSkin;
@@ -339,8 +350,8 @@ in float vPiece;
 out vec4 result;
 void main() {
   if (vPiece > 0.01 && vPiece < 0.99) discard;
-  // the arms of a sea lily are feathers: half of the light goes through
-  if (vSkin.z > 1.5 && vSkin.z < 2.5 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 0.5) discard;
+  // the arms of a sea lily are feathers: half of the light goes through, so their shadow is half as wide
+  if (vSkin.z > 1.5 && vSkin.z < 2.5 && abs(vSkin.y) > 0.5) discard;
   result = vec4(1.0);
 }`;
 
@@ -416,7 +427,7 @@ void main() {
     c = a * mix(1.25, 0.8, smoothstep(0.0, 0.3, abs(side))) * (0.75 + 0.5 * vSkin.x);
     thin = 1.0;
   } else {
-    float discs = 0.5 + 0.5 * cos(vSkin.x * mix(260.0, 25.0, vSkin.z)), keep = clamp(1.6 - fwidth(vSkin.x) * 130.0, 0.0, 1.0);
+    float discs = 0.5 + 0.5 * cos(vSkin.x * mix(295.0, 25.0, vSkin.z)), keep = clamp(1.6 - fwidth(vSkin.x) * 130.0, 0.0, 1.0);
     c = mix(a, vec3(0.80, 0.70, 0.55), 0.8 - 0.4 * vSkin.z) * mix(0.9, 0.5 + 0.7 * discs, keep);
     thin = 0.4;
   }
@@ -444,6 +455,10 @@ void main() {
   dust = max(dust, smoothstep(0.55, 0.0, vUp + 0.7 * (stain.r - 0.5)) * 0.8);
 #if KIND == 4 || KIND == 5
   dust *= 0.35 + 0.65 * vGone;
+#endif
+#if KIND == 5
+  // mud clings to the foot
+  dust = max(dust, 0.85 * smoothstep(1.7, 0.7, vUp + 0.9 * (fine.r - 0.5)));
 #endif
   c = mix(c, mud * (0.8 + 0.4 * fine.a), clamp(dust, 0.0, 0.92));
   thin *= 1.0 - dust;
