@@ -84,9 +84,9 @@ img { max-width: 100%; height: auto; display: block; }
   .card::before {
     inset: -120px calc(50% - 50vw) -180px;
     background:
-      linear-gradient(to top, rgba(var(--s), 0.64), rgba(var(--s), 0.58) 20%, rgba(var(--s), 0.42) 40%, rgba(var(--s), 0.22) 60%, rgba(var(--s), 0.06) 80%, transparent) 0 0 / 100% 120px no-repeat,
-      linear-gradient(rgba(var(--s), 0.64) 0 0) 0 120px / 100% calc(100% - 300px) no-repeat,
-      linear-gradient(rgba(var(--s), 0.64), rgba(var(--s), 0.58) 20%, rgba(var(--s), 0.42) 40%, rgba(var(--s), 0.22) 60%, rgba(var(--s), 0.06) 80%, transparent) 0 100% / 100% 180px no-repeat;
+      linear-gradient(to top, rgba(var(--s), 0.66), rgba(var(--s), 0.58) 20%, rgba(var(--s), 0.42) 40%, rgba(var(--s), 0.22) 60%, rgba(var(--s), 0.06) 80%, transparent) 0 0 / 100% 120px no-repeat,
+      linear-gradient(rgba(var(--s), 0.66) 0 0) 0 120px / 100% calc(100% - 300px) no-repeat,
+      linear-gradient(rgba(var(--s), 0.66), rgba(var(--s), 0.58) 20%, rgba(var(--s), 0.42) 40%, rgba(var(--s), 0.22) 60%, rgba(var(--s), 0.06) 80%, transparent) 0 100% / 100% 180px no-repeat;
   }
 }
 @media (orientation: landscape) and (max-height: 500px) {
