@@ -155,7 +155,7 @@ float shafts(vec3 d, float far) {
 vec3 below(vec3 c, vec3 d, float t) {
   vec3 left = exp(-vec3(.00105, .00050, .00044) * t);
   c = c * left + open(d) * (1. - left);
-  return c + u_light * shafts(d, t) * .5;
+  return c + u_light * shafts(d, t) * .95;
 }
 /** The surface from below. */
 vec3 ceiling(vec3 d, vec2 p, float distance) {
@@ -165,7 +165,7 @@ vec3 ceiling(vec3 d, vec2 p, float distance) {
   return c + u_warm * smoothstep(.5, 1.3, slope.x - slope.y) * .22;
 }`;
 
-/** Ground height from the elevation tile, as in MapLibre's own get_elevation(), and its slope. */
+/** Ground height from the elevation tile, as in MapLibre's own get_elevation(). */
 const GROUND = `
 uniform highp sampler2D u_dem;
 uniform mat4 u_dem_matrix;
@@ -173,12 +173,19 @@ uniform float u_dem_dim;
 uniform vec4 u_unpack;
 uniform float u_relief;
 float texel(ivec2 p) { return dot(vec4(texelFetch(u_dem, clamp(p, ivec2(0), textureSize(u_dem, 0) - 1), 0).rgb * 255., -1.), u_unpack); }
-vec3 ground(vec2 pos) {
+float ground(vec2 pos) {
   vec2 at = (u_dem_matrix * vec4(pos, 0., 1.)).xy * u_dem_dim + 1.;
   vec2 f = fract(at);
   ivec2 c = ivec2(floor(at));
   float a = texel(c), b = texel(c + ivec2(1, 0)), d = texel(c + ivec2(0, 1)), e = texel(c + ivec2(1, 1));
-  return vec3(mix(mix(a, b, f.x), mix(d, e, f.x), f.y), mix(b - a, e - d, f.y), mix(d - a, e - b, f.x)) * u_relief;
+  return mix(mix(a, b, f.x), mix(d, e, f.x), f.y) * u_relief;
+}`;
+
+/** Slope over some texels to both sides: without the squares of the elevation tile, which show where that is coarse. */
+const WIDE = `
+vec2 wide(vec2 pos, float texels) {
+  vec2 s = vec2(u_step * texels, 0.);
+  return vec2(ground(pos + s.xy) - ground(pos - s.xy), ground(pos + s.yx) - ground(pos - s.yx)) / (2. * texels * u_dem_metres);
 }`;
 
 const LAND_VERTEX = `#version 300 es
@@ -194,7 +201,7 @@ out vec2 v_pos;
 out vec4 v_at;
 void main() {
   v_pos = a_pos.xy;
-  float height = ground(a_pos.xy).x;
+  float height = ground(a_pos.xy);
   gl_Position = u_matrix * vec4(a_pos.xy, height - a_pos.z * u_skirt, 1.);
   v_at = vec4(a_pos.xy * u_place.xy + u_place.zw, height - u_down, gl_Position.w);
 }`;
@@ -204,8 +211,11 @@ const LAND = (shafts: number) => `#version 300 es
 ${COMMON}
 ${GROUND}
 uniform float u_dem_metres;
-/** two texels of the elevation tile in units of the drawn one */
+/** one texel of the elevation tile in units of the drawn one */
 uniform float u_step;
+/** 0 for a tile outside the elevation data: flat ground at height 0, which only the outer sea may cover */
+uniform float u_known;
+${WIDE}
 uniform sampler2D u_drape;
 uniform vec3 u_low;
 uniform vec3 u_meadow;
@@ -215,8 +225,8 @@ uniform vec3 u_day;
 in vec2 v_pos;
 in vec4 v_at;
 void main() {
-  vec3 land = ground(v_pos);
-  float depth = u_level - land.x;
+  float land = ground(v_pos);
+  float depth = u_level - land;
   float blur = max(fwidth(depth), .01);
   // seen from close by, the drawn triangles are coarser than the tile: the shore has to follow them
   float drawn = -u_camera.x - v_at.z;
@@ -229,11 +239,11 @@ void main() {
   float distance = length(v_at.xyz);
   vec3 d = v_at.xyz / distance;
   vec3 drape = texture(u_drape, vec2(v_pos.x, 8192. - v_pos.y) / 8192.).rgb;
-  vec2 slope = land.yz / u_dem_metres;
   vec3 c = drape;
   if (own > 0.) {
+    vec2 slope = wide(v_pos, 1.5);
     // the light of the day look on the height the land has now; low ground is meadow, steep and high ground is rock
-    float over = land.x - u_level;
+    float over = land - u_level;
     float light = dot(normalize(vec3(-slope * 1.7, 1.)), u_day);
     vec3 paint = mix(u_low, u_meadow, smoothstep(3., 45., over));
     paint = mix(paint, u_rock, max(smoothstep(.16, .5, length(slope)), smoothstep(250., 900., over)));
@@ -246,13 +256,14 @@ void main() {
   vec3 result = dry;
   float alpha = own > 0. ? 1. : 0.;
   if (wet > 0. && dive < 1.) {
-    float t = clamp(u_camera.x / max(u_camera.x - (land.x - u_level), .001), 0., 1.);
+    // from the height of the drawn triangle, so that the waves lie flat however rough the ground below them is
+    float t = clamp(u_camera.x / max(-v_at.z, .001), 0., 1.);
     float deep = max(depth, 0.);
     vec3 bed = mix(c, u_bed * (.62 + .5 * dot(c, vec3(.33))), .5 * (1. - u_mood.y) * exp(-deep * .012));
     vec3 sea = above(d, v_at.xy * t, distance * t, bed, deep);
     // a thin line of light where the water meets the rock; from far away the coast is all line, so it fades there
     float px = depth / blur;
-    float foam = smoothstep(.2, 1., px) * (1. - smoothstep(1.4, 3.2, px)) * (1. - smoothstep(60., 260., blur));
+    float foam = smoothstep(.2, 1., px) * (1. - smoothstep(1.4, 3.2, px)) * (1. - smoothstep(60., 260., blur)) * (1. - smoothstep(2., 4.5, blur / (distance * u_px)));
     sea = mix(sea, u_foam * (1. - .5 * u_mood.x), foam * .62);
     sea = seaHaze(fogged(sea, v_at.w * t), d);
     result = alpha > 0. ? mix(dry, sea, wet) : sea;
@@ -260,16 +271,15 @@ void main() {
   }
   if (dive > 0.) {
     vec3 sea;
-    float up = max(land.x - u_level, 0.);
+    float up = max(land - u_level, 0.);
     if (up > 0. && d.z > 0.) {
       float t = max(-u_camera.x, 0.) / d.z;
       sea = below(ceiling(d, d.xy * t, t), d, t);
     } else {
       // seen from inside the water the ground has the light that is left at its depth, with the net of the waves near the surface
-      vec2 wide = vec2(ground(v_pos + vec2(u_step, 0.)).x - ground(v_pos - vec2(u_step, 0.)).x, ground(v_pos + vec2(0., u_step)).x - ground(v_pos - vec2(0., u_step)).x) / (4. * u_dem_metres);
-      vec3 n = normalize(vec3(-wide * 1.25, 1.));
+      vec3 n = normalize(vec3(-wide(v_pos, 2.) * 1.25, 1.));
       vec3 sun = normalize(vec3(u_sun.xy, 1.1));
-      float light = .22 + 1.15 * max(dot(n, sun), 0.);
+      float light = .24 + 1.5 * max(dot(n, sun), 0.);
       float down = max(depth, 0.);
       vec2 at = v_at.xy + u_origin;
       float net = textureGrad(u_waves, at / 420. + u_drift.xy * .12, dFdx(at) / 420., dFdy(at) / 420.).b + textureGrad(u_waves, at.yx / 610. - u_drift.zw * .12, dFdx(at.yx) / 610., dFdy(at.yx) / 610.).b - 1.;
@@ -281,6 +291,7 @@ void main() {
     result = waterline(result, dive);
     alpha = max(alpha, dive);
   }
+  alpha *= mix(u_mood.z, 1., u_known);
   color = vec4(result * alpha, alpha);
 }`;
 
@@ -474,7 +485,8 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
     for (const tile of terrain.tileManager.getRenderableTiles()) {
       const { tileID } = tile;
       const data = terrain.getTerrainData(tileID);
-      if (!data.tile?.dem) continue;
+      const known = data.tile?.dem ? data.tile : null;
+      const demZ = known ? known.tileID.canonical.z : tileID.canonical.z;
       const { x, y, z } = tileID.canonical;
       const size = 2 ** -z;
       const mesh = terrain.getTerrainMesh(tileID);
@@ -485,8 +497,9 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
       gl.uniformMatrix4fv(u.u_dem_matrix, false, data.u_terrain_matrix);
       gl.uniform1f(u.u_dem_dim, data.u_terrain_dim);
       gl.uniform4fv(u.u_unpack, data.u_terrain_unpack);
-      gl.uniform1f(u.u_dem_metres, (metres / 2 ** data.tile.tileID.canonical.z) / data.u_terrain_dim);
-      gl.uniform1f(u.u_step, (2 * 8192 * 2 ** (z - data.tile.tileID.canonical.z)) / data.u_terrain_dim);
+      gl.uniform1f(u.u_dem_metres, (metres / 2 ** demZ) / data.u_terrain_dim);
+      gl.uniform1f(u.u_step, (8192 * 2 ** (z - demZ)) / data.u_terrain_dim);
+      gl.uniform1f(u.u_known, known ? 1 : 0);
       gl.uniform4f(u.u_place, (size / 8192) * metres, (size / 8192) * metres, (x * size - cx) * metres, (y * size - cy) * metres);
       gl.uniformMatrix4fv(u.u_matrix, false, tr.getProjectionData({ overscaledTileID: tileID, applyGlobeMatrix: true }).mainMatrix);
       gl.bindBuffer(gl.ARRAY_BUFFER, mesh.vertexBuffer.buffer);
