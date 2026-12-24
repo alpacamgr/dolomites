@@ -43,7 +43,7 @@
   .says > span { display: flex; align-items: center; gap: 8px; }
   svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
   /* only when it takes long; above the line, which keeps its place */
-  .wait { position: absolute; right: 10px; bottom: 100%; white-space: nowrap; animation: come 250ms 1s ease-out backwards; }
+  .wait { position: absolute; right: 10px; bottom: calc(100% - 8px); white-space: nowrap; animation: come 250ms 1s ease-out backwards; }
   .wait::after { content: "…"; }
   @keyframes come { from { opacity: 0; } }
 
@@ -51,10 +51,12 @@
   @media (max-width: 900px) and (orientation: portrait) {
     .about { left: calc(var(--edge) - 10px); bottom: calc(4px + env(safe-area-inset-bottom)); justify-content: space-between; }
     .says { flex: 1; }
-    .wait { right: auto; left: 10px; }
+    .wait { right: auto; left: 10px; bottom: 100%; }
   }
   @media (orientation: landscape) and (max-height: 500px) {
     .about { right: calc(var(--edge) - 10px + env(safe-area-inset-right)); bottom: calc(2px + env(safe-area-inset-bottom)); }
+    /* no timeline here: beside the line, on its shade */
+    .wait { right: 100%; bottom: auto; }
   }
   @media (scripting: none) { .about { pointer-events: none; } svg { display: none; } }
   @media (prefers-reduced-motion: reduce) { .says, .wait { animation: none; } }

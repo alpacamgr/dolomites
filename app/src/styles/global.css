@@ -53,7 +53,7 @@ img { max-width: 100%; height: auto; display: block; }
   content: ""; position: absolute; z-index: -1; pointer-events: none;
   --s: 14, 20, 34; --x: 29vw; --y: min(360px, 40svh);
   inset: calc(-1 * var(--y)) calc(36px - var(--x)) calc(-1 * var(--y)) calc(-1 * var(--card-left));
-  background: linear-gradient(to left, transparent, rgba(var(--s), 0.04) calc(0.17 * var(--x)), rgba(var(--s), 0.16) calc(0.33 * var(--x)), rgba(var(--s), 0.31) calc(0.5 * var(--x)), rgba(var(--s), 0.46) calc(0.67 * var(--x)), rgba(var(--s), 0.58) calc(0.83 * var(--x)), rgba(var(--s), 0.62) var(--x));
+  background: linear-gradient(to left, transparent, rgba(var(--s), 0.05) calc(0.17 * var(--x)), rgba(var(--s), 0.18) calc(0.33 * var(--x)), rgba(var(--s), 0.34) calc(0.5 * var(--x)), rgba(var(--s), 0.50) calc(0.67 * var(--x)), rgba(var(--s), 0.63) calc(0.83 * var(--x)), rgba(var(--s), 0.68) var(--x));
   mask-image: linear-gradient(transparent, rgba(0, 0, 0, 0.07) calc(0.17 * var(--y)), rgba(0, 0, 0, 0.26) calc(0.33 * var(--y)), rgba(0, 0, 0, 0.5) calc(0.5 * var(--y)), rgba(0, 0, 0, 0.74) calc(0.67 * var(--y)), rgba(0, 0, 0, 0.93) calc(0.83 * var(--y)), #000 var(--y), #000 calc(100% - var(--y)), rgba(0, 0, 0, 0.93) calc(100% - 0.83 * var(--y)), rgba(0, 0, 0, 0.74) calc(100% - 0.67 * var(--y)), rgba(0, 0, 0, 0.5) calc(100% - 0.5 * var(--y)), rgba(0, 0, 0, 0.26) calc(100% - 0.33 * var(--y)), rgba(0, 0, 0, 0.07) calc(100% - 0.17 * var(--y)), transparent);
 }
 .card p { margin: 0 0 14px; hyphens: manual; text-wrap: pretty; }
