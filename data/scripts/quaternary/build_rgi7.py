@@ -1,6 +1,7 @@
 """Build app/public/data/terrain/glaciers-rgi7.geojson from the RGI 7.0
 region 11 (Central Europe) shapefile.
 """
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -8,7 +9,7 @@ from pathlib import Path
 import shapefile  # pyshp
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import BBOX_TERRAIN, GENERATED, round_coords, _geom_bbox
+from common import BBOX_TERRAIN, GENERATED, SIMPLIFY_M, simplify_outline, _geom_bbox
 
 SHP = Path('E:/Projects/Dolomites/data/raw/rgi7-region11/RGI2000-v7.0-G-11_central_europe/RGI2000-v7.0-G-11_central_europe.shp')
 OUT = Path('E:/Projects/Dolomites/app/public/data/terrain/glaciers-rgi7.geojson')
@@ -52,7 +53,7 @@ def main():
         b = _geom_bbox(geom)
         if b is None or b[2] < minx or b[0] > maxx or b[3] < miny or b[1] > maxy:
             continue
-        round_coords(geom, 5)
+        geom = simplify_outline(geom)
         # Compact properties for the app
         name = rd.get('glac_name') or ''
         props = {
@@ -67,18 +68,22 @@ def main():
         features.append({'type': 'Feature', 'geometry': geom, 'properties': props})
     print(f'scanned={total} kept={len(features)}')
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({'type': 'FeatureCollection', 'features': features}, separators=(',', ':')), encoding='utf-8')
+    body = json.dumps({'type': 'FeatureCollection', 'features': features}, separators=(',', ':')).encode()
+    OUT.write_bytes(body)
     META.write_text(json.dumps({
         'dataset_id': 'rgi7-region11',
         'label': 'observed',
         'source_ref': 'rgi7-2023',
-        'attribution': 'RGI Consortium (2023), Randolph Glacier Inventory 7.0, doi:10.5067/F6JMOVY5NAVZ.',
+        'attribution': 'RGI Consortium (2023), Randolph Glacier Inventory 7.0, doi:10.5067/F6JMOVY5NAVZ (outlines simplified).',
         'license': 'CC BY 4.0',
         'generated': GENERATED,
         'script': 'data/scripts/quaternary/build_rgi7.py',
         'region': '11 Central Europe',
         'source_note': 'Downloaded from the open Bremen mirror (cluster.klima.uni-bremen.de/~fmaussion) of the NSIDC-0770 v7 release; identical content to the login-gated NSIDC copy.',
         'clip_bbox': list(BBOX_TERRAIN),
+        'simplified_m': SIMPLIFY_M,
+        'simplified_note': 'Outlines simplified for the web; area_km2 is the value of the source.',
+        'sha256': hashlib.sha256(body).hexdigest(),
     }, indent=2), encoding='utf-8')
     print('wrote', OUT, OUT.stat().st_size, 'bytes')
 

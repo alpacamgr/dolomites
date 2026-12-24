@@ -39,6 +39,9 @@ caveats: |
     north of ~46.9 N, the Marmolada north face strip, a couple of missing
     ridge cells) are filled from Copernicus DEM GLO-30 with a 300 m cross-fade
     along the TINITALY edge; see data/manifests/copernicus-dem-glo30.yaml.
+  - Around Val Gardena the South Tyrol DTM 2.5 m lies on top from z10 on (data/manifests/bz-dtm-25m.yaml). In the
+    detail window z13-14 the Trentino side still shows this 10 m source, interpolated with a cubic B-spline: smooth,
+    without detail of its own.
   - Vertical accuracy in Alpine relief is worse than the ~2-4 m LE90 typical
     of gentler terrain (Tarquini et al., INGV accompanying notes).
   - Vertical datum: not stated in the v1.1 accompanying notes or on the
@@ -49,6 +52,6 @@ processing:
   - step: "Download 17 UTM-tiles covering the Dolomites bbox"
     script: data/scripts/terrain/fetch_tinitaly.py
     output: data/raw/tinitaly-v1-1-10m/*.zip (plus extracted *.tif)
-  - step: "Mosaic and reproject to EPSG:3857, fill nodata from GLO-30 with a 300 m cross-fade, encode Mapbox Terrain-RGB, write PMTiles v3"
+  - step: "Mosaic and reproject to EPSG:3857, fill nodata from GLO-30 with a 300 m cross-fade, round to 1 m (z6-9), 0.5 m (z10-11) or 0.1 m (z12-14), encode Mapbox Terrain-RGB, write PMTiles v3"
     script: data/scripts/terrain/build_terrain_pmtiles.py
-    output: app/public/data/terrain/dolomites-terrain.pmtiles
+    output: data/processed/terrain/dolomites-terrain.pmtiles, exported to app/public/data/terrain/elevation/ by export_tiles.py

@@ -16,12 +16,11 @@ python build_lgm_extent.py          # -> terrain/lgm-extent.geojson
 python build_faults.py              # -> terrain/faults.geojson
 python build_curves.py              # -> curves/*.json
 python build_ics_chart.py           # -> ics-chart.json
-python build_ice_frames.py          # -> terrain/ice/{ka}.png, thickness/{ka}.png, index.json, meta.json
+python build_ice_frames.py          # -> terrain/ice/{ka}.webp, thickness/{ka}.png, index.json, meta.json
 ```
 
-`build_ice_frames.py` skips a `ka` that already has both PNGs unless
-`FORCE=1` is set. It streams the NetCDF one snapshot at a time and holds
-one 2048x1488 float array at a time; peak RSS is under a gigabyte.
+`build_ice_frames.py` writes all frames to `terrain/ice.part` and swaps the
+folder in at the end. It streams the NetCDF one snapshot at a time.
 
 Downloads for RGI 7.0 (5 MB), Reinthaler & Paul LIA (14 MB), DISS 3.3.1
 (WFS GeoJSON, sub-MB), and the small curve text files are performed inline
@@ -67,17 +66,16 @@ CENOGRID and PhanDA (both already shipped on the site).
 
 - Ice-frame source CRS: UTM 32N (PISM run definition, see above).
 - Ice-frame target CRS: Web Mercator (EPSG:3857):
-  - **Colorized RGBA frames**: 640 x 465 px lossless WebP, 2x native model
-    resolution (500 m per pixel), covering 9.5-13.5 deg E, 45.5-47.5 deg N.
-  - **16-bit thickness PNGs**: 320 x 232 px, native 1 km resolution, same
-    bounds; value range 0-65535 metres (max observed ~2300 m at LGM).
-  - Bilinear resampling used for both; no detail created below the 1 km
-    source resolution.
-  - *Superseded 2048 x 1488 px PNGs retained in
-    `data/processed/quaternary/ice-png-2048-superseded/` for reference;
-    not used by the app.*
+  - **Frames**: 320 x 232 px lossless WebP at the 1 km of the model, only
+    the alpha channel filled (the app adds the colour), covering 9.5-13.5
+    deg E, 45.5-47.5 deg N. Until 2026-12-24 they were coloured and twice as
+    large (20.4 MB, now 2.7 MB).
+  - **16-bit thickness PNGs**: the same grid; whole metres (max observed
+    ~2300 m at LGM).
+  - Bilinear resampling; no detail below the 1 km of the source.
 - Vector overlays (`glaciers-*.geojson`, `lgm-extent.geojson`,
   `faults.geojson`): WGS84 lon/lat, coordinates rounded to 5 decimals.
+  Glacier outlines are simplified by 5 m in UTM 32N (`common.simplify_outline`).
 
 ## ICS chart (`build_ics_chart.py`)
 

@@ -2,9 +2,9 @@
   "dataset_id": "reinthaler-paul-2025-lia",
   "label": "interpreted",
   "source_ref": "reinthaler-paul-2025",
-  "attribution": "Reinthaler J. and Paul F. (2025). The Cryosphere 19, 753-777. doi:10.5194/tc-19-753-2025. Outlines: doi:10.5281/zenodo.14336826.",
+  "attribution": "Reinthaler J. and Paul F. (2025). The Cryosphere 19, 753-777. doi:10.5194/tc-19-753-2025. Outlines: doi:10.5281/zenodo.14336826 (simplified).",
   "license": "CC BY 4.0",
-  "generated": "2026-09-06",
+  "generated": "2026-12-24",
   "script": "data/scripts/quaternary/build_lia.py",
   "clip_bbox": [
     10.3,
@@ -12,5 +12,8 @@
     12.7,
     47.2
   ],
+  "simplified_m": 5.0,
+  "simplified_note": "Outlines simplified for the web; area_km2_lia is the value of the source.",
+  "sha256": "38cc6620a57638bf05fb7bfd02d94fd9df88189288c8047ee7db8df147b98759",
   "notes": "LIA glacier outlines for the European Alps circa 1850, reconstructed in 14 sub-regions. Per-feature source citations are preserved in properties.source_citation and source_doi. The reference year is a nominal 1850 for the \"LIA maximum\" family of maps; actual extents were mapped from different sources at slightly different nineteenth-century dates."
 }

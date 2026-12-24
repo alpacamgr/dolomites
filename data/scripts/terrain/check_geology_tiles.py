@@ -12,7 +12,7 @@ containing each point and tests point-in-polygon on its "units" features. Report
 plus, at maxzoom, covered / undated per source and the age_basis counts.
 
 Interpreter: E:/Projects/Dolomites/.venv/Scripts/python.exe (mapbox_vector_tile, shapely, numpy).
-Usage: check_geology_tiles.py [--tiles DIR] [--n 3000] [--seed 20260912] [--json OUT] [--workers N]
+Usage: check_geology_tiles.py [--tiles DIR] [--n 3000] [--seed 20260912] [--json OUT] [--workers N] [--same-as OLD_DIR]
 """
 from __future__ import annotations
 
@@ -64,11 +64,11 @@ def probe_tile(task: tuple[str, int, int, int, list[tuple[int, float, float]]]) 
     for f in layer.get("features", []):
         if f["geometry"]["type"] not in ("Polygon", "MultiPolygon"):
             continue
-        g = shape(f["geometry"])
-        if not g.is_valid:
-            g = shapely.make_valid(g)
-        geoms.append(g)
-        props.append({k: f["properties"].get(k) for k in PROPS})
+        # Part by part: a merged unit may hold a polygon and the one that fills its hole, which make_valid on the
+        # whole would turn into a gap.
+        for g in shapely.get_parts(shape(f["geometry"])):
+            geoms.append(g if g.is_valid else shapely.make_valid(g))
+            props.append({k: f["properties"].get(k) for k in PROPS})
     tree = STRtree(geoms) if geoms else None
     span = 2 * ORIGIN_M / 2 ** z
     minx, miny = -ORIGIN_M + x * span, ORIGIN_M - (y + 1) * span
@@ -82,6 +82,39 @@ def probe_tile(task: tuple[str, int, int, int, list[tuple[int, float, float]]]) 
         hits = tree.query(pt, predicate="intersects")
         out.append((i, len(hits), props[hits[0]] if len(hits) else None))
     return out
+
+
+def units_and_rings(path: Path) -> tuple[collections.Counter, int]:
+    """(every ring of a tile with the attributes it carries -> count, number of features)"""
+    out = collections.Counter()
+    features = mapbox_vector_tile.decode(path.read_bytes()).get("units", {}).get("features", [])
+    for f in features:
+        g = f["geometry"]
+        props = json.dumps(f["properties"], sort_keys=True)
+        for poly in g["coordinates"] if g["type"] == "MultiPolygon" else [g["coordinates"]]:
+            for ring in poly:
+                out[props, tuple(map(tuple, ring))] += 1
+    return out, len(features)
+
+
+def same_tile(pair: tuple[str, str]) -> tuple[bool, int, int]:
+    """(same rings with the same attributes, features in the first tile, in the second)"""
+    (a, na), (b, nb) = (units_and_rings(Path(p)) for p in pair)
+    return a == b, na, nb
+
+
+def compare(old: Path, new: Path, workers: int) -> int:
+    """Prove that merging identical units changed nothing else. Returns the number of tiles that differ."""
+    names = [sorted(p.relative_to(d).as_posix() for p in d.rglob("*.pbf")) for d in (old, new)]
+    if names[0] != names[1]:
+        print(f"different tile lists: {len(names[0])} and {len(names[1])}")
+        return 1
+    with ProcessPoolExecutor(max_workers=workers) as ex:
+        res = list(ex.map(same_tile, [(str(old / n), str(new / n)) for n in names[0]], chunksize=16))
+    bad = [n for n, r in zip(names[0], res) if not r[0]]
+    print(f"compared {len(res)} tiles: {len(bad)} differ in rings or attributes {bad[:5]}; "
+          f"features {sum(r[1] for r in res)} -> {sum(r[2] for r in res)}")
+    return len(bad)
 
 
 def zoom_files(tiles: Path, z: int) -> tuple[int, int, int, str | None]:
@@ -109,7 +142,10 @@ def main() -> int:
     ap.add_argument("--gaps", default=str(ROOT / "app/public/data/terrain/geology-gaps.geojson"),
                     help="geology-gaps.geojson whose area is reported (skipped if missing)")
     ap.add_argument("--workers", type=int, default=max(1, min(16, (os.cpu_count() or 2) - 2)))
+    ap.add_argument("--same-as", help="older tile folder: every ring and its attributes must be found again; exit 1 if not")
     args = ap.parse_args()
+    if args.same_as:
+        return int(compare(Path(args.same_as), Path(args.tiles), args.workers) > 0)
     tiles = Path(args.tiles)
     tj = json.loads((tiles / "tiles.json").read_text(encoding="utf-8"))
     lon0, lat0, lon1, lat1 = tj["bounds"]

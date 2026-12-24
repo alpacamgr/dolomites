@@ -1,6 +1,7 @@
 """Reinthaler & Paul (2025) Little Ice Age glacier outlines -> GeoJSON WGS84,
 clipped to the terrain bbox. Zenodo record 14336826 (release 14336827).
 """
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -9,7 +10,7 @@ import shapefile
 from pyproj import Transformer
 
 sys.path.insert(0, str(Path(__file__).parent))
-from common import BBOX_TERRAIN, GENERATED, round_coords, _geom_bbox
+from common import BBOX_TERRAIN, GENERATED, SIMPLIFY_M, simplify_outline, _geom_bbox
 
 SHP = Path('E:/Projects/Dolomites/data/raw/reinthaler-paul-2025-lia/LIA_Alps_Reinthaler_Paul_2024.shp')
 OUT = Path('E:/Projects/Dolomites/app/public/data/terrain/glaciers-lia.geojson')
@@ -57,7 +58,7 @@ def main():
         b = _geom_bbox(geom)
         if b is None or b[2] < minx or b[0] > maxx or b[3] < miny or b[1] > maxy:
             continue
-        round_coords(geom, 5)
+        geom = simplify_outline(geom)
         props = {
             'lia_id': rd.get('LIA_ID'),
             'reg_id': rd.get('reg_ID'),
@@ -74,16 +75,20 @@ def main():
         kept += 1
     print(f'scanned={total} kept={kept}')
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({'type': 'FeatureCollection', 'features': features}, separators=(',', ':')), encoding='utf-8')
+    body = json.dumps({'type': 'FeatureCollection', 'features': features}, separators=(',', ':')).encode()
+    OUT.write_bytes(body)
     META.write_text(json.dumps({
         'dataset_id': 'reinthaler-paul-2025-lia',
         'label': 'interpreted',
         'source_ref': 'reinthaler-paul-2025',
-        'attribution': 'Reinthaler J. and Paul F. (2025). The Cryosphere 19, 753-777. doi:10.5194/tc-19-753-2025. Outlines: doi:10.5281/zenodo.14336826.',
+        'attribution': 'Reinthaler J. and Paul F. (2025). The Cryosphere 19, 753-777. doi:10.5194/tc-19-753-2025. Outlines: doi:10.5281/zenodo.14336826 (simplified).',
         'license': 'CC BY 4.0',
         'generated': GENERATED,
         'script': 'data/scripts/quaternary/build_lia.py',
         'clip_bbox': list(BBOX_TERRAIN),
+        'simplified_m': SIMPLIFY_M,
+        'simplified_note': 'Outlines simplified for the web; area_km2_lia is the value of the source.',
+        'sha256': hashlib.sha256(body).hexdigest(),
         'notes': ('LIA glacier outlines for the European Alps circa 1850, reconstructed '
                   'in 14 sub-regions. Per-feature source citations are preserved '
                   'in properties.source_citation and source_doi. The reference year '

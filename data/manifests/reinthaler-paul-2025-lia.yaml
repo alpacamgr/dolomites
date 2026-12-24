@@ -38,6 +38,6 @@ caveats: |
   polygon source citation preserved in properties.source_citation. The 1850 CE
   "LIA maximum" is a family of maps with different actual base dates.
 processing:
-  - step: reproject UTM32N -> WGS84, filter to terrain bbox, round to 5 decimals
+  - step: reproject UTM32N -> WGS84, filter to terrain bbox, simplify by 5 m, round to 5 decimals
     script: data/scripts/quaternary/build_lia.py
     output: app/public/data/terrain/glaciers-lia.geojson

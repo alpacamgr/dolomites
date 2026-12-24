@@ -2,9 +2,9 @@
   "dataset_id": "rgi7-region11",
   "label": "observed",
   "source_ref": "rgi7-2023",
-  "attribution": "RGI Consortium (2023), Randolph Glacier Inventory 7.0, doi:10.5067/F6JMOVY5NAVZ.",
+  "attribution": "RGI Consortium (2023), Randolph Glacier Inventory 7.0, doi:10.5067/F6JMOVY5NAVZ (outlines simplified).",
   "license": "CC BY 4.0",
-  "generated": "2026-09-06",
+  "generated": "2026-12-24",
   "script": "data/scripts/quaternary/build_rgi7.py",
   "region": "11 Central Europe",
   "source_note": "Downloaded from the open Bremen mirror (cluster.klima.uni-bremen.de/~fmaussion) of the NSIDC-0770 v7 release; identical content to the login-gated NSIDC copy.",
@@ -13,5 +13,8 @@
     45.8,
     12.7,
     47.2
-  ]
+  ],
+  "simplified_m": 5.0,
+  "simplified_note": "Outlines simplified for the web; area_km2 is the value of the source.",
+  "sha256": "1728ba5445e49bb16cc951f6dde3e0aa9fcbf25292f82474ee8ac41e06a119e1"
 }

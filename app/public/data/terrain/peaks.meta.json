@@ -1,0 +1,145 @@
+{
+  "dataset_id": "bz-geographical-names",
+  "label": "observed",
+  "source_ref": "bz-geographical-names",
+  "attribution": "Summit names and heights: Provincia autonoma di Bolzano - Alto Adige, CC0 1.0; Wikidata, CC0 1.0",
+  "license": "CC0 1.0",
+  "generated": "2026-12-24",
+  "script": "data/scripts/content/build_peaks.py",
+  "height_rule": "ele_m is the official figure if the highest DTM 2.5 m cell within 60 m differs by at most 15 m, else null",
+  "height_check": {
+    "langkofel": {
+      "official_m": 3181,
+      "highest_cell_m": 3173.8,
+      "shown": true
+    },
+    "schlern": {
+      "official_m": 2563,
+      "highest_cell_m": 2564.4,
+      "shown": true
+    },
+    "rosengarten": {
+      "official_m": 2919,
+      "highest_cell_m": 2981.3,
+      "shown": false
+    },
+    "marmolada": {
+      "official_m": 3343,
+      "highest_cell_m": null,
+      "shown": false
+    },
+    "latemar": {
+      "official_m": 2842,
+      "highest_cell_m": 2840.2,
+      "shown": true
+    },
+    "piz-boe": {
+      "official_m": 3152,
+      "highest_cell_m": 3151.1,
+      "shown": true
+    },
+    "sass-rigais": {
+      "official_m": 3025,
+      "highest_cell_m": 3019.9,
+      "shown": true
+    },
+    "seceda": {
+      "official_m": 2518,
+      "highest_cell_m": 2520.1,
+      "shown": true
+    },
+    "plattkofel": {
+      "official_m": 2958,
+      "highest_cell_m": 2956.6,
+      "shown": true
+    },
+    "santnerspitze": {
+      "official_m": 2413,
+      "highest_cell_m": 2380.9,
+      "shown": false
+    },
+    "furchetta": {
+      "official_m": 2942,
+      "highest_cell_m": 2999.9,
+      "shown": false
+    },
+    "peitlerkofel": {
+      "official_m": 2875,
+      "highest_cell_m": 2874.6,
+      "shown": true
+    },
+    "vajolettuerme": {
+      "official_m": 2813,
+      "highest_cell_m": 2797.8,
+      "shown": false
+    },
+    "grohmannspitze": {
+      "official_m": 3114,
+      "highest_cell_m": 3111.4,
+      "shown": true
+    },
+    "fuenffingerspitze": {
+      "official_m": 2998,
+      "highest_cell_m": 2990.4,
+      "shown": true
+    },
+    "sassongher": {
+      "official_m": 2665,
+      "highest_cell_m": 2664.5,
+      "shown": true
+    },
+    "puflatsch": {
+      "official_m": 2174,
+      "highest_cell_m": 2174.1,
+      "shown": true
+    },
+    "raschoetz": {
+      "official_m": 2317,
+      "highest_cell_m": 2317.2,
+      "shown": true
+    },
+    "monte-parei": {
+      "official_m": 2794,
+      "highest_cell_m": 2792.3,
+      "shown": true
+    },
+    "grosse-cirspitze": {
+      "official_m": 2592,
+      "highest_cell_m": 2589.6,
+      "shown": true
+    },
+    "zahnkofel": {
+      "official_m": 3000,
+      "highest_cell_m": 2990.9,
+      "shown": true
+    },
+    "pisciadu": {
+      "official_m": 2985,
+      "highest_cell_m": 2984.3,
+      "shown": true
+    },
+    "puezspitze": {
+      "official_m": 2846,
+      "highest_cell_m": 2904.5,
+      "shown": false
+    },
+    "piz-duleda": {
+      "official_m": 2909,
+      "highest_cell_m": 2901.6,
+      "shown": true
+    },
+    "col-dala-pieres": {
+      "official_m": 2747,
+      "highest_cell_m": 2758.0,
+      "shown": true
+    },
+    "tullen": {
+      "official_m": 2653,
+      "highest_cell_m": 2652.3,
+      "shown": true
+    }
+  },
+  "count": 26,
+  "bytes": 5246,
+  "sha256": "2bfd230cb065735179824003eb6fc03c0516c44c8d33843ba754f551875277fe"
+}

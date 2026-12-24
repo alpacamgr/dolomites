@@ -8,7 +8,7 @@ Needs: shapely>=2.1 on GEOS>=3.12 (coverage_simplify), pyproj, numpy, pyshp, pyo
 Sources, in priority order (ORDER). A source is one SOURCES entry plus a loader load_<name>(ctx) that returns
 [(shapely geometry in EPSG:4326, properties)] and a stats dict; adding a source means writing its loader, adding its
 SOURCES entry and inserting its id into ORDER. Nothing else in the pipeline names a source.
-  1. bz-geology-carg              South Tyrol CARG units, WFS GeoJSON (fetch_geology_bz.py), CC0 1.0, 1:25,000
+  1. bz-geology-carg              South Tyrol CARG units, WFS GeoJSON (fetch_geology_bz.py), treated as CC BY-SA 3.0 (ADR 0008), 1:25,000
   2. pat-geology-carta-geologica  Trentino Carta Geologica, shapefiles "substrato" + "sintemi" (fetch_geology_tn.py), CC BY 4.0, 1:10,000
   3. veneto-litologia-250k        Regione del Veneto lithology 1:250,000, WFS GeoJSON (fetch_geology_veneto.py), IODL 2.0
   4. swisstopo-geocover           swisstopo GeoCover 1:25,000, sheets 1179/1199/1219/1239 (GeoPackages), swisstopo OGD terms
@@ -44,7 +44,8 @@ Geometry:
      neighbour with which they share the longest edge (area stays covered; the merged unit keeps the attributes of
      its largest member), then shapely.coverage_simplify (Visvalingam-Whyatt on shared edges, topology kept);
      z13 is the unsimplified coverage;
-  4. each tile takes the zoom's coverage clipped to the tile plus CLIP_BUFFER_UNITS and is quantized to 4096.
+  4. each tile takes the zoom's coverage clipped to the tile plus CLIP_BUFFER_UNITS and is quantized to 4096;
+  5. within a tile, polygons with identical attributes become one feature. Their rings are not touched.
 
 Outputs: vector PMTiles (MVT, layer "units", z8-13, bbox 10.3-12.7 E / 45.8-47.2 N); geology-dolomites.meta.json;
 geology-coverage.geojson (one dissolved extent per source, simplified 0.005 deg); geology-gaps.geojson (DEM bbox
@@ -79,6 +80,7 @@ import numpy as np
 import shapefile
 import shapely
 from mapbox_vector_tile.encoder import on_invalid_geometry_make_valid
+from mapbox_vector_tile.Mapbox import vector_tile_pb2
 from pmtiles.tile import Compression, HeaderDict, TileType, zxy_to_tileid
 from pmtiles.writer import Writer
 from pyproj import Transformer
@@ -116,10 +118,10 @@ SWISS, ISPRA, GEOS = "swisstopo-geocover", "ispra-geologia-100k-inspire", "geosp
 SOURCES = {
     BZ: {
         "title": "P_BZ Carta geologica CARG - Geological Units (Detailed)",
-        "provider": "Provincia autonoma di Bolzano - Alto Adige, Cartografia provinciale",
-        "attribution": "Provincia autonoma di Bolzano - Alto Adige, Cartografia provinciale - P_BZ Carta geologica CARG - CC0 1.0",
-        "license": "CC0 1.0 Universal",
-        "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+        "provider": "Provincia autonoma di Bolzano - Alto Adige, Ufficio Geologia e prove materiali",
+        "attribution": "Provincia autonoma di Bolzano - Alto Adige, Ufficio Geologia e prove materiali - P_BZ Carta geologica CARG - CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) (modified)",
+        "license": "CC BY-SA 3.0",
+        "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
         "manifest": "data/manifests/bz-geology-carg.yaml",
         "scale": "1:10,000 survey, published 1:25,000", "scale_denominator": 25000,
         "loader": "load_bz",
@@ -182,6 +184,7 @@ SOURCES = {
     },
 }
 ORDER = [BZ, PAT, VEN, SWISS, ISPRA, GEOS]  # priority: a face covered by several sources goes to the first one listed
+LICENSE, LICENSE_URL = "CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"  # of the merged layer (ADR 0008)
 DETAILED_DENOMINATOR = 25000  # sources coarser than this carry a coarse-map note in the meta
 
 BBOX_LL = (10.3, 45.8, 12.7, 47.2)
@@ -1202,7 +1205,48 @@ def encode_tile(z: int, x: int, y: int, geoms, rep, props, tree) -> bytes | None
         default_options={"quantize_bounds": bounds, "extents": TILE_EXTENT, "y_coord_down": False,
                          "on_invalid_geometry": on_invalid_geometry_make_valid},
     )
-    return gzip.compress(encoded, compresslevel=6)
+    return gzip.compress(merge_identical_units(encoded), compresslevel=6)
+
+
+def merge_identical_units(encoded: bytes) -> bytes:
+    """One feature per set of attributes. The rings are copied as they are; only the first MoveTo of each polygon
+    after the first is rewritten, because MVT coordinates count from the end of the ring before."""
+    tile = vector_tile_pb2.tile()
+    tile.ParseFromString(encoded)
+    layer = tile.layers[0]
+    merged: dict[tuple, list] = {}  # tags -> [geometry, end x, end y]
+    for f in layer.features:
+        geom = list(f.geometry)
+        xy, i = [0, 0], 0
+        while i < len(geom):
+            command, count = geom[i] & 7, geom[i] >> 3
+            i += 1
+            if command != 7:  # MoveTo and LineTo carry pairs of zigzag deltas, ClosePath nothing
+                for k in range(2 * count):
+                    v = geom[i + k]
+                    xy[k % 2] += (v >> 1) ^ -(v & 1)
+                i += 2 * count
+        m = merged.get(tuple(f.tags))
+        if m is None:
+            merged[tuple(f.tags)] = [geom, *xy]
+            continue
+        for k in (1, 2):
+            v = geom[k]
+            delta = ((v >> 1) ^ -(v & 1)) - m[k]
+            geom[k] = (delta << 1) ^ (delta >> 31)
+        m[0] += geom
+        m[1:] = xy
+    del layer.features[:]
+    for tags, (geom, _, _) in merged.items():
+        f = layer.features.add()
+        f.type = vector_tile_pb2.tile.Polygon
+        f.tags.extend(tags)
+        f.geometry.extend(geom)
+    return tile.SerializeToString()
+
+
+def merged_attribution() -> str:
+    return " | ".join([*(SOURCES[s]["attribution"] for s in ORDER), f"merged layer: {LICENSE} ({LICENSE_URL})"])
 
 
 def write_archive(chart_version: str, workers: int) -> dict:
@@ -1247,7 +1291,7 @@ def write_archive(chart_version: str, workers: int) -> dict:
                             + ", in that priority, as one gap-free polygon coverage generalised per zoom. Ages and colours "
                             f"derived via the ICS chart {chart_version}; property 'source' names the dataset, 'age_basis' "
                             "how the age was obtained."),
-            "attribution": " | ".join(SOURCES[s]["attribution"] for s in ORDER),
+            "attribution": merged_attribution(),
             "format": "pbf", "minzoom": MIN_Z, "maxzoom": MAX_Z, "bounds": list(BBOX_LL),
             "center": [(BBOX_LL[0] + BBOX_LL[2]) / 2, (BBOX_LL[1] + BBOX_LL[3]) / 2, 10],
             "vector_layers": [{
@@ -1679,8 +1723,12 @@ def write_meta(result: dict, verification: dict, gaps_stats: dict | None) -> Non
         "dataset_id": "geology-dolomites",
         "label": "interpreted",
         "source_ref": ORDER,
-        "attribution": " | ".join(SOURCES[s]["attribution"] for s in ORDER),
-        "license": " + ".join(f"{SOURCES[s]['license']} ({s})" for s in ORDER),
+        "attribution": merged_attribution(),
+        "license": LICENSE,
+        "license_url": LICENSE_URL,
+        "license_note": ("Our merged tiles, coverage outlines and gap polygons are published under this licence because the South "
+                         "Tyrol source is treated as CC BY-SA 3.0 (docs/decisions/0008-geology-licence.md). Every source keeps its "
+                         "own licence, listed under sources."),
         "generated": date.today().isoformat(),
         "script": "data/scripts/terrain/build_geology_pmtiles.py",
         "archive": OUT.name,
@@ -1699,7 +1747,9 @@ def write_meta(result: dict, verification: dict, gaps_stats: dict | None) -> Non
                        "shapely.coverage_simplify (GEOS CoverageSimplifier, Visvalingam-Whyatt, shared edges simplified once so "
                        "neighbours stay edge-matched). z13 is unsimplified. Tiles clip the zoom's coverage with a buffer of "
                        f"{CLIP_BUFFER_UNITS}/4096 tile units and quantize to 4096; shared vertices quantize identically, so no "
-                       "gaps open between neighbours."),
+                       "gaps open between neighbours. Within a tile, polygons with identical attributes are one feature "
+                       "(since 2026-12-24): rings and units are unchanged, only the repeated attribute lists are gone, so features "
+                       "must not be counted."),
             **result["generalisation"],
             "coverage_build": result["coverage_stats"],
         },

@@ -1,0 +1,36 @@
+id: bz-ortho-2023
+title: Aerial photo of South Tyrol 2023, 20 cm (Ortofoto / Orthofoto 2023, RGB)
+provider: Provincia autonoma di Bolzano - Alto Adige
+version: "2023, WMS snapshot 2026-12-24"
+citation: "Provincia autonoma di Bolzano - Alto Adige. Ortofoto 2023, RGB, 20 cm."
+doi: ""
+landing_page: https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:Orthoimagery:Aerial-2023-RGB
+download_url: https://geoservices.buergernetz.bz.it/mapproxy/ows  # WMS 1.1.1, layer p_bz-Orthoimagery:Aerial-2023-RGB
+download_date: 2026-12-24
+license:
+  name: "CC BY 4.0"  # stated in the record's text and link; the open data portal's flag says CC0, which contradicts it
+  url: https://creativecommons.org/licenses/by/4.0/
+  attribution_text: "Orthophoto 2023: Provincia autonoma di Bolzano - Alto Adige, CC BY 4.0 (modified)"
+  derivatives_allowed: true
+  share_alike: false
+spatial:
+  crs: EPSG:3857
+  bbox: [11.55, 46.47, 11.86, 46.63]
+  resolution: "20 cm at the source; downloaded at 1.1 to 4.6 m per pixel, one 1024 px picture per tile"
+temporal:
+  coverage: "2023"
+  step: "single flight campaign; the day of the flight is not in the record"
+format: "PNG with transparency, 1024 x 1024"
+size_bytes: 455673813
+checksum:
+  algorithm: sha256
+  # of data/raw/bz-ortho-2023/checksums.json, which lists the SHA-256 of all 229 pictures
+  value: 34f0188d7d9713124c5334fa3a356aad2542a1d6d58c6b32c1928bf0b1931272
+honesty_label: observed
+caveats: |
+  - Real shadows lie on north and west faces, so a client should soften its own shading over the photo.
+  - Transparent outside South Tyrol. There is no photo of the Trentino side in this layer.
+processing:
+  - step: "One WMS picture per tile z12-14, averaged 2 x 2 to 512 px, WebP quality 78, colours unchanged"
+    script: data/scripts/terrain/build_ortho_tiles.py
+    output: app/public/data/terrain/ortho/

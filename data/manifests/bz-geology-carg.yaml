@@ -1,23 +1,22 @@
 id: bz-geology-carg
 title: P_BZ Carta Geologica CARG - Geological Units (Detailed)
-provider: Provincia autonoma di Bolzano - Alto Adige, Cartografia provinciale
+provider: Provincia autonoma di Bolzano - Alto Adige, Ufficio Geologia e prove materiali
 version: "WFS snapshot 2026-09-06"
 citation: >-
-  Provincia autonoma di Bolzano - Alto Adige, Cartografia provinciale.
-  P_BZ Carta geologica CARG - Unita geologiche (dettagliate).
-  Datasets published on data.civis.bz.it under CC0 1.0.
+  Provincia autonoma di Bolzano - Alto Adige, Ufficio Geologia e prove materiali.
+  P_BZ Carta geologica CARG - Unita geologiche (dettagliate). CC BY-SA 3.0.
 doi: ""
-landing_page: https://data.civis.bz.it/de/dataset/servizi-ogc-p_bz-carta-geologica-carg
+landing_page: https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:GeologicalMap:GeologicalUnits-Detailed
 download_url: https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeologicalMap:GeologicalUnits-Detailed&outputFormat=application/json&srsName=EPSG:4326&bbox=601000,5072600,780300,5234100,EPSG:25832
 download_date: 2026-09-06
 license:
-  name: CC0 1.0 Universal
-  url: https://creativecommons.org/publicdomain/zero/1.0/
+  name: "CC BY-SA 3.0"  # as the layer's own geocatalogue record says [checked 2026-12-24]; docs/decisions/0008-geology-licence.md
+  url: https://creativecommons.org/licenses/by-sa/3.0/
   attribution_text: >-
-    Provincia autonoma di Bolzano - Alto Adige, Cartografia provinciale
-    (portal-wide CC0; attribution not legally required, kept as a courtesy)
+    Provincia autonoma di Bolzano - Alto Adige, Ufficio Geologia e prove materiali -
+    P_BZ Carta geologica CARG - CC BY-SA 3.0 (modified)
   derivatives_allowed: true
-  share_alike: false
+  share_alike: true
 spatial:
   crs: EPSG:25832
   bbox: [10.3, 45.8, 12.7, 47.2]
@@ -32,6 +31,9 @@ checksum:
   value: "9e83e2e8a3a5ffe1243b4cf20c62ec85e784a7b802bdad00a4344ed1ceaf981d"  # GeologicalUnits-Detailed.geojson
 honesty_label: interpreted  # geological map: drawn by researchers from field evidence; ages derived by this project (2026-09-13)
 caveats: |
+  - Licence: the open data portal (data.civis.bz.it) flags the service with another, freer licence. Its flag is wrong for
+    at least the orthophotos, so this project follows the record of the layer until the province answers in writing.
+    What is derived from the polygons is published under CC BY-SA 4.0. This is a reading of the metadata, not legal advice.
   - Coverage is the Province of Bolzano / South Tyrol only, not the whole
     Dolomites: Trentino and Belluno provinces are covered separately (see
     terrain/wms.json).

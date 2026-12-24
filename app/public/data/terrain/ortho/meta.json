@@ -1,0 +1,25 @@
+{
+  "dataset_id": "bz-ortho-2023",
+  "label": "observed",
+  "source_ref": "bz-ortho-2023",
+  "attribution": "Orthophoto 2023: Provincia autonoma di Bolzano - Alto Adige, <a href='https://creativecommons.org/licenses/by/4.0/'>CC BY 4.0</a> (modified)",
+  "bounds": [
+    11.55,
+    46.47,
+    11.86,
+    46.63
+  ],
+  "minzoom": 12,
+  "maxzoom": 14,
+  "license": "CC BY 4.0",
+  "license_url": "https://creativecommons.org/licenses/by/4.0/",
+  "modifications": "resampled to Web Mercator tiles of 512 px (3.3 m per pixel at z14), compressed as WebP; colours unchanged",
+  "note": "Transparent outside South Tyrol. Real shadows of the day of the flight are in the picture.",
+  "generated": "2026-12-24",
+  "script": "data/scripts/terrain/build_ortho_tiles.py",
+  "content": {
+    "files": 229,
+    "bytes": 15508262,
+    "sha256": "41821a21196d13c8d4d33b241b3c46db0321a5239aea88e76b416e47c910e5ee"
+  }
+}

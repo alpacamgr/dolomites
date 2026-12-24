@@ -1,17 +1,15 @@
 """Reproject Seguinot et al. 2018 alpcyc.1km.epic.pp ice-thickness snapshots
 (120 records, 1 kyr apart) onto a Web Mercator grid over the Alpine ice
-window, save one colorized RGBA WebP per snapshot for the map layer and one
-16-bit grayscale PNG per snapshot for numeric readouts.
+window, save one alpha-only WebP per snapshot for the map layer (the app
+colours it) and one 16-bit grayscale PNG per snapshot for numeric readouts.
 
 Contract 2.3 (docs/04-data-contracts.md).
 
-Idempotent - a snapshot whose target files already exist at the right size
-are skipped unless FORCE=1.
+All frames are written to ice.part and swapped in when complete.
 """
 from __future__ import annotations
 
 import json
-import os
 import sys
 from pathlib import Path
 
@@ -23,19 +21,20 @@ from scipy.ndimage import map_coordinates
 
 sys.path.insert(0, str(Path(__file__).parent))
 from common import BBOX_ICE, GENERATED
+sys.path.insert(0, str(Path(__file__).parents[1] / 'terrain'))
+from export_tiles import folder_checksum, swap_in
 
 NC = Path('E:/Projects/Dolomites/data/raw/seguinot2018-alps-1km/alpcyc.1km.epic.pp.ex.1ka.nc')
 OUT_DIR = Path('E:/Projects/Dolomites/app/public/data/terrain/ice')
-THK_DIR = OUT_DIR / 'thickness'
+PART_DIR = OUT_DIR.with_name('ice.part')
+THK_DIR = PART_DIR / 'thickness'
 PREVIEW_DIR = Path('E:/Projects/Dolomites/data/processed/quaternary/preview')
 
-RGBA_W = 640                             # colorized RGBA frames at 2x native resolution
-THICKNESS_W = 320                        # 16-bit thickness at native 1 km resolution
+FRAME_W = 320                            # native 1 km resolution, frames and thickness alike
 BBOX = BBOX_ICE                          # (minLon, minLat, maxLon, maxLat)
 
-# Palette: [thickness_m, (r,g,b,a)]. Fully transparent below 10 m.
-# Ramp: pale ice-blue at low thickness -> deeper blue-grey at high thickness,
-# matching the contract's "subtle darker tones for thick ice".
+# [thickness_m, (r,g,b,a)]. Only the alpha goes into the frames, fully transparent
+# below 10 m; the colours are the ramp the app starts from (index.json).
 PALETTE_STOPS = [
     (0,     (255, 255, 255,   0)),
     (10,    (240, 245, 250,  60)),
@@ -101,11 +100,9 @@ def year_to_ka(year_val) -> int:
 
 
 def main():
-    OUT_DIR.mkdir(parents=True, exist_ok=True)
     THK_DIR.mkdir(parents=True, exist_ok=True)
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
 
-    force = os.environ.get('FORCE') == '1'
     lut = build_colormap()
     ds = xr.open_dataset(NC)
     xs_src = ds['x'].values         # UTM32N x, meters, len 901
@@ -117,25 +114,16 @@ def main():
     # UTM32N transformer (WGS84 -> +proj=utm +zone=32 +a=6378137 +rf=298.2572)
     utm = Transformer.from_crs('EPSG:4326', '+proj=utm +zone=32 +a=6378137 +rf=298.257223563 +towgs84=0,0,0 +units=m +no_defs', always_xy=True)
 
-    # Create grids for both RGBA and thickness
-    rgba_w, rgba_h, merc_bbox, ux_rgba, uy_rgba = target_grid_wgs_to_utm(utm, RGBA_W)
-    thk_w, thk_h, _, ux_thk, uy_thk = target_grid_wgs_to_utm(utm, THICKNESS_W)
-    print(f'RGBA target: {rgba_w} x {rgba_h}')
-    print(f'Thickness target: {thk_w} x {thk_h}')
+    w, h, merc_bbox, ux, uy = target_grid_wgs_to_utm(utm, FRAME_W)
+    print(f'target: {w} x {h}')
 
-    # Convert UTM (m) -> source pixel indices for map_coordinates (for RGBA).
+    # Convert UTM (m) -> source pixel indices for map_coordinates.
     # PISM source y axis is monotonic increasing (bottom -> top); the source
     # grid has y[0]=4820000 (south) ... y[-1]=5420000 (north).
-    row_rgba = (uy_rgba - ys_src[0]) / dy
-    col_rgba = (ux_rgba - xs_src[0]) / dx
-    valid_rgba = (row_rgba >= 0) & (row_rgba < len(ys_src) - 1) & (col_rgba >= 0) & (col_rgba < len(xs_src) - 1)
-    coords_rgba = np.stack([row_rgba.ravel(), col_rgba.ravel()], axis=0)
-
-    # Same for thickness grid
-    row_thk = (uy_thk - ys_src[0]) / dy
-    col_thk = (ux_thk - xs_src[0]) / dx
-    valid_thk = (row_thk >= 0) & (row_thk < len(ys_src) - 1) & (col_thk >= 0) & (col_thk < len(xs_src) - 1)
-    coords_thk = np.stack([row_thk.ravel(), col_thk.ravel()], axis=0)
+    row = (uy - ys_src[0]) / dy
+    col = (ux - xs_src[0]) / dx
+    valid = (row >= 0) & (row < len(ys_src) - 1) & (col >= 0) & (col < len(xs_src) - 1)
+    coords = np.stack([row.ravel(), col.ravel()], axis=0)
 
     times = ds['time'].values
     ka_list = [year_to_ka(t) for t in times]
@@ -144,41 +132,27 @@ def main():
     preview_targets = {120, 25, 20, 15, 10, 0}
 
     for t_idx, ka in enumerate(ka_list):
-        rgba_path = OUT_DIR / f'{ka}.webp'
-        thk_path = THK_DIR / f'{ka}.png'
-        if (not force) and rgba_path.exists() and thk_path.exists():
-            # cheap size check
-            if rgba_path.stat().st_size > 0 and thk_path.stat().st_size > 0:
-                continue
-
         thk_src = ds['thk'].isel(time=t_idx).values.astype(np.float32)
         # PISM `thk` may carry NaN outside its ice mask; reset to 0 so the
         # bilinear resample stays finite everywhere.
         thk_src = np.nan_to_num(thk_src, nan=0.0, posinf=0.0, neginf=0.0)
 
-        # Render for RGBA (bilinear resampling)
-        thk_rgba = map_coordinates(thk_src, coords_rgba, order=1, cval=0.0, mode='constant')
-        thk_rgba = thk_rgba.reshape(rgba_h, rgba_w)
-        thk_rgba = np.nan_to_num(thk_rgba, nan=0.0, posinf=0.0, neginf=0.0)
-        thk_rgba[~valid_rgba] = 0.0
-        # Colorize
-        idx = np.clip(thk_rgba, 0, lut.shape[0] - 1).astype(np.int32)
-        rgba = lut[idx]
-        Image.fromarray(rgba, mode='RGBA').save(rgba_path, format='WEBP', lossless=True)
+        thk = map_coordinates(thk_src, coords, order=1, cval=0.0, mode='constant').reshape(h, w)
+        thk = np.nan_to_num(thk, nan=0.0, posinf=0.0, neginf=0.0)
+        thk[~valid] = 0.0
 
-        # Render for thickness (bilinear resampling)
-        thk_output = map_coordinates(thk_src, coords_thk, order=1, cval=0.0, mode='constant')
-        thk_output = thk_output.reshape(thk_h, thk_w)
-        thk_output = np.nan_to_num(thk_output, nan=0.0, posinf=0.0, neginf=0.0)
-        thk_output[~valid_thk] = 0.0
         # 16-bit grayscale metres
-        thk16 = np.clip(thk_output, 0, 65535).astype(np.uint16)
-        Image.fromarray(thk16, mode='I;16').save(thk_path)
+        thk16 = np.clip(thk, 0, 65535).astype(np.uint16)
+        Image.fromarray(thk16, mode='I;16').save(THK_DIR / f'{ka}.png', optimize=True)
 
-        n_ice_px = int((thk_rgba >= 10).sum())
+        rgba = np.zeros((h, w, 4), dtype=np.uint8)
+        rgba[..., 3] = lut[np.clip(thk16, 0, lut.shape[0] - 1), 3]
+        frame = Image.fromarray(rgba, mode='RGBA')
+        frame.save(PART_DIR / f'{ka}.webp', format='WEBP', lossless=True, method=6, exact=True)
+
         if ka in preview_targets:
-            Image.fromarray(rgba, mode='RGBA').save(PREVIEW_DIR / f'ice-{ka:03d}ka.png')
-        print(f'  {ka:>3} ka: ice px >= 10 m = {n_ice_px:>7}  max thk = {float(thk_rgba.max()):>7.1f} m')
+            Image.fromarray(lut[np.clip(thk16, 0, lut.shape[0] - 1)], mode='RGBA').save(PREVIEW_DIR / f'ice-{ka:03d}ka.png')
+        print(f'  {ka:>3} ka: ice px >= 10 m = {int((thk16 >= 10).sum()):>7}  max thk = {float(thk.max()):>7.1f} m')
 
     # index.json (contract 2.3)
     minx, miny, maxx, maxy = BBOX
@@ -188,16 +162,16 @@ def main():
         'thickness_path_pattern': 'terrain/ice/thickness/{ka}.png',
         'bounds': [minx, miny, maxx, maxy],
         'crs': 'EPSG:3857',
-        'size': [rgba_w, rgba_h],
-        'thickness_size': [thk_w, thk_h],
-        'encoding': 'rgba-colorized',
+        'size': [w, h],
+        'thickness_size': [w, h],
+        'encoding': 'alpha',
         'native_resolution_m': 1000,
-        'render_scale': 2,
+        'render_scale': 1,
         'thickness_stops_m': [[s, list(c)] for s, c in PALETTE_STOPS],
         'run': 'alpcyc.1km.epic.pp',
         'note_step': 'One frame per 1 kyr; the file for age N contains the model state at year -N kyr (rounded).',
     }
-    (OUT_DIR / 'index.json').write_text(json.dumps(index, indent=2), encoding='utf-8')
+    (PART_DIR / 'index.json').write_text(json.dumps(index, indent=2), encoding='utf-8')
 
     meta = {
         'dataset_id': 'seguinot2018-alps-1km',
@@ -206,7 +180,8 @@ def main():
         'attribution': ('Seguinot J., Ivy-Ochs S., Jouvet G., Huss M., Funk M., Preusser F. '
                         '(2018). Modelling last glacial cycle ice dynamics in the Alps. '
                         'The Cryosphere 12, 3265-3285. Continuous-variables dataset: Zenodo '
-                        '1423176 (CC BY 4.0), file alpcyc.1km.epic.pp.ex.1ka.nc.'),
+                        '1423176 (CC BY 4.0), file alpcyc.1km.epic.pp.ex.1ka.nc; '
+                        'modified: reprojected, thickness turned into transparency.'),
         'license': 'CC BY 4.0',
         'generated': GENERATED,
         'script': 'data/scripts/quaternary/build_ice_frames.py',
@@ -221,18 +196,20 @@ def main():
         'time_step_kyr': 1,
         'time_range_ka': [max(ka_list), min(ka_list)],
         'target_bounds': list(BBOX),
-        'rgba_size_px': [rgba_w, rgba_h],
-        'thickness_size_px': [thk_w, thk_h],
+        'frame_size_px': [w, h],
+        'thickness_size_px': [w, h],
         'target_crs': 'EPSG:3857',
         'transparency_below_m': 10,
-        'resampling_method': 'bilinear for both RGBA and thickness',
+        'content': {'webp': folder_checksum(PART_DIR, 'webp'), 'thickness_png': folder_checksum(PART_DIR, 'png')},
+        'resampling_method': 'bilinear',
         'caveats': ('Ice-sheet model output, not observation. The 1 km resolution captures '
                     'trunk-glacier geometry well but under-represents thin plateau ice. '
                     'Snapshots are dated by their nearest 1-kyr marker on the PISM time axis '
                     '(cftime year rounded to kyr); the model was initialised at 120 ka and '
                     'the first written snapshot is labelled 119 ka (see time_range_ka).'),
     }
-    (OUT_DIR / 'meta.json').write_text(json.dumps(meta, indent=2), encoding='utf-8')
+    (PART_DIR / 'meta.json').write_text(json.dumps(meta, indent=2), encoding='utf-8')
+    swap_in(PART_DIR, OUT_DIR)
     print('wrote index.json and meta.json')
 
 
