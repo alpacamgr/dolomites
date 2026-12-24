@@ -231,9 +231,19 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   const globeCamera = (p: Pose): GlobeCamera => ({
     lat: p.lat, lon: p.lon, distance: 1 + (2 ** p.scale * CAMERA_HEIGHTS * height) / EARTH_KM, pitch: p.pitch, bearing: p.bearing, padding: paddingOf(p),
   });
+  /**
+   * Where the view is nearly level, its middle comes down to the middle of the screen: MapLibre's far plane, and with it
+   * its fog, turn over once the horizon (at most 89.25 degrees) lies lower than the middle of the free part.
+   */
+  function levelled(p: Pose): ViewPadding {
+    const pad = paddingOf(p);
+    const up = (pad.bottom - pad.top) / 2;
+    const most = 0.7 * CAMERA_HEIGHTS * height * Math.tan(((89.25 - p.pitch) * Math.PI) / 180);
+    return up > 0 ? { ...pad, bottom: pad.top + (2 * up) / (1 + (up / most) ** 4) ** 0.25 } : pad;
+  }
   /** never from higher up than the elevation data reach, in a flight between the views */
   const terrainCamera = (p: Pose, highest = Infinity): TerrainCamera => ({
-    lon: p.lon, lat: p.lat, zoom: Math.log2((KM_PER_PX * cosLat(p.lat)) / 2 ** Math.min(highest, p.scale)), pitch: p.pitch, bearing: p.bearing, padding: paddingOf(p),
+    lon: p.lon, lat: p.lat, zoom: Math.log2((KM_PER_PX * cosLat(p.lat)) / 2 ** Math.min(highest, p.scale)), pitch: p.pitch, bearing: p.bearing, padding: levelled(p),
     ...(p.aloft > 1e-4 && { elevation: p.up / p.aloft, aloft: Math.min(1, p.aloft) }),
   });
   /** a card has two thirds of the weight at its reading position: that is all of its own light and colours */

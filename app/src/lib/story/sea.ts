@@ -45,8 +45,8 @@ export const WAYS: { after: string; way: number; camera: TerrainCamera; phone?: 
   { after: 'reef-rock', way: 0.62, camera: { lon: 11.602, lat: 46.52, zoom: 14.1, pitch: 83, bearing: 158, elevation: 2330 } },
   { after: 'reef-rock', way: 0.82, camera: { lon: 11.594, lat: 46.517, zoom: 14.5, pitch: 85, bearing: 176, elevation: 2090 } },
   { after: 'depth-beside-the-schlern', way: 0.2, camera: { lon: 11.584, lat: 46.512, zoom: 14.5, pitch: 85, bearing: 202, elevation: 2070 } },
-  { after: 'depth-beside-the-schlern', way: 0.4, camera: { lon: 11.58, lat: 46.505, zoom: 13.8, pitch: 82, bearing: 204, elevation: 2360 } },
-  { after: 'depth-beside-the-schlern', way: 0.66, camera: { lon: 11.578, lat: 46.46, zoom: 12.4, pitch: 75, bearing: 200, elevation: REEF_SEA } },
+  { after: 'depth-beside-the-schlern', way: 0.4, camera: { lon: 11.58, lat: 46.505, zoom: 13.8, pitch: 82, bearing: 204, elevation: 2360 }, phone: { bearing: 190 } },
+  { after: 'depth-beside-the-schlern', way: 0.66, camera: { lon: 11.578, lat: 46.46, zoom: 12.4, pitch: 75, bearing: 200, elevation: REEF_SEA }, phone: { bearing: 184, zoom: 12.1 } },
   // the peaks stand: from low down, before the camera draws back
   { after: 'strongest-lift', way: 0.34, camera: { lon: 11.71, lat: 46.49, zoom: 11.3, pitch: 70, bearing: 332 }, phone: { zoom: 10.4, pitch: 66 } },
 ];
