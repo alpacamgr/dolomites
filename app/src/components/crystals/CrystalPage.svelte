@@ -66,7 +66,7 @@
   /** pixels of the map that are covered right now */
   function covered() {
     return wide
-      ? { top: 48, right: 60, bottom: 0, left: PANEL_W + 32 }
+      ? { top: 48, right: 60, bottom: rulesH + 16, left: PANEL_W + 32 }
       : { top: 56, right: cover.right, bottom: cover.bottom + (cover.right ? 0 : rulesOpen ? 60 : rulesH), left: 0 };
   }
 
@@ -83,7 +83,7 @@
 
   /** the part of the window the camera rests in while nothing is pressed */
   function frame() {
-    if (wide) return { top: 48, right: 0, bottom: 0, left: PANEL_W + 16 };
+    if (wide) return { top: 48, right: 0, bottom: 110, left: PANEL_W + 16 };
     return cover.right ? { top: 0, right: cover.right, bottom: 0, left: 0 } : { top: 40, right: 0, bottom: 150, left: 0 };
   }
 
@@ -322,8 +322,8 @@
         {/if}
         {@render content()}
       </div>
-      <div class="foot"><RulesNote {t} {lang} /></div>
     </aside>
+    <div class="foot" bind:clientHeight={rulesH}><RulesNote {t} {lang} /></div>
   {:else}
     <div class="bar">
       <a href={`/${lang}/`} aria-label={t('back')}><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3L5 8l5 5" /></svg></a>
@@ -333,7 +333,7 @@
     <Sheet bind:height {title} {uiStrings} grabFocus={false} oncover={(c) => (cover = c)}>{@render content()}</Sheet>
   {/if}
 
-  {#if photo}<p class="photo-credit"><LabelBadge label="observed" {uiStrings} /> {t('credits.photo')}</p>{/if}
+  {#if photo}<p class="photo-credit" style:--above={`${rulesH + 28}px`}><LabelBadge label="observed" {uiStrings} /> {t('credits.photo')}</p>{/if}
 
   {#if view === 'game' && (missed || !flags.length)}
     <p class="banner" role="status">{missed ? `${t('place.outside')}. ${t('place.outside_text')}` : t('game.intro')}</p>
@@ -385,8 +385,12 @@
     position: absolute; inset: calc(var(--bar-h) + 12px) auto 16px 16px; width: 380px; display: flex; flex-direction: column;
     border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card); overflow: hidden;
   }
-  .top { --pad: 24px; flex: 1; min-height: 0; padding: 20px var(--pad) 16px; overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(244, 237, 226, 0.3) transparent; }
-  .foot { padding: 14px var(--pad, 24px) 16px; border-top: 1px solid var(--line); background: var(--ink); }
+  .top { --pad: 24px; flex: 1; min-height: 0; padding: 20px var(--pad) 32px; overflow-y: auto; mask-image: linear-gradient(#000 calc(100% - 32px), transparent); scrollbar-width: thin; scrollbar-color: rgba(244, 237, 226, 0.3) transparent; }
+  /* law and safety: a strip of its own under the map, so that the key above has the whole panel */
+  .foot { position: absolute; left: 412px; right: 16px; bottom: 16px; max-width: 920px; padding: 12px 18px 13px; border: 1px solid var(--line); border-radius: var(--r-card); background: var(--card); }
+  .foot :global(.rules) { display: grid; grid-template-columns: 1.7fr 1fr; gap: 6px 28px; }
+  .foot :global(p) { margin: 0; }
+  .foot :global(.small) { grid-column: 1 / -1; }
   .panel h1 { margin: 0 0 6px; font: 600 30px/1.1 var(--font-serif); }
   .panel h2 { margin: 2px 0 6px; font: 600 28px/1.12 var(--font-serif); }
   .question { margin: 0 0 10px; font: 400 18px/1.35 var(--font-serif); color: var(--paper-2); }
@@ -407,7 +411,7 @@
   .wide .banner { left: 412px; right: 76px; top: 64px; }
 
   .photo-credit { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 54px); left: 12px; right: calc(72px + var(--side)); margin: 0 auto; width: fit-content; padding: 5px 10px; border-radius: 10px; background: var(--card); font: 400 12px/1.5 var(--font-sans); color: var(--paper-2); }
-  .wide .photo-credit { top: auto; bottom: 16px; left: 412px; right: 16px; margin-left: auto; }
+  .wide .photo-credit { top: auto; bottom: var(--above); left: 412px; right: 16px; margin-left: 0; }
 
   .controls { position: absolute; right: calc(12px + var(--side)); bottom: 8px; display: grid; gap: 8px; transform: translateY(calc(-1 * (max(var(--cover), env(safe-area-inset-bottom)) + var(--above)))); transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1); }
   .wide .controls { top: 64px; right: 16px; bottom: auto; transform: none; }
@@ -437,7 +441,8 @@
   /* without JavaScript: no map, the panel is the top of a normal page */
   :global(html:not(.js)) .explorer { position: static; background: var(--ink); }
   :global(html:not(.js)) :is(.map, .status, .controls, .cross), :global(html:not(.js) .panel .btn) { display: none; }
-  :global(html:not(.js)) .panel { position: static; width: auto; max-width: 720px; margin: 60px auto 0; border: 0; }
+  :global(html:not(.js)) :is(.panel, .foot) { position: static; width: auto; max-width: 720px; margin: 60px auto 0; border: 0; }
+  :global(html:not(.js)) .foot { margin-top: 0; }
   /* the server sends the wide layout; phones show it only for a moment before the island starts */
-  @media (max-width: 900px), (max-height: 500px) { :global(html.js) .panel, :global(html.js) .wide :is(.controls, .status) { visibility: hidden; } }
+  @media (max-width: 900px), (max-height: 500px) { :global(html.js) :is(.panel, .foot), :global(html.js) .wide :is(.controls, .status) { visibility: hidden; } }
 </style>
