@@ -27,7 +27,7 @@ Version 2 (2026-12-24, [ADR 0009](decisions/0009-beats-and-full-bleed-stage.md))
 
 **Globe / regional view (A)** shows reconstructed continent outlines, plate boundaries, and, as a labeled interpretive background, Scotese PaleoDEM paleogeography at 5 Myr steps. A marker tracks the future Dolomites. Chapters: Permian to Paleogene.
 
-**Terrain view (B)** shows present-day terrain (TINITALY 10 m or the Bolzano 2.5 m DTM where licensed) with switchable overlays: geological units, faults, glacier outlines, the Seguinot ice-thickness frames, GSSP and geosite markers, restored sketch maps. Chapters: Triassic detail, Alpine uplift, glaciation, today.
+**Terrain view (B)** shows present-day terrain (TINITALY 10 m or the Bolzano 2.5 m DTM where licensed) with switchable overlays: geological units, faults, glacier outlines, the Seguinot ice surface, GSSP and geosite markers, restored sketch maps. Chapters: Triassic detail, Alpine uplift, glaciation, today.
 
 The scroll position drives a single `time` value. A beat can anchor it to a time, and two beats with the same time hold it (docs/04 section 5.2).
 
@@ -51,7 +51,7 @@ Every output file name embeds the manifest id, and every script writes the check
 ## Rendering stack (decided, see ADR 0004)
 
 - **Map engines:** three.js for the whole-Earth globe (ADR 0004) and MapLibre GL JS for the Dolomites terrain, with raster-dem terrain, hillshade and colour relief.
-- **Time-varying rasters** (paleogeography slices, ice frames): two textures or image sources crossfaded per time step. The crossfade is presentation only and is documented as such in the legend.
+- **Time-varying rasters** (paleogeography slices): two textures or image sources crossfaded per time step. The crossfade is presentation only and is documented as such in the legend. The ice is not a picture but a surface: its height is interpolated between the snapshots (docs/04 section 2.3).
 - **Scroll control:** IntersectionObserver-based steps (Scrollama or equivalent) mapping chapter progress to `time`.
 - **Site framework:** Astro static output with built-in i18n routing; the map is one island component.
 - **Hosting:** everything static as Cloudflare Workers static assets, deployed by Workers Builds from github.com/alpacamgr/dolomites (ADR 0006, amended). Map tiles are exported from PMTiles build intermediates into individual `{z}/{x}/{y}` files with TileJSON descriptors: terrain as lossless WebP with heights rounded by zoom level (docs/04 section 2.1), geology as raw MVT compressed at the edge. No object storage, no Worker script.
