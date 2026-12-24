@@ -70,9 +70,9 @@ facts:
     confidence: debated
   - beat: too-small-to-see
     text:
-      en: "Grid of the PaleoDEM, the elevation map of the ancient Earth on this globe. Its authors call the heights estimates and give no error per cell."
-      de: "Raster des PaleoDEM, der Höhenkarte der alten Erde auf diesem Globus. Die Autoren nennen die Höhen Schätzungen und geben keinen Fehler pro Kästchen an."
-      it: "Griglia del PaleoDEM, la carta altimetrica della Terra antica su questo globo. Gli autori definiscono le quote stime e non danno un errore per cella."
+      en: "Grid of the PaleoDEM, the elevation map of the ancient Earth on this globe. Its authors call the heights estimates and give no error per cell. At this time it even paints dry land beside the dot, where the rocks show a sea."
+      de: "Raster des PaleoDEM, der Höhenkarte der alten Erde auf diesem Globus. Die Autoren nennen die Höhen Schätzungen und geben keinen Fehler pro Kästchen an. Zu dieser Zeit malt sie neben dem Punkt sogar trockenes Land, wo die Gesteine ein Meer zeigen."
+      it: "Griglia del PaleoDEM, la carta altimetrica della Terra antica su questo globo. Gli autori definiscono le quote stime e non danno un errore per cella. In questo momento dipinge addirittura terra asciutta accanto al punto, dove le rocce mostrano un mare."
     value:
       en: "0.1° per cell, about 11 km"
       de: "0,1° pro Kästchen, rund 11 km"
@@ -118,5 +118,5 @@ scene:
       sources: [muller-2019, scotese-2018, merdith-2021, maron-2019]
     - id: too-small-to-see
       time: 240
-      camera: { lat: 8, lon: 22.5, distance: 1.45 }
+      camera: { lat: 8, lon: 22.5, distance: 1.6 }
       sources: [scotese-2018, tarquini-2023]

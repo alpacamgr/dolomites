@@ -65,5 +65,5 @@ scene:
       sources: [jolivet-2023]
     - id: push-goes-on
       time: 0
-      camera: { lat: 46.3, lon: 11.8, distance: 1.35 }
+      camera: { lat: 46.3, lon: 11.8, distance: 1.6 }
       sources: [sanchez-2018]

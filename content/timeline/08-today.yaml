@@ -71,19 +71,20 @@ scene:
     - { id: reinthaler-paul-2025-lia, label: interpreted, source_ref: reinthaler-paul-2025 }
   beats:
     - id: glaciers-then-and-now
-      camera: { lon: 11.84, lat: 46.475, zoom: 11.2, pitch: 62, bearing: 195 }
+      camera: { lon: 11.82, lat: 46.475, zoom: 11.1, pitch: 62, bearing: 200 }
+      camera_phone: { lon: 11.83, lat: 46.47, zoom: 9.8, pitch: 56, bearing: 208 }
       labels: [marmolada, piz-boe, pisciadu, langkofel]
       sources: [reinthaler-paul-2025, rgi-7]
     - id: nine-glaciers-left
-      camera: { lon: 11.86, lat: 46.44, zoom: 12, pitch: 65, bearing: 240 }
-      camera_phone: { lon: 11.855, lat: 46.44, zoom: 11.1, pitch: 60, bearing: 240 }
+      camera: { lon: 11.85, lat: 46.44, zoom: 11.8, pitch: 66, bearing: 261 }
+      camera_phone: { lon: 11.82, lat: 46.445, zoom: 10.1, pitch: 58, bearing: 264 }
       labels: [marmolada, latemar, rosengarten, schlern]
       sources: [securo-2025]
     - id: your-turn
       look: dusk
       camera: { lon: 11.665, lat: 46.545, zoom: 11.7, pitch: 58, bearing: 160 }
-      camera_phone: { lon: 11.655, lat: 46.53, zoom: 10.6, pitch: 56, bearing: 160 }
-      labels: [langkofel, puflatsch, plattkofel, rosengarten, marmolada]
+      camera_phone: { lon: 11.66, lat: 46.53, zoom: 10.4, pitch: 56, bearing: 162 }
+      labels: [langkofel, puflatsch, rosengarten, plattkofel, marmolada]
       layers:
         - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
       sources: [sanchez-2018]

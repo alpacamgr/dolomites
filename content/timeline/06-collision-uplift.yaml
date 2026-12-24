@@ -105,6 +105,6 @@ scene:
       sources: [brandner-keim-2011, bosellini-2003]
     - id: shore-in-the-sky
       camera: { lon: 12.02, lat: 46.6, zoom: 11.7, pitch: 63, bearing: 248 }
-      camera_phone: { lon: 12, lat: 46.597, zoom: 10.7, pitch: 56, bearing: 245 }
+      camera_phone: { lon: 11.995, lat: 46.59, zoom: 10.4, pitch: 46, bearing: 245 }
       labels: [monte-parei, sassongher, piz-boe, puezspitze, furchetta, langkofel]
       sources: [brandner-keim-2011, ics-2026]

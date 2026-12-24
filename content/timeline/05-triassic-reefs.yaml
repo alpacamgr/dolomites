@@ -109,19 +109,19 @@ scene:
   beats:
     - id: names-on
       camera: { lon: 11.67, lat: 46.45, zoom: 11, pitch: 62, bearing: 78 }
-      camera_phone: { lon: 11.665, lat: 46.45, zoom: 9.8, pitch: 58, bearing: 50 }
+      camera_phone: { lon: 11.655, lat: 46.45, zoom: 9.8, pitch: 58, bearing: 50 }
       labels: [schlern, rosengarten, latemar, marmolada]
       sources: [bosellini-2003, preto-2021]
     - id: reef-rock
-      camera: { lon: 11.7, lat: 46.445, zoom: 10.9, pitch: 58, bearing: 40 }
-      camera_phone: { lon: 11.7, lat: 46.45, zoom: 9.7, pitch: 54, bearing: 35 }
+      camera: { lon: 11.68, lat: 46.445, zoom: 10.9, pitch: 58, bearing: 40 }
+      camera_phone: { lon: 11.675, lat: 46.45, zoom: 9.7, pitch: 54, bearing: 35 }
       highlight: reefs
       labels: [rosengarten, latemar, schlern, marmolada, langkofel, piz-boe]
       sources: [bosellini-2003, preto-2021, bolzano-geologia, pat-geologia, veneto-litologia, ispra-geologia-100k]
       action: time-machine
     - id: depth-beside-the-schlern
       camera: { lon: 11.605, lat: 46.505, zoom: 12.1, pitch: 64, bearing: 240 }
-      camera_phone: { lon: 11.603, lat: 46.488, zoom: 11.1, pitch: 60, bearing: 225 }
+      camera_phone: { lon: 11.597, lat: 46.494, zoom: 11, pitch: 60, bearing: 225 }
       labels: [schlern, santnerspitze, rosengarten, vajolettuerme]
       sources: [brandner-keim-2011]
     - id: pace-of-the-latemar
@@ -130,7 +130,7 @@ scene:
       labels: [latemar, rosengarten, schlern, langkofel, marmolada]
       sources: [spahn-2013, bosellini-2003]
     - id: lava-with-bubbles
-      camera: { lon: 11.665, lat: 46.53, zoom: 11.7, pitch: 60, bearing: 165 }
+      camera: { lon: 11.65, lat: 46.53, zoom: 11.6, pitch: 60, bearing: 165 }
       camera_phone: { lon: 11.655, lat: 46.52, zoom: 10.4, pitch: 58, bearing: 165 }
       highlight: volcanics
       labels: [langkofel, puflatsch, rosengarten, schlern, plattkofel]
