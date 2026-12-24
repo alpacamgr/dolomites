@@ -1,0 +1,631 @@
+{
+  "about": "Pyrite for the crystal finder. Research file; see val-gardena-pyrite.md. All sources opened 2026-12-24 unless a note says otherwise.",
+  "extra_fields": {
+    "form": "what the source says it looks like",
+    "cubes": "does the source state cubes",
+    "distance_to_ortisei_km": "straight line from 46.5748, 11.6724 to the anchor; null = no position",
+    "law": "permit = South Tyrol outside parks and supra-municipal plans, biotopes and monuments not checked for each point; park = nature park; ask = zone not determined; border = side of the border unknown",
+    "statement": "short text for the page"
+  },
+  "records": [
+    {
+      "id": "pyrite-ciampinoi",
+      "names": {
+        "de": "Ciampinoi (Piz da Ciamp da Pinöi), Wolkenstein",
+        "it": "Ciampinoi, Selva di Val Gardena",
+        "lad": "Ciampinëi"
+      },
+      "minerals": [
+        "pyrite"
+      ],
+      "host_units": [
+        "Wengen Formation (WEN)"
+      ],
+      "lat": 46.54001,
+      "lon": 11.74662,
+      "coord_source": "OpenStreetMap node 6352006197, locality Ciampinëi (ODbL); an anchor for the name, not the find spot",
+      "coord_precision_m": 1000,
+      "source_key": "mutschlechner-1935",
+      "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0851_021_A.pdf",
+      "source_type": "primary_study",
+      "quote_or_paraphrase": "p. 33: \"Die Wengener Schichten des Piz da Ciamp da Pinöi enthalten kleine Pyritkugeln.\"",
+      "verified": true,
+      "role": "local",
+      "process": "grown inside the mud and sand of the sea floor (our reading; the source gives no origin)",
+      "also_reported_by": [],
+      "notes": "The nearest Wengen Formation on the provincial map lies about 530 m from the anchor (patches near 46.5347, 11.7504 and west of the summit).",
+      "host_basis": "source text",
+      "form": "balls",
+      "cubes": "no",
+      "distance_to_ortisei_km": 6.9,
+      "law": "permit",
+      "statement": {
+        "en": "A geologist reports small pyrite balls in the dark layers at Ciampinoi above Wolkenstein. He does not mention cubes.",
+        "de": "Ein Geologe meldet kleine Pyritkugeln in den dunklen Schichten am Ciampinoi über Wolkenstein. Würfel erwähnt er nicht.",
+        "it": "Un geologo segnala piccole palline di pirite negli strati scuri del Ciampinoi, sopra Selva. Non parla di cubi."
+      }
+    },
+    {
+      "id": "pyrite-puez",
+      "names": {
+        "de": "Puezgruppe über Wolkenstein",
+        "it": "Gruppo del Puez, sopra Selva",
+        "lad": "Puez"
+      },
+      "minerals": [
+        "pyrite"
+      ],
+      "host_units": [
+        "Puez Marl (PUE)"
+      ],
+      "lat": 46.58885,
+      "lon": 11.82622,
+      "coord_source": "OpenStreetMap node 6346934639, Col de Puez (ODbL); an anchor for the name, not the find spot",
+      "coord_precision_m": 2000,
+      "source_key": "reithofer-1928-puez",
+      "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0781_257_A.pdf",
+      "source_type": "primary_study",
+      "quote_or_paraphrase": "p. 302, on the Lower Cretaceous (Neocomian) marls and limestones: \"Pyritkonkretionen kommen vor.\"",
+      "verified": true,
+      "role": "local",
+      "process": "grown inside the marl of the sea floor (our reading)",
+      "also_reported_by": [],
+      "notes": "The text names no exact spot for the lumps. Every Puez Marl area inside the finder grid lies in a protected area.",
+      "host_basis": "source text",
+      "form": "lumps (concretions)",
+      "cubes": "no",
+      "distance_to_ortisei_km": 11.9,
+      "law": "park",
+      "statement": {
+        "en": "A geologist reports lumps of pyrite in the grey-green marls of the Puez plateau. This is a nature park: only look.",
+        "de": "Ein Geologe meldet Pyritknollen in den graugrünen Mergeln der Puez-Hochfläche. Hier ist Naturpark: nur schauen.",
+        "it": "Un geologo segnala noduli di pirite nelle marne grigio-verdi dell'altopiano del Puez. È parco naturale: solo guardare."
+      }
+    },
+    {
+      "id": "pyrite-ochsenwald",
+      "names": {
+        "de": "Ochsenwaldbach, Ostseite des Schlern",
+        "it": "Versante est dello Sciliar",
+        "lad": null
+      },
+      "minerals": [
+        "pyrite",
+        "calcite"
+      ],
+      "host_units": [
+        "grey dolomitic limestone (map unit not given by the source)"
+      ],
+      "lat": 46.51918,
+      "lon": 11.5995,
+      "coord_source": "OpenStreetMap Prossliner Schwaige, the nearest named point we have (ODbL); an anchor for the name, not the find spot",
+      "coord_precision_m": 1500,
+      "source_key": "heissel-ladurner-1936",
+      "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0861_001_A.pdf",
+      "source_type": "primary_study",
+      "quote_or_paraphrase": "p. 26, between P. 1911 and P. 1832: grey dolomitic limestone \"mit Kalzit und Pyrit in Hohlräumen und auf Klüften\" (read in the text layer)",
+      "verified": true,
+      "role": "local",
+      "process": "minerals grown in holes and cracks",
+      "also_reported_by": [],
+      "notes": "The stream itself has no point in the open map data we used. The zone of the exact spot was not determined; the anchor lies in the nature park.",
+      "host_basis": "source text",
+      "form": "in holes and cracks, crystal shape not given",
+      "cubes": "not stated",
+      "distance_to_ortisei_km": 8.4,
+      "law": "park",
+      "statement": {
+        "en": "On the east side of the Schlern, geologists report pyrite with calcite in holes and cracks of a grey limestone. They give no crystal shape.",
+        "de": "An der Ostseite des Schlern melden Geologen Pyrit mit Kalzit in Hohlräumen und Rissen eines grauen Kalks. Die Kristallform nennen sie nicht.",
+        "it": "Sul lato est dello Sciliar i geologi segnalano pirite con calcite in cavità e fessure di un calcare grigio. Non indicano la forma dei cristalli."
+      }
+    },
+    {
+      "id": "pyrite-burgstall",
+      "names": {
+        "de": "Graben von der Ostseite des Burgstall, Schlern",
+        "it": "Fosso dal lato est del Monte Castello, Sciliar",
+        "lad": null
+      },
+      "minerals": [
+        "pyrite"
+      ],
+      "host_units": [
+        "Wengen Formation (WEN)"
+      ],
+      "lat": 46.51954,
+      "lon": 11.57439,
+      "coord_source": "OpenStreetMap peak Burgstall (ODbL); an anchor for the name, not the find spot",
+      "coord_precision_m": 1500,
+      "source_key": "heissel-ladurner-1936",
+      "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0861_001_A.pdf",
+      "source_type": "primary_study",
+      "quote_or_paraphrase": "p. 20 (page image): in the Wengen beds \"die Klüfte sind oft mit Pyritkrusten beschlagen\"",
+      "verified": true,
+      "role": "local",
+      "process": "crusts on cracks",
+      "also_reported_by": [],
+      "notes": "The ditch lies north-northwest of P. 1891. Second report of pyrite from the Wengen Formation.",
+      "host_basis": "source text",
+      "form": "crusts",
+      "cubes": "no",
+      "distance_to_ortisei_km": 9.7,
+      "law": "park",
+      "statement": {
+        "en": "In a ditch below the Burgstall, the cracks in the layers are often coated with pyrite crusts. Nature park: only look.",
+        "de": "In einem Graben unter dem Burgstall sind die Risse der Schichten oft mit Pyritkrusten überzogen. Naturpark: nur schauen.",
+        "it": "In un fosso sotto il Monte Castello (Sciliar) le fessure degli strati sono spesso coperte di croste di pirite. Parco naturale: solo guardare."
+      }
+    },
+    {
+      "id": "pyrite-ratzes",
+      "names": {
+        "de": "Frötschbach bei Bad Ratzes",
+        "it": "Rio Frötsch presso Bagni di Razzes",
+        "lad": null
+      },
+      "minerals": [
+        "pyrite"
+      ],
+      "host_units": [
+        "Contrin Formation"
+      ],
+      "lat": 46.53326,
+      "lon": 11.5839,
+      "coord_source": "OpenStreetMap Bad Ratzes (ODbL); an anchor for the name, not the find spot",
+      "coord_precision_m": 1000,
+      "source_key": "brandner-2016-geoalp13",
+      "source_url": "https://www.natura.museum/wp-content/uploads/2020/05/GeoAlp_013_0007-0070.pdf",
+      "source_type": "primary_study",
+      "quote_or_paraphrase": "p. 41, Fig. 38: finely dispersed pyrite in the breccia; its weathering feeds the mineral spring of Bad Ratzes (paraphrase)",
+      "verified": true,
+      "role": "local",
+      "process": "fine grains in dark, organic-rich rock",
+      "also_reported_by": [],
+      "notes": "Not visible as crystals. A good story, not a place to look for pieces.",
+      "host_basis": "source text",
+      "form": "fine grains, not visible as crystals",
+      "cubes": "no",
+      "distance_to_ortisei_km": 8.2,
+      "law": "ask",
+      "statement": {
+        "en": "The rock here holds pyrite too fine to see. As it weathers, it feeds the mineral spring of Bad Ratzes.",
+        "de": "Das Gestein hier enthält Pyrit, zu fein zum Sehen. Beim Verwittern speist er die Mineralquelle von Bad Ratzes.",
+        "it": "La roccia qui contiene pirite troppo fine per vederla. Alterandosi alimenta la sorgente minerale di Bagni di Razzes."
+      }
+    },
+    {
+      "id": "pyrite-flitz",
+      "names": {
+        "de": "Flitz, Villnöss (Flitzer Bach)",
+        "it": "Valluzza, Funes",
+        "lad": null
+      },
+      "minerals": [
+        "pyrite"
+      ],
+      "host_units": [
+        "quartzites inside the Brixen quartz phyllite (BSS)"
+      ],
+      "lat": 46.61825,
+      "lon": 11.66859,
+      "coord_source": "OpenStreetMap track Flitz; the stream is way 234304469 (ODbL); an anchor for the name, not the find spot",
+      "coord_precision_m": 1500,
+      "source_key": "heissel-ladurner-1936",
+      "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0861_001_A.pdf",
+      "source_type": "primary_study",
+      "quote_or_paraphrase": "p. 3 (page image): the carbon-bearing quartzites \"Stellenweise enthalten sie kleine Pyritkriställchen\"",
+      "verified": true,
+      "role": "benchmark",
+      "process": "small crystals in an old, altered rock",
+      "also_reported_by": [],
+      "notes": "Nearest documented pyrite crystals of any shape to Ortisei, but in the next valley. The same page describes rocks and springs here as strongly radioactive (1936, not checked with a modern source).",
+      "host_basis": "source text",
+      "form": "small crystals, shape not given",
+      "cubes": "not stated",
+      "distance_to_ortisei_km": 4.8,
+      "law": "permit",
+      "statement": {
+        "en": "In the next valley, Villnöss, geologists report tiny pyrite crystals in a dark quartzite near Flitz. They give no shape.",
+        "de": "Im Nachbartal Villnöss melden Geologen winzige Pyritkristalle in einem dunklen Quarzit bei Flitz. Die Form nennen sie nicht.",
+        "it": "Nella valle vicina, Funes, i geologi segnalano minuscoli cristalli di pirite in una quarzite scura presso Valluzza. Non indicano la forma."
+      }
+    },
+    {
+      "id": "pyrite-kastelruth",
+      "names": {
+        "de": "Kastelruth",
+        "it": "Castelrotto",
+        "lad": null
+      },
+      "minerals": [
+        "pyrite"
+      ],
+      "host_units": [
+        "quartz porphyry, altered (the source calls it Kaolinporphyr)"
+      ],
+      "lat": 46.56784,
+      "lon": 11.55969,
+      "coord_source": "OpenStreetMap node 64777062, Kastelruth (ODbL); an anchor for the name, not the find spot",
+      "coord_precision_m": 2500,
+      "source_key": "gredler-1895",
+      "source_url": "https://opac.geologie.ac.at/ais312/dokumente/Gredler_1895_Porphyr_Bozen.pdf",
+      "source_type": "historical_lexicon",
+      "quote_or_paraphrase": "pp. 14-15 (page images): this rock holds, almost wherever it crops out, \"Pyritkrystalle in einfacher Würfelgestalt bis zu Centimeter-Grösse\"; it occurs \"auch in Tiers, bei Kastelruth\"",
+      "verified": true,
+      "role": "benchmark",
+      "process": "grown in altered volcanic rock",
+      "also_reported_by": [],
+      "notes": "A statement about the rock, not about a find at Kastelruth. The author remembers the tunnel on the then new road there; we could not locate it. Do not draw a pin.",
+      "host_basis": "source text",
+      "form": "cubes up to 1 cm, stated for the rock",
+      "cubes": "stated for the rock, not for this place",
+      "distance_to_ortisei_km": 8.7,
+      "law": "permit",
+      "statement": {
+        "en": "A book from 1895 says that an altered porphyry holds pyrite cubes up to 1 cm, and that this rock also occurs near Kastelruth. It names no find there.",
+        "de": "Ein Buch von 1895 sagt: Ein umgewandelter Porphyr enthält Pyritwürfel bis 1 cm, und dieses Gestein kommt auch bei Kastelruth vor. Einen Fund dort nennt es nicht.",
+        "it": "Un libro del 1895 dice che un porfido alterato contiene cubi di pirite fino a 1 cm e che questa roccia si trova anche presso Castelrotto. Non cita un ritrovamento lì."
+      }
+    },
+    {
+      "id": "pyrite-klausen-pfundererberg",
+      "names": {
+        "de": "Pfunderer Berg bei Klausen, Villanders",
+        "it": "Montefondoli presso Chiusa, Villandro",
+        "lad": null
+      },
+      "minerals": [
+        "pyrite",
+        "chalcopyrite",
+        "galena",
+        "marcasite"
+      ],
+      "host_units": [
+        "ore veins in and near diorite and quartz phyllite"
+      ],
+      "lat": 46.65408,
+      "lon": 11.54354,
+      "coord_source": "OpenStreetMap node 2363309438, Bergwerk Villanders (ODbL); an anchor for the name, not the find spot",
+      "coord_precision_m": 1500,
+      "source_key": "zepharovich-1859",
+      "source_url": "https://opac.geologie.ac.at/ais312/dokumente/Zepharovich_1859_Mineralogisches_Lexicon.pdf",
+      "source_type": "historical_lexicon",
+      "quote_or_paraphrase": "p. 330 (page image): \"glattflächige, starkglänzende Kr. ∞O∞ mit O oder ∞O, 1/8-1/2 Zoll gross\", in chalcopyrite or chlorite. ∞O∞ is the cube; the size is about 3 to 13 mm",
+      "verified": true,
+      "role": "benchmark",
+      "process": "hot water left ore in cracks",
+      "also_reported_by": [
+        "exel-1998 https://opac.geologie.ac.at/ais312/dokumente/BR0042_001_A.pdf"
+      ],
+      "notes": "Extends the existing record klausen-pfundererberg: merge, do not double. Exel 1998, pp. 9-10, lists pyrite as a main ore mineral and marcasite as proven; mining ended in 1944. Guided tours: https://www.bergwerk.it [verified 2026-12-24].",
+      "host_basis": "source text",
+      "form": "cubes, 3 to 13 mm, with small extra faces; also fine-grained ore",
+      "cubes": "yes",
+      "distance_to_ortisei_km": 13.2,
+      "law": "permit",
+      "statement": {
+        "en": "Shiny pyrite cubes from about 3 to 13 mm are reported from the old mine above Klausen in 1859. Visit it on a guided tour only.",
+        "de": "Aus dem alten Bergwerk über Klausen sind 1859 glänzende Pyritwürfel von etwa 3 bis 13 mm gemeldet. Besuch es nur mit einer Führung.",
+        "it": "Dalla vecchia miniera sopra Chiusa nel 1859 sono segnalati cubi di pirite lucenti da circa 3 a 13 mm. Visitala solo con una guida."
+      }
+    },
+    {
+      "id": "pyrite-finsterbach-steg",
+      "names": {
+        "de": "Finsterbach am Ritten bis Steg",
+        "it": "Rio Fosco al Renon fino a Steg (Passo di Fiè)",
+        "lad": null
+      },
+      "minerals": [
+        "pyrite"
+      ],
+      "host_units": [
+        "quartz porphyry, altered (Kaolinporphyr)"
+      ],
+      "lat": 46.5485,
+      "lon": 11.4762,
+      "coord_source": "OpenStreetMap way 234814530, Finsterbach, middle of the line (ODbL); an anchor for the name, not the find spot",
+      "coord_precision_m": 2000,
+      "source_key": "gredler-1895",
+      "source_url": "https://opac.geologie.ac.at/ais312/dokumente/Gredler_1895_Porphyr_Bozen.pdf",
+      "source_type": "historical_lexicon",
+      "quote_or_paraphrase": "p. 35 (page image): \"Schwefelkies. Würfelkrystalle, vielfach oxydisch angelaufen, im Kaolinporphyr längs des Finsterbaches am Ritten bis hinab bei Steg.\"",
+      "verified": true,
+      "role": "benchmark",
+      "process": "grown in altered volcanic rock",
+      "also_reported_by": [],
+      "notes": "Nearest place where a source names cubes in the living rock. The provincial detailed map does not cover this ground; the 1:100,000 state map (ISPRA) marks dacite lavas with local pyrite nearby.",
+      "host_basis": "source text",
+      "form": "cubes, often tarnished; the same book gives up to 1 cm for this rock",
+      "cubes": "yes",
+      "distance_to_ortisei_km": 15.3,
+      "law": "permit",
+      "statement": {
+        "en": "A book from 1895 names pyrite cubes in altered porphyry along the Finsterbach on the Ritten, down to Steg. Many are tarnished.",
+        "de": "Ein Buch von 1895 nennt Pyritwürfel im umgewandelten Porphyr entlang des Finsterbachs am Ritten bis hinunter nach Steg. Viele sind angelaufen.",
+        "it": "Un libro del 1895 cita cubi di pirite nel porfido alterato lungo il Rio Fosco al Renon, giù fino a Steg (Passo di Fiè). Molti hanno una patina."
+      }
+    },
+    {
+      "id": "pyrite-atzwang",
+      "names": {
+        "de": "Atzwang, Eisacktal",
+        "it": "Campodazzo, Val d'Isarco",
+        "lad": null
+      },
+      "minerals": [
+        "pyrite"
+      ],
+      "host_units": [
+        "altered dacite lavas"
+      ],
+      "lat": 46.53415,
+      "lon": 11.49208,
+      "coord_source": "OpenStreetMap node 1185580579, Atzwang (ODbL); an anchor for the name, not the find spot",
+      "coord_precision_m": 1500,
+      "source_key": "oegg-1982",
+      "source_url": "https://opac.geologie.ac.at/ais312/dokumente/OEGG_Schlernexkursion_1982.pdf",
+      "source_type": "primary_study",
+      "quote_or_paraphrase": "p. 46: yellow-green weathering rocks with rich pyrite; the pyrite weathers fast and makes the rock crumble (paraphrase)",
+      "verified": true,
+      "role": "benchmark",
+      "process": "hot water changed the volcanic rock",
+      "also_reported_by": [],
+      "notes": "Form not given. Best seen on the right bank of the Eisack, across the valley from the old road: not a place to stop or climb.",
+      "host_basis": "source text",
+      "form": "in the rock, shape not given",
+      "cubes": "not stated",
+      "distance_to_ortisei_km": 14.5,
+      "law": "permit",
+      "statement": {
+        "en": "The yellow-green rock at Atzwang is rich in pyrite. It weathers fast and makes the rock crumble, so keep away from the walls.",
+        "de": "Das gelbgrüne Gestein bei Atzwang ist reich an Pyrit. Er verwittert schnell und lässt das Gestein zerbröseln: Halte Abstand von den Wänden.",
+        "it": "La roccia giallo-verde di Campodazzo è ricca di pirite. Si altera in fretta e fa sbriciolare la roccia: resta lontano dalle pareti."
+      }
+    },
+    {
+      "id": "pyrite-gastererbach",
+      "names": {
+        "de": "Gasterer Bach zwischen Blumau und Atzwang",
+        "it": "Rio Castro tra Prato all'Isarco e Campodazzo",
+        "lad": null
+      },
+      "minerals": [
+        "pyrite"
+      ],
+      "host_units": [
+        "quartz porphyry"
+      ],
+      "lat": 46.50671,
+      "lon": 11.46339,
+      "coord_source": "OpenStreetMap way 677521395, lower stream (ODbL); an anchor for the name, not the find spot",
+      "coord_precision_m": 1500,
+      "source_key": "exel-1998",
+      "source_url": "https://opac.geologie.ac.at/ais312/dokumente/BR0042_001_A.pdf",
+      "source_type": "primary_study",
+      "quote_or_paraphrase": "p. 119 (page image): cubic crystals up to 3 mm in granite near Pfulters strongly resemble the pyrite in the porphyry of the Gasterer Bach (paraphrase)",
+      "verified": true,
+      "role": "benchmark",
+      "process": "grown in volcanic rock",
+      "also_reported_by": [],
+      "notes": "Indirect: the size belongs to Pfulters. The author refers to his own work of 1980, which we did not open.",
+      "host_basis": "source text",
+      "form": "cubes by comparison",
+      "cubes": "indirectly",
+      "distance_to_ortisei_km": 17.7,
+      "law": "permit",
+      "statement": {
+        "en": "A mineral book compares the pyrite of the Gasterer Bach with small cubes from another place. An indirect hint.",
+        "de": "Ein Mineralienbuch vergleicht den Pyrit vom Gasterer Bach mit kleinen Würfeln von einem anderen Ort. Ein indirekter Hinweis.",
+        "it": "Un libro di minerali paragona la pirite del Rio Castro a piccoli cubi di un'altra località. Un indizio indiretto."
+      }
+    },
+    {
+      "id": "pyrite-incisa",
+      "names": {
+        "de": "Östlich des Incisajochs, zwischen Corvara und Buchenstein",
+        "it": "A est del Passo Incisa, tra Corvara e Livinallongo",
+        "lad": null
+      },
+      "minerals": [
+        "pyrite",
+        "baryte"
+      ],
+      "host_units": [
+        "porphyrite layer between limestones of the San Cassiano Formation"
+      ],
+      "lat": 46.52983,
+      "lon": 11.90147,
+      "coord_source": "OpenStreetMap node 319258666, Passo Incisa (ODbL); an anchor for the name, not the find spot",
+      "coord_precision_m": 1000,
+      "source_key": "mutschlechner-1933",
+      "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0831_199_A.pdf",
+      "source_type": "primary_study",
+      "quote_or_paraphrase": "p. 213 (page image): small wartime quarry at 1980 m, \"große, strahlenförmig angeordnete Aggregate von Schwerspat und kleine Pyritwürfel\"",
+      "verified": true,
+      "role": "benchmark",
+      "process": "grown in a volcanic layer",
+      "also_reported_by": [],
+      "notes": "The pass is on the border of South Tyrol and Veneto; we do not know on which side the quarry lies. A quarry from the First World War: old works and war remains, do not enter or dig.",
+      "host_basis": "source text",
+      "form": "small cubes",
+      "cubes": "yes",
+      "distance_to_ortisei_km": 18.3,
+      "law": "border",
+      "statement": {
+        "en": "Small pyrite cubes and large fans of baryte were seen in a small quarry from the First World War east of the Incisa pass (1933).",
+        "de": "In einem kleinen Steinbruch aus dem Ersten Weltkrieg östlich des Incisajochs wurden kleine Pyritwürfel und große Baryt-Fächer gesehen (1933).",
+        "it": "In una piccola cava della Prima guerra mondiale a est del Passo Incisa furono visti piccoli cubi di pirite e grandi ventagli di baritina (1933)."
+      }
+    },
+    {
+      "id": "pyrite-sella-vanna-rossa",
+      "names": {
+        "de": "Vanna rossa beim Boèsee, Sella",
+        "it": "Vanna rossa presso il Lago Boè, Sella",
+        "lad": null
+      },
+      "minerals": [
+        "pyrite"
+      ],
+      "host_units": [
+        "dolomite breccia"
+      ],
+      "lat": null,
+      "lon": null,
+      "coord_source": null,
+      "coord_precision_m": null,
+      "source_key": "reithofer-1928-sella",
+      "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0783_529_A.pdf",
+      "source_type": "primary_study",
+      "quote_or_paraphrase": "pp. 548-549: dolomite breccia cemented by pyrite, mostly massive, partly tiny crystals up to 1 mm; weathers red-brown and is visible from afar (paraphrase)",
+      "verified": true,
+      "role": "benchmark",
+      "process": "pyrite cemented broken rock",
+      "also_reported_by": [],
+      "notes": "The name is not in the open map data we used, so no position. For orientation only: the Kostner hut nearby is about 14.9 km from Ortisei.",
+      "host_basis": "source text",
+      "form": "massive, partly crystals up to 1 mm",
+      "cubes": "no",
+      "distance_to_ortisei_km": null,
+      "law": "ask",
+      "statement": {
+        "en": "Near the Boè lake on the Sella, pyrite glues broken dolomite together. Weathered, it is red-brown. Crystals are 1 mm at most.",
+        "de": "Beim Boèsee an der Sella verkittet Pyrit zerbrochenen Dolomit. Verwittert ist er rotbraun. Kristalle sind höchstens 1 mm groß.",
+        "it": "Presso il Lago Boè, sul Sella, la pirite cementa dolomia frantumata. Alterata è rosso-bruna. I cristalli arrivano al massimo a 1 mm."
+      }
+    }
+  ],
+  "kind": {
+    "id": "pyrite",
+    "name": {
+      "en": "Pyrite, fool's gold",
+      "de": "Pyrit, Katzengold",
+      "it": "Pirite, oro degli stolti"
+    },
+    "formula": "FeS₂",
+    "minerals": [
+      "pyrite",
+      "marcasite"
+    ],
+    "look": {
+      "en": [
+        "Shiny like metal, pale brassy yellow. The famous form is a cube with sharp edges.",
+        "In Val Gardena itself, reports speak only of small balls, lumps and crusts. Old pieces turn rusty brown."
+      ],
+      "de": [
+        "Glänzt wie Metall, blass messinggelb. Berühmt ist die Form: ein Würfel mit scharfen Kanten.",
+        "In Gröden selbst nennen Berichte nur kleine Kugeln, Knollen und Krusten. Alte Stücke werden rostbraun."
+      ],
+      "it": [
+        "Brilla come metallo, giallo ottone chiaro. La forma famosa è un cubo con gli spigoli netti.",
+        "In Val Gardena le fonti citano solo palline, noduli e croste. I pezzi vecchi diventano color ruggine."
+      ]
+    },
+    "look_source": "University of Waterloo, Earth Sciences Museum, article Pyrite; Mutschlechner 1935, p. 33; Reithofer 1928 (Puez), p. 302; Heissel & Ladurner 1936, p. 20",
+    "field": {
+      "en": [
+        "Look for rusty brown spots in dark layers: that can be weathered pyrite.",
+        "Gold or not? Pyrite is hard and leaves a black line on unglazed white tile. Gold is soft and leaves a golden line.",
+        "Chalcopyrite looks similar, but is a deeper yellow, often with rainbow colours, and a knife scratches it."
+      ],
+      "de": [
+        "Achte auf rostbraune Flecken in dunklen Schichten: Das kann verwitterter Pyrit sein.",
+        "Gold oder nicht? Pyrit ist hart und macht auf einer unglasierten weißen Fliese einen schwarzen Strich. Gold ist weich und macht einen goldenen.",
+        "Kupferkies sieht ähnlich aus, ist aber satter gelb, schillert oft bunt und lässt sich mit dem Messer ritzen."
+      ],
+      "it": [
+        "Cerca macchie color ruggine negli strati scuri: può essere pirite alterata.",
+        "Oro o no? La pirite è dura e lascia una riga nera su una piastrella bianca non smaltata. L'oro è tenero e lascia una riga dorata.",
+        "La calcopirite è simile, ma di un giallo più intenso, spesso iridescente, e si riga con il coltello."
+      ]
+    },
+    "field_source": "University of Waterloo, Earth Sciences Museum, https://uwaterloo.ca/earth-sciences-museum/resources/detailed-rocks-and-minerals-articles/pyrite; rusty weathering: Reithofer 1928 (Sella), pp. 548-549",
+    "honest": {
+      "en": "Pyrite is reported in Val Gardena, but we found no report of golden cubes here. The nearest named cubes are from the old mine above Klausen, about 13 km away.",
+      "de": "Pyrit ist in Gröden gemeldet, aber wir haben keinen Bericht über goldene Würfel gefunden. Die nächsten genannten Würfel stammen aus dem alten Bergwerk über Klausen, rund 13 km entfernt.",
+      "it": "In Val Gardena la pirite è segnalata, ma non abbiamo trovato notizie di cubi dorati. I cubi documentati più vicini vengono dalla vecchia miniera sopra Chiusa, a circa 13 km."
+    },
+    "danger": {
+      "en": "Never enter old mines, tunnels or quarries: they can collapse or have bad air. Rock with much pyrite crumbles, so keep away from walls. In an emergency call 112.",
+      "de": "Geh nie in alte Stollen, Bergwerke oder Steinbrüche: Einsturz und schlechte Luft. Gestein mit viel Pyrit zerbröselt, halte Abstand von Wänden. Im Notfall: 112.",
+      "it": "Non entrare mai in vecchie miniere, gallerie o cave: crolli e aria cattiva. La roccia ricca di pirite si sbriciola, resta lontano dalle pareti. In caso di emergenza chiama il 112."
+    },
+    "danger_source": "Crumbling rock: OEGG excursion guide 1982, p. 46. Old mines: general safety rule of this project, no source quoted",
+    "host": {
+      "WEN": [
+        {
+          "level": 0.4,
+          "source": "Mutschlechner 1935, p. 33: small pyrite balls at Ciampinoi; Heissel & Ladurner 1936, p. 20: pyrite crusts on cracks below the Burgstall. Two reports, no cubes, the map text does not name pyrite"
+        }
+      ],
+      "PUE": [
+        {
+          "level": 0.4,
+          "source": "Reithofer 1928 (Puez), p. 302: pyrite lumps in the Lower Cretaceous marls. One report, no cubes, the map text does not name pyrite"
+        }
+      ]
+    },
+    "host_reasons": {
+      "WEN": {
+        "en": "Dark clay and marl. Two reports name pyrite in it, as small balls and as crusts.",
+        "de": "Dunkler Ton und Mergel. Zwei Berichte nennen darin Pyrit, als kleine Kugeln und als Krusten.",
+        "it": "Argilla e marna scure. Due fonti vi citano pirite, in palline e in croste."
+      },
+      "PUE": {
+        "en": "Grey-green marl. One report names lumps of pyrite in it.",
+        "de": "Graugrüner Mergel. Ein Bericht nennt darin Pyritknollen.",
+        "it": "Marna grigio-verde. Una fonte vi cita noduli di pirite."
+      }
+    },
+    "integration_notes": [
+      "host uses the 0.4 level of finder.yaml, so this kind can reach the class possible, never good.",
+      "build_finder.py (read 2026-12-24, still being changed) packs the class of each kind into 2 bits of one byte: four kinds fill it. A fifth kind needs a second byte plane, otherwise its class is silently lost.",
+      "New: field, honest, danger, host_reasons. WEN already has a reason text for reef boulders, so reasons must become per kind.",
+      "The grid ends before Kastelruth, Klausen, the Eisack valley and the Incisa pass: show those finds as text with distance, not as pins.",
+      "places.yaml has no place for Ciampinoi or Puez."
+    ]
+  },
+  "photo_candidates": [
+    {
+      "file": "2780M-pyrite1.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:2780M-pyrite1.jpg",
+      "author": "CarlesMillan",
+      "license": "CC BY-SA 3.0",
+      "bytes": 648080,
+      "width": 1938,
+      "height": 2051,
+      "shows": "cubes on marlstone, main cube 31 mm",
+      "from_place": "Navajún, La Rioja, Spain",
+      "fits": "first choice: the golden cube people know",
+      "caption_rule": "Say on the picture that the piece is not from here."
+    },
+    {
+      "file": "Pyrite from Ampliación a Victoria Mine, Navajún, La Rioja, Spain 2.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Pyrite_from_Ampliaci%C3%B3n_a_Victoria_Mine,_Navaj%C3%BAn,_La_Rioja,_Spain_2.jpg",
+      "author": "JJ Harrison (https://www.jjharrison.com.au/)",
+      "license": "CC BY-SA 3.0",
+      "bytes": 1174270,
+      "width": 1344,
+      "height": 1576,
+      "shows": "pyrite cubes",
+      "from_place": "Navajún, La Rioja, Spain",
+      "fits": "second choice for cubes",
+      "caption_rule": "Say on the picture that the piece is not from here."
+    },
+    {
+      "file": "Pyrite-117549.jpg",
+      "url": "https://commons.wikimedia.org/wiki/File:Pyrite-117549.jpg",
+      "author": "Robert M. Lavinsky",
+      "license": "CC BY-SA 3.0",
+      "bytes": 60023,
+      "width": 500,
+      "height": 465,
+      "shows": "pyrite balls on black shale",
+      "from_place": "Millstream, Australia",
+      "fits": "shows the ball form named at Ciampinoi; small file",
+      "caption_rule": "Say on the picture that the piece is not from here."
+    }
+  ]
+}
