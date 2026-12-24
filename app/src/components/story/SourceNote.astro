@@ -1,0 +1,66 @@
+---
+/**
+ * The small "Source" control of a beat: exact values with their label, then the citations.
+ * A native disclosure: works by touch, mouse and keyboard, and without scripts.
+ */
+import LabelBadge from '@/components/ui/LabelBadge.svelte';
+import type { Beat } from '@/lib/content/beats';
+import { bibEntry, shortCite } from '@/lib/content/bibliography';
+import { loadUi, type Locale } from '@/lib/i18n';
+import { referenceHtml } from '@/lib/story/reference';
+
+interface Props { beat: Beat; locale: Locale }
+
+const { beat, locale } = Astro.props;
+const t = loadUi(locale);
+const nf = new Intl.NumberFormat(locale);
+const show = (v: Beat['facts'][number]['value']) => (typeof v === 'object' ? v[locale] : typeof v === 'number' ? nf.format(v) : v);
+---
+<details class="source">
+  <summary><span>{t['stage.source.open']}</span></summary>
+  {beat.facts.length > 0 && (
+    <ul class="facts">
+      {beat.facts.map((f) => (
+        <li>
+          {f.value !== undefined && <strong>{show(f.value)}</strong>}
+          {f.label && <LabelBadge label={f.label} uiStrings={t} />}
+          <span class="fact">{f.text[locale]} ({shortCite(f.source_ref)})</span>
+          {f.method && <span class="fact">{t['stage.source.method']}: {f.method}</span>}
+        </li>
+      ))}
+    </ul>
+  )}
+  <ol>
+    {beat.sources.map((key) => {
+      const entry = bibEntry(key);
+      return (
+        <li>
+          <span set:html={referenceHtml(entry?.reference ?? key)} />
+          {entry?.url && <a href={entry.url} rel="noopener">{new URL(entry.url).hostname.replace(/^www\./, '')}</a>}
+        </li>
+      );
+    })}
+  </ol>
+</details>
+
+<style>
+  .source { margin: 6px 0 -10px; color: var(--paper-2); font: var(--type-note); }
+  summary {
+    display: flex; align-items: center; width: max-content; min-height: 44px; min-width: 44px;
+    color: var(--glow); font: var(--type-control); cursor: pointer; list-style: none;
+  }
+  summary::-webkit-details-marker { display: none; }
+  summary::after {
+    content: ""; width: 7px; height: 7px; margin: -3px 0 0 9px;
+    border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg);
+  }
+  [open] > summary::after { margin-top: 4px; transform: rotate(225deg); }
+  summary:hover span { text-decoration: underline; text-underline-offset: 4px; }
+  ul, ol { margin: 0 0 12px; padding: 0; overflow-wrap: anywhere; }
+  ul { list-style: none; }
+  ol { padding-left: 20px; }
+  li + li { margin-top: 10px; }
+  strong { margin-right: 6px; color: var(--paper); font-weight: 600; }
+  .fact { display: block; margin-top: 2px; }
+  a { color: var(--glow); }
+</style>

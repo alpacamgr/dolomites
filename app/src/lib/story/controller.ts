@@ -1,331 +1,372 @@
 /**
- * Scroll-driven story controller.
+ * The story controller: the only motion clock of the page.
  *
- *  - One narrative section per chapter carries `data-chapter="<id>"`.
- *  - Reading band: the part of the viewport where the reader reads, below the sticky header
- *    (desktop) or below the sticky stage when it sits above the text (mobile, 55svh). The active
- *    chapter is the last section whose top has passed the band's reading line; progress 0..1
- *    runs from the section's top meeting the band top to its end. goToChapter lands a section's
- *    top at the band top (the CSS scroll-margin-top matches), so jumps and detection agree in
- *    both layouts.
- *  - One rAF loop eases the displayed time toward the scroll target with frame-rate
- *    independent exponential damping (docs/ux/2026-09-timeline-and-geology-ux.md, motion spec)
- *    and stops as soon as it settles. It is the only caller of engine.setTime: at most one call
- *    per frame, none while settled.
- *  - A chapter change issues engine.setState with the new chapter's target time; the displayed
- *    time for the rail keeps easing from its previous value instead of snapping.
- *  - Relative jumps (stepper, PageUp/PageDown) count from a jump still in progress, so two quick
- *    "next" presses move two chapters.
- *  - Keyboard: arrow keys, Home and End stay native. PageUp/PageDown jump chapters only while the
- *    reading line is inside the story, without modifiers, when no other handler consumed the key
- *    and focus is not in a form control or key-handling widget. At the last chapter PageDown
- *    scrolls natively on to the sources.
- *  - prefers-reduced-motion: no damping, time follows scroll directly; jumps are instant.
+ *  - The page scrolls natively. The controller follows `scrollY` with one critically damped spring and takes
+ *    everything that moves from that single eased position (track.ts): camera, time, age numeral, opening title.
+ *    A wheel step therefore becomes a glide, and a reversal turns round without a jerk. The loop stops when
+ *    the spring has settled.
+ *  - A card is at its reading position when its top is `scroll-margin-top` below the top of the screen. The
+ *    same CSS value places native `#chapter-…` links, so jumps, links and the track agree.
+ *  - Jumps of up to two screens scroll. Longer ones, and scrollbar drags or End, cut through ink.
+ *  - The hash follows the chapter (`replaceState`), so the language links keep the place.
  */
+import type { EngineStatus, SceneState, TerrainCamera, ViewPadding } from '../scene-api';
+import { createEngineManager, type EngineManager, type Health } from './engineManager';
+import { buildTrack, type Frame, type Track } from './track';
 import type { ClientChapter } from './types';
-import { toSceneState } from './types';
-import { createEngineManager, type EngineManager } from './engineManager';
-import { damp } from './timeAxis';
 
 export interface StoryState {
-  activeIndex: number;
-  /** reading progress 0..1 within the active chapter */
-  progress: number;
-  timeUnit: 'ma' | 'ka';
-  /** displayed (eased) time in `timeUnit` */
-  time: number;
-  engineLoading: boolean;
+  chapter: number;
+  /** index of the card whose map state is shown, across the whole story */
+  frame: Frame;
+  /** the opening is still on screen: no rail, no key */
+  opening: boolean;
+  /** what the age numeral reads, Ma */
+  shownMa: number;
+  loading: boolean;
   attributions: string[];
+  health: Health;
+  /** the live map covers the opening's still picture */
+  live: boolean;
+  /** the ink curtain of a long jump */
+  ink: boolean;
+  /** "Back to the mountain" is possible */
+  canReturn: boolean;
 }
 
-type Subscriber = (s: StoryState) => void;
-
 export interface StoryController {
-  subscribe(cb: Subscriber): () => void;
-  goToChapter(index: number, opts?: { smooth?: boolean }): void;
-  /** Jump relative to the chapter being read, or to the target of a jump still in progress. */
+  /** null in the still version of the page */
+  engines: EngineManager | null;
+  subscribe(cb: (s: StoryState) => void): void;
+  goToChapter(index: number): void;
   step(delta: number): void;
+  /** Jump to the globe at this age; false when the story does not reach it. */
+  goToTime(ma: number): boolean;
+  /** Return to where goToTime was called. */
+  goBack(): void;
+  setAgeMap(on: boolean): void;
   destroy(): void;
-  getEngineManager(): EngineManager;
 }
 
 interface StartOptions {
   chapters: ClientChapter[];
-  narrativeRoot: HTMLElement;
+  narrative: HTMLElement;
+  stage: HTMLElement;
   globeEl: HTMLElement;
   terrainEl: HTMLElement;
-  reduceMotion?: boolean;
-  /** passed to the engine factories (localized strings, locale, ICS intervals) */
-  engineOptions?: Record<string, unknown>;
+  /** false: no engines, the stage shows still pictures */
+  threeD: boolean;
+  /** passed to the engine factories (strings, locale, ICS intervals) */
+  engineOptions: Record<string, unknown>;
 }
 
-/** Damping time constants (ms): inside a chapter, and while the rail catches up after a chapter change.
- *  TAU_CHAPTER raised from 200 to 350 in 2026-09-13 so the readout does not race through 300 Myr
- *  in a blink on intro → Permian; see docs/ux/2026-09-13-motion-and-framing.md. */
-const TAU_SCROLL = 90;
-const TAU_CHAPTER = 350;
-/** Reading line position inside the reading band (0 = band top, 1 = viewport bottom). */
-const READING_LINE = 0.4;
-/** A programmatic jump counts as finished after this long without scroll events. */
-const JUMP_SETTLE_MS = 250;
+/** Spring rate per second. A wheel sends steps that need smoothing; a finger already moves smoothly. */
+const SPRING_WHEEL = 6.5;
+const SPRING_TOUCH = 13;
+/** Further behind than this many screens the camera does not chase the page, it cuts. */
+const CUT_SCREENS = 2.2;
+const INK_MS = 200;
+const NUMERAL_RUN_MS = 700;
+/** The opening's camera turns this far, once, starting from the still picture. */
+const DRIFT_DEG = 5;
+const DRIFT_MS = 9000;
+const NAMES_ON_PHONES = 4;
 
-const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
-const clamp01 = (v: number) => (v < 0 ? 0 : v > 1 ? 1 : v);
-const toMa = (unit: 'ma' | 'ka', v: number) => (unit === 'ka' ? v / 1000 : v);
-const fromMa = (unit: 'ma' | 'ka', ma: number) => (unit === 'ka' ? ma * 1000 : ma);
-/** settle threshold in Ma: 0.01 of the chapter's unit */
-const epsMa = (unit: 'ma' | 'ka') => (unit === 'ka' ? 1e-5 : 1e-2);
+const PORTRAIT = '(max-width: 900px)';
+const LANDSCAPE_PHONE = '(orientation: landscape) and (max-height: 500px)';
 
-/** Elements that handle PageUp/PageDown themselves. */
-const KEY_WIDGETS = 'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="slider"], [role="spinbutton"], '
-  + '[role="listbox"], [role="combobox"], [role="menu"], [role="menubar"], [role="textbox"], [role="grid"], [role="tree"], [role="tablist"]';
+const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
+const smooth = (t: number) => t * t * (3 - 2 * t);
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+const whenIdle = (cb: () => void) => ('requestIdleCallback' in window ? requestIdleCallback(cb, { timeout: 1500 }) : setTimeout(cb, 200));
 
 export function startStory(opts: StartOptions): StoryController {
-  const { chapters, narrativeRoot, globeEl, terrainEl, reduceMotion = false } = opts;
-  const em = createEngineManager(globeEl, terrainEl, { reduceMotion, engineOptions: opts.engineOptions });
+  const { chapters, narrative, stage } = opts;
+  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const coarse = window.matchMedia('(pointer: coarse)');
+  const sections = [...narrative.querySelectorAll<HTMLElement>('[data-chapter]')];
+  const cards = sections.map((s) => [...s.querySelectorAll<HTMLElement>('[data-shot]')]);
+  const title = narrative.querySelector<HTMLElement>('[data-opening-text]');
+  const lastGlobe = chapters.findLastIndex((c) => c.view === 'globe');
 
-  const sections = Array.from(narrativeRoot.querySelectorAll<HTMLElement>('[data-chapter]'));
-  const header = document.querySelector<HTMLElement>('.masthead');
-  const stageWrap = globeEl.closest<HTMLElement>('.stage-wrap') ?? globeEl.parentElement;
+  const em = opts.threeD
+    ? createEngineManager({ globe: opts.globeEl, terrain: opts.terrainEl }, { reduceMotion: reduced.matches, engineOptions: opts.engineOptions })
+    : null;
 
-  const first = chapters[0];
+  // ---- layout ----------------------------------------------------------------------------
+  let screen = 1;
+  let phone = false;
+  let track: Track;
+  let padding: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
+
+  /** Measure the cards. True when the framing changed, not only the length of the page. */
+  function layout(): boolean {
+    const before = JSON.stringify([phone, padding]);
+    screen = stage.offsetHeight;
+    const landscape = window.matchMedia(LANDSCAPE_PHONE).matches;
+    const portrait = !landscape && window.matchMedia(PORTRAIT).matches;
+    phone = landscape || portrait;
+    const top = window.scrollY;
+    const ys = cards.map((list) => list.map((el) =>
+      Math.max(0, Math.round(el.getBoundingClientRect().top + top - parseFloat(getComputedStyle(el).scrollMarginTop)))));
+    track = buildTrack(chapters, ys, screen, phone);
+    // the camera centres in what the card column and the rail leave free
+    const column = cards.at(-1)!.at(-1)!.getBoundingClientRect();
+    padding = portrait
+      ? { top: 72, right: 0, bottom: Math.round(0.4 * screen), left: 0 }
+      : { top: landscape ? 44 : 0, right: 0, bottom: landscape ? 0 : 44, left: Math.round(column.right + (landscape ? 8 : 26)) };
+    return before !== JSON.stringify([phone, padding]);
+  }
+
+  // ---- state -----------------------------------------------------------------------------
+  let y = window.scrollY;
+  let velocity = 0;
+  let lastT = 0;
+  let scheduled = false;
+  let destroyed = false;
+  /** the ink is closing: the old picture stays until it is covered */
+  let hold = false;
+  let shownStop = -1;
+  let ageMap = false;
+  let driftStart = 0;
+  let numeral: { from: number; t0: number } | null = null;
+  let returnTo: number | null = null;
+  /** chapter a jump is on its way to */
+  let pending: number | null = null;
+  /** chapter named in the address */
+  let placed = -1;
+  let applied: Promise<void> = Promise.resolve();
+
+  layout();
   const state: StoryState = {
-    activeIndex: 0,
-    progress: 0,
-    timeUnit: first?.time.unit ?? 'ma',
-    time: first?.time.start ?? 0,
-    engineLoading: false,
-    attributions: [],
+    chapter: 0, frame: track!.sample(y), opening: true, shownMa: 0, loading: false, attributions: [], health: 'ok',
+    live: false, ink: false, canReturn: false,
   };
+  const subs: ((s: StoryState) => void)[] = [];
+  const emit = () => subs.forEach((cb) => cb(state));
 
-  const subs = new Set<Subscriber>();
-  const emit = () => subs.forEach((cb) => cb({ ...state }));
-
-  // Active engine status -> merged into state (legend shows the attributions)
-  em.onStatus((s) => {
-    state.engineLoading = s.loading;
+  em?.onStatus((s: EngineStatus) => {
+    if (s.loading === state.loading && s.attributions.join() === state.attributions.join()) return;
+    state.loading = s.loading;
     state.attributions = s.attributions;
     emit();
   });
+  em?.onHealth((h) => { state.health = h; emit(); });
 
-  let displayMa = first ? toMa(first.time.unit, first.time.start) : 0;
-  let targetMa = displayMa;
-  /** true while the rail eases across a chapter change (engines already have the target) */
-  let chapterTween = false;
-  let engineMa = Number.NaN;
-  let initialized = false;
-  let needsMeasure = true;
-  let scheduled = false;
-  let lastT = 0;
-  let currentAppliedIndex = -1;
-  let destroyed = false;
-  /** target of a programmatic jump that is still scrolling */
-  let pendingTarget: number | null = null;
-  let pendingTimer = 0;
-
-  /** One-frame scheduler: rAF when visible; a 16 ms timeout when hidden (no frames there). */
-  function schedule() {
-    if (scheduled || destroyed) return;
-    scheduled = true;
-    const run = (now: number) => { scheduled = false; tick(now); };
-    if (document.hidden) window.setTimeout(() => run(performance.now()), 16);
-    else requestAnimationFrame(run);
+  function sceneState(f: Frame): SceneState {
+    const { shot } = f;
+    return {
+      view: f.view,
+      time: f.time,
+      camera: f.cameras,
+      layers: shot.layers,
+      look: shot.look ?? undefined,
+      highlight: shot.highlight,
+      labels: phone ? shot.labels.slice(0, NAMES_ON_PHONES) : shot.labels,
+      ageMap: ageMap && f.view === 'terrain',
+      padding: f.chapter === 0 ? { top: 0, right: 0, bottom: 0, left: 0 } : padding,
+    };
   }
 
-  /**
-   * The reading band in viewport coordinates: its top is the lowest bottom edge of whatever
-   * covers the top of the text column (the sticky header, or the stage when it is stacked
-   * above the narrative rather than beside it).
-   */
-  function readingBand(): { top: number; line: number } {
-    const vh = window.innerHeight;
-    let top = 0;
-    const hr = header?.getBoundingClientRect();
-    if (hr && hr.top <= 1 && hr.bottom > 0) top = Math.max(top, hr.bottom);
-    const sr = stageWrap?.getBoundingClientRect();
-    const nr = narrativeRoot.getBoundingClientRect();
-    if (sr && sr.bottom > 0 && sr.top < vh && sr.left < nr.right - 1 && sr.right > nr.left + 1) top = Math.max(top, sr.bottom);
-    top = Math.min(top, vh - 80);
-    return { top, line: top + (vh - top) * READING_LINE };
+  /** What the reader meets next: the next card, and the other engine when the next chapter needs it. */
+  function prepare(f: Frame) {
+    if (!em) return;
+    const next = track.stops[f.stop + 1];
+    if (next) em.preload(sceneState(track.sample(next.y)));
+    const other = chapters[f.chapter + 1];
+    if (other && other.view !== f.view) {
+      const first = track.stops.find((s) => s.chapter === f.chapter + 1)!;
+      const load = () => em.warm(other.view).then(() => em.preload(sceneState(track.sample(first.y))));
+      // the opening warms the globe itself, while its picture stands still
+      if (em.isMounted(other.view) || f.chapter > 0) whenIdle(load);
+    }
+    if (coarse.matches && f.chapter >= lastGlobe + 2) em.release('globe');
+    else if (f.view === 'terrain' && f.chapter === lastGlobe + 1) whenIdle(() => { void em.warm('globe'); });
   }
 
-  /** The last section whose top has reached the reading line (sections are in document order). */
-  function activeIndexAt(line: number): number {
-    let idx = 0;
-    for (let i = 0; i < sections.length; i++) {
-      if (sections[i].getBoundingClientRect().top <= line + 1) idx = i;
-      else break;
+  // ---- one frame ---------------------------------------------------------------------------
+  function render(now: number, instant = false) {
+    const f = track.sample(y, reduced.matches);
+    if (f.chapter === 0 && driftStart && f.cameras.terrain) {
+      const cam: TerrainCamera = f.cameras.terrain;
+      f.cameras.terrain = { ...cam, bearing: cam.bearing + DRIFT_DEG * smooth(clamp01((now - driftStart) / DRIFT_MS)) };
     }
-    return idx;
-  }
+    if (f.stop !== shownStop) {
+      shownStop = f.stop;
+      if (f.chapter !== state.frame.chapter) ageMap = false;
+      if (em) applied = em.apply(sceneState(f), instant);
+      whenIdle(() => { if (f.stop === shownStop) prepare(f); });
+    } else em?.frame(f.cameras, f.time);
 
-  function applyChapter(index: number) {
-    const ch = chapters[index];
-    if (!ch) return;
-    currentAppliedIndex = index;
-    engineMa = targetMa;
-    em.applyState(toSceneState(ch, fromMa(ch.time.unit, targetMa))).catch((err) => {
-      console.error(`[story] setState failed for chapter ${ch.id}`, err);
-    });
-    const next = chapters[index + 1];
-    if (next) em.preload(toSceneState(next, next.time.start)).catch(() => { /* not fatal */ });
-  }
-
-  /** Read scroll: active chapter, progress and target time. Returns true if state changed. */
-  function measure(): boolean {
-    let changed = false;
-    const band = readingBand();
-    const nextIndex = activeIndexAt(band.line);
-    if (nextIndex !== state.activeIndex) {
-      state.activeIndex = nextIndex;
-      changed = true;
-      if (initialized) chapterTween = true;
+    if (title) {
+      const gone = clamp01(y / (0.4 * screen));
+      title.style.opacity = String(1 - gone);
+      title.style.visibility = gone === 1 ? 'hidden' : '';
     }
-    const ch = chapters[state.activeIndex];
-    const section = sections[state.activeIndex];
-    if (ch && section) {
-      const rect = section.getBoundingClientRect();
-      const traversable = Math.max(1, rect.height - (window.innerHeight - band.top));
-      const progress = clamp01((band.top - rect.top) / traversable);
-      if (changed || Math.abs(progress - state.progress) >= 0.0005) {
-        state.progress = progress;
-        changed = true;
-      }
-      targetMa = toMa(ch.time.unit, lerp(ch.time.start, ch.time.end, state.progress));
-      state.timeUnit = ch.time.unit;
+    let shownMa = f.shownMa;
+    if (numeral) {
+      const k = clamp01((now - numeral.t0) / NUMERAL_RUN_MS);
+      shownMa = numeral.from + (shownMa - numeral.from) * smooth(k);
+      if (k === 1) numeral = null;
     }
-    if (state.activeIndex !== currentAppliedIndex) applyChapter(state.activeIndex);
-
-    const upcoming = sections[state.activeIndex + 1];
-    if (upcoming && upcoming.getBoundingClientRect().top < window.innerHeight * 2) {
-      const uc = chapters[state.activeIndex + 1];
-      if (uc) em.preload(toSceneState(uc, uc.time.start)).catch(() => {});
-    }
-    return changed;
+    if (f.chapter !== placed) keepPlace(f.chapter);
+    if (state.canReturn && f.view === 'terrain' && !state.ink) { returnTo = null; state.canReturn = false; }
+    state.chapter = f.chapter;
+    state.frame = f;
+    state.shownMa = shownMa;
+    state.opening = f.chapter === 0 && y < 0.4 * screen;
+    emit();
   }
 
   function tick(now: number) {
-    const dt = lastT ? Math.min(64, now - lastT) : 16.7;
-    let changed = false;
-    if (needsMeasure) {
-      needsMeasure = false;
-      changed = measure();
+    scheduled = false;
+    if (destroyed) return;
+    const dt = lastT ? Math.min(0.064, (now - lastT) / 1000) : 1 / 60;
+    lastT = now;
+    const target = window.scrollY;
+    if (!hold) {
+      if (Math.abs(target - y) > CUT_SCREENS * screen) void cut(null);
+      else if (reduced.matches) y = target;
+      else {
+        // critically damped spring, solved exactly for this time step
+        const w = coarse.matches ? SPRING_TOUCH : SPRING_WHEEL;
+        const x = y - target;
+        const k = (velocity + w * x) * dt;
+        const e = Math.exp(-w * dt);
+        velocity = (velocity - w * k) * e;
+        y = target + (x + k) * e;
+        if (Math.abs(y - target) < 0.2 && Math.abs(velocity) < 2) { y = target; velocity = 0; }
+      }
     }
-    if (!initialized) {
-      initialized = true;
-      displayMa = targetMa;
-    }
-    const ch = chapters[state.activeIndex];
-    if (!ch) return;
-    const eps = epsMa(ch.time.unit);
-
-    const prev = displayMa;
-    displayMa += (targetMa - displayMa) * (reduceMotion ? 1 : damp(dt, chapterTween ? TAU_CHAPTER : TAU_SCROLL));
-    const settled = Math.abs(targetMa - displayMa) < eps;
-    if (settled) {
-      displayMa = targetMa;
-      chapterTween = false;
-    }
-    if (displayMa !== prev) changed = true;
-    state.time = fromMa(ch.time.unit, displayMa);
-
-    // Engines follow the eased time inside a chapter; after a chapter change they already
-    // have the target from setState, so they only hear about further scrolling.
-    const wantEngine = chapterTween ? targetMa : displayMa;
-    if (wantEngine !== engineMa && (settled || chapterTween || Math.abs(wantEngine - engineMa) >= eps * 0.5 || Number.isNaN(engineMa))) {
-      engineMa = wantEngine;
-      em.applyTime(ch.time.unit, fromMa(ch.time.unit, wantEngine));
-    }
-
-    if (changed) emit();
-    if (settled && !needsMeasure) lastT = 0;
-    else { lastT = now; schedule(); }
+    if (!hold) render(now);
+    const drifting = driftStart > 0 && now - driftStart < DRIFT_MS && state.frame.chapter === 0;
+    if (y !== target || numeral || drifting) schedule();
+    else lastT = 0;
   }
 
-  function requestMeasure() {
-    needsMeasure = true;
+  function schedule() {
+    if (scheduled || destroyed) return;
+    scheduled = true;
+    requestAnimationFrame(tick);
+  }
+
+  // ---- jumps -------------------------------------------------------------------------------
+  let cutId = 0;
+  async function cut(to: number | null) {
+    const id = ++cutId;
+    hold = true;
+    state.ink = true;
+    emit();
+    await wait(reduced.matches ? 0 : INK_MS);
+    if (id !== cutId || destroyed) return;
+    if (to !== null) window.scrollTo({ top: to, behavior: 'instant' });
+    numeral = reduced.matches ? null : { from: state.shownMa, t0: performance.now() };
+    y = window.scrollY;
+    velocity = 0;
+    hold = false;
+    render(performance.now(), true);
     schedule();
+    await Promise.race([applied, wait(900)]);
+    if (id !== cutId || destroyed) return;
+    state.ink = false;
+    render(performance.now());
   }
 
-  /** A jump is over once scrolling has been quiet for JUMP_SETTLE_MS (or on scrollend). */
-  function armJumpSettle() {
-    window.clearTimeout(pendingTimer);
-    if (pendingTarget !== null) pendingTimer = window.setTimeout(() => { pendingTarget = null; }, JUMP_SETTLE_MS);
-  }
-  function onScroll() {
-    if (pendingTarget !== null) armJumpSettle();
-    requestMeasure();
-  }
-  function onScrollEnd() {
-    pendingTarget = null;
-    window.clearTimeout(pendingTimer);
+  function goTo(top: number) {
+    if (reduced.matches || Math.abs(top - window.scrollY) > 2 * screen) void cut(top);
+    else window.scrollTo({ top, behavior: 'smooth' });
   }
 
-  // The scroll listener does the real work; IntersectionObserver is a nudge for touch and
-  // momentum scrolling where scroll events can be sparse.
-  const io = new IntersectionObserver(requestMeasure, { rootMargin: '-30% 0px -30% 0px', threshold: [0, 0.5, 1] });
-  sections.forEach((s) => io.observe(s));
-  window.addEventListener('scroll', onScroll, { passive: true });
-  window.addEventListener('scrollend', onScrollEnd);
-  const ro = new ResizeObserver(() => {
-    em.resize();
-    requestMeasure();
-  });
-  ro.observe(document.body);
+  function goToChapter(index: number) {
+    const i = Math.max(0, Math.min(chapters.length - 1, index));
+    const top = track.stops.find((s) => s.chapter === i)!.y;
+    pending = Math.abs(top - window.scrollY) < 1 ? null : i;
+    goTo(top);
+  }
 
-  function onKey(e: KeyboardEvent) {
-    if (e.key !== 'PageDown' && e.key !== 'PageUp') return;
-    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-    if (e.target instanceof Element && e.target.closest(KEY_WIDGETS)) return;
-    const band = readingBand();
-    const last = sections[sections.length - 1]?.getBoundingClientRect();
-    // at or past the end of the story (sources, footer): native scrolling
-    if (!last || band.line >= last.bottom) return;
-    const current = pendingTarget ?? activeIndexAt(band.line);
-    if (e.key === 'PageDown' && current >= sections.length - 1) return;
-    if (e.key === 'PageUp' && current <= 0) return;
+  function keepPlace(chapter: number) {
+    // chapters passed on the way to a jump's target are not the place
+    if (pending !== null && chapter !== pending) return;
+    // below the story the hash belongs to the sources
+    if (window.scrollY > track.stops.at(-1)!.y + 1.5 * screen) return;
+    placed = chapter;
+    history.replaceState(null, '', chapter === 0 ? location.pathname + location.search : `#${cards[chapter][0].id}`);
+  }
+
+  // ---- events ------------------------------------------------------------------------------
+  const events = new AbortController();
+  const { signal } = events;
+  window.addEventListener('scroll', schedule, { passive: true, signal });
+  window.addEventListener('scrollend', () => { pending = null; }, { signal });
+  // another jump, link or finger takes over from the one in progress
+  for (const type of ['wheel', 'touchstart']) window.addEventListener(type, () => { pending = null; }, { passive: true, signal });
+  document.addEventListener('click', (e) => {
+    const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#chapter-"]');
+    if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    const i = cards.findIndex((list) => list[0].id === link.hash.slice(1));
+    if (i < 0) return;
     e.preventDefault();
-    step(e.key === 'PageDown' ? 1 : -1);
-  }
-  window.addEventListener('keydown', onKey);
+    goToChapter(i);
+    // the reading order continues at the chapter, as after a native link
+    cards[i][0].focus({ preventScroll: true });
+  }, { signal });
+  const ro = new ResizeObserver(() => {
+    if (layout()) shownStop = -1;
+    em?.resize();
+    schedule();
+  });
+  ro.observe(narrative);
+  ro.observe(stage);
 
-  function goToChapter(index: number, options: { smooth?: boolean } = {}) {
-    const idx = Math.max(0, Math.min(chapters.length - 1, index));
-    const section = sections[idx];
-    if (!section) return;
-    const smooth = !(reduceMotion || options.smooth === false);
-    pendingTarget = smooth ? idx : null;
-    armJumpSettle();
-    section.scrollIntoView({ block: 'start', behavior: smooth ? 'smooth' : 'auto' });
-  }
-
-  function step(delta: number) {
-    const base = pendingTarget ?? activeIndexAt(readingBand().line);
-    goToChapter(base + delta);
-  }
-
-  // First paint: apply the section that matches the current scroll, without easing.
-  requestMeasure();
+  // ---- start -------------------------------------------------------------------------------
+  render(performance.now(), true);
+  void applied.then(async () => {
+    if (destroyed) return;
+    state.live = true;
+    emit();
+    if (!em || state.frame.chapter !== 0 || state.health !== 'ok') return;
+    // The live map now equals the still picture. Start the second engine under this standstill, then move.
+    await new Promise<void>((r) => whenIdle(r));
+    const globe = chapters.findIndex((c) => c.view === 'globe');
+    if (globe >= 0) {
+      await em.warm('globe');
+      em.preload(sceneState(track.sample(track.stops.find((s) => s.chapter === globe)!.y)));
+    }
+    if (reduced.matches) return;
+    driftStart = performance.now();
+    schedule();
+  });
 
   return {
-    subscribe(cb) {
-      subs.add(cb);
-      cb({ ...state });
-      return () => subs.delete(cb);
-    },
+    engines: em,
+    subscribe(cb) { subs.push(cb); cb(state); },
     goToChapter,
-    step,
-    getEngineManager: () => em,
+    step(delta) { goToChapter((pending ?? state.chapter) + delta); },
+    goToTime(ma) {
+      const top = track.yAt(ma);
+      if (top === null) return false;
+      returnTo = window.scrollY;
+      void cut(Math.round(top)).then(() => { state.canReturn = returnTo !== null; emit(); });
+      return true;
+    },
+    goBack() {
+      if (returnTo === null) return;
+      const top = returnTo;
+      returnTo = null;
+      state.canReturn = false;
+      void cut(top);
+    },
+    setAgeMap(on) {
+      if (ageMap === on) return;
+      ageMap = on;
+      shownStop = -1;
+      schedule();
+    },
     destroy() {
       destroyed = true;
-      window.clearTimeout(pendingTimer);
-      io.disconnect();
+      events.abort();
       ro.disconnect();
-      window.removeEventListener('scroll', onScroll);
-      window.removeEventListener('scrollend', onScrollEnd);
-      window.removeEventListener('keydown', onKey);
-      em.destroy();
-      subs.clear();
+      em?.destroy();
     },
   };
 }

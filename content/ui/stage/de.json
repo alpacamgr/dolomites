@@ -1,0 +1,100 @@
+{
+  "hero": {
+    "title": "Diese Berge wuchsen in einem Meer.",
+    "line": "Scrolle durch 300 Millionen Jahre oder geh direkt nach Gröden und finde heraus, wo Kristalle wuchsen.",
+    "start": "Geschichte starten",
+    "crystals": "Kristalle in Gröden",
+    "credit": "Relief gemessen: {sources}. Licht und Farbe sind illustrativ.",
+    "credit_dtm": "Geländemodell Südtirol 2,5 m"
+  },
+  "skip": "Zur Geschichte springen",
+  "map": "Karte",
+  "age": {
+    "million_years_ago": "Millionen Jahre vor heute",
+    "million_years_to_today": "Millionen Jahre bis heute",
+    "years_ago": "Jahre vor heute",
+    "years_to_today": "Jahre vor heute bis heute",
+    "today": "Heute",
+    "map_today": "Die Karte zeigt die Berge von heute"
+  },
+  "rail": {
+    "timeline": "Kapitel auf der Zeitleiste",
+    "chapter": "Kapitel {n} von {total}",
+    "prev": "Vorheriges Kapitel",
+    "next": "Nächstes Kapitel",
+    "globe": "Globus",
+    "terrain": "Berge von heute",
+    "inset": "Die letzten {years} Jahre, vergrößert",
+    "today": "heute"
+  },
+  "beat": {
+    "crystals": "Sieh, wo Kristalle wuchsen",
+    "press": "Tippe auf einen Berg und lies sein Gestein.",
+    "press_keyboard": "Gestein mit der Tastatur wählen"
+  },
+  "source": {
+    "open": "Quelle",
+    "method": "So wurde der Wert ermittelt"
+  },
+  "key": {
+    "open": "Legende",
+    "title": "Was du siehst",
+    "relief": "Relief: gemessen. Licht und Farbe: illustrativ.",
+    "reefs": "Riffgestein der Mitteltrias",
+    "reefs_note": "Nach Gesteinseinheiten der geologischen Karten eingefärbt. Im Veneto mischt die Karte jüngeres Gestein darunter, deshalb ist es dort blasser.",
+    "volcanics": "Lava und anderes Vulkangestein der Trias",
+    "volcanics_note": "Nach Gesteinseinheiten der geologischen Karten eingefärbt.",
+    "ice": "Eis im Modell",
+    "ice_limit": "Von Forschenden kartierter Eisrand",
+    "glaciers_today": "Gletscher heute",
+    "glaciers_1850": "Gletscher um 1850",
+    "faults": "Störungen",
+    "globe": "Land und Meer der Vergangenheit",
+    "globe_note": "Relief: PaleoDEM, alle 5 Millionen Jahre. Bewegung dazwischen: Rotationen desselben Plattenmodells.",
+    "plates": "Kontinente und Plattengrenzen",
+    "plates_note": "Plattengrenzen enthält das Modell erst ab 100 Millionen Jahren vor heute.",
+    "marker": "Die Dolomiten, vom Plattenmodell mitgeführt",
+    "age_map_on": "Alle Gesteine nach Alter zeigen",
+    "age_map_off": "Gesteinsalter ausblenden",
+    "age_map": "Gestein nach Alter, laut Karte",
+    "scales": "Gröbere Karten im Bild: {list}.",
+    "credits": "Nachweise",
+    "chapters": "Kapitel"
+  },
+  "rock": {
+    "unnamed": "Gestein ohne Namen auf der Karte",
+    "no_map": "Hier keine offene geologische Karte",
+    "no_map_text": "Das ist eine Lücke in den offenen Daten, kein Ort ohne Gestein.",
+    "age": "{older} bis {younger} Millionen Jahre alt",
+    "go": "Dorthin",
+    "older": "Älter als diese Geschichte.",
+    "loose": "Lockerer Boden, jünger als die Gesteine der Geschichte.",
+    "undated": "Die Karte nennt kein Alter für dieses Gestein.",
+    "withheld": "Die Karte nennt ein Alter, das nicht verlässlich genug ist.",
+    "interval": "Die Spanne gilt für die ganze Gesteinseinheit. Ein genaues Jahr kennt niemand.",
+    "map": "Karte",
+    "basis": {
+      "source": "Alter laut Karte.",
+      "legend_join": "Alter aus der Legende einer anderen Karte.",
+      "class_rule": "Alter aus der Art der Ablagerung abgeleitet."
+    },
+    "back": "Zurück zum Berg",
+    "source": {
+      "bz-geology-carg": "Geologische Karte Südtirol (CARG)",
+      "pat-geology-carta-geologica": "Geologische Karte des Trentino",
+      "veneto-litologia-250k": "Lithologische Karte Venetien, 1:250.000",
+      "swisstopo-geocover": "GeoCover (swisstopo)",
+      "ispra-geologia-100k-inspire": "Geologische Karte Italiens 1:100.000 (ISPRA)",
+      "geosphere-geologicunits-500k": "Geologische Einheiten Österreichs, 1:500.000 (GeoSphere Austria)"
+    }
+  },
+  "still": {
+    "lost": "Die 3D-Ansicht wurde angehalten.",
+    "reload": "3D-Ansicht neu laden",
+    "failed": "Die 3D-Ansicht ist nicht gestartet. Die Geschichte funktioniert auch ohne sie.",
+    "none": "Dieser Browser kann die 3D-Ansicht nicht zeigen. Die Geschichte funktioniert auch ohne sie.",
+    "unclean": "Die 3D-Ansicht ist auf diesem Gerät zweimal abgebrochen, deshalb siehst du Standbilder.",
+    "anyway": "3D trotzdem laden"
+  },
+  "about": "Über die Daten"
+}

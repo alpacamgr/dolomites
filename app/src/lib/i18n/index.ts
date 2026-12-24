@@ -9,10 +9,7 @@ export {
   isLocale,
   pickLocaleFromNavigator,
   localePath,
-  formatAge,
-  formatPaleoLat,
   type Locale,
-  type FormatOptions,
 } from './client';
 
 export { loadUi, makeT } from '../content/ui-strings';

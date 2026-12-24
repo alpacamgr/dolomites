@@ -1,159 +1,214 @@
 <!--
-  Stage island: mounts two stacked engine containers and starts the story
-  controller. Overlay layout: time rail (with the chapter timeline) top-left,
-  legend and geology key bottom-left, data credits bottom-right; the centre stays clear.
+  The stage: two engine slots under the opening's still picture, and the HUD above the cards (rail, age, key,
+  sheet). Its two root elements share the grid cell of .story (styles/global.css). The motion clock is
+  lib/story/controller.ts; this file only shows its state.
 -->
 <script lang="ts">
-  import { onMount, onDestroy } from 'svelte';
-  import type { ClientChapter } from '@/lib/story/types';
-  import { startStory, type StoryController } from '@/lib/story/controller';
-  import type { GeologyFocus, GeologyKeyData } from '@/lib/story/geologyKey';
-  import type { TerrainEngine } from '@/lib/terrain';
+  import { mount, onMount, unmount, type Component, type Snippet } from 'svelte';
+  import Sheet, { type SheetHeight } from './ui/Sheet.svelte';
+  import KeyPanel from './story/KeyPanel.svelte';
+  import MapKey from './story/MapKey.svelte';
+  import PosterFallback, { type StillReason } from './story/PosterFallback.svelte';
+  import RockCard from './story/RockCard.svelte';
   import TimeRail from './TimeRail.svelte';
-  import Legend from './Legend.svelte';
-  import Credits from './Credits.svelte';
   import DebugOverlay from './DebugOverlay.svelte';
-  import type { Locale } from '@/lib/i18n/client';
   import type { IcsChart } from '@/lib/content/ics';
+  import type { Locale } from '@/lib/i18n/client';
+  import type { RockPick, SceneEngine } from '@/lib/scene-api';
+  import { startStory, type StoryController, type StoryState } from '@/lib/story/controller';
+  import type { GeologyKeyData } from '@/lib/story/geologyKey';
+  import { keyEntries } from '@/lib/story/key';
   import type { LicenseLink } from '@/lib/story/licenseText';
+  import { start3d } from '@/lib/story/start3d';
+  import type { ClientChapter } from '@/lib/story/types';
 
-  let { chapters, locale, uiStrings, ics, licenses = [], debug: initialDebug = false }: {
+  let { chapters, locale, uiStrings, ics, licenses, poster, languages }: {
     chapters: ClientChapter[];
     locale: Locale;
     uiStrings: Record<string, string>;
     ics: IcsChart | null;
-    /** licence names -> URLs from the data manifests, for the credits panel */
-    licenses?: LicenseLink[];
-    debug?: boolean;
+    licenses: LicenseLink[];
+    /** the still picture of the opening exists in public/posters */
+    poster: boolean;
+    languages?: Snippet;
   } = $props();
 
-  // In the static build the query string is not visible at build time, so we
-  // also read `?debug=1` from the browser on hydration.
-  let debug = $state(initialDebug);
+  const t = (k: string) => uiStrings[k];
 
-  const t = (k: string, fb?: string) => uiStrings[k] ?? fb ?? k;
+  let stageEl: HTMLElement;
+  let globeEl: HTMLElement;
+  let terrainEl: HTMLElement;
+  let story: StoryController | null = null;
 
-  let globeEl: HTMLDivElement;
-  let terrainEl: HTMLDivElement;
-  let controller: StoryController | null = null;
+  let s = $state.raw<StoryState | null>(null);
+  let still = $state<StillReason | null>(null);
+  let debug = $state(false);
+  let height = $state<SheetHeight>('closed');
+  let pick = $state.raw<RockPick | null>(null);
+  let geology = $state.raw<GeologyKeyData | null>(null);
+  let ageMap = $state(false);
 
-  let activeIndex = $state(0);
-  let progress = $state(0);
-  let timeUnit = $state<'ma' | 'ka'>(chapters[0]?.time.unit ?? 'ma');
-  let time = $state(chapters[0]?.time.start ?? 0);
-  let engineLoading = $state(false);
-  let attributions = $state<string[]>([]);
-  let reduceMotion = $state(false);
-  let geologyKey = $state<GeologyKeyData | null>(null);
-  let setGeologyFocus: (focus: GeologyFocus | null) => void = () => {};
+  let chapter = $derived(s?.chapter ?? 0);
+  let view = $derived(s?.frame.view ?? 'terrain');
+  let opening = $derived(s?.opening ?? true);
+  let shot = $derived(s?.frame.shot ?? chapters[0].shots[0]);
+  let entries = $derived(keyEntries(shot));
+  let reason = $derived(still ?? (s && s.health !== 'ok' ? s.health : null));
 
-  let activeChapter = $derived(chapters[activeIndex]);
-  let activeView = $derived<'globe' | 'terrain'>(activeChapter?.view ?? 'globe');
-
-  onMount(() => {
-    if (new URLSearchParams(window.location.search).get('debug') === '1') debug = true;
-    const narrativeRoot = document.querySelector<HTMLElement>('[data-narrative-root]');
-    if (!narrativeRoot) {
-      console.error('[stage] narrative root not found');
-      return;
-    }
-    reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    controller = startStory({
-      chapters, narrativeRoot, globeEl, terrainEl, reduceMotion,
-      engineOptions: { strings: uiStrings, locale, icsIntervals: ics?.intervals ?? [] },
-    });
-    const off = controller.subscribe((s) => {
-      activeIndex = s.activeIndex;
-      progress = s.progress;
-      timeUnit = s.timeUnit;
-      time = s.time;
-      engineLoading = s.engineLoading;
-      attributions = s.attributions;
-    });
-    // The geology key lives in the terrain engine; the stub fallback has none.
-    let offKey = () => {};
-    const offMounted = controller.getEngineManager().onMounted('terrain', (engine) => {
-      const te = engine as Partial<TerrainEngine>;
-      if (typeof te.onGeologyKey !== 'function' || typeof te.setGeologyFocus !== 'function') return;
-      offKey = te.onGeologyKey((k) => (geologyKey = k));
-      setGeologyFocus = (f) => te.setGeologyFocus!(f);
-    });
-    // debug hook: lets tests drive the controller without real scroll events
-    if (debug) (window as unknown as { __story?: StoryController }).__story = controller;
+  // a pressed rock and the age map belong to the chapter they were opened in
+  $effect(() => {
+    void chapter;
     return () => {
-      off();
-      offMounted();
-      offKey();
+      ageMap = false;
+      if (pick) { pick = null; height = 'closed'; }
     };
   });
 
-  onDestroy(() => {
-    controller?.destroy();
-    controller = null;
+  function start(force: boolean) {
+    const gl = start3d(force);
+    still = gl === 'ok' ? null : gl;
+    story = startStory({
+      chapters, stage: stageEl, globeEl, terrainEl, threeD: gl === 'ok',
+      narrative: document.querySelector<HTMLElement>('[data-narrative]')!,
+      engineOptions: { strings: uiStrings, locale, icsIntervals: ics?.intervals ?? [] },
+    });
+    // the controller reuses one state object
+    story.subscribe((next) => (s = { ...next }));
+    story.engines?.onEngine('terrain', (engine) => {
+      engine?.onPick?.((p) => {
+        pick = p;
+        height = p ? 'peek' : 'closed';
+      });
+      (engine as (SceneEngine & { onGeologyKey?: (cb: (k: GeologyKeyData | null) => void) => void }) | null)
+        ?.onGeologyKey?.((k) => (geology = k));
+    });
+    story.engines?.onEngine('globe', mountToy);
+    if (debug) (window as unknown as { __story?: StoryController }).__story = story;
+  }
+
+  // The latitude toy (WP-C) lives in the card of its beat and needs the running globe.
+  const toys = import.meta.glob<{ default: Component<Record<string, unknown>> }>('./play/LatitudeGuess.svelte');
+  let toy: Record<string, unknown> | null = null;
+  async function mountToy(engine: SceneEngine | null) {
+    if (toy) void unmount(toy);
+    toy = null;
+    const target = document.querySelector('[data-latitude-guess]');
+    const load = Object.values(toys)[0];
+    if (!engine || !target || !load) return;
+    const { default: LatitudeGuess } = await load();
+    toy = mount(LatitudeGuess, { target, props: { engine, uiStrings, locale } });
+  }
+
+  onMount(() => {
+    debug = new URLSearchParams(location.search).get('debug') === '1';
+    start(false);
+    const focusMap = (e: MouseEvent) => {
+      if (!(e.target as Element).closest('[data-focus-map]')) return;
+      terrainEl.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
+    };
+    document.addEventListener('click', focusMap);
+    return () => {
+      document.removeEventListener('click', focusMap);
+      story?.destroy();
+    };
   });
 
+  function retry() {
+    if (!still) { void story?.engines?.restart(); return; }
+    story?.destroy();
+    start(true);
+  }
+  function openKey() {
+    pick = null;
+    height = height === 'closed' ? 'half' : 'closed';
+  }
   function jump(index: number) {
-    controller?.goToChapter(index);
+    height = 'closed';
+    story?.goToChapter(index);
+  }
+  function go(ma: number) {
+    height = 'closed';
+    pick = null;
+    story?.goToTime(ma);
   }
 </script>
 
-<div class="stage">
-  <div
-    bind:this={globeEl}
-    class="engine-slot globe"
-    class:active={activeView === 'globe'}
-    role="img"
-    aria-label={t('alt_globe', 'Globe')}
-    aria-hidden={activeView !== 'globe'}
-  ></div>
-  <div
-    bind:this={terrainEl}
-    class="engine-slot terrain"
-    class:active={activeView === 'terrain'}
-    role="img"
-    aria-label={t('alt_terrain', 'Terrain')}
-    aria-hidden={activeView !== 'terrain'}
-  ></div>
-
-  <div class="stage-overlay">
-    <div class="overlay-top">
-      <TimeRail
-        {locale}
-        {uiStrings}
-        {ics}
-        {chapters}
-        {activeIndex}
-        {progress}
-        {reduceMotion}
-        unit={timeUnit}
-        value={time}
-        onJump={jump}
-        onStep={(delta) => controller?.step(delta)}
-      />
-    </div>
-    <div class="overlay-bottom">
-      <Legend
-        chapter={activeChapter}
-        {uiStrings}
-        {ics}
-        {locale}
-        {geologyKey}
-        loading={engineLoading}
-        onGeologyFocus={(f) => setGeologyFocus(f)}
-      />
-      <Credits {attributions} {uiStrings} {licenses} />
-    </div>
+<div bind:this={stageEl} class="stage-wrap" role="region" aria-label={t('stage.map')}>
+  <div class={['poster', { gone: chapter > 0, live: s?.live && !reason }]}>
+    {#if poster}
+      <picture>
+        <source media="(max-width: 900px) and (orientation: portrait)" srcset={`/posters/${chapters[0].id}-phone.avif`} />
+        <img src={`/posters/${chapters[0].id}-desktop.avif`} alt="" fetchpriority="high" />
+      </picture>
+    {/if}
   </div>
+  <div bind:this={globeEl} class="slot" aria-label={t('alt_globe')} aria-hidden={view !== 'globe'} inert={view !== 'globe'} role="group"></div>
+  <div bind:this={terrainEl} class="slot" aria-label={t('alt_terrain')} aria-hidden={view !== 'terrain'} inert={view !== 'terrain'} role="group"></div>
+  {#if reason}
+    <PosterFallback chapter={chapters[chapter].id} {reason} {uiStrings} onretry={retry} />
+  {/if}
+  <div class="ink" class:closed={s?.ink}></div>
 </div>
 
-{#if debug}
-  <DebugOverlay
-    {activeIndex}
-    {progress}
-    {time}
-    {timeUnit}
-    {engineLoading}
-    view={activeView}
-    chapterId={activeChapter?.id ?? '?'}
-  />
-{/if}
+<div class="hud">
+  <div class={['controls', { hidden: opening }]}>
+    {#if s}
+      <TimeRail
+        {chapters} {chapter} {ics} {locale} {uiStrings}
+        shownMa={s.shownMa} interval={s.ink ? null : s.frame.interval}
+        onjump={jump} onstep={(delta) => story?.step(delta)}
+      />
+    {/if}
+    <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.loading ?? false} onopen={openKey} />
+    {#if s?.canReturn}
+      <button type="button" class="btn btn-primary back" onclick={() => story?.goBack()}>{t('stage.rock.back')}</button>
+    {/if}
+  </div>
+  <p class="sr-only" aria-live="polite">{chapter > 0 ? chapters[chapter].title : ''}</p>
+</div>
+
+<Sheet
+  bind:height
+  title={pick ? (pick.unitName ?? t(pick.source ? 'stage.rock.unnamed' : 'stage.rock.no_map')) : t('stage.key.title')}
+  grabFocus={!pick}
+  {uiStrings}
+>
+  {#if pick}
+    <RockCard {pick} {locale} {uiStrings} ongo={go} />
+  {:else}
+    <KeyPanel
+      {entries} terrain={view === 'terrain'} {geology} ageMap={reason ? null : ageMap}
+      attributions={s?.attributions ?? []} {licenses} {ics} {locale} {uiStrings} {languages}
+      chapters={chapters.map((c) => c.title)} {chapter} onjump={jump}
+      onagemap={(on) => { ageMap = on; story?.setAgeMap(on); }}
+    />
+  {/if}
+</Sheet>
+
+{#if debug && s}<DebugOverlay state={s} chapterId={chapters[chapter].id} />{/if}
+
+<style>
+  .slot, .poster, .ink { position: absolute; inset: 0; }
+  .slot { opacity: 0; }
+  .slot :global(.engine) { position: absolute; inset: 0; background: var(--ink); }
+  /* the colours of the dusk picture, until it is there */
+  .poster { background: linear-gradient(#2b3a52, #8a6a66 24%, #4a4552 38%, #252c38 80%); }
+  .poster img { width: 100%; height: 100%; object-fit: cover; }
+  .poster { transition: opacity 260ms, visibility 0s 1s; }
+  .poster.gone { opacity: 0; }
+  .poster.live { visibility: hidden; }
+  .ink { background: var(--ink); opacity: 0; pointer-events: none; transition: opacity 380ms; }
+  .ink.closed { opacity: 1; transition-duration: 200ms; }
+
+  .controls { position: absolute; inset: 0; transition: opacity 300ms, visibility 0s; }
+  .controls.hidden { opacity: 0; visibility: hidden; transition-delay: 0s, 300ms; }
+  .back { position: absolute; left: 50%; bottom: 60px; transform: translateX(-50%); pointer-events: auto; }
+  @media (max-width: 900px), (orientation: landscape) and (max-height: 500px) {
+    .back { left: 12px; bottom: calc(14px + env(safe-area-inset-bottom)); transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ink, .ink.closed, .controls, .poster { transition-duration: 150ms; }
+  }
+
+  :global(:root) { --sheet-top: 196px; --sheet-bottom: 60px; }
+</style>
