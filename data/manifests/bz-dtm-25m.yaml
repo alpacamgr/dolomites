@@ -43,7 +43,7 @@ processing:
   - step: "Download 48 blocks, check bytes, size, position and every strip, record SHA-256"
     script: data/scripts/terrain/fetch_dtm_bz.py
     output: data/raw/bz-dtm-25m/*.tif
-  - step: "Lay over TINITALY from z10 on, cross-fade 150 m at every edge of the data, build z13-14 for 11.55-11.86 E / 46.47-46.63 N, round to 0.5 m (z10-11) or 0.1 m (z12-14), encode Terrain-RGB"
+  - step: "Lay over TINITALY from z10 on, cross-fade 150 m at every edge of the data, build z13-14 for 11.55-11.86 E / 46.47-46.63 N, round to 0.8 m (z10), 0.5 m (z11) or 0.1 m (z12-14), encode Terrain-RGB"
     script: data/scripts/terrain/build_terrain_pmtiles.py
     output: data/processed/terrain/dolomites-terrain.pmtiles
   - step: "Export WebP tiles"

@@ -77,8 +77,12 @@
   "min_zoom": 6,
   "max_zoom": 14,
   "height_step_m": {
-    "6-9": 1,
-    "10-11": 0.5,
+    "6": 12.8,
+    "7": 6.4,
+    "8": 3.2,
+    "9": 1.6,
+    "10": 0.8,
+    "11": 0.5,
     "12-14": 0.1
   },
   "detail": {
@@ -269,11 +273,11 @@
       "result": {
         "method": "tile_edge_ratio: median height step across tile edges relative to the steps beside them; border_slope_ratio: slope in the pixels on the edge of the DTM relative to the steeper of its two sides, larger of median and 99th percentile; minus_dtm_m: median and 99th percentile of tile minus DTM more than 200 m inside",
         "z10": {
-          "tile_edge_ratio": 1.02,
+          "tile_edge_ratio": 1.04,
           "border_slope_ratio": 0.98,
           "minus_dtm_m": [
-            0.59,
-            7.34
+            0.61,
+            7.33
           ]
         },
         "z11": {

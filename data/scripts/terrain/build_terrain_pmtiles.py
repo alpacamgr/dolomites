@@ -24,7 +24,7 @@ data/processed/terrain/dolomites-terrain.pmtiles (intermediate)
 
 Encoding: 512 px PNG tiles in EPSG:3857 with Mapbox Terrain-RGB heights
   height_m = -10000 + (R * 65536 + G * 256 + B) * 0.1
-Heights are rounded to 1 m up to z9, 0.5 m at z10-11 and 0.1 m from z12 on.
+Heights are rounded, coarser at lower zooms: see height_step_m.
 Zoom 6 to 12 (13 and 14 in the detail window only), bounds 9.0 to 14.0 E and 45.0 to 48.0 N (ring). At z6-9 tiles
 cover the whole ring; at z10-12 tiles are emitted only where the tile
 intersects the core bbox 10.3-12.7 E / 45.8-47.2 N (MapLibre falls back to
@@ -194,8 +194,13 @@ def tile_range(z: int, bbox_ll: tuple[float, float, float, float]) -> tuple[int,
 # ---------------------------------------------------------------- Terrain-RGB
 
 def height_step_m(z: int) -> float:
-    """Rounding of the heights (brief section 2, docs/04 section 2.1)."""
-    return 1.0 if z <= 9 else 0.5 if z <= 11 else 0.1
+    """
+    Rounding of the heights (docs/04 section 2.1): 0.8 m at z10 and twice as much for every zoom below. One step
+    between two pixels is then a slope of 0.9 degrees at each of these zooms, less than the 1.1 degrees of the 0.5 m
+    steps at z11, which show no terraces. Steps of 0.1 m times a power of two also make the lossless WebP smaller,
+    because the lowest bits of the blue channel stay empty.
+    """
+    return 0.8 * 2 ** (10 - z) if z <= 10 else 0.5 if z == 11 else 0.1
 
 
 def encode_terrain_rgb(heights: np.ndarray, step_m: float) -> np.ndarray:
