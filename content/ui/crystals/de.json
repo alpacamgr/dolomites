@@ -3,7 +3,6 @@
   "description": "28 Orte in Gröden und auf der Seiser Alm, geordnet nach Gestein und alten Funden: worauf du achten kannst, wer was gefunden hat und was erlaubt ist.",
   "back": "Zurück zur Geschichte",
   "question": "Was suchst du?",
-  "press": "Wähl einen Ort aus der Liste oder drück auf einen Hang in der Karte.",
   "honest": "Rangliste aus Gestein und Funden, kein Versprechen.",
   "map_label": "Karte von Gröden und der Seiser Alm. Pfeiltasten bewegen die Karte, Plus und Minus zoomen, Enter fragt nach der Stelle unter dem Kreuz.",
   "map_keys": "Pfeiltasten bewegen, Enter fragt",
@@ -21,28 +20,26 @@
     "pyrite": "Pyrit"
   },
   "tags": {
-    "good": "Gutes Gelände",
-    "possible": "Möglich",
-    "photo": "Foto 2023: Provinz Bozen, CC BY 4.0"
+    "good": "gutes Gelände",
+    "possible": "möglich",
+    "photo": "Foto, Provinz Bozen, CC BY 4.0",
+    "relief": "Relief"
   },
   "places": {
-    "count": "{n} Orte, die besten zuerst",
-    "one": "1 Ort",
-    "outside": "Nur außerhalb der Schutzgebiete",
-    "outside_note": "Auch außerhalb brauchst du eine persönliche Ermächtigung vom Land, und der Grundeigentümer kann es verbieten.",
-    "none": "Dafür liegt kein Ort unserer Liste außerhalb der Schutzgebiete. In den Parks und auf der Seiser Alm darfst du nur schauen.",
-    "all": "Alle {n} zeigen",
+    "outside": "Außerhalb der Schutzgebiete",
+    "outside_note": "Du brauchst trotzdem eine persönliche Ermächtigung vom Land, und der Grundeigentümer kann es verbieten.",
+    "none": "Dafür liegt keiner unserer Orte außerhalb der Schutzgebiete. Dort darfst du nur schauen.",
+    "all": "Alle {n} Orte",
     "search": "Ort, Gipfel oder Kristall suchen",
     "found": "{n} Orte auf der Liste",
     "found_one": "1 Ort auf der Liste",
     "found_none": "Kein Ort auf unserer Liste heißt so.",
-    "names": "Auf der Karte: Und hier?"
+    "names": "Auf der Karte"
   },
   "elsewhere": {
-    "title": "Nächste belegte Würfel, außerhalb der Karte",
+    "title": "Nächste gemeldete Würfel, außerhalb der Karte",
     "tours": "Führungen im Bergwerk",
-    "here": "{n} Orte im Tal mit einem alten Bericht, ohne Würfel",
-    "note": "Luftlinie ab St. Ulrich. Die Berichte sind alt: Ob dort noch Würfel sind, wissen wir nicht. Geh außer bei der Führung nie in alte Bergwerke, Stollen oder Steinbrüche."
+    "note": "Luftlinie ab St. Ulrich. Die Berichte sind alt; ob dort noch Würfel sind, wissen wir nicht. Geh außer bei der Führung nie in alte Bergwerke, Stollen oder Steinbrüche."
   },
   "sign": {
     "look": "Geschützt: nur schauen",
@@ -53,9 +50,7 @@
   "mark": {
     "rock": "Gestein",
     "finds": "Funde",
-    "of": "{n} von 3",
-    "title": "Zwei Noten",
-    "also": "Was hier sonst noch passt"
+    "of": "{n} von 3"
   },
   "why": {
     "VABa": "dunkle Lava",
@@ -72,14 +67,13 @@
     "finds3": "bekannte Fundstelle",
     "finds2": "Funde in einem Bericht",
     "finds1": "alter Bericht",
-    "finds0": "kein bekannter Fund"
+    "finds0": "kein bekannter Fund",
+    "stream": "Steine im Bach"
   },
   "place": {
-    "back": "Zurück zur Liste",
-    "rank": "Nummer {n} von {total}",
+    "back": "Alle Orte",
     "prev": "Voriger Ort",
     "next": "Nächster Ort",
-    "where": "Wo",
     "height": "{a} bis {b} m hoch",
     "faces": "Hänge schauen nach {sides}",
     "landmark": "Etwa {m} {side} von {name}",
@@ -89,18 +83,19 @@
     "no_route": "Wegnummern, kein Weg zum Fels.",
     "streams": "Bach: {names}",
     "why": "Warum hier",
-    "finds": "Was hier gefunden wurde",
+    "finds": "Hier gefunden",
     "look": "Worauf du achten kannst",
-    "law": "Was erlaubt ist",
-    "share": "Etwa {pct} % des guten Geländes:",
-    "sliver": "Ein kleiner Rand des guten Geländes:",
-    "danger": "Was gefährlich ist",
+    "share": "{pct} % des Geländes",
+    "sliver": "ein kleiner Rand",
+    "danger": "Gefahr",
     "paths": "Bleib auf markierten Wegen.",
-    "unknown": "Was niemand weiß",
     "unknown_text": "Ob hier heute noch Kristalle sind. Viele alte Fundstellen sind ausgeräumt, und niemand hat notiert, wo er vergeblich gesucht hat.",
     "spot_unknown": "Die genaue Stelle dieser Funde kennen wir nicht, die Quelle nennt nur das Gebiet.",
     "circle": "Der helle Kreis auf der Karte ist das Gebiet, das das Museum nennt, kein Punkt.",
-    "ring": "Der gestrichelte Ring zeigt die geschützte Fundstelle. Seine 100 m sind unsere Schätzung."
+    "ring": "Der gestrichelte Ring zeigt die geschützte Fundstelle. Seine 100 m sind unsere Schätzung.",
+    "more_finds": "{n} weitere",
+    "details": "Mehr Details",
+    "signs": "Hinweise: {signs}."
   },
   "side": {
     "N": "nördlich",
@@ -123,7 +118,6 @@
     "NW": "Nordwesten"
   },
   "spot": {
-    "back": "Zurück zur Liste",
     "title": {
       "2": "Gutes Gelände",
       "1": "Möglich, aber schwach",
@@ -138,7 +132,6 @@
     },
     "rock": "Das Gestein",
     "map": "Geologische Karte Südtirol (CARG)",
-    "visible": "Sieht man es?",
     "bare": "Auf dem Foto von 2023 liegen etwa {pct} % dieses Quadrats offen: Fels, Schutt oder Erde.",
     "covered": "Bedeckt. Das Foto von 2023 zeigt Gras, Bäume oder Gebäude.",
     "blind": "Das Foto hilft nicht: Schatten, oder hier gibt es kein Bild.",
@@ -178,7 +171,6 @@
     "water": "See oder Eis. Hier ist kein Gestein zu sehen."
   },
   "about": {
-    "how": "So entsteht die Rangliste",
     "interpreted": "Von diesem Projekt ausgewertet. Noch nicht von einer Fachperson für Geologie geprüft.",
     "checked": "Haben wir das überprüft?",
     "key": "Was die Karte zeigt",
@@ -187,26 +179,22 @@
     "listed": "Bei \"Alles\" ist nur das Gelände der Orte auf der Liste gefärbt. Wähl eine Art, um ihr ganzes Gelände zu sehen.",
     "zones": "Grenze eines Naturparks, des Landschaftsplans Seiser Alm oder des Trentino",
     "number": "Ort der Liste. Die Nummer ist eine Beschriftung, keine Fundstelle.",
-    "museum": "Echte Stücke zeigt das Museum Gherdëina in St. Ulrich"
-  },
-  "photo": {
-    "by": "Foto",
-    "modified": "verkleinert",
-    "none": "Das Bild oben ist gezeichnet: Wir haben kein freies Foto eines Stücks von hier gefunden."
+    "museum": "Echte Stücke zeigt das Museum Gherdëina in St. Ulrich",
+    "open": "Über diese Karte",
+    "more": "Mehr"
   },
   "rules": {
     "title": "Schauen, nicht mitnehmen.",
     "text": "In Südtirol dürfen Fossilien nicht gesammelt werden, für Mineralien braucht es eine persönliche Ermächtigung. In den Naturparks und auf der Seiser Alm bekommen Sammler keine. Der größte Teil des günstigen Geländes auf dieser Karte liegt dort. Jenseits der Grenze im Trentino gelten andere Regeln.",
     "danger_title": "Steiles Gelände, Steinschlag.",
-    "danger_text": "Diese Karte zeigt Gestein, keine sicheren Wege. Bleib auf markierten Wegen. Im Notfall: 112.",
     "checked": "Regeln geprüft: 24. Dezember 2026.",
     "law_bz": "Landesgesetz 6/2010, Art. 23-25",
     "law_bz_copy": "Kopie von April 2024",
     "law_park": "Regeln der Naturparks",
     "law_tn": "Trentiner Gesetz 37/1983",
     "source_112": "Notrufnummer 112",
-    "more": "Regeln zeigen",
-    "less": "Regeln einklappen"
+    "open": "Regeln und Sicherheit",
+    "sources": "Die Gesetze"
   },
   "controls": {
     "group": "Kartensteuerung",
@@ -214,8 +202,8 @@
     "out": "Weiter weg",
     "flat": "Flache Karte, Norden oben",
     "tilted": "Schräge Ansicht",
-    "photo_on": "Luftbild von 2023 zeigen",
-    "photo_off": "Relief zeigen"
+    "photo_on": "Foto",
+    "photo_off": "Relief"
   },
   "list": {
     "open": "Alles als Text",
@@ -231,8 +219,10 @@
   },
   "credits": {
     "title": "Daten und Lizenzen",
-    "text": "Gestein: geologische Karte CARG, Amt für Geologie und Baustoffprüfung, Autonome Provinz Bozen (CC BY-SA 3.0, verändert). Offener Boden: Luftbild 2023, Autonome Provinz Bozen (CC BY 4.0, verändert). Relief 2,5 m, Namen, Bäche, Wege, Bodennutzung und Schutzgebiete: Autonome Provinz Bozen (CC0). Relief im Trentino: TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0). Grenze des Trentino: geologische Karte, Autonome Provinz Trient (CC BY 4.0). Unsere Kristalldateien: CC BY-SA 4.0.",
-    "download": "Kristalldaten herunterladen",
-    "photo": "Luftbild 2023: Autonome Provinz Bozen, CC BY 4.0 (verändert)"
+    "text": "Gestein: geologische Karte CARG, Amt für Geologie und Baustoffprüfung, Autonome Provinz Bozen (CC BY-SA 3.0, verändert). Offener Boden: Luftbild 2023, Autonome Provinz Bozen (CC BY 4.0, verändert). Relief 2,5 m, Namen, Bäche, Wege, Bodennutzung und Schutzgebiete: Autonome Provinz Bozen (CC0). Relief im Trentino: TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0). Grenze des Trentino: geologische Karte, Autonome Provinz Trient (CC BY 4.0). Unsere Kristalldateien: CC BY-SA 4.0. Die Mineralfotos sind verkleinert.",
+    "download": "Kristalldaten herunterladen"
+  },
+  "info": {
+    "back": "Zurück"
   }
 }

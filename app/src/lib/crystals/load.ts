@@ -45,7 +45,7 @@ export function loadFinder(lang: Lang): { finder: Finder; minerals: MineralText[
     return {
       id: p.id, title, ladin: p.names.lad && !title.startsWith(p.names.lad) ? p.names.lad : null,
       point: p.point as LngLat, box: box(geometry), best: p.best, kinds: p.kinds as Record<string, Marks>, outside: p.outside,
-      reasons: p.reasons.map((r: any) => ({ code: r.code, text: (f.kinds.find((k: any) => k.id === p.best).reasons?.[r.code] ?? f.reasons[r.code]).replace('{pct}', r.pct).replace('{ha}', number.format(r.ha)) })),
+      reasons: p.reasons.map((r: any) => ({ code: r.code, text: (f.kinds.find((k: any) => k.id === p.best).reasons?.[r.code] ?? f.reasons[r.code]).replace('{pct}', r.pct).replace('{ha}', number.format(r.ha)).replace(/(\d) (%|ha)/g, '$1\u00a0$2') })),
       finds: p.finds, height_m: p.height_m, facing: p.facing,
       landmark: { name: nameIn(p.landmark, lang), metres: p.landmark.metres, side: p.landmark.side },
       trails: p.trails, streams: p.streams.map((s: Names) => nameIn(s, lang)),

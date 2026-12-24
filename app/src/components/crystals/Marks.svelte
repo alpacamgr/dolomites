@@ -1,29 +1,23 @@
-<!-- The two marks of a place, always together: three dots each. -->
+<!-- The two marks of a place, always together: two columns of three dots. PlaceList.svelte and PlaceCard.svelte name the columns. -->
 <script lang="ts">
   import type { T } from '@/lib/crystals/text';
   import type { Marks } from '@/lib/crystals/types';
 
   let { t, marks, levels }: {
     t: T; marks: Marks;
-    /** given: with the words for each level */
-    levels?: { rock: string[]; finds: string[] };
+    /** the words for each level, shown at a pointer and read aloud */
+    levels: { rock: string[]; finds: string[] };
   } = $props();
 </script>
 
-<span class="marks" class:words={levels}>
-  {#each ['rock', 'finds'] as const as m (m)}
-    <span class="name">{t(`mark.${m}`)}</span>
-    <span class={`dots ${m}`} role="img" aria-label={t('mark.of', { n: marks[m] })}>{#each [1, 2, 3] as i (i)}<i class:on={marks[m] >= i}></i>{/each}</span>
-    {#if levels}<span class="level">{levels[m][marks[m]]}</span>{/if}
-  {/each}
-</span>
+{#each ['rock', 'finds'] as const as m (m)}
+  {@const words = `${t(`mark.${m}`)}: ${t('mark.of', { n: marks[m] })}. ${levels[m][marks[m]]}`}
+  <span class="dots" role="img" aria-label={words} title={words}>{#each [1, 2, 3] as i (i)}<i class:on={marks[m] >= i}></i>{/each}</span>
+{/each}
 
 <style>
-  .marks { display: grid; grid-template-columns: auto auto; align-items: center; gap: 1px 7px; font: 400 12px/1.4 var(--font-sans); color: var(--paper-2); }
-  .words { grid-template-columns: auto auto 1fr; gap: 2px 10px; font-size: 14px; }
-  .level { color: var(--paper); }
-  .dots { display: flex; gap: 3px; }
-  i { forced-color-adjust: none; width: 8px; height: 8px; border: 1px solid var(--paper-2); border-radius: 50%; }
-  .rock .on { border-color: var(--crystal); background: var(--crystal); }
-  .finds .on { border-color: var(--paper); background: var(--paper); }
+  .dots { display: flex; justify-content: flex-end; gap: 4px; }
+  i { forced-color-adjust: none; width: 7px; height: 7px; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(244, 237, 226, 0.42); }
+  .on { background: var(--paper); box-shadow: none; }
+  @media (forced-colors: active) { i { border: 1px solid CanvasText; } .on { background: CanvasText; } }
 </style>

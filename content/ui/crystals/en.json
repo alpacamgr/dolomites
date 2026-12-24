@@ -3,7 +3,6 @@
   "description": "28 places in Val Gardena and on the Seiser Alm, ranked by their rock and by old finds: what to look for, who found what, and what is allowed.",
   "back": "Back to the story",
   "question": "What are you looking for?",
-  "press": "Pick a place from the list, or press any slope on the map.",
   "honest": "A ranking from rock and old finds, not a promise.",
   "map_label": "Map of Val Gardena and the Seiser Alm. Arrow keys move the map, plus and minus zoom, Enter asks about the spot under the cross.",
   "map_keys": "Arrow keys move, Enter asks",
@@ -21,28 +20,26 @@
     "pyrite": "Pyrite"
   },
   "tags": {
-    "good": "Good ground",
-    "possible": "Possible",
-    "photo": "Photo 2023: Province of Bolzano, CC BY 4.0"
+    "good": "good ground",
+    "possible": "possible",
+    "photo": "photo, Province of Bolzano, CC BY 4.0",
+    "relief": "relief"
   },
   "places": {
-    "count": "{n} places, best first",
-    "one": "1 place",
-    "outside": "Only outside protected areas",
-    "outside_note": "Outside, you still need a personal permit from the Province, and the landowner can refuse.",
-    "none": "No place on our list lies outside the protected areas for this. In parks and on the Seiser Alm you can only look.",
-    "all": "Show all {n}",
+    "outside": "Outside protected areas",
+    "outside_note": "You still need a personal permit from the Province, and the landowner can refuse.",
+    "none": "None of our places for this lies outside the protected areas. There you can only look.",
+    "all": "All {n} places",
     "search": "Search a place, peak or crystal",
     "found": "{n} places on the list",
     "found_one": "1 place on the list",
     "found_none": "No place on our list has this name.",
-    "names": "On the map: what about here?"
+    "names": "On the map"
   },
   "elsewhere": {
-    "title": "Nearest recorded cubes, outside this map",
+    "title": "Nearest reported cubes, outside this map",
     "tours": "Guided tours of the mine",
-    "here": "{n} places in the valley with an old report, no cubes",
-    "note": "Straight-line distance from Ortisei. The reports are old: we do not know whether cubes are still there. Apart from the guided tour, never go into old mines, tunnels or quarries."
+    "note": "Straight line from Ortisei. The reports are old; we do not know if cubes are still there. Apart from the guided tour, never go into old mines, tunnels or quarries."
   },
   "sign": {
     "look": "Protected: look only",
@@ -53,9 +50,7 @@
   "mark": {
     "rock": "Rock",
     "finds": "Finds",
-    "of": "{n} of 3",
-    "title": "Two marks",
-    "also": "Other kinds here"
+    "of": "{n} of 3"
   },
   "why": {
     "VABa": "dark lava",
@@ -72,14 +67,13 @@
     "finds3": "known crystal site",
     "finds2": "finds in a report",
     "finds1": "old report",
-    "finds0": "no known find"
+    "finds0": "no known find",
+    "stream": "stones in the stream"
   },
   "place": {
-    "back": "Back to the list",
-    "rank": "Number {n} of {total}",
+    "back": "All places",
     "prev": "Previous place",
     "next": "Next place",
-    "where": "Where",
     "height": "{a} to {b} m high",
     "faces": "slopes face {sides}",
     "landmark": "About {m} {side} of {name}",
@@ -89,18 +83,19 @@
     "no_route": "Trail numbers, not a route to the rock.",
     "streams": "Stream: {names}",
     "why": "Why here",
-    "finds": "What was found here",
+    "finds": "Found here",
     "look": "What to look for",
-    "law": "What is allowed",
-    "share": "About {pct} % of the good ground:",
-    "sliver": "A small edge of the good ground:",
-    "danger": "What is dangerous",
+    "share": "{pct} % of the ground",
+    "sliver": "a small edge",
+    "danger": "Danger",
     "paths": "Stay on marked paths.",
-    "unknown": "What nobody knows",
     "unknown_text": "Whether crystals are here today. Many old sites have been emptied, and nobody wrote down where they searched in vain.",
     "spot_unknown": "We do not know the exact spot of these finds; the source gives only the area.",
     "circle": "The soft circle on the map is the area the museum gives, not a point.",
-    "ring": "The dashed ring marks the protected site. Its 100 m are our estimate."
+    "ring": "The dashed ring marks the protected site. Its 100 m are our estimate.",
+    "more_finds": "{n} more",
+    "details": "More details",
+    "signs": "Signs: {signs}."
   },
   "side": {
     "N": "north",
@@ -123,7 +118,6 @@
     "NW": "north-west"
   },
   "spot": {
-    "back": "Back to the list",
     "title": {
       "2": "Good ground",
       "1": "Possible, but weak",
@@ -138,7 +132,6 @@
     },
     "rock": "The rock",
     "map": "Geological map of South Tyrol (CARG)",
-    "visible": "Can you see it?",
     "bare": "In the photo of 2023, about {pct} % of this square is bare: rock, scree or earth.",
     "covered": "Covered. The photo of 2023 shows grass, trees or buildings.",
     "blind": "The photo cannot tell: shadow, or no photo here.",
@@ -178,7 +171,6 @@
     "water": "Lake or ice. There is no rock to see."
   },
   "about": {
-    "how": "How we rank",
     "interpreted": "Worked out by this project. Not yet reviewed by a geologist.",
     "checked": "Did we check it?",
     "key": "What the map shows",
@@ -187,26 +179,22 @@
     "listed": "With \"Any\", only the ground of the places on the list has a colour. Choose a kind to see all of its ground.",
     "zones": "Border of a nature park, the Seiser Alm plan or Trentino",
     "number": "Place on the list. The number is a label, not a find spot.",
-    "museum": "See the real pieces at Museum Gherdëina in Ortisei"
-  },
-  "photo": {
-    "by": "Photo",
-    "modified": "made smaller",
-    "none": "The chip shows a drawing: we found no open photo of a piece from here."
+    "museum": "See the real pieces at Museum Gherdëina in Ortisei",
+    "open": "About this map",
+    "more": "More"
   },
   "rules": {
     "title": "Look, don't take.",
     "text": "In South Tyrol fossils may not be collected, and minerals need a personal permit. In the nature parks and on the Seiser Alm, collectors cannot get one. Most of the favourable ground on this map is there. Other rules apply across the border in Trentino.",
     "danger_title": "Steep ground, falling rock.",
-    "danger_text": "This map shows rock, not safe routes. Stay on marked paths. In an emergency call 112.",
     "checked": "Rules checked: 24 December 2026.",
     "law_bz": "Provincial Law 6/2010, Art. 23-25",
     "law_bz_copy": "copy of April 2024",
     "law_park": "Nature-park code",
     "law_tn": "Trentino Law 37/1983",
     "source_112": "Emergency number 112",
-    "more": "Show the rules",
-    "less": "Hide the rules"
+    "open": "Rules and safety",
+    "sources": "The laws"
   },
   "controls": {
     "group": "Map controls",
@@ -214,8 +202,8 @@
     "out": "Zoom out",
     "flat": "Flat map, north up",
     "tilted": "Tilted view",
-    "photo_on": "Show the aerial photo of 2023",
-    "photo_off": "Show the relief"
+    "photo_on": "Photo",
+    "photo_off": "Relief"
   },
   "list": {
     "open": "Everything as text",
@@ -231,8 +219,10 @@
   },
   "credits": {
     "title": "Data and licences",
-    "text": "Rock: geological map CARG, Ufficio Geologia e prove materiali, Autonomous Province of Bolzano (CC BY-SA 3.0, modified). Bare ground: aerial photo 2023, Autonomous Province of Bolzano (CC BY 4.0, modified). Relief 2.5 m, names, streams, trails, land use and protected areas: Autonomous Province of Bolzano (CC0). Relief in Trentino: TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0). Trentino border: geological map, Autonomous Province of Trento (CC BY 4.0). Our crystal files are CC BY-SA 4.0.",
-    "download": "Download the crystal data",
-    "photo": "Aerial photo 2023: Autonomous Province of Bolzano, CC BY 4.0 (modified)"
+    "text": "Rock: geological map CARG, Ufficio Geologia e prove materiali, Autonomous Province of Bolzano (CC BY-SA 3.0, modified). Bare ground: aerial photo 2023, Autonomous Province of Bolzano (CC BY 4.0, modified). Relief 2.5 m, names, streams, trails, land use and protected areas: Autonomous Province of Bolzano (CC0). Relief in Trentino: TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0). Trentino border: geological map, Autonomous Province of Trento (CC BY 4.0). Our crystal files are CC BY-SA 4.0. Photos of minerals are made smaller.",
+    "download": "Download the crystal data"
+  },
+  "info": {
+    "back": "Back"
   }
 }

@@ -16,6 +16,8 @@ const START: TerrainCamera = { lon: 11.664, lat: 46.533, zoom: 11.6, pitch: 56, 
 /** the ground around the area, so nobody gets lost */
 const BOUNDS: [LngLat, LngLat] = [[11.36, 46.36], [12.06, 46.74]];
 const PEAKS = ['langkofel', 'schlern', 'seceda', 'sass-rigais', 'plattkofel', 'marmolada'];
+/** places with a number, and those with their name beside it; the others are dots */
+const NUMBERS = 10, NAMES = 3;
 /** the good ground: on the overview, and with a place open, where the photo should show through */
 const GROUND = { all: 0.66, one: 0.4 };
 const FADE_MS = 280;
@@ -81,12 +83,16 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
   const state: SceneState = {
     view: 'terrain', time: { unit: 'ma', value: 0 }, camera: { terrain: { ...START, zoom: o.startZoom } },
     layers: [{ id: 'dolomites-terrain', label: 'observed', source_ref: 'tarquini-2023' }],
-    look: 'day', highlight: null, labels: PEAKS, padding,
+    look: 'day', highlight: null, labels: [], padding,
   };
   engine.onContext((s) => { if (s === 'lost') o.onLost(); });
   engine.onStatus((s) => o.onCredits(s.attributions));
   void engine.setState(state); // so the engine can start at this camera
-  const [outlines, names, photo] = await Promise.all([o.outlines, o.names, readTileJson('/data', 'terrain/ortho/tiles.json'), engine.mount(container)]);
+  const [outlines, names, photo, peaks] = await Promise.all([
+    o.outlines, o.names, readTileJson('/data', 'terrain/ortho/tiles.json'),
+    fetch('/data/terrain/peaks.geojson').then((r) => r.json() as Promise<GeoJSON.FeatureCollection<GeoJSON.Point>>).catch(() => none as never),
+    engine.mount(container),
+  ]);
   const map = engine.getMap()!;
 
   map.setMaxZoom(15);
@@ -122,34 +128,44 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
   map.addSource('crystal-places', { type: 'geojson', data: outlines, tolerance: 0.2 });
   map.addSource('crystal-zones', { type: 'geojson', data: `${DATA}/zones.geojson`, tolerance: 0.2 });
   map.addSource('crystal-finds', { type: 'geojson', data: none, tolerance: 0.1 });
+  // outside our area the picture gets darker step by step, not at a hard edge
+  const middle = [0, 1].map((k) => o.grid.corners.reduce((s, c) => s + c[k], 0) / 4);
+  const wider = (by: number) => [...o.grid.corners, o.grid.corners[0]].map((c) => c.map((v, k) => middle[k] + (v - middle[k]) * by));
   map.addSource('crystal-mask', {
-    type: 'geojson',
-    data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[8, 44], [15, 44], [15, 49], [8, 49], [8, 44]], [...o.grid.corners, o.grid.corners[0]]] } },
+    type: 'geojson', tolerance: 0,
+    data: { type: 'FeatureCollection', features: Array.from({ length: 12 }, (_, i) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[8, 44], [15, 44], [15, 49], [8, 49], [8, 44]], wider(1 + i * 0.006)] } })) },
   });
   const nothing = ['==', ['get', 'id'], ''] as never;
   const display = (d: string) => ['==', ['get', 'display'], d] as never;
-  map.addLayer({ id: 'crystal-mask', type: 'fill', source: 'crystal-mask', paint: { 'fill-color': '#12151c', 'fill-opacity': 0.45 } }, labels);
-  map.addLayer({ id: 'crystal-zones', type: 'line', source: 'crystal-zones', layout: { 'line-join': 'round' }, paint: { 'line-color': PAPER, 'line-opacity': 0.55, 'line-width': 1.3, 'line-dasharray': [4, 3] } }, labels);
+  map.addLayer({ id: 'crystal-mask', type: 'fill', source: 'crystal-mask', paint: { 'fill-color': '#12151c', 'fill-opacity': 0.048, 'fill-antialias': false } }, labels);
+  map.addLayer({ id: 'crystal-zones', type: 'line', source: 'crystal-zones', layout: { 'line-join': 'round' }, paint: { 'line-color': PAPER, 'line-opacity': 0, 'line-width': 1.3, 'line-dasharray': [4, 3] } }, labels);
   map.addLayer({ id: 'crystal-areas', type: 'fill', source: 'crystal-finds', filter: display('area'), paint: { 'fill-color': PAPER, 'fill-opacity': 0.16 } }, labels);
   map.addLayer({ id: 'crystal-places', type: 'line', source: 'crystal-places', filter: nothing, layout: { 'line-join': 'round' }, paint: { 'line-color': '#0d3b3b', 'line-width': 1.4, 'line-opacity': 0.75 } }, labels);
   map.addLayer({ id: 'crystal-open-edge', type: 'line', source: 'crystal-places', filter: nothing, layout: { 'line-join': 'round' }, paint: { 'line-color': '#12151c', 'line-opacity': 0.5, 'line-width': 6 } }, labels);
   map.addLayer({ id: 'crystal-open', type: 'line', source: 'crystal-places', filter: nothing, layout: { 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 2.6 } }, labels);
   map.addLayer({ id: 'crystal-rings', type: 'line', source: 'crystal-finds', filter: display('ring'), paint: { 'line-color': '#fff8ee', 'line-width': 2.2, 'line-dasharray': [2, 1.2] } }, labels);
 
-  // Ladin first, the page's language below; two lines of one name are one too many
-  const label = (n: MapName) => [...new Set([n.lad, o.lang === 'de' ? n.de : n.it ?? n.de])].filter(Boolean).join('\n');
+  // Towns and peaks, each with one name in the language of the page; the Ladin name of a place stands on its card.
+  // They give way to the names and numbers of the places: layout() below.
+  const nameOf = (n: MapName) => (o.lang === 'de' ? n.de : n.it ?? n.de) ?? n.lad!;
+  const lands = [
+    ...names.filter((n) => n.kind === 'town').map((n) => ({ name: nameOf(n).replace(/ (Val Gardena|in Gröden)$/, ''), at: n.at, peak: false })),
+    ...peaks.features.filter((f) => PEAKS.includes(f.properties!.id)).map((f) => ({ name: String(f.properties![o.lang === 'it' ? 'name_it' : 'name_de']), at: f.geometry.coordinates as LngLat, peak: true })),
+  ].map((l, id) => ({ ...l, id, width: 0, on: false, opacity: 0 }));
+  const FAMILY = 'Source Serif 4';
   map.addSource('crystal-names', {
     type: 'geojson',
-    data: { type: 'FeatureCollection', features: names.filter((n) => n.kind === 'town' || n.kind === 'hamlet').map((n) => ({ type: 'Feature', properties: { town: n.kind === 'town', label: label(n) }, geometry: { type: 'Point', coordinates: n.at } })) },
+    data: { type: 'FeatureCollection', features: lands.map(({ id, name, at, peak }) => ({ type: 'Feature', id, properties: { name, peak }, geometry: { type: 'Point', coordinates: at } })) },
   });
-  if (!map.getStyle()['font-faces']) map.setFontFaces({ 'Source Serif 4': '/fonts/source-serif-4-600.woff2' });
-  for (const [id, town, minzoom, size] of [['crystal-hamlets', false, 12.7, 13], ['crystal-towns', true, 0, 16]] as const) {
-    map.addLayer({
-      id, type: 'symbol', source: 'crystal-names', minzoom, filter: ['==', ['get', 'town'], town] as never,
-      layout: { 'text-field': ['get', 'label'], 'text-font': ['Source Serif 4'], 'text-size': size, 'text-max-width': 12, 'text-line-height': 1.1, 'text-padding': 4 },
-      paint: { 'text-color': '#fff8ee', 'text-halo-color': 'rgba(18,22,34,0.85)', 'text-halo-width': 1.6, 'text-halo-blur': 0.4 },
-    });
-  }
+  if (!map.getStyle()['font-faces']) map.setFontFaces({ [FAMILY]: '/fonts/source-serif-4-600.woff2' });
+  map.addLayer({
+    id: 'crystal-names', type: 'symbol', source: 'crystal-names',
+    layout: {
+      'text-field': ['get', 'name'], 'text-font': [FAMILY], 'text-size': 16, 'text-max-width': 20, 'text-allow-overlap': true,
+      'text-anchor': ['case', ['get', 'peak'], 'bottom', 'center'], 'text-offset': ['case', ['get', 'peak'], ['literal', [0, -0.5]], ['literal', [0, 0]]],
+    },
+    paint: { 'text-color': '#fffdf8', 'text-halo-color': 'rgba(16,20,29,0.8)', 'text-halo-width': 1.5, 'text-halo-blur': 0.5, 'text-opacity': ['number', ['feature-state', 'opacity'], 0] },
+  });
 
   // ---------- numbers ----------
   // Plain elements that follow `move`. MapLibre's own markers read the depth buffer back for every one of them while the
@@ -157,31 +173,92 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
   interface Mark { id: string; at: LngLat; el: HTMLElement; width: number; look: string }
   let marks: Mark[] = [];
   let open: string | null = null;
+  /** the place under the pointer, on the map or in the list */
+  let pointed: string | null = null;
   const measure = document.createElement('canvas').getContext('2d')!;
-  measure.font = '600 13px "Segoe UI", system-ui, sans-serif';
+  measure.font = `600 16px "${FAMILY}", Georgia, serif`;
+  void document.fonts.load(measure.font).then(() => {
+    for (const l of lands) l.width = measure.measureText(l.name).width;
+    for (const m of marks) m.width = measure.measureText(m.el.dataset.name!).width;
+    layout();
+  });
 
-  const towns = names.filter((n) => n.kind === 'town').map((n) => ({ at: n.at, half: Math.max(...label(n).split('\n').map((l) => measure.measureText(l).width)) * 0.62 + 6 }));
-
-  /** Best place first: a name where there is room, else its number, else a dot. */
+  /** pixels that the page has laid over the map */
+  let cover = o.padding;
+  type Box = [left: number, top: number, right: number, bottom: number];
+  /** Numbers for the best ten, names for the best three, the open and the pointed one, dots for the rest. Nothing overlaps. */
   function layout() {
-    const taken = towns.map(({ at, half }): [number, number, number, number] => { const { x, y } = map.project(at); return [x - half, y - 20, x + half, y + 20]; });
-    const free = (x: number, y: number, w: number, h: number) => taken.every(([a, b, c, d]) => x + w < a || x > c || y + h < b || y > d);
-    const width = canvas.clientWidth - (map.getPadding().right ?? 0); // read before anything is written, or every number costs a layout of the page
-    const ordered = open ? [...marks].sort((a, b) => Number(b.id === open) - Number(a.id === open)) : marks;
-    for (const m of ordered) {
-      const { x, y } = map.project(m.at);
-      const [left, top] = [x - 17, y - 17];
-      const wide = 38 + m.width;
-      const flip = left + wide > width; // the name goes to the other side of the number
-      const from = flip ? left + 34 - wide : left;
-      const as = m.id === open || free(from, top, wide, 34) ? 'named' : free(left, top, 34, 34) ? '' : 'dot';
-      m.el.style.transform = `translate(${x - 22}px, ${y - 22}px)`;
-      const look = `crystal-mark ${as}${flip ? ' flip' : ''}${m.id === open ? ' open' : ''}`;
-      if (look !== m.look) m.el.className = m.look = look;
-      if (as === 'named') taken.push([from, top, from + wide, top + 34]);
-      else if (!as) taken.push([left, top, left + 34, top + 34]);
+    // read before anything is written, or every number costs a layout of the page
+    const w = canvas.clientWidth, h = canvas.clientHeight, pad = cover;
+    // free of the bar above, the lines below, and the buttons at the right of a desktop
+    const taken: Box[] = [[0, 0, w, pad.top], [0, h - pad.bottom, w, h], [w - 72, 0, w, o.touch ? 0 : 220]];
+    const free = ([a, b, c, d]: Box, self?: Box) => a > pad.left && c < w - pad.right && taken.every((t) => t === self || c < t[0] || a > t[2] || d < t[1] || b > t[3]);
+    const first = (m: Mark) => (m.id === open ? 0 : m.id === pointed ? 1 : 2);
+    const seen = marks.map((m, i) => ({ m, i, at: map.project(m.at), box: undefined as Box | undefined, as: 'dot' })).sort((a, b) => first(a.m) - first(b.m) || a.i - b.i);
+    for (const s of seen) {
+      const box: Box = [s.at.x - 15, s.at.y - 15, s.at.x + 15, s.at.y + 15];
+      if (first(s.m) < 2 || (s.i < NUMBERS && taken.every((t) => box[2] < t[0] || box[0] > t[2] || box[3] < t[1] || box[1] > t[3]))) { taken.push((s.box = box)); s.as = ''; }
     }
+    for (const s of seen) if (!s.box) taken.push([s.at.x - 7, s.at.y - 7, s.at.x + 7, s.at.y + 7]);
+    for (const s of seen) {
+      if (first(s.m) === 2 && s.i >= NAMES) continue;
+      const { x, y } = s.at, right: Box = [x - 15, y - 13, x + 24 + s.m.width, y + 13], left: Box = [x - 24 - s.m.width, y - 13, x + 15, y + 13];
+      // the open one shows its name even over others, but never cut off: the card says it too
+      const whole = right[2] < w - pad.right;
+      const flip = !free(right, s.box) && (free(left, s.box) || (first(s.m) < 2 && !whole));
+      if (flip ? left[0] < pad.left : !whole) continue;
+      if (first(s.m) === 2 && !free(flip ? left : right, s.box)) continue;
+      s.as = flip ? 'named flip' : 'named';
+      taken.push(flip ? left : right);
+    }
+    for (const { m, at, as } of seen) {
+      m.el.style.transform = `translate(${at.x - 22}px, ${at.y - 22}px)`;
+      // behind the lines of the page, or behind the way back on a phone
+      const under = m.id !== open && (at.y > h - pad.bottom || (!pad.left && at.x < 64 && at.y < 64));
+      const look = `crystal-mark ${as}${m.id === open ? ' open' : ''}${under ? ' under' : ''}`;
+      if (look !== m.look) m.el.className = m.look = look;
+    }
+    let changed = false;
+    for (const l of lands) {
+      const { x, y } = map.project(l.at), half = l.width / 2 + 6;
+      const box: Box = l.peak ? [x - half, y - 32, x + half, y - 4] : [x - half, y - 13, x + half, y + 13];
+      const on = l.width > 0 && free(box);
+      if (on) taken.push(box);
+      if (on !== l.on) { l.on = on; changed = true; }
+    }
+    if (changed) fadeNames();
   }
+
+  let naming = 0;
+  /** Towns and peaks that have to give way fade out, and in again. */
+  function fadeNames() {
+    cancelAnimationFrame(naming);
+    let last = performance.now();
+    const step = () => {
+      const now = performance.now(), by = o.reduceMotion ? 1 : (now - last) / 200;
+      last = now;
+      let busy = false;
+      for (const l of lands) {
+        const to = l.on ? 1 : 0;
+        if (l.opacity === to) continue;
+        l.opacity = to ? Math.min(1, l.opacity + by) : Math.max(0, l.opacity - by);
+        map.setFeatureState({ source: 'crystal-names', id: l.id }, { opacity: l.opacity });
+        busy ||= l.opacity !== to;
+      }
+      if (busy) naming = requestAnimationFrame(step);
+    };
+    naming = requestAnimationFrame(step);
+  }
+  function point(id: string | null) {
+    if (pointed === id) return;
+    pointed = id;
+    stack();
+    layout();
+  }
+  const stack = () => marks.forEach((m, i) => { m.el.style.zIndex = String(m.id === open ? 99 : m.id === pointed ? 98 : 50 - i); });
+  /** the borders of the protected areas: with a place open, or when the reader asks for ground outside them */
+  let borders = false;
+  const showZones = () => { map.setPaintProperty('crystal-zones', 'line-opacity', open || borders ? 0.55 : 0); };
 
   // ---------- input ----------
   // Presses are taken before MapLibre sees them: the engine would answer them too, by loading the story's geology tiles
@@ -197,6 +274,10 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
     const p = map.unproject([e.clientX - box.left, e.clientY - box.top]);
     o.onPress([p.lng, p.lat]);
   }, true);
+  if (!o.touch) {
+    container.addEventListener('pointerover', (e) => point((e.target as Element).closest<HTMLElement>('.crystal-mark')?.dataset.id ?? null));
+    container.addEventListener('pointerleave', () => point(null));
+  }
   container.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter' || e.target !== canvas) return;
     e.preventDefault();
@@ -270,6 +351,8 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
     ground(grid: FinderGrid, kind: string, outside: boolean) {
       if (current === `${kind} ${outside}`) return;
       current = `${kind} ${outside}`;
+      borders = outside;
+      showZones();
       front = 1 - front;
       grounds[front].picture.getContext('2d')!.putImageData(grid.draw(kind, outside), 0, 0);
       const source = map.getSource<CanvasSource>(`ground-${front}`)!;
@@ -287,12 +370,13 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
         if (found) { found.el.querySelector('b')!.textContent = String(n); return found; }
         const el = document.createElement('div');
         el.dataset.id = place.id;
+        el.dataset.name = place.title;
         el.append(Object.assign(document.createElement('b'), { textContent: String(n) }), Object.assign(document.createElement('span'), { textContent: place.title }));
         map.getCanvasContainer().append(el);
-        return { id: place.id, at: place.point, el, width: Math.ceil(measure.measureText(place.title).width), look: '' };
+        return { id: place.id, at: place.point, el, width: measure.measureText(place.title).width, look: '' };
       });
       for (const m of old.values()) m.el.remove();
-      marks.forEach((m, i) => { m.el.style.zIndex = String(m.id === open ? 99 : 50 - i); });
+      stack();
       map.setFilter('crystal-places', ['in', ['get', 'id'], ['literal', marks.map((m) => m.id)]] as never);
       release();
       layout();
@@ -303,11 +387,15 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
       open = place?.id ?? null;
       for (const id of ['crystal-open', 'crystal-open-edge']) map.setFilter(id, ['==', ['get', 'id'], open ?? ''] as never);
       map.getSource<GeoJSONSource>('crystal-finds')!.setData({ type: 'FeatureCollection', features: finds.filter((f) => f.display !== 'text').map(circle) });
-      marks.forEach((m, i) => { m.el.style.zIndex = String(m.id === open ? 99 : 50 - i); });
+      stack();
+      showZones();
       level = place ? GROUND.one : GROUND.all;
       fadeGrounds();
       layout();
     },
+
+    /** The pointer is on a row of the list: its place shows its name. */
+    point,
 
     pin(p: LngLat | null) { if (p) pin.setLngLat(p).addTo(map); else pin.remove(); },
 
@@ -358,8 +446,11 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
       release();
     },
 
+    /** The page covers these pixels now: names keep out of them. */
+    cover(c: ViewPadding) { cover = c; layout(); },
+
     resize() { engine.resize(); },
-    dispose() { cancelAnimationFrame(fade); engine.dispose(); },
+    dispose() { cancelAnimationFrame(fade); cancelAnimationFrame(naming); engine.dispose(); },
   };
 }
 export type CrystalMap = Awaited<ReturnType<typeof createCrystalMap>>;

@@ -23,7 +23,7 @@
 <script lang="ts">
   import { onMount, untrack, type Snippet } from 'svelte';
 
-  let { height = $bindable('closed'), title, uiStrings, grabFocus = true, side = 'right', oncover, children }: {
+  let { height = $bindable('closed'), title, uiStrings, grabFocus = true, side = 'right', oncover, action, children }: {
     /** bind it: the sheet changes it on drag, step, close and Escape */
     height?: SheetHeight;
     title: string;
@@ -34,6 +34,8 @@
     side?: 'left' | 'right';
     /** pixels the sheet covers, for the camera padding; at full it stays at the half value */
     oncover?: (cover: { right: number; bottom: number }) => void;
+    /** one more button in the bar, before the close button */
+    action?: Snippet;
     children: Snippet;
   } = $props();
 
@@ -197,6 +199,7 @@
           onclick={step}
           onkeydown={barKey}
         ></button>
+        {#if action}<div class="action">{@render action()}</div>{/if}
         <button type="button" class="close" aria-label={uiStrings['sheet.close']} onclick={() => (height = 'closed')}>
           <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13" /></svg>
         </button>
@@ -236,12 +239,13 @@
   .handle { position: absolute; inset: 0; width: 100%; border-radius: inherit; touch-action: none; }
   .handle::before {
     content: ""; position: absolute; top: 5px; left: calc(50% - 20px);
-    width: 36px; height: 4px; border-radius: 2px; background: var(--paper-2); opacity: 0.6;
+    width: 40px; height: 4px; border-radius: 2px; background: var(--paper-2); opacity: 0.6;
   }
   .handle:focus-visible { outline-offset: -4px; }
   .close { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; color: var(--paper-2); }
   .close:hover { color: var(--paper); }
   .close:focus-visible { outline-offset: -6px; }
+  .action { position: relative; flex: none; display: flex; }
   .close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
 
   .content {
