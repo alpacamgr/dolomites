@@ -51,6 +51,7 @@
   @media (max-width: 900px) and (orientation: portrait) {
     .about { left: calc(var(--edge) - 10px); bottom: calc(4px + env(safe-area-inset-bottom)); justify-content: space-between; }
     .says { flex: 1; }
+    .wait { position: absolute; left: 10px; bottom: 100%; } /* the line itself keeps its place */
   }
   @media (orientation: landscape) and (max-height: 500px) {
     .about { right: calc(var(--edge) - 10px + env(safe-area-inset-right)); bottom: calc(2px + env(safe-area-inset-bottom)); }

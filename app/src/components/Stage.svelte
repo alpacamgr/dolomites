@@ -223,8 +223,8 @@
   .edges {
     --low: var(--edge);
     background:
-      linear-gradient(rgba(var(--s), 0.45), rgba(var(--s), 0.2) 70px, rgba(var(--s), 0.05) 130px, transparent 170px),
-      radial-gradient(ellipse calc(var(--edge) + 440px) calc(var(--edge) + 260px) at 100% 0, rgba(var(--s), 0.78) 42%, rgba(var(--s), 0.70) 54%, rgba(var(--s), 0.51) 65%, rgba(var(--s), 0.27) 77%, rgba(var(--s), 0.08) 88%, transparent 100%),
+      linear-gradient(rgba(var(--s), 0.62), rgba(var(--s), 0.55) 60px, rgba(var(--s), 0.41) 120px, rgba(var(--s), 0.23) 180px, rgba(var(--s), 0.08) 240px, transparent 300px),
+      radial-gradient(ellipse calc(var(--edge) + 620px) calc(var(--edge) + 300px) at 100% 0, rgba(var(--s), 0.55) 25%, rgba(var(--s), 0.49) 40%, rgba(var(--s), 0.35) 55%, rgba(var(--s), 0.19) 70%, rgba(var(--s), 0.06) 85%, transparent 100%),
       linear-gradient(to top, rgba(var(--s), 0.72) calc(var(--low) + 10px), rgba(var(--s), 0.65) calc(var(--low) + 34px), rgba(var(--s), 0.47) calc(var(--low) + 58px), rgba(var(--s), 0.25) calc(var(--low) + 82px), rgba(var(--s), 0.07) calc(var(--low) + 106px), transparent calc(var(--low) + 130px));
     transition: opacity 300ms ease-out;
   }
