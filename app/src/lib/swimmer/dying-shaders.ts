@@ -39,9 +39,8 @@ float dither(vec2 p) { return fract(52.9829 * fract(dot(p, vec2(0.06711, 0.00584
 float land(vec2 p) {
   float h = 8.0 * (textureLod(noise, p / 230.0 + 0.13, 5.0).r - 0.5) + 2.4 * (textureLod(noise, p / 71.0 + 0.4, 4.4).g - 0.5);
   h += mix(1.0, 0.3, dead) * (1.1 * (textureLod(noise, p / 31.0, 4.0).r - 0.5) + 0.30 * (textureLod(noise, p / 9.0 + 0.6, 2.8).g - 0.5));
-  vec2 w = p + 13.0 * (textureLod(noise, p / 90.0 + 0.2, 4.0).rg - 0.5);
-  float k = 1.0 - abs(sin((w.x * 0.93 + w.y * 0.36) * 0.50));
-  return h + 0.95 * dead * dead * k * k * (0.25 + 1.1 * textureLod(noise, p / 60.0, 4.0).g);
+  float k = 0.5 + 0.5 * sin(p.x * 0.90 + p.y * 0.34 + 1.5 * sin(p.y * 0.061 + 0.03 * p.x + 1.0) + 0.9 * sin(p.y * 0.137 - 0.05 * p.x) + 0.5 * sin(p.x * 0.11 + p.y * 0.21));
+  return h + 0.85 * dead * dead * k * k * (0.55 + 0.45 * sin(p.x * 0.043 + 2.0) * sin(p.y * 0.052 + 0.6));
 }
 `;
 
@@ -170,13 +169,13 @@ void main() {
   vec2 p = vPos.xz;
   float t = length(vPos - eye), e = max(0.10, t * 0.0016);
   vec3 n = normalize(vec3(ground(p - vec2(e, 0.0)) - ground(p + vec2(e, 0.0)), 2.0 * e, ground(p - vec2(0.0, e)) - ground(p + vec2(0.0, e))));
-  vec4 fine = texture(noise, p / 3.1), broad = texture(noise, p / 43.0 + 0.7);
-  n = normalize(n + vec3(fine.r - 0.5, 0.0, texture(noise, p / 3.1 + 0.37).r - 0.5) * 0.17 + vec3(fine.g - 0.5, 0.0, texture(noise, p.yx / 2.3).g - 0.5) * 0.14);
+  vec4 fine = texture(noise, p / 1.3), broad = texture(noise, p / 43.0 + 0.7);
+  n = normalize(n + vec3(fine.r - 0.5, 0.0, texture(noise, p / 1.3 + 0.37).r - 0.5) * 0.24 + vec3(fine.g - 0.5, 0.0, texture(noise, p.yx / 2.3).g - 0.5) * 0.14);
   // lime mud, warm and pale with darker, slimy patches; grey after the storms
   vec3 albedo = mix(vec3(0.225, 0.195, 0.14), vec3(0.29, 0.255, 0.19), smoothstep(0.3, 0.7, broad.r));
   albedo = mix(albedo, vec3(0.20, 0.215, 0.125), 0.45 * smoothstep(0.5, 0.75, broad.g) * (1.0 - dead));
   albedo = mix(albedo, vec3(0.255, 0.265, 0.25) * (0.8 + 0.4 * broad.r), 0.85 * dead);
-  albedo *= 0.72 + 0.56 * fine.a;
+  albedo *= 0.78 + 0.44 * texture(noise, p / 3.1).a;
   // grains of shell in the mud
   float speck = texture(noise, p / 5.3 + 0.2).a;
   albedo = mix(albedo, vec3(0.66, 0.60, 0.50), smoothstep(0.80, 0.93, speck) * 0.75 * (1.0 - 0.8 * dead));

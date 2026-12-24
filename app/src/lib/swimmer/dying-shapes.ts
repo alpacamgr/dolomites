@@ -147,7 +147,7 @@ export function mizzia(seed: number, strings: number, balls: number): THREE.Buff
       const u = k / (n * 2);
       return from.clone().add(new THREE.Vector3(Math.cos(a + 0.5 * u) * out * u ** 1.3, high * u * (1 - 0.18 * u * out), Math.sin(a + 0.5 * u) * out * u ** 1.3));
     });
-    tube(to, line, (u) => 0.010 + 0.021 * Math.abs(Math.sin(u * n * Math.PI)) * (1 - 0.25 * u), 4, n);
+    tube(to, line, (u) => 0.010 + 0.021 * Math.abs(Math.sin(u * n * Math.PI)) * (1 - 0.25 * u), 3, n);
   }
   return finished(to.position, to.skin, to.index);
 }
@@ -187,7 +187,7 @@ export function crinoid(seed: number, arms: number): THREE.BufferGeometry {
 
 /** Fusulinids: foraminifera like grains of rice. */
 export function grain(): THREE.BufferGeometry {
-  const g = new THREE.SphereGeometry(1, 7, 6);
+  const g = new THREE.SphereGeometry(1, 6, 5);
   g.rotateZ(Math.PI / 2);
   g.scale(1, 0.36, 0.36);
   const n = g.getAttribute('position').count;
@@ -235,7 +235,7 @@ export async function beings(light: boolean, rest: Rest): Promise<Record<Kind, B
   const lumps = Array.from({ length: 34 }, () => [r() * 6.28, 0.02 + 0.09 * r(), r() * 6.28]);
   const crowd = (x: number, z: number) => lumps.reduce((s, [a, f, p]) => s + Math.sin((x * Math.cos(a) + z * Math.sin(a)) * f * 2 + p), 0) / 6;
   /** as wide as the picture is there */
-  const wide = (z: number) => 34 + 0.62 * (52 - z);
+  const wide = (z: number) => (light ? 0.72 : 1) * (34 + 0.62 * (52 - z));
   async function scatter(kind: Kind, count: number, size: () => number, tilt: number, back: number, groups: number, storm: () => Storm, apart = 1) {
     for (let tries = 0, n = 0; n < count && tries < count * 14; tries++) {
       if (tries % 60 === 0) await rest();
@@ -253,7 +253,7 @@ export async function beings(light: boolean, rest: Rest): Promise<Record<Kind, B
     }
   }
   const fate = (first: number, second: number) => (): Storm => { const a = r(); return a < first ? 0 : a < first + second ? 1 : 2; };
-  const share = light ? 0.42 : 1;
+  const share = light ? 0.52 : 1;
   const many = (n: number) => Math.round(n * share);
   await scatter('comelicania', many(26), () => 4 + 2.6 * r(), 0.2, 150, 0.5, fate(0.5, 0.35));
   await scatter('crinoid', many(44), () => 7 + 7 * r(), 0.08, 170, 1.6, fate(0.7, 0.26));

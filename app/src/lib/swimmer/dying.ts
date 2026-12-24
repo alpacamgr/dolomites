@@ -57,7 +57,7 @@ export function createDying({ gl, light }: PartContext): Part {
   }
 
   /** everything that stands on the floor, with its materials for the picture, for the sun and from above */
-  const bodies: { mesh: THREE.Mesh; seen: THREE.Material; dark: THREE.Material; high: THREE.Material; late: boolean }[] = [];
+  const bodies: { mesh: THREE.Mesh; seen: THREE.Material; dark: THREE.Material; high: THREE.Material; late: boolean; tiny: boolean }[] = [];
   function add(shape: THREE.BufferGeometry, list: Being[], kind: number, own: { lift: number; gape?: [number, number]; supple?: [number, number] }) {
     const g = new THREE.InstancedBufferGeometry();
     for (const name of ['position', 'normal', 'skin']) g.setAttribute(name, shape.getAttribute(name));
@@ -76,8 +76,9 @@ export function createDying({ gl, light }: PartContext): Part {
     const mesh = new THREE.Mesh(g, seen);
     mesh.frustumCulled = false;
     scene.add(mesh);
-    bodies.push({ mesh, seen, dark: material(vertex, shadowFragment, uniforms, {}, { side: THREE.DoubleSide }), high: material(vertex, aboveFragment, uniforms, { FROM_ABOVE: 1 }, { side: THREE.DoubleSide }), late: kind === 7 });
+    bodies.push({ mesh, seen, dark: material(vertex, shadowFragment, uniforms, {}, { side: THREE.DoubleSide }), high: material(vertex, aboveFragment, uniforms, { FROM_ABOVE: 1 }, { side: THREE.DoubleSide }), late: kind === 7, tiny: kind === 6 });
   }
+  const shown = (b: { late: boolean }, t: number) => (b.late ? t > BLOWS[2] : t < BLOWS[2] + 0.06);
   const drawn = (which: 'seen' | 'dark' | 'high') => { for (const b of bodies) b.mesh.material = b[which]; };
 
   /** Compile in the driver's own threads. A program belongs to the kind of target it draws into. */
@@ -92,7 +93,7 @@ export function createDying({ gl, light }: PartContext): Part {
   let floor: THREE.Mesh, water: THREE.Mesh, drift: THREE.Points;
   /** A net over the floor, finer where it is near: rows from the reader to the distance, as wide as the picture is there. */
   function floorGeometry() {
-    const [across, rows] = light ? [150, 190] : [260, 320];
+    const [across, rows] = light ? [140, 180] : [220, 280];
     const position = new Float32Array((across + 1) * (rows + 1) * 3);
     const index: number[] = [];
     for (let j = 0; j <= rows; j++) {
@@ -128,19 +129,19 @@ export function createDying({ gl, light }: PartContext): Part {
     const shell = async (kind: Kind, number: number, shape: THREE.BufferGeometry, own: Parameters<typeof add>[3]) => { add(shape, all[kind], number, own); await rest(); };
     const fine = light ? 0.7 : 1;
     const n = (k: number) => Math.round(k * fine);
-    await shell('comelicania', 0, valves(COMELICANIA, n(56), n(26)), { lift: 0.12, gape: [0.035, 0.22] });
-    await shell('orthothetina', 1, valves(ORTHOTHETINA, n(22), n(10)), { lift: 0.16, gape: [0.05, 0.7] });
-    await shell('aviculopecten', 2, valves(AVICULOPECTEN, n(34), n(12)), { lift: 0.08, gape: [0.16, 1.5] });
-    await shell('bellerophon', 3, bellerophon(n(42), n(22)), { lift: 0.4 });
+    await shell('comelicania', 0, valves(COMELICANIA, n(42), n(18)), { lift: 0.12, gape: [0.035, 0.22] });
+    await shell('orthothetina', 1, valves(ORTHOTHETINA, n(18), n(8)), { lift: 0.16, gape: [0.05, 0.7] });
+    await shell('aviculopecten', 2, valves(AVICULOPECTEN, n(28), n(9)), { lift: 0.08, gape: [0.16, 1.5] });
+    await shell('bellerophon', 3, bellerophon(n(38), n(18)), { lift: 0.4 });
     // three tufts and three sea lilies, each used many times at different sizes and turns
     for (let i = 0; i < 3; i++) {
-      add(mizzia(5 + i, n(17), 17), all.mizzia.filter((_, k) => k % 3 === i), 4, { lift: 0, supple: [1, 0.7] });
+      add(mizzia(5 + i, n(14), 16), all.mizzia.filter((_, k) => k % 3 === i), 4, { lift: 0, supple: [1, 0.7] });
       await rest();
       add(crinoid(8 + i, light ? 14 : 20), all.crinoid.filter((_, k) => k % 3 === i), 5, { lift: 0, supple: [0.66, 0.75] });
       await rest();
     }
     add(grain(), all.grain, 6, { lift: 0.25 });
-    add(valves(ORTHOTHETINA, 8, 4), all.chip, 6, { lift: 0.1, gape: [1, 1] });
+    add(valves(ORTHOTHETINA, 6, 3), all.chip, 6, { lift: 0.1, gape: [1, 1] });
     await shell('claraia', 7, valves(CLARAIA, n(30), n(14)), { lift: 0.05 });
     if (disposed) return;
 
@@ -178,8 +179,11 @@ export function createDying({ gl, light }: PartContext): Part {
   function drawMaps(t: number) {
     const target = gl.getRenderTarget();
     floor.visible = water.visible = drift.visible = false;
-    if (mudOf !== t) {
-      mudOf = t;
+    for (const b of bodies) if (b.tiny) b.mesh.visible = false;
+    // the view from above changes only while a storm is on
+    const state = BLOWS.reduce((s, b) => s + THREE.MathUtils.clamp(t - b + 0.05, 0, 0.2), 0);
+    if (mudOf !== state) {
+      mudOf = state;
       drawn('high');
       gl.setRenderTarget(above);
       gl.setClearColor(0x000000, 0);
@@ -195,6 +199,7 @@ export function createDying({ gl, light }: PartContext): Part {
     gl.clear();
     gl.render(scene, sunView);
     drawn('seen');
+    for (const b of bodies) if (b.tiny) b.mesh.visible = shown(b, t);
     floor.visible = water.visible = drift.visible = true;
     gl.setRenderTarget(target);
   }
@@ -231,7 +236,7 @@ export function createDying({ gl, light }: PartContext): Part {
       u.eye.value.copy(camera.position);
       u.unproject.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
       u.pixels.value = (view.height * gl.getPixelRatio()) / (2 * Math.tan(lerp(FOV_DEG, FOV_DEG, 1) * Math.PI / 360));
-      for (const b of bodies) b.mesh.visible = b.late ? t > BLOWS[2] : t < BLOWS[2] + 0.06;
+      for (const b of bodies) b.mesh.visible = shown(b, t);
       drawMaps(t);
       gl.render(scene, camera);
     },
