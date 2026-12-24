@@ -243,7 +243,8 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     if (points.at(-1)![1] !== end) points.push([next ? next.y : own.at(-1)!.y + 0.5 * height, end]);
     run.from = points[0][0];
     run.to = points.at(-1)![0];
-    run.at = curve(even(points), [1, 0.55]);
+    const at = curve(even(points), [1, 0.55]);
+    run.at = (y) => Math.max(end, at(y));
   }
   const globeRun = runs.find((r) => chapters[r.first].view === 'globe');
   const oldest = globeRun ? globeRun.at(globeRun.from) : 0;
