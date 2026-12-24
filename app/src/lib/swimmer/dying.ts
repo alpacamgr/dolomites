@@ -19,7 +19,7 @@ const BLUE = [0x4f, 0x93, 0xa8];
 const DARK = [0x0f, 0x3a, 0x4e];
 /** Height of the mud when the last one is alone, and after the storm, cm. */
 const MUD = [1.1, 8.6];
-/** The storm: when its front comes into the picture (as far to the right as this, cm) and how fast it crosses, cm per act. */
+/** The storm: when its front stands as far to the right as this, cm, and how fast it crosses, cm per act. It rises out of the distance just before. */
 const FRONT = { at: 0.536, x: 70, pace: 950 };
 /** Nothing of the old life can be seen from here on. */
 const BURIED = 0.68;
@@ -234,8 +234,8 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
       u.clock.value = clock;
       u.level.value = MUD[0] * smoothstep(t, 0.2, 0.54) + (MUD[1] - MUD[0]) * smoothstep(t, 0.615, 0.67);
       u.blow.value = smoothstep(t, 0.575, 0.62) * (1 - smoothstep(t, 0.65, 0.72));
-      const way = FRONT.pace * THREE.MathUtils.clamp(t - FRONT.at, 0, 0.23);
-      u.storm.value.set(FRONT.x - way, 90 * t + 0.8 * way + clock * 3, t < FRONT.at - 0.02 ? 0 : 1 - smoothstep(t, 0.625, 0.71));
+      const way = FRONT.pace * THREE.MathUtils.clamp(t - FRONT.at, -0.04, 0.23);
+      u.storm.value.set(FRONT.x - way, 90 * t + 0.8 * way + clock * 3, smoothstep(t, FRONT.at - 0.036, FRONT.at + 0.024) * (1 - smoothstep(t, 0.625, 0.71)));
       u.dead.value = 0.55 * gone + 0.45 * storm;
       u.day.value = 1 - 0.12 * gone - 0.3 * storm - 0.2 * smoothstep(t, 0.76, 0.95);
       u.haze.value = 1 + 1.6 * (1 - smoothstep(t, 0.02, 0.16)) + 0.7 * u.dead.value;
