@@ -104,7 +104,6 @@ const ORDER = [
 ];
 
 type Position = [number, number];
-type TileId = { z: number; x: number; y: number };
 type FeatureCollection = GeoJSON.FeatureCollection<GeoJSON.Geometry | null>;
 
 interface Overlay {
@@ -218,9 +217,10 @@ const SLOW_FRAME_MS = 24;
 const TILE_CACHE = 12;
 /**
  * Above this speed (screens per second) the finest elevation tiles wait: the reader passes the places they show.
- * Below it they come a few at a time, because each one costs its frame an upload and a new drape.
+ * Below it they come a few at a time, because each one costs its frame an upload and a new drape. A laptop has the
+ * time for them while an ordinary wheel turns (up to 7 measured), a phone only when the camera is about to stop.
  */
-const FAST = 0.6;
+const FAST = { touch: 0.6, mouse: 7 };
 const RELEASE_MS = 48;
 const NO_PADDING: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -291,6 +291,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   const pageOwnsFinger = (options.gestures ?? 'page') === 'page';
   const maxTileZoom = options.maxTileZoom ?? 12;
   const touch = matchMedia('(pointer: coarse)').matches;
+  const fast = touch ? FAST.touch : FAST.mouse;
 
   let map: maplibregl.Map | null = null;
   let container: HTMLElement | null = null;
@@ -465,7 +466,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     releasing ||= window.setInterval(() => {
       if (Number(document.timeline.currentTime) - steppedAt > 100) speed = 0;
       // the latest requests first: the older ones may already be out of view
-      if (speed < FAST) held.splice(touch ? -1 : -4).forEach((go) => go());
+      if (speed < fast) held.splice(touch ? -1 : -4).forEach((go) => go());
       if (!held.length) { clearInterval(releasing); releasing = 0; }
     }, RELEASE_MS);
     return new Promise((go) => held.push(go));
@@ -479,17 +480,14 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (firstView) {
       const tile = { z: +z, x: +x, y: +y };
       // MapLibre asks for the tiles of the view first and then for all their ancestors, as a stand-in while it moves
-      if (firstView.wanted.some((t) => t.z > tile.z && t.x >> (t.z - tile.z) === tile.x && t.y >> (t.z - tile.z) === tile.y)) {
-        firstView.later.push(tile);
-        throw noTile(url);
-      }
-      firstView.wanted.push(tile);
+      if (firstView.some((t) => t.z > tile.z && t.x >> (t.z - tile.z) === tile.x && t.y >> (t.z - tile.z) === tile.y)) throw noTile(url);
+      firstView.push(tile);
     }
     return pageOwnsFinger && !unseen && +z > map!.getZoom() - 1.5 ? whenSlow().then(() => ({ url })) : { url };
   }
   let checkTile: ReturnType<typeof checkElevationTile>;
   /** Until the first picture is complete, tiles that would only stand in for finer ones wait: a quarter of its bytes. */
-  let firstView: { wanted: TileId[]; later: TileId[] } | null = null;
+  let firstView: Array<{ z: number; x: number; y: number }> | null = null;
   /** tilesets that list the tiles they have */
   const present = new Map<string, Set<string>>();
   async function addTiles(id: string) {
@@ -601,7 +599,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     placeCross();
     const t = terrain!;
     const v = mixLooks(0);
-    firstView = { wanted: [], later: [] };
+    firstView = [];
     m.addSource('dem', {
       type: 'raster-dem', tiles: [t.tiles], tileSize: t.tileSize, encoding: t.encoding,
       minzoom: t.minzoom, maxzoom: Math.min(t.maxzoom, maxTileZoom), bounds: t.bounds,
@@ -611,9 +609,13 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     m.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem', paint: { 'hillshade-method': 'basic', ...v.hillshade } as never });
     m.addLayer({ id: 'valley-shade', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': v.veil as never } });
     m.once('idle', () => {
-      const { later } = firstView!;
       firstView = null;
-      if (later.length) m.refreshTiles('dem', later);
+      // after whoever waits for this picture has shown it
+      onIdle(() => {
+        const dem = map === m ? m.style?.tileManagers.dem : null;
+        // not refreshTiles(): it takes a tile without data for one that can be drawn meanwhile, and the colours fail on it
+        for (const id of dem?.getIds() ?? []) if (dem!.getTileByID(id)?.state === 'errored') void dem!._reloadTile(id, 'loading');
+      });
       if (!paused) unseen = false;
       if (pageOwnsFinger) onIdle(() => { void warmStory(); });
     });
