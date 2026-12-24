@@ -6,6 +6,7 @@
 import { Marker, type CanvasSource, type GeoJSONSource } from 'maplibre-gl';
 import { createTerrainEngine } from '../terrain';
 import { readTileJson } from '../terrain/data';
+import type { Box } from '../terrain/labels';
 import type { SceneState, TerrainCamera, ViewPadding } from '../scene-api';
 import { DATA } from './data';
 import type { FinderGrid } from './grid';
@@ -76,7 +77,9 @@ function tileCorners([w, s, e, n]: [number, number, number, number], z: number):
 const smooth = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
 export async function createCrystalMap(container: HTMLElement, o: CrystalMapOptions) {
-  const engine = createTerrainEngine({ gestures: 'map', maxTileZoom: o.touch ? 13 : 14, reduceMotion: o.reduceMotion, locale: o.lang });
+  /** where the names of towns and places are now */
+  let taken: Box[] = [];
+  const engine = createTerrainEngine({ gestures: 'map', maxTileZoom: o.touch ? 13 : 14, reduceMotion: o.reduceMotion, locale: o.lang, taken: () => taken });
   let padding = o.padding;
   const state: SceneState = {
     view: 'terrain', time: { unit: 'ma', value: 0 }, camera: { terrain: { ...START, zoom: o.startZoom } },
@@ -164,7 +167,7 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
 
   /** Best place first: a name where there is room, else its number, else a dot. */
   function layout() {
-    const taken = towns.map(({ at, half }): [number, number, number, number] => { const { x, y } = map.project(at); return [x - half, y - 20, x + half, y + 20]; });
+    taken = towns.map(({ at, half }): Box => { const { x, y } = map.project(at); return [x - half, y - 20, x + half, y + 20]; });
     const free = (x: number, y: number, w: number, h: number) => taken.every(([a, b, c, d]) => x + w < a || x > c || y + h < b || y > d);
     const width = canvas.clientWidth - (map.getPadding().right ?? 0); // read before anything is written, or every number costs a layout of the page
     const ordered = open ? [...marks].sort((a, b) => Number(b.id === open) - Number(a.id === open)) : marks;

@@ -41,7 +41,7 @@ import { checkElevationTile, detectTerrain, fetchJson, noTile, readTileJson, typ
 import { easeTo, type Eased } from './ease';
 import { IceLayer } from './ice';
 import { DRY, SeaLayer } from './sea';
-import { drawLetters, FAULT_NAMES, faultNames, PeakLabels, PEAK_FONT } from './labels';
+import { drawLetters, FAULT_NAMES, faultNames, PeakLabels, PEAK_FONT, type Box } from './labels';
 import { unitKey, type GeologyFocus, type GeologyKeyData } from '../story/geologyKey';
 
 export interface TerrainOptions {
@@ -57,6 +57,8 @@ export interface TerrainOptions {
   gestures?: 'page' | 'map';
   /** finest elevation tiles to load, see the table above */
   maxTileZoom?: number;
+  /** boxes on the map, px (left, top, right, bottom), that the caller has written on: peak names keep clear of them */
+  taken?: () => Box[];
 }
 
 /** Extras beyond the contract. */
@@ -927,7 +929,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (!map) return false;
     const { clientWidth: w, clientHeight: h } = map.getContainer();
     const phone = Math.min(w, h) < 600;
-    labels = new PeakLabels(map, locale, phone ? 4 : 8, phone);
+    labels = new PeakLabels(map, locale, phone ? 4 : 8, phone, options.taken);
     labels.install(fc);
     return true;
   }
@@ -1133,6 +1135,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     m.on('error', (ev) => console.warn('[terrain] map error:', ev.error?.message ?? ev));
     m.on('movestart', (ev) => { if ((ev as { originalEvent?: Event }).originalEvent) { gesture = moved = true; drift = null; } });
     m.on('move', () => { movedSince = true; wake(); });
+    if (options.taken) m.on('idle', wake); // they change without a move, too
     m.on('moveend', (ev) => {
       if ((ev as { originalEvent?: Event }).originalEvent) gesture = false;
       keyDirty = true;

@@ -53,6 +53,8 @@ export const FAULT_NAMES = {
   paint: { 'text-color': '#fff4e4', 'text-halo-color': '#7a1f0f', 'text-halo-width': 2.2, 'text-opacity': 1 },
 } as maplibregl.SymbolLayerSpecification;
 
+/** left, top, right, bottom, px */
+export type Box = [number, number, number, number];
 interface Peak { id: string; at: [number, number]; width: number; lines: number; opacity: Eased }
 
 export class PeakLabels {
@@ -64,7 +66,7 @@ export class PeakLabels {
   /** text size at zoom 13, px; far names are drawn up to a quarter smaller and stay above 12 px */
   private readonly size: number;
 
-  constructor(private readonly map: maplibregl.Map, private readonly locale: string, private readonly limit: number, small: boolean) {
+  constructor(private readonly map: maplibregl.Map, private readonly locale: string, private readonly limit: number, small: boolean, private readonly taken: () => Box[] = () => []) {
     this.size = small ? 18 : 20;
   }
 
@@ -129,6 +131,7 @@ export class PeakLabels {
     };
     let busy = false;
     const shown = new Set<string>();
+    const taken = this.taken();
     for (const id of this.wanted) {
       const p = this.peaks.get(id);
       if (!p || shown.size === this.limit) continue;
@@ -136,7 +139,8 @@ export class PeakLabels {
       const margin = p.opacity.value ? 0 : MARGIN;
       const half = p.width / 2 + margin;
       const top = q.y - above(p.at) - this.size * (0.6 + p.lines * 1.15) - margin;
-      const covered = w > 900 && ((q.x + half > w - AGE_PLATE[0] && top < AGE_PLATE[1]) || (q.x + half > w - MAP_KEY[0] && q.y > h - MAP_KEY[1]));
+      const covered = w > 900 && ((q.x + half > w - AGE_PLATE[0] && top < AGE_PLATE[1]) || (q.x + half > w - MAP_KEY[0] && q.y > h - MAP_KEY[1]))
+        || taken.some(([l, t, r, b]) => q.x + half > l && q.x - half < r && q.y > t && top < b);
       if (q.x - half > padding.left && q.x + half < w - padding.right && top > padding.top && q.y < h - padding.bottom && !covered) shown.add(id);
     }
     const early = now < this.startAt && dt !== Infinity;
