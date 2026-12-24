@@ -425,7 +425,7 @@ Attribution for all four: `finder.json`, `attribution`.
   "levels": { "rock": { "3": { "en": "Much good ground" } }, "finds": { "3": { "en": "Known crystal site" } } },
   "rule": { "en": "We add two marks from 0 to 3: ..." },
   "reasons": { "step": { "en": "The relief shows steep rock steps, about {ha} ha. ..." } },
-  "law": { "park": { "en": "Nature park. No collecting here, no permit is given." }, "single": {}, "danger": {} },
+  "law": { "park": { "en": "Nature park: look only, no collecting." }, "single": {}, "danger": {} },
   "ranking": { "all": ["strent-bula"], "zeolite": [], "geode": [], "reef": [], "cipit": [], "pyrite": [], "outside": ["piz-sella"] },
   "totals": { "good_km2": { "zeolite": 4.03 }, "possible_km2": {}, "volcanic_good_protected_share": 0.881, "volcanic_good_outside_ha": 43.0 },
   "photo_check": { "called_bare": 30, "called_bare_right": 20, "called_covered": 30, "called_covered_right": 30, "en": "..." },

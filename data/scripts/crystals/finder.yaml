@@ -12,9 +12,9 @@ kinds:
     name: {en: "Zeolites and apophyllite", de: "Zeolithe und Apophyllit", it: "Zeoliti e apofillite"}
     minerals: [analcime, apophyllite, natrolite, stilbite, heulandite, chabazite, thomsonite, mesolite, clinoptilolite, mordenite, laumontite, dachiardite, prehnite, datolite]
     look:
-      en: ["Round holes in dark, crumbly lava, filled with white, pink or clear crystals.", "Analcime: milky balls with many flat faces. Apophyllite: thin, shiny leaves in fans around it."]
-      de: ["Runde Löcher in dunkler, bröckeliger Lava, gefüllt mit weißen, rosa oder klaren Kristallen.", "Analcim: milchige Kugeln mit vielen glatten Flächen. Apophyllit: dünne, glänzende Blätter, im Fächer darum herum."]
-      it: ["Buchi rotondi nella lava scura e friabile, pieni di cristalli bianchi, rosa o trasparenti.", "Analcime: palline lattee con molte facce piane. Apofillite: foglie sottili e lucide, a ventaglio tutto intorno."]
+      en: ["White, pink or clear crystals in round holes of dark, crumbly lava.", "Analcime: milky balls with many flat faces. Apophyllite: thin, shiny leaves in fans."]
+      de: ["Weiße, rosa oder klare Kristalle in runden Löchern dunkler, bröckeliger Lava.", "Analcim: milchige Kugeln mit vielen glatten Flächen. Apophyllit: dünne, glänzende Blätter im Fächer."]
+      it: ["Cristalli bianchi, rosa o trasparenti nei buchi rotondi della lava scura e friabile.", "Analcime: palline lattee con molte facce piane. Apofillite: foglie sottili e lucide, a ventaglio."]
     look_source: "richthofen-1857, pp. 349, 360-362; geological map CARG, unit VABa"
     host:
       VABa:
@@ -31,9 +31,9 @@ kinds:
     name: {en: "Geodes: quartz, agate, calcite", de: "Geoden: Quarz, Achat, Kalzit", it: "Geodi: quarzo, agata, calcite"}
     minerals: [quartz, agate, calcite, celadonite, goethite]
     look:
-      en: ["Round or flat lumps and hollows in dark lava or black tuff, often with a green or rusty skin.", "Inside: clear, smoky or pale pink quartz points, rings of agate, or calcite."]
-      de: ["Runde oder flache Knollen und Hohlräume in dunkler Lava oder schwarzem Tuff, oft mit grüner oder rostiger Haut.", "Innen: klare, rauchige oder blassrosa Quarzspitzen, Ringe aus Achat oder Kalzit."]
-      it: ["Noduli e cavità tondi o piatti nella lava scura o nel tufo nero, spesso con una pelle verde o color ruggine.", "Dentro: punte di quarzo trasparenti, affumicate o rosa pallido, anelli di agata o calcite."]
+      en: ["Round or flat lumps and hollows in dark lava or black tuff, often with a green or rusty skin.", "Inside: clear, smoky or pale pink quartz, rings of agate, or calcite."]
+      de: ["Runde oder flache Knollen und Hohlräume in dunkler Lava oder schwarzem Tuff, oft mit grüner oder rostiger Haut.", "Innen: klarer, rauchiger oder blassrosa Quarz, Ringe aus Achat oder Kalzit."]
+      it: ["Noduli e cavità tondi o piatti nella lava scura o nel tufo nero, spesso con una pelle verde o color ruggine.", "Dentro: quarzo trasparente, affumicato o rosa pallido, anelli di agata o calcite."]
     look_source: "museum-gherdeina, objects ge0027, ge0029, ge0030; richthofen-1857, pp. 346-349"
     host:
       VABa:
@@ -49,9 +49,9 @@ kinds:
     name: {en: "Calcite and dolomite in reef rock", de: "Kalzit und Dolomit im Riffgestein", it: "Calcite e dolomite nella roccia di scogliera"}
     minerals: [calcite, dolomite]
     look:
-      en: ["Cracks and holes in pale reef rock, lined with small, pearly, glittering crystals.", "Also in fallen blocks. Large calcite is known from one cavity on the Molignon."]
-      de: ["Risse und Löcher im hellen Riffgestein, ausgekleidet mit kleinen, perlglänzenden Kristallen.", "Auch in herabgestürzten Blöcken. Großer Kalzit ist aus einem Hohlraum am Molignon bekannt."]
-      it: ["Fessure e buchi nella roccia chiara di scogliera, rivestiti di piccoli cristalli lucenti e perlacei.", "Anche nei blocchi caduti. Calcite grande è nota da una cavità del Molignon."]
+      en: ["Small, pearly, glittering crystals in cracks and holes of pale reef rock.", "Also in fallen blocks. Large calcite is known from one cavity on the Molignon."]
+      de: ["Kleine, perlglänzende Kristalle in Rissen und Löchern im hellen Riffgestein.", "Auch in herabgestürzten Blöcken. Großer Kalzit ist aus einem Hohlraum am Molignon bekannt."]
+      it: ["Piccoli cristalli lucenti e perlacei in fessure e buchi della roccia chiara di scogliera.", "Anche nei blocchi caduti. Calcite grande è nota da una cavità del Molignon."]
     look_source: "zepharovich-1859, p. 131; Heissel & Ladurner 1936, p. 24; museum-gherdeina, object ge0028"
     host:
       CAT:
@@ -64,9 +64,9 @@ kinds:
     name: {en: "Celestine and baryte in reef boulders", de: "Coelestin und Baryt in Riffblöcken", it: "Celestina e baritina nei blocchi di scogliera"}
     minerals: [celestine, baryte]
     look:
-      en: ["Grey limestone boulders in soft, dark marl below the Schlern: old pieces of reef, called Cipit boulders.", "In their hollows: flat, water-clear to sky-blue celestine, or fine baryte. Rare: we know of a handful of reports."]
-      de: ["Graue Kalkblöcke in weichem, dunklem Mergel unter dem Schlern: alte Riffstücke, die Cipitblöcke heißen.", "In ihren Hohlräumen: flacher, wasserklarer bis himmelblauer Coelestin oder feiner Baryt. Selten: Wir kennen nur eine Handvoll Berichte."]
-      it: ["Blocchi di calcare grigio in marne scure e tenere sotto lo Sciliar: vecchi pezzi di scogliera, detti blocchi del Cipit.", "Nelle cavità: celestina piatta, da trasparente ad azzurra, o baritina fine. Rare: conosciamo solo pochissime segnalazioni."]
+      en: ["Flat, water-clear to sky-blue celestine, or fine baryte, in hollows of grey limestone boulders below the Schlern.", "The boulders are old pieces of reef in soft, dark marl, called Cipit boulders. Rare: we know of a handful of reports."]
+      de: ["Flacher, wasserklarer bis himmelblauer Coelestin oder feiner Baryt in Hohlräumen grauer Kalkblöcke unter dem Schlern.", "Die Blöcke sind alte Riffstücke in weichem, dunklem Mergel und heißen Cipitblöcke. Selten: Wir kennen nur eine Handvoll Berichte."]
+      it: ["Celestina piatta, da trasparente ad azzurra, o baritina fine nelle cavità di blocchi di calcare grigio sotto lo Sciliar.", "I blocchi sono vecchi pezzi di scogliera in marne scure e tenere, detti blocchi del Cipit. Rare: conosciamo solo pochissime segnalazioni."]
     look_source: "zepharovich-1859, p. 117; Heissel & Ladurner 1936, p. 61; OEGG excursion guide 1982, p. 93"
     host:
       SCS:
@@ -83,9 +83,9 @@ kinds:
       de: "pyrite narrengold katzengold goldwürfel goldene goldfarbene gold-würfel würfelförmig kubisch schwefelkies eisenkies"
       it: "piriti sciocchi falso cubi cubetti cubo d'oro dorati dorato dorata"
     answer:
-      en: ["Golden cubes are pyrite, also called fool's gold.", "In Val Gardena itself we know of two reports only: small balls and lumps. We found no report of cubes here."]
-      de: ["Die goldenen Würfel sind Pyrit, auch Katzengold genannt.", "In Gröden selbst kennen wir nur zwei Berichte: kleine Kugeln und Knollen. Von Würfeln haben wir hier keinen Bericht gefunden."]
-      it: ["I cubi dorati sono pirite, detta anche oro degli stolti.", "Nella Val Gardena stessa conosciamo solo due segnalazioni: palline e noduli. Di cubi qui non abbiamo trovato notizie."]
+      en: ["We know of no golden cubes in Val Gardena.", "Only two old reports, of small balls and lumps. The cubes are pyrite, also called fool's gold."]
+      de: ["Goldene Würfel sind uns in Gröden nicht bekannt.", "Nur zwei alte Berichte nennen kleine Kugeln und Knollen. Die Würfel sind Pyrit, auch Katzengold genannt."]
+      it: ["In Val Gardena non conosciamo cubi dorati.", "Solo due vecchie segnalazioni parlano di palline e noduli. I cubi sono pirite, detta anche oro degli stolti."]
     answer_source: "University of Waterloo, Earth Sciences Museum, article Pyrite; mutschlechner-1935, p. 33; reithofer-1928-puez, p. 302"
     elsewhere:
       - id: pyrite-klausen-pfundererberg
@@ -96,13 +96,13 @@ kinds:
         tours: "https://www.bergwerk.it"
       - id: pyrite-finsterbach-steg
         year: 1895
-        name: {en: "Finsterbach on the Ritten, down to Steg", de: "Finsterbach am Ritten bis hinab nach Steg", it: "Rio Fosco al Renon, giù fino a Steg"}
-        found: {en: "Cubes in altered porphyry, many tarnished.", de: "Würfel in umgewandeltem Porphyr, viele angelaufen.", it: "Cubi in porfido alterato, molti con una patina."}
+        name: {en: "Finsterbach on the Ritten", de: "Finsterbach am Ritten", it: "Rio Fosco al Renon"}
+        found: {en: "Cubes in altered porphyry, many tarnished, down to Steg.", de: "Würfel in umgewandeltem Porphyr, viele angelaufen, bis hinab nach Steg.", it: "Cubi in porfido alterato, molti con una patina, giù fino a Steg."}
         allowed: {en: "You may look. Collecting needs a personal permit from the Province, and the landowner can refuse.", de: "Schauen darfst du. Zum Sammeln brauchst du eine persönliche Ermächtigung vom Land, und der Grundeigentümer kann es verbieten.", it: "Guardare si può. Per raccogliere serve un'autorizzazione personale della Provincia, e il proprietario può vietarlo."}
       - id: pyrite-incisa
         year: 1933
-        name: {en: "East of the Incisa pass, near Corvara", de: "Östlich vom Incisajoch bei Corvara", it: "A est del Passo Incisa, presso Corvara"}
-        found: {en: "Small cubes in a quarry from the First World War.", de: "Kleine Würfel in einem Steinbruch aus dem Ersten Weltkrieg.", it: "Piccoli cubi in una cava della Prima guerra mondiale."}
+        name: {en: "Incisa pass, near Corvara", de: "Incisajoch bei Corvara", it: "Passo Incisa, presso Corvara"}
+        found: {en: "Small cubes in a quarry from the First World War, east of the pass.", de: "Kleine Würfel in einem Steinbruch aus dem Ersten Weltkrieg, östlich vom Joch.", it: "Piccoli cubi in una cava della Prima guerra mondiale, a est del passo."}
         allowed: {en: "Only look. The province border is there, and we do not know which rules apply. Leave war remains alone.", de: "Nur schauen. Dort verläuft die Landesgrenze, und wir wissen nicht, welche Regeln gelten. Finger weg von Kriegsresten.", it: "Solo guardare. Lì passa il confine provinciale e non sappiamo quali regole valgano. Non toccare i resti di guerra."}
     look:
       en: ["Shiny like metal, pale brassy yellow. The famous form is a cube with sharp edges; here, look for small balls and lumps. Weathered pyrite turns rusty brown.", "Gold or not? Pyrite is hard and leaves a black line on unglazed white tile. Gold is soft and leaves a golden line."]
@@ -137,7 +137,7 @@ rule:
   it: "Sommiamo due voti da 0 a 3: quanto terreno buono c'è e quanto bene sono documentati i ritrovamenti. A parità di somma viene prima chi ha più terreno buono."
 
 reasons:
-  VABa: {en: "Dark lava. The geological map itself names zeolites and quartz in its gas bubbles.", de: "Dunkle Lava. Die geologische Karte nennt selbst Zeolithe und Quarz in ihren Gasblasen.", it: "Lava scura. La carta geologica stessa cita zeoliti e quarzo nelle sue bolle di gas."}
+  VABa: {en: "Dark lava. The geological map names zeolites and quartz in its gas bubbles.", de: "Dunkle Lava. Die geologische Karte nennt Zeolithe und Quarz in ihren Gasblasen.", it: "Lava scura. La carta geologica cita zeoliti e quarzo nelle sue bolle di gas."}
   VABc: {en: "Broken lava, grown together again. Reports describe crystals in its gaps.", de: "Zerbrochene, wieder verkittete Lava. Berichte beschreiben Kristalle in ihren Lücken.", it: "Lava rotta e ricementata. Le fonti descrivono cristalli nei suoi vuoti."}
   VABd: {en: "Dark volcanic tuff. Reports describe crystals in its holes and cracks, but fewer.", de: "Dunkler vulkanischer Tuff. Berichte beschreiben Kristalle in seinen Löchern und Rissen, aber weniger.", it: "Tufo vulcanico scuro. Le fonti descrivono cristalli nei buchi e nelle fessure, ma meno."}
   CAT: {en: "Pale reef rock. The geological map describes holes in it, filled with natural cement.", de: "Helles Riffgestein. Die geologische Karte beschreibt Hohlräume darin, gefüllt mit natürlichem Zement.", it: "Roccia chiara di scogliera. La carta geologica vi descrive cavità riempite di cemento naturale."}
@@ -146,10 +146,10 @@ reasons:
   SCS: {en: "Soft marl with old reef boulders in it. Celestine and baryte are reported from such boulders.", de: "Weicher Mergel mit alten Riffblöcken. Aus solchen Blöcken sind Coelestin und Baryt gemeldet.", it: "Marna tenera con vecchi blocchi di scogliera. Da blocchi simili sono segnalate celestina e baritina."}
   WEN: {en: "Dark clay and marl, here and there with old reef boulders.", de: "Dunkler Ton und Mergel, stellenweise mit alten Riffblöcken.", it: "Argilla e marna scure, qua e là con vecchi blocchi di scogliera."}
   WENa: {en: "Conglomerate of volcanic stones, here and there with old reef boulders.", de: "Konglomerat aus vulkanischen Steinen, stellenweise mit alten Riffblöcken.", it: "Conglomerato di sassi vulcanici, qua e là con vecchi blocchi di scogliera."}
-  bare: {en: "Bare rock, scree or earth covers {pct} % of the good ground in the aerial photo of 2023.", de: "Auf {pct} % des guten Geländes zeigt das Luftbild von 2023 nackten Fels, Schutt oder Erde.", it: "Sul {pct} % del terreno buono la foto aerea del 2023 mostra roccia nuda, detrito o terra."}
-  step: {en: "The relief shows steep rock steps, about {ha} ha. Grass or trees can cover part of them.", de: "Das Relief zeigt steile Felsstufen, rund {ha} ha. Gras oder Bäume können einen Teil verdecken.", it: "Il rilievo mostra gradini ripidi, circa {ha} ha. Erba o alberi possono coprirne una parte."}
-  gully: {en: "Streams have cut gullies here. They open up fresh rock.", de: "Bäche haben hier Gräben eingeschnitten. Sie legen frisches Gestein frei.", it: "Qui i ruscelli hanno scavato solchi. Mettono a nudo roccia fresca."}
-  blocks: {en: "Below: about {ha} ha of loose ground that blocks from the steep rock above can reach.", de: "Darunter: rund {ha} ha lockerer Boden, den Blöcke aus dem steilen Fels darüber erreichen können.", it: "Sotto: circa {ha} ha di terreno sciolto che i blocchi della roccia ripida soprastante possono raggiungere."}
+  bare: {en: "In the photo of 2023, {pct} % of the good ground is bare rock, scree or earth.", de: "Auf dem Luftbild von 2023 sind {pct} % des guten Geländes nackter Fels, Schutt oder Erde.", it: "Terreno buono nudo nella foto del 2023 (roccia, detrito o terra): {pct} %."}
+  step: {en: "Steep rock steps, about {ha} ha. Grass or trees can cover part of them.", de: "Steile Felsstufen, rund {ha} ha. Gras oder Bäume können einen Teil verdecken.", it: "Gradini ripidi, circa {ha} ha. Erba o alberi possono coprirne una parte."}
+  gully: {en: "Stream gullies open up fresh rock.", de: "Bachgräben legen frisches Gestein frei.", it: "I solchi dei ruscelli mettono a nudo roccia fresca."}
+  blocks: {en: "Blocks from the steep rock above can reach about {ha} ha of loose ground below.", de: "Blöcke aus dem steilen Fels können darunter rund {ha} ha lockeren Boden erreichen.", it: "I blocchi della roccia ripida possono raggiungere circa {ha} ha di terreno sciolto sottostante."}
   stream: {en: "Streams carry stones from this rock downhill.", de: "Bäche tragen Steine aus diesem Gestein talwärts.", it: "I ruscelli portano a valle sassi di questa roccia."}
   shadow: {en: "The photo cannot tell for {pct} % of the good ground: shadow or no photo. There only the relief counts.", de: "Für {pct} % des guten Geländes hilft das Foto nicht: Schatten oder kein Bild. Dort zählt nur das Relief.", it: "Per il {pct} % del terreno buono la foto non aiuta: ombra o nessuna immagine. Lì conta solo il rilievo."}
   coarse: {en: "Part of this lies where we only have a coarse relief and no photo. Less certain.", de: "Ein Teil liegt dort, wo wir nur ein grobes Relief und kein Foto haben. Weniger sicher.", it: "Una parte si trova dove abbiamo solo un rilievo grossolano e nessuna foto. Meno sicuro."}
@@ -157,13 +157,13 @@ reasons:
   findonly: {en: "The rock shows little here. The place is on the list because people have found crystals.", de: "Das Gestein zeigt hier wenig. Der Ort steht auf der Liste, weil Menschen Kristalle gefunden haben.", it: "La roccia qui mostra poco. Il posto è in lista perché qualcuno vi ha trovato cristalli."}
 
 law:
-  monument: {en: "Protected crystal site. No collecting here.", de: "Geschützte Fundstelle. Hier darf nicht gesammelt werden.", it: "Località mineralogica protetta. Qui non si raccoglie."}
-  biotope: {en: "Protected biotope. No collecting here, no permit is given.", de: "Geschütztes Biotop. Hier darf nicht gesammelt werden, es gibt keine Ermächtigung.", it: "Biotopo protetto. Qui non si raccoglie, non vengono date autorizzazioni."}
-  park: {en: "Nature park. No collecting here, no permit is given.", de: "Naturpark. Hier darf nicht gesammelt werden, es gibt keine Ermächtigung.", it: "Parco naturale. Qui non si raccoglie, non vengono date autorizzazioni."}
-  seiser-alm: {en: "Seiser Alm landscape plan. No collecting here, no permit is given.", de: "Landschaftsplan Seiser Alm. Hier darf nicht gesammelt werden, es gibt keine Ermächtigung.", it: "Piano paesaggistico Alpe di Siusi. Qui non si raccoglie, non vengono date autorizzazioni."}
-  permit: {en: "Outside the protected areas. You need a personal permit from the Province, and the landowner can refuse.", de: "Außerhalb der Schutzgebiete. Du brauchst eine persönliche Ermächtigung vom Land, und der Grundeigentümer kann es verbieten.", it: "Fuori dalle aree protette. Ti serve un'autorizzazione personale della Provincia, e il proprietario può vietarlo."}
-  trentino: {en: "Trentino has other rules: up to 5 kg a day of loose surface pieces, except in protected areas. Digging needs a permit.", de: "Im Trentino gelten andere Regeln: bis 5 kg lose Stücke von der Oberfläche pro Tag, außer in Schutzgebieten. Zum Graben braucht es eine Bewilligung.", it: "In Trentino valgono altre regole: fino a 5 kg al giorno di pezzi sciolti in superficie, tranne nelle aree protette. Per scavare serve un'autorizzazione."}
-  veneto: {en: "Other rules. Ask the municipality or the park first.", de: "Andere Regeln. Frag zuerst die Gemeinde oder den Park.", it: "Altre regole. Chiedi prima al comune o al parco."}
+  monument: {en: "Protected crystal site: look only, no collecting.", de: "Geschützte Fundstelle: nur schauen, nicht sammeln.", it: "Località mineralogica protetta: solo guardare, non raccogliere."}
+  biotope: {en: "Protected biotope: look only, no collecting.", de: "Geschütztes Biotop: nur schauen, nicht sammeln.", it: "Biotopo protetto: solo guardare, non raccogliere."}
+  park: {en: "Nature park: look only, no collecting.", de: "Naturpark: nur schauen, nicht sammeln.", it: "Parco naturale: solo guardare, non raccogliere."}
+  seiser-alm: {en: "Seiser Alm landscape plan: look only, no collecting.", de: "Landschaftsplan Seiser Alm: nur schauen, nicht sammeln.", it: "Piano paesaggistico Alpe di Siusi: solo guardare, non raccogliere."}
+  permit: {en: "Outside the protected areas: collecting only with a personal permit from the Province, and the landowner can refuse.", de: "Außerhalb der Schutzgebiete: sammeln nur mit persönlicher Ermächtigung vom Land, und der Grundeigentümer kann es verbieten.", it: "Fuori dalle aree protette: raccogliere solo con autorizzazione personale della Provincia, e il proprietario può vietarlo."}
+  trentino: {en: "Trentino, other rules: up to 5 kg a day of loose surface pieces, but not in protected areas. Digging needs a permit.", de: "Trentino, andere Regeln: bis 5 kg lose Stücke von der Oberfläche pro Tag, aber nicht in Schutzgebieten. Zum Graben braucht es eine Bewilligung.", it: "Trentino, altre regole: fino a 5 kg al giorno di pezzi sciolti in superficie, ma non nelle aree protette. Per scavare serve un'autorizzazione."}
+  veneto: {en: "Veneto, other rules: ask the municipality or the park first.", de: "Venetien, andere Regeln: Frag zuerst die Gemeinde oder den Park.", it: "Veneto, altre regole: chiedi prima al comune o al parco."}
   single: {en: "The law says: picking up a single piece that you happen to see lying free is not collecting. Its Italian text speaks of an accidental find. In protected areas, leave everything where it is.", de: "Das Gesetz sagt: Ein einzelnes, frei liegendes Stück aufzulesen gilt nicht als Sammeln. Der italienische Text spricht von einem zufälligen Fund. In Schutzgebieten: Lass alles liegen.", it: "La legge dice: raccogliere un singolo pezzo trovato per caso in superficie non vale come raccolta. Nelle aree protette lascia tutto dov'è."}
   danger: {en: "Steep ground, falling rock. This map shows rock, not safe routes. Stay on marked paths. Do not go into gullies, onto scree or under cliffs to look for crystals. In an emergency call 112.", de: "Steiles Gelände, Steinschlag. Diese Karte zeigt Gestein, keine sicheren Wege. Bleib auf markierten Wegen. Geh nicht in Gräben, auf Schutthalden oder unter Felswände, um Kristalle zu suchen. Im Notfall: 112.", it: "Terreno ripido, caduta sassi. Questa mappa mostra rocce, non percorsi sicuri. Resta sui sentieri segnati. Non entrare nei solchi, sui ghiaioni o sotto le pareti per cercare cristalli. In caso di emergenza chiama il 112."}
 
