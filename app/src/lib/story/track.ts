@@ -153,9 +153,12 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   }
   const globePose = (c: GlobeCamera, p: ViewPadding): Pose => ({ lon: c.lon, lat: c.lat, scale: scaleOfDistance(fitted(c.distance, p)), pitch: 0, bearing: 0, aloft: 0, up: 0, ...p });
 
-  /** `up` is the height of the middle times how far it counts, so that both ease together */
+  /**
+   * `up` is the height of the middle times how far it counts, so that both ease together. A camera with a height of its
+   * own stands no further off on a tall screen: it has to reach the water there too.
+   */
   const terrainPose = (c: TerrainCamera): Pose => ({
-    lon: c.lon, lat: c.lat, scale: scaleOfZoom(c.zoom, c.lat), pitch: c.pitch, bearing: c.bearing, aloft: c.elevation === undefined ? 0 : 1, up: c.elevation ?? 0,
+    lon: c.lon, lat: c.lat, scale: scaleOfZoom(c.zoom + (c.elevation === undefined ? 0 : Math.max(0, Math.log2(height / 900))), c.lat), pitch: c.pitch, bearing: c.bearing, aloft: c.elevation === undefined ? 0 : 1, up: c.elevation ?? 0,
   });
 
   function poseOf(s: Stop): Pose {
