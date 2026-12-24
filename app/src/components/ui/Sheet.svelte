@@ -109,32 +109,29 @@
 
   let startY = 0;
   let startVisible = 0;
-  let lastY = 0;
-  let lastT = 0;
-  let speed = 0;
+  let trail: { t: number; y: number }[] = [];
   let suppressClick = false;
 
   function down(e: PointerEvent) {
     if (e.button !== 0) return;
     (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
-    startY = lastY = e.clientY;
-    lastT = e.timeStamp;
+    startY = e.clientY;
     startVisible = pixels()[height];
-    speed = 0;
+    trail = [];
     suppressClick = false;
   }
   function move(e: PointerEvent) {
     if (!(e.currentTarget as HTMLElement).hasPointerCapture(e.pointerId)) return;
     if (dragged === null && Math.abs(e.clientY - startY) < DRAG_START_PX) return;
     dragged = Math.max(0, Math.min(sheet.offsetHeight, startVisible + startY - e.clientY));
-    if (e.timeStamp > lastT) speed = (lastY - e.clientY) / (e.timeStamp - lastT);
-    lastY = e.clientY;
-    lastT = e.timeStamp;
+    trail.push({ t: e.timeStamp, y: e.clientY });
   }
   function up(e: PointerEvent) {
     if (dragged === null) return;
-    // the nearest height to where a flick would carry it in 300 ms; a finger that rested first is no flick
-    const target = dragged + (e.timeStamp - lastT > 60 ? 0 : speed * 300);
+    // speed over the last 100 ms, then the nearest height to where that would carry the sheet in 300 ms
+    const from = trail.find((p) => e.timeStamp - p.t < 100) ?? { t: e.timeStamp, y: e.clientY };
+    const speed = (from.y - e.clientY) / Math.max(16, e.timeStamp - from.t);
+    const target = dragged + speed * 300;
     const px = pixels();
     height = ORDER.reduce((best, h) => (Math.abs(px[h] - target) < Math.abs(px[best] - target) ? h : best));
     dragged = null;

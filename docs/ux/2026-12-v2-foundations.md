@@ -115,7 +115,7 @@ setState({ view: 'terrain', time: { unit: 'ma', value: 0 }, camera, layers,
 - All new fields can be absent: no look = your default, no highlight, no names, no padding.
 - Unit codes: docs/04 section 2.5. Peaks: section 2.6; ignore unknown ids and a missing `peaks.geojson`. Tiles: section 2.1; no `detail_bbox` means no detail window.
 - Ice frames change to `encoding: "alpha"` (section 2.3). Alpha means the same as today, so code that reads only alpha works with the old and the new files.
-- Font in the style, as typed in the installed MapLibre 6.7 (`Record<string, string | MLFontFace[]>`); that it accepts woff2 is not tested yet: `'font-faces': { 'Source Serif 4': '/fonts/source-serif-4-600.woff2' }` with `'text-font': ['Source Serif 4']`.
+- Font in the style: `'font-faces': { 'Source Serif 4': '/fonts/source-serif-4-600.woff2' }` with `'text-font': ['Source Serif 4']`. Tested on 2026-12-24 in the installed MapLibre 6.7 on a flat map in Chrome: the woff2 file is fetched and "Secëda / Fünffingerspitze" and "Große Cirspitze" draw without a glyph server. Not tested on terrain or in other browsers.
 - WP-F relies on `createTerrainEngine({ maxTileZoom })` and `getMap()`.
 
 ## WP-C Globe and toy
