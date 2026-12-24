@@ -138,9 +138,10 @@ export class PeakLabels {
       const q = this.map.project(p.at);
       const margin = p.opacity.value ? 0 : MARGIN;
       const half = p.width / 2 + margin;
-      const top = q.y - above(p.at) - this.size * (0.6 + p.lines * 1.15) - margin;
+      const foot = q.y - above(p.at) - this.size * 0.6;
+      const top = foot - this.size * p.lines * 1.15 - margin;
       const covered = w > 900 && ((q.x + half > w - AGE_PLATE[0] && top < AGE_PLATE[1]) || (q.x + half > w - MAP_KEY[0] && q.y > h - MAP_KEY[1]))
-        || taken.some(([l, t, r, b]) => q.x + half > l && q.x - half < r && q.y > t && top < b);
+        || taken.some(([l, t, r, b]) => q.x + half > l && q.x - half < r && foot > t && top < b);
       if (q.x - half > padding.left && q.x + half < w - padding.right && top > padding.top && q.y < h - padding.bottom && !covered) shown.add(id);
     }
     const early = now < this.startAt && dt !== Infinity;

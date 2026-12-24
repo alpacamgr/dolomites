@@ -71,16 +71,20 @@ img { max-width: 100%; height: auto; display: block; }
 @media (max-width: 900px) and (min-height: 501px), (max-width: 900px) and (orientation: portrait) {
   @supports (animation-timeline: view()) {
     .card {
-      animation: card-leaves linear both, card-gone linear both; animation-timeline: view(block var(--rail-end) 0px);
-      animation-range: exit-crossing max(0%, 100% - 45svh) exit-crossing max(110px, 100% - 45svh + 110px);
+      position: relative; view-timeline: --card block; view-timeline-inset: var(--rail-end) 0px;
+      animation: card-leaves linear both, card-gone linear both;
     }
+    .card::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; animation: words-leave linear both; }
+    .card, .card::after { animation-timeline: --card; animation-range: exit-crossing max(0%, 100% - 45svh) exit-crossing max(110px, 100% - 45svh + 110px); }
   }
   @supports not (animation-timeline: view()) {
     .card { transition: opacity 200ms; }
     .card.past { opacity: 0; pointer-events: none; }
   }
 }
-@keyframes card-leaves { to { opacity: 0; transform: translateY(110px); } }
+/* the words go first, so that names on the map never shine through them; a colour, because an opacity would cost every card a second layer */
+@keyframes card-leaves { 40% { opacity: 1; } to { opacity: 0; transform: translateY(110px); } }
+@keyframes words-leave { 40%, to { background-color: var(--ink); } }
 @keyframes card-gone { to { pointer-events: none; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .story {
