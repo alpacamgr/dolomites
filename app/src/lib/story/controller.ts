@@ -196,7 +196,7 @@ export function startStory(opts: StartOptions): StoryController {
   }
   const topOf = ({ stop, way }: Anchor) => stopY(stop) + way * (stopY(stop + 1) - stopY(stop));
 
-  /** One frame of the page after a change of its length: the film stays where it is, and a card that moves for it glides. */
+  /** A note was opened or closed: the film stays at `place`. A card that was read on before its note closed glides back. */
   function keepFilm(place: number, before: Note[]) {
     const by = window.scrollY - pageOf(place);
     if (Math.abs(filmOf(window.scrollY) - place) < 1) return;

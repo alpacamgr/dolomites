@@ -48,7 +48,7 @@ const legs = times.slice(1).map((t, i) => {
 
 <script>
   // The card that is being read is there, the others are not: a card comes in shortly before its reading position and goes
-  // when it nears the top. A tall one (its sources are open) stays until its end is in the upper half. Never two at once.
+  // when it nears the top, on phones clear of the scale bar. A tall one (its sources are open) stays until its end is in the upper half. Never two at once.
   const narrative = document.querySelector<HTMLElement>('[data-narrative]')!;
   const cards = [...narrative.querySelectorAll<HTMLElement>('.chapter .card')].map((el) => ({ el, top: 0, height: 0, on: false }));
   const phone = matchMedia('(max-width: 900px) and (min-height: 501px), (max-width: 900px) and (orientation: portrait)');
@@ -67,7 +67,7 @@ const legs = times.slice(1).map((t, i) => {
     const at = scrollY + narrative.getBoundingClientRect().top;
     for (const c of cards) { c.top = c.el.offsetTop + at; c.height = c.el.offsetHeight; }
     const read = parseFloat(getComputedStyle(cards[0].el).scrollMarginTop);
-    [enter, leave, half] = [read + (phone.matches ? 50 : 0.29 * innerHeight), phone.matches ? 92 : 80, 0.45 * innerHeight];
+    [enter, leave, half] = [read + (phone.matches ? 50 : 0.29 * innerHeight), phone.matches ? 128 : 80, 0.45 * innerHeight];
     show();
     narrative.classList.add('fading');
   }).observe(narrative);
