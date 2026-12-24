@@ -15,7 +15,7 @@
  */
 import type { EngineStatus, SceneState, ViewPadding } from '../scene-api';
 import { createEngineManager, type EngineManager, type Health } from './engineManager';
-import { createHollowSlot } from './hollowSlot';
+import { createHollowSlot, type HollowSlot } from './hollowSlot';
 import { buildTrack, type Frame, type Place, type Track, type View } from './track';
 import type { ClientChapter } from './types';
 
@@ -41,6 +41,8 @@ export interface StoryState {
 export interface StoryController {
   /** null in the still version of the page */
   engines: EngineManager | null;
+  /** the same; for the still pictures (QA) */
+  hollow: HollowSlot | null;
   subscribe(cb: (s: StoryState) => void): void;
   goToChapter(index: number): void;
   step(delta: number): void;
@@ -398,6 +400,7 @@ export function startStory(opts: StartOptions): StoryController {
 
   return {
     engines: em,
+    hollow,
     subscribe(cb) { subs.push(cb); cb(state); },
     goToChapter,
     sample: (at) => track.sample(at),
