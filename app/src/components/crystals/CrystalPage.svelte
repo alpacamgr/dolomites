@@ -103,6 +103,8 @@
     return { p: [lon, lat], z: Math.min(15, Math.max(11, Number(q.get('z')) || 13.5)) };
   }
 
+  const afterPaint = (fn: () => void) => requestAnimationFrame(() => setTimeout(fn));
+
   async function scrollTop() {
     await tick();
     (wide ? panelEl : document.querySelector('.sheet .content'))?.scrollTo(0, 0);
@@ -113,8 +115,10 @@
     if (view === 'game') return void placeFlag(p);
     rulesOpen = wide;
     view = 'place';
-    place = null;
-    trouble = 'loading';
+    if (!grid) {
+      place = null;
+      trouble = 'loading';
+    }
     map!.select(p, null);
     if (!wide && height === 'closed') height = 'peek';
     try {
@@ -122,13 +126,14 @@
       const found = describe(g, finds, p);
       trouble = found ? null : 'outside';
       place = found;
-      map!.select(p, found ? g.outline(found.index) : null);
       setHash(found ? p : null);
+      // the answer first; the outline takes longer and can follow a frame later
+      if (found) afterPaint(() => { if (place === found) map!.select(p, g.outline(found.index)); });
     } catch {
       trouble = 'failed';
     }
     void scrollTop();
-    if (move) requestAnimationFrame(() => map?.keepVisible(p, covered()));
+    if (move) afterPaint(() => map?.keepVisible(p, covered()));
   }
 
   async function placeFlag(p: LngLat) {
@@ -386,14 +391,14 @@
   .bar a { position: absolute; left: max(12px, env(safe-area-inset-left)); display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--card); color: var(--glow); pointer-events: auto; }
   .bar h1 { margin: 0; padding: 8px 16px 9px; border-radius: 99px; background: var(--card); font: 600 17px/1.2 var(--font-serif); text-align: center; }
 
-  .note { position: absolute; left: 12px; bottom: calc(max(var(--cover), env(safe-area-inset-bottom)) + 8px); width: min(100vw - 24px - var(--side), 616px); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transition: bottom 220ms cubic-bezier(0.3, 0, 0.1, 1); }
+  .note { position: absolute; left: 12px; bottom: 8px; width: min(100vw - 24px - var(--side), 616px); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transform: translateY(calc(-1 * max(var(--cover), env(safe-area-inset-bottom)))); transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1); }
   @media (min-width: 640px) { .note { left: max(12px, (100vw - 616px - var(--side)) / 2); } }
 
   .banner { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 56px); left: 12px; right: calc(12px + var(--side)); max-width: 460px; margin: 0 auto; padding: 12px 16px; border-radius: 12px; background: var(--card); font: 400 15px/1.45 var(--font-sans); text-align: center; pointer-events: none; }
   .wide .banner { left: 412px; right: 76px; top: 64px; }
 
-  .controls { position: absolute; right: calc(12px + var(--side)); bottom: calc(max(var(--cover), env(safe-area-inset-bottom)) + 8px + var(--above)); display: grid; gap: 8px; transition: bottom 220ms cubic-bezier(0.3, 0, 0.1, 1); }
-  .wide .controls { top: 64px; right: 16px; bottom: auto; }
+  .controls { position: absolute; right: calc(12px + var(--side)); bottom: 8px; display: grid; gap: 8px; transform: translateY(calc(-1 * (max(var(--cover), env(safe-area-inset-bottom)) + var(--above)))); transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1); }
+  .wide .controls { top: 64px; right: 16px; bottom: auto; transform: none; }
   .controls button { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--glow); cursor: pointer; }
   .wide .controls button { width: 44px; height: 44px; }
   .controls button:hover { background: var(--ink); }
