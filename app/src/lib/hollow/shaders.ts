@@ -14,10 +14,10 @@ uniform float grow;
 uniform sampler2DShadow shadowMap;
 uniform mat4 shadowMatrix;
 uniform float shadowTexel;
-const vec3 WARM = vec3(1.0, 0.82, 0.62);
+const vec3 WARM = vec3(1.0, 0.88, 0.74);
 const vec3 COOL = vec3(0.42, 0.56, 0.86);
 /** where the lamp points */
-const vec3 AIM = vec3(0.533, -0.523, -0.665);
+const vec3 AIM = vec3(0.46, -0.44, -0.771);
 
 /** Edge of the opening in the direction of q, cm. The same line as lipRadius() in shape.ts. */
 float lipRadius(vec2 q) {
@@ -57,11 +57,11 @@ float lampAt(vec3 p) {
   float r = dot(d, d);
   vec3 side = d - AIM * dot(d, AIM);
   float off = dot(side, side) / r;
-  return (0.86 * exp(-off * 26.0) + 0.14 * exp(-off * 2.5)) * 640.0 / (260.0 + r);
+  return (0.86 * exp(-off * 26.0) + 0.14 * exp(-off * 2.5)) * 1150.0 / (260.0 + r);
 }
 /** Film: soft shoulder, sRGB, and a grain of half a step so that the dark parts do not band. */
 vec4 film(vec3 c) {
-  c = 1.0 - exp(-max(c, 0.0) * 1.35);
+  c = 1.0 - exp(-max(c, 0.0) * 1.2);
   c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
   float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   return vec4(c + (g - 0.5) / 170.0, 1.0);
@@ -250,10 +250,10 @@ void main() {
   vec3 n = normalize(N - (slope - N * dot(slope, N)) * rough * mix(1.0, 0.8, green));
   float cavity = clamp(1.0 + hv.x * 2.2, 0.25, 1.35) * (1.0 - 0.75 * pit);
 
-  vec3 albedo = vec3(0.047, 0.044, 0.045) * (1.0 + 1.5 * hv.y);
-  albedo = mix(albedo, vec3(0.3, 0.285, 0.25), smoothstep(0.62, 0.95, fill));
-  albedo = mix(albedo, vec3(0.05, 0.085, 0.066), smoothstep(0.38, 0.05, fill));
-  albedo = mix(albedo, vec3(0.034, 0.062, 0.048) * (1.0 + 1.3 * hv.y), green);
+  vec3 albedo = vec3(0.028, 0.0265, 0.027) * (1.0 + 1.5 * hv.y);
+  albedo = mix(albedo, vec3(0.2, 0.19, 0.17), smoothstep(0.62, 0.95, fill));
+  albedo = mix(albedo, vec3(0.03, 0.052, 0.041), smoothstep(0.38, 0.05, fill));
+  albedo = mix(albedo, vec3(0.02, 0.037, 0.028) * (1.0 + 1.6 * hv.y), green);
 
   vec3 L = lamp - vPos;
   float reach = length(L);
@@ -330,12 +330,12 @@ vec3 turn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w 
 vec3 back(vec4 q, vec3 v) { return turn(vec4(-q.xyz, q.w), v); }
 
 /** What a ray that leaves the crystal meets: the lamp as a soft disc, the opening, the walls. */
-vec3 around(vec3 d) {
+vec3 around(vec3 d, float sharp) {
   vec3 L = normalize(lamp - vWorld);
   float s = dot(d, L);
-  vec3 c = mix(vec3(0.012, 0.0145, 0.012), vec3(0.075, 0.066, 0.05), 0.5 + 0.5 * dot(d, normalize(vec3(-L.xy, -0.6))));
+  vec3 c = mix(vec3(0.009, 0.013, 0.012), vec3(0.06, 0.062, 0.052), 0.5 + 0.5 * dot(d, normalize(vec3(-L.xy, -0.6))));
   c += COOL * 0.085 * smoothstep(0.15, 0.9, d.z);
-  c += WARM * (2.2 * smoothstep(0.88, 0.98, s) + 0.16 * smoothstep(0.35, 0.95, s));
+  c += WARM * (2.2 * sharp * smoothstep(sharp, 0.985, s) + 0.16 * smoothstep(0.35, 0.95, s));
   return c;
 }
 float mirror(float c, float n) { float r = (n - 1.0) / (n + 1.0); r *= r; return r + (1.0 - r) * pow(1.0 - clamp(c, 0.0, 1.0), 5.0); }
@@ -386,8 +386,8 @@ void main() {
   vec3 n = vFace + (tx * (skin.x - 0.5) + ty * (skin.y - 0.5)) * 0.16;
   vec3 next;
   float gap = beside(at, next);
-  float edge = smoothstep(0.035, 0.0, gap);
-  n = normalize(n + next * edge * 0.7);
+  float edge = smoothstep(max(0.012, fwidth(gap) * 1.2), 0.0, gap);
+  n = normalize(n + next * edge * 0.4);
   vec3 N = turn(vSpin, n);
   vec3 V = normalize(eye - vWorld);
   vec3 L = normalize(lamp - vWorld);
@@ -397,10 +397,10 @@ void main() {
   float shade = crystalShadow(vWorld, turn(vSpin, vFace));
   float lit = sun * shade;
   float sky = openness(vWorld, N);
-  float foot = smoothstep(-0.15, 0.7, vHeight / R);
+  float foot = smoothstep(-0.05, 0.95, vHeight / R);
 
   // into the crystal and through it
-  vec3 ray = refract(-back(vSpin, V), n, 1.0 / 1.487);
+  vec3 first = refract(-back(vSpin, V), vFace, 1.0 / 1.487), ray = first;
   vec3 p = at, clear = vec3(0.0);
   float far = 0.0, left = 1.0;
   for (int i = 0; i < BOUNCES; i++) {
@@ -410,29 +410,40 @@ void main() {
     far += t;
     vec3 o = refract(ray, -m, 1.487);
     float f = dot(o, o) < 0.5 ? 1.0 : mirror(dot(o, m), 1.487);
-    clear += left * (1.0 - f) * around(turn(vSpin, o)) * exp(-far * 0.35);
+    clear += left * (1.0 - f) * around(turn(vSpin, o), 0.55) * exp(-far * 0.35);
     left *= f;
     ray = reflect(ray, m);
   }
   clear += left * vec3(0.05, 0.047, 0.04);
 
-  // cloudy inside: light that wanders through the body and comes out softly
-  float cloud = texture(rock, (at.xy + 0.35 * at.z) * 0.33 + vSeed * 3.0).b - 0.5;
-  float milk = mix(0.25, 1.05, fract(vSeed * 7.31)) * clamp(1.0 + 2.6 * cloud, 0.3, 2.0);
-  float white = 1.0 - exp(-milk * (0.45 + 0.95 * far));
-  float body = 0.5 + 0.5 * dot(normalize(turn(vSpin, at)), L);
+  // cloudy inside: veils at three depths under the face, so they slide against each other as the camera moves
+  float milk = 0.0, glow = 0.0, left2 = 1.0, way0 = 0.0;
+  vec3 Lb = back(vSpin, L);
+  float thick = mix(0.1, 1.2, fract(vSeed * 7.31));
+  for (int i = 0; i < 3; i++) {
+    vec3 q = at + first * (0.06 + 0.24 * float(i));
+    float veil = texture(rock, vec2(dot(q, tx), dot(q, ty)) * 0.5 + dot(vFace, vec3(3.1, 5.7, 1.3)) + vSeed * 3.0).b;
+    float a = 1.0 - exp(-thick * (0.3 + 2.2 * max(0.0, veil - 0.42)) * (i == 0 ? 0.5 : 1.0));
+    // the way of the light from the face where it comes in to this veil
+    vec3 m;
+    float way = i < 2 ? leave(q, Lb, m) : way0;
+    way0 = way + 0.2;
+    glow += left2 * a * exp(-1.5 * way);
+    milk += left2 * a;
+    left2 *= 1.0 - a;
+  }
+  float white = clamp(milk, 0.0, 1.0);
+  glow /= max(milk, 0.02);
   float face = max(0.0, dot(N, L));
-  vec3 tone = mix(vec3(0.94, 0.93, 0.9), vec3(0.95, 0.8, 0.71), 0.6 * smoothstep(0.45, 1.0, fract(vSeed * 3.7)));
-  vec3 inner = tone * (WARM * (0.5 * face * lit + sun * mix(0.35, 1.0, shade) * 0.2 * body * body * body) + COOL * (0.1 * sky + 0.05 * max(0.0, dot(N, normalize(vec3(0.75, -0.35, 0.55))))) + vec3(0.012, 0.012, 0.01));
+  vec3 tone = mix(vec3(0.96, 0.96, 0.94), vec3(0.96, 0.82, 0.74), 0.5 * smoothstep(0.45, 1.0, fract(vSeed * 3.7)));
+  vec3 inner = tone * (WARM * (0.3 * face * lit + sun * mix(0.3, 1.0, shade) * 0.6 * glow) + COOL * (0.1 * sky + 0.1 * max(0.0, dot(N, normalize(vec3(0.75, -0.35, 0.55))))) + vec3(0.02, 0.02, 0.017));
   // the dark wall takes the light from the foot
   inner = mix(inner * vec3(0.22, 0.3, 0.25), inner, foot);
 
   float f = mirror(nv, 1.487);
   float h = max(0.0, dot(N, normalize(L + V)));
-  vec3 c = mix(clear * (0.3 + 0.7 * foot), inner, white) * (1.0 - f) + around(reflect(-V, N)) * f * foot;
+  vec3 c = mix(clear * (0.3 + 0.7 * foot), inner, white) * (1.0 - f) + around(reflect(-V, N), 0.88) * f * foot * 1.6;
   c += WARM * lit * (pow(h, 300.0) * 3.5 + pow(h, 24.0) * 0.05);
-  // the edges are a little worn and catch the light
-  c += tone * WARM * edge * (0.13 * lit + 0.012);
   result = film(c);
 }`;
 
@@ -468,7 +479,7 @@ vec3 seen(vec3 from, vec3 d) {
   vec3 c = texture(behind, clamp(uv, 0.002, 0.998)).rgb;
   // back to light
   c = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
-  return -log(max(vec3(0.003), 1.0 - c)) / 1.35;
+  return -log(max(vec3(0.003), 1.0 - c)) / 1.2;
 }
 void main() {
   bool base = abs(vFace.z) > 0.9;
@@ -482,7 +493,7 @@ void main() {
   float nv = max(0.02, dot(N, V));
   float lit = lampAt(vWorld) * throughLip(vWorld) * crystalShadow(vWorld, turn(vSpin, vFace));
 
-  vec3 ray = refract(-back(vSpin, V), n, 1.0 / 1.535);
+  vec3 ray = refract(-back(vSpin, V), normalize(mix(vFace, n, 0.25)), 1.0 / 1.535);
   vec3 p = vBody / vSize, c = vec3(0.0);
   float far = 0.0, left = 1.0;
   for (int i = 0; i < BOUNCES; i++) {
@@ -494,15 +505,15 @@ void main() {
     float f = dot(o, o) < 0.5 ? 1.0 : mirror(dot(o, m), 1.535);
     if (f < 1.0) {
       vec3 w = turn(vSpin, o);
-      vec3 seenThere = i == 0 ? seen(vWorld + turn(vSpin, p * vSize - vBody), w) : around(w);
-      c += left * (1.0 - f) * mix(seenThere, around(w), 0.25);
+      vec3 seenThere = i == 0 ? seen(vWorld + turn(vSpin, p * vSize - vBody), w) : around(w, 0.7);
+      c += left * (1.0 - f) * mix(seenThere, around(w, 0.7), 0.25);
     }
     left *= f;
     ray = reflect(ray, m);
   }
   c += left * vec3(0.06, 0.055, 0.05);
-  float haze = 1.0 - exp(-far * mix(0.12, 0.6, fract(vSeed * 5.3)));
-  vec3 tone = mix(vec3(0.95, 0.95, 0.93), vec3(0.98, 0.84, 0.78), fract(vSeed * 2.9));
+  float haze = 1.0 - exp(-far * mix(0.08, 0.45, fract(vSeed * 5.3)));
+  vec3 tone = mix(vec3(0.97, 0.98, 0.98), vec3(0.98, 0.87, 0.82), 0.7 * fract(vSeed * 2.9));
   float through = 0.5 + 0.5 * abs(dot(N, L));
   vec3 inner = tone * (WARM * lit * 0.5 * through + COOL * 0.12 * openness(vWorld, N) + 0.015);
   c = mix(c * mix(vec3(1.0), tone, 0.3), inner, 0.05 + 0.7 * haze);
@@ -511,7 +522,7 @@ void main() {
   vec3 H = normalize(L + V);
   float h = max(0.0, dot(N, H));
   vec3 pearl = base ? vec3(0.9, 0.95, 1.0) * pow(h, 26.0) * 0.34 * lit : vec3(0.0);
-  c = c * (1.0 - f) + around(reflect(-V, N)) * f * 1.15 + pearl + WARM * pow(h, 520.0) * 9.0 * lit;
+  c = c * (1.0 - f) + around(reflect(-V, N), 0.88) * f * 1.6 + pearl + WARM * pow(h, 520.0) * 9.0 * lit;
   result = film(c * smoothstep(-0.25, 0.35, vHeight / vSize));
 }`;
 
@@ -552,11 +563,11 @@ out vec4 result;
 uniform vec3 eye;
 void main() {
   vec3 N = normalize(vAcross), V = normalize(eye - vWorld), L = normalize(lamp - vWorld);
-  float lit = lampAt(vWorld) * throughLip(vWorld) * crystalShadow(vWorld, N * 0.4);
+  float lit = lampAt(vWorld) * throughLip(vWorld) * mix(0.4, 1.0, crystalShadow(vWorld, N * 0.4));
   float d = dot(N, L);
   float root = smoothstep(0.0, 0.62, vAlong);
-  vec3 c = vec3(0.93, 0.91, 0.87) * (WARM * lit * (0.26 + 0.34 * max(0.0, d) + 0.12 * max(0.0, -d)) + COOL * 0.1 * openness(vWorld, N) + 0.012);
-  c *= mix(0.4, 1.0, root) * (0.75 + 0.4 * fract(vSeed * 13.7));
+  vec3 c = vec3(0.93, 0.91, 0.87) * (WARM * lit * (0.26 + 0.34 * max(0.0, d) + 0.12 * max(0.0, -d)) + COOL * 0.16 * openness(vWorld, N) + 0.015);
+  c *= mix(0.62, 1.0, root) * (0.75 + 0.4 * fract(vSeed * 13.7));
   c += WARM * lit * pow(max(0.0, dot(N, normalize(L + V))), 90.0) * 1.1 * root;
   result = film(c);
 }`;

@@ -168,9 +168,9 @@ function under(x: number, y: number) {
 
 /** The crystals that make the picture, placed by hand: x, y, radius, start of growth. */
 const LARGE: [number, number, number, number][] = [
-  [0.42, -0.42, 0.98, 0.2], [-0.95, 0.12, 0.68, 0.24], [1.62, 0.5, 0.6, 0.3], [-0.42, -1.42, 0.52, 0.27], [0.55, 1.1, 0.44, 0.33], [-1.85, -0.75, 0.5, 0.31],
-  [1.85, -0.95, 0.42, 0.36], [-1.35, 1.25, 0.4, 0.35], [2.6, 1.3, 0.55, 0.28], [-2.75, 0.55, 0.58, 0.26], [1.0, -1.75, 0.34, 0.38], [-0.3, 1.9, 0.36, 0.34],
-  [2.75, -0.4, 0.38, 0.33], [-2.3, -1.75, 0.45, 0.3], [1.35, 1.9, 0.33, 0.37],
+  [0.35, -0.35, 0.78, 0.2], [-0.8, 0.12, 0.56, 0.24], [1.4, 0.42, 0.52, 0.3], [-0.35, -1.25, 0.46, 0.27], [0.5, 0.85, 0.4, 0.33], [-1.6, -0.7, 0.5, 0.31],
+  [1.55, -0.85, 0.42, 0.36], [-1.3, 1.2, 0.4, 0.35], [2.5, 1.2, 0.5, 0.28], [-2.6, 0.5, 0.52, 0.26], [0.7, -1.6, 0.34, 0.38], [-0.3, 1.75, 0.38, 0.34],
+  [2.6, -0.4, 0.42, 0.33], [-2.2, -1.75, 0.45, 0.3], [1.35, 1.8, 0.36, 0.37],
 ];
 const SPRAYS: [x: number, y: number, length: number, from: number, needles: number][] = [
   [-0.32, 0.72, 0.85, 0.5, 150], [1.12, 0.32, 0.7, 0.53, 110], [-1.15, -0.72, 0.8, 0.51, 130], [1.35, -1.25, 0.62, 0.56, 90], [-2.1, 0.95, 0.7, 0.54, 90],
@@ -188,32 +188,39 @@ export function crystals(light: boolean) {
 
   const analcime: Body[] = LARGE.map(([x, y, size, from]) => {
     const { point, out } = under(x, y);
-    return { root: point, out, spin: turned(), size, lift: size * 0.42, span: [from, 0.5], seed: r() };
+    return { root: point, out, spin: turned(), size, lift: size * 0.3, span: [from, 0.5], seed: r() };
   });
-  // small ones in the gaps and up the walls; a second, clear generation comes later
-  for (let tries = 0; analcime.length < (light ? 60 : 120) && tries < 4000; tries++) {
-    const size = 0.07 + 0.2 * r() ** 2.5;
-    const { point, out } = under((r() - 0.5) * 8, (r() - 0.5) * 7);
-    if (analcime.some((c) => c.root.distanceTo(point) < 0.82 * (c.size + size))) continue;
-    analcime.push({ root: point, out, spin: turned(), size, lift: size * 0.45, span: [0.3 + 0.35 * r(), 0.28], seed: r() });
+  // a crust of smaller ones, thick at the bottom of the hollow and open towards the edge, where the lining shows
+  const most = light ? 300 : 620;
+  for (let tries = 0; analcime.length < most && tries < 9000; tries++) {
+    const [point, out] = [new THREE.Vector3(), new THREE.Vector3()];
+    const t = Math.sqrt(r()) * 0.93;
+    wall(r() * 2 * Math.PI, t, point, out);
+    const gap = 0.4 * bumps(point.x * 0.8 + 4, point.y * 0.8, point.z) + (t - 0.55) * 1.2;
+    if (r() < THREE.MathUtils.smoothstep(gap, 0, 0.5)) continue;
+    const size = 0.08 + 0.26 * r() ** 1.7;
+    if (analcime.some((c) => c.root.distanceTo(point) < 0.5 * (c.size + size))) continue;
+    analcime.push({ root: point, out, spin: turned(), size, lift: size * (-0.1 + 0.45 * r()), span: [0.26 + 0.34 * r(), 0.3], seed: r() });
   }
+  // nearest to the reader first: what is hidden behind them is then not computed
+  analcime.sort((a, b) => b.root.z - a.root.z);
 
   const natrolite: Needle[] = SPRAYS.flatMap(([x, y, length, from, needles]) => {
     const { point, out } = under(x, y);
     const root = point.addScaledVector(out, 0.03);
-    return Array.from({ length: Math.round(needles * (light ? 0.9 : 2.2)) }, (): Needle => {
+    return Array.from({ length: Math.round(needles * (light ? 1.4 : 4)) }, (): Needle => {
       const way = around(out, 0.98);
       if (way.dot(out) < 0.12) way.addScaledVector(out, 0.5).normalize();
-      return { root: root.clone().addScaledVector(way, 0.02), way, length: length * (0.55 + 0.45 * r()) * (0.75 + 0.25 * way.dot(out)), width: (light ? 0.006 : 0.0042) * (0.8 + 0.7 * r()), span: [from + 0.06 * r(), 0.32], seed: r() };
+      return { root: root.clone().addScaledVector(way, 0.02), way, length: length * (0.55 + 0.45 * r()) * (0.75 + 0.25 * way.dot(out)), width: (light ? 0.0042 : 0.0028) * (0.8 + 0.7 * r()), span: [from + 0.06 * r(), 0.32], seed: r() };
     });
   });
 
   const plates: (Body & { flat: number })[] = PLATES.map(([x, y, size, from, flat]) => {
     const { point, out } = under(x, y);
-    // they stand on an edge: the axis of the plate lies along the wall
-    const side = around(out, 0.4).cross(around(new THREE.Vector3(0, 0, 1), 1)).normalize();
+    // they stand askew, half on an edge
+    const side = around(out, 0.4).cross(around(new THREE.Vector3(0, 0, 1), 1)).normalize().addScaledVector(out, 0.35 + 0.75 * r()).normalize();
     const spin = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), side).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), r() * 1.57));
-    return { root: point, out, spin, size, lift: size * 0.85, span: [from, 0.3], seed: r(), flat };
+    return { root: point, out, spin, size, lift: size * 0.6, span: [from, 0.3], seed: r(), flat };
   });
   return { analcime, natrolite, plates };
 }

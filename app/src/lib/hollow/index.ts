@@ -39,8 +39,8 @@ const CAMERA_HEIGHTS = 1.5;
 /** Compass heading that is up in the hollow. */
 export const HOLLOW_NORTH = 172;
 /** cm */
-const LAMP = new THREE.Vector3(-9.8, 9.2, 9.6);
-const PLATES = [0.15, 0.3];
+const LAMP = new THREE.Vector3(-8.2, 7.9, 11.1);
+const PLATES = [0.12, 0.22];
 
 const breathe = () => new Promise((r) => setTimeout(r, 16));
 
