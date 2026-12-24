@@ -1,6 +1,6 @@
 {
   "site_title": "Dolomiti, tempo profondo",
-  "site_tagline": "Trecento milioni di anni delle Dolomiti, raccontati con i dati.",
+  "site_tagline": "Queste montagne sono cresciute in un mare. 300 milioni di anni di Dolomiti, raccontati con i dati.",
   "language": {
     "en": "Inglese",
     "de": "Tedesco",
@@ -13,7 +13,7 @@
   "unit_today": "oggi",
   "time": "Tempo",
   "paleolatitude": "Paleolatitudine",
-  "paleolat_model_note": "Valore del modello (PALEOMAP). I dati paleomagnetici possono differire.",
+  "paleolat_model_note": "Valore del modello (PALEOMAP). Il magnetismo delle rocce indica una posizione più a nord.",
   "legend": "Legenda",
   "sources": "Fonti",
   "data": "Dati",
@@ -27,32 +27,32 @@
   "labels": {
     "observed": {
       "title": "Osservato",
-      "explanation": "Misurato oggi in diretta - una superficie LiDAR, un perimetro glaciale."
+      "explanation": "Misurato oggi, per esempio il rilievo o il contorno di un ghiacciaio."
     },
     "modeled": {
       "title": "Modellato",
-      "explanation": "Uscita di un modello numerico pubblicato, mostrato con versione e risoluzione."
+      "explanation": "Calcolato da un modello pubblicato, citato con versione e risoluzione."
     },
     "interpreted": {
       "title": "Interpretato",
-      "explanation": "Ricostruzione di una ricercatrice a partire da dati di campo, pubblicata in un lavoro o su una carta."
+      "explanation": "Ricavato dai ricercatori studiando rocce e forme del terreno, e pubblicato in un lavoro o su una carta."
     },
     "illustrative": {
       "title": "Illustrativo",
-      "explanation": "Disegno o schema senza pretese di accuratezza spaziale."
+      "explanation": "Un disegno o una nostra scelta, senza pretese di precisione."
     }
   },
   "layers": {
-    "dolomites-terrain": "Altimetria (TINITALY 10 m, Copernicus 30 m; area esterna 90 m)",
-    "geology-suedtirol": "Carte geologiche (6 fonti aperte)",
+    "dolomites-terrain": "Rilievo (2,5 m intorno alla Val Gardena, 10 m in Italia, da 30 a 90 m oltre confine)",
+    "geology-suedtirol": "Carte geologiche (6 fonti pubbliche)",
     "ispra-carg-50k": "Carta geologica d'Italia (ISPRA CARG)",
-    "scotese-paleodem-2018-v2": "Paleogeografia (PaleoDEM)",
-    "scotese-wright-2018-model": "Modello delle placche (PALEOMAP)",
+    "scotese-paleodem-2018-v2": "Terre e mari del passato (PaleoDEM)",
+    "scotese-wright-2018-model": "Placche (PALEOMAP)",
     "seguinot2018-alps-1km": "Spessore del ghiaccio (modello)",
-    "rgi7-region11": "Ghiacciai oggi (RGI 7.0)",
-    "reinthaler-paul-2025-lia": "Estensione nella Piccola età glaciale",
-    "glacimontis-lgm": "Estensione all'Ultimo massimo glaciale",
-    "diss-3-3-1": "Faglie (DISS)",
+    "rgi7-region11": "Ghiacciai nel 2003 (RGI 7.0)",
+    "reinthaler-paul-2025-lia": "Ghiacciai intorno al 1850",
+    "glacimontis-lgm": "Ghiaccio nell'ultimo massimo",
+    "diss-3-3-1": "Faglie capaci di forti terremoti (DISS)",
     "localities": "Località"
   },
   "ics_names": {
@@ -97,8 +97,8 @@
     "chart": "https://stratigraphy.org/ICSchart/ChronostratChart2022-02Italian.pdf",
     "note": "Scala Cronostratigrafica Internazionale v2022/02, traduzione a cura della Commissione Italiana di Stratigrafia. Names copied as printed; series of Triassico, Giurassico and Cretacico are printed as Inferiore/Medio/Superiore inside the system column and are written here in the chart caption form (e.g. Paleogene superiore). Upper Pennsylvanian is left in English."
   },
-  "alt_globe": "Globo interattivo con le posizioni delle placche e la paleogeografia all'età scelta.",
-  "alt_terrain": "Vista tridimensionale del terreno delle Dolomiti al tempo scelto, con le unità geologiche colorate e i livelli dati sovrapposti.",
+  "alt_globe": "Globo con terre, mari e placche dell'epoca scelta. Un punto segna le Dolomiti.",
+  "alt_terrain": "Rilievo tridimensionale delle Dolomiti con i nomi delle cime e i livelli di questo capitolo.",
   "credits_title": "Dati e crediti",
   "rail": {
     "chapter_n": "Capitolo {n} di {total}",
@@ -112,7 +112,7 @@
       "seguinot2018-alps-1km": "ghiaccio modellato in quest'epoca",
       "geology-suedtirol": "rocce colorate per età cartografata",
       "geology-dolomites": "rocce colorate per età cartografata",
-      "rgi7-region11": "ghiacciai attuali",
+      "rgi7-region11": "ghiacciai nel 2003",
       "diss-3-3-1": "faglie"
     },
     "prev": "Capitolo precedente",

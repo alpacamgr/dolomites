@@ -1,6 +1,6 @@
 {
   "site_title": "Dolomites, deep time",
-  "site_tagline": "Three hundred million years of the Dolomites, told from data.",
+  "site_tagline": "These mountains grew in a sea. 300 million years of the Dolomites, told from data.",
   "language": {
     "en": "English",
     "de": "German",
@@ -13,7 +13,7 @@
   "unit_today": "today",
   "time": "Time",
   "paleolatitude": "Paleolatitude",
-  "paleolat_model_note": "Model value (PALEOMAP). Paleomagnetic data may differ.",
+  "paleolat_model_note": "Model value (PALEOMAP). The magnetism of the rocks gives a more northern position.",
   "legend": "Legend",
   "sources": "Sources",
   "data": "Data",
@@ -27,36 +27,36 @@
   "labels": {
     "observed": {
       "title": "Observed",
-      "explanation": "Directly measured today - a lidar surface, a glacier outline."
+      "explanation": "Measured today, for example the relief or the outline of a glacier."
     },
     "modeled": {
-      "title": "Modeled",
-      "explanation": "The output of a published numerical model, shown with its version and resolution."
+      "title": "Modelled",
+      "explanation": "Calculated by a published model, named with its version and resolution."
     },
     "interpreted": {
       "title": "Interpreted",
-      "explanation": "A researcher's reconstruction drawn from field evidence and published in a paper or map."
+      "explanation": "Worked out by researchers from rocks and landforms, and published in a paper or on a map."
     },
     "illustrative": {
       "title": "Illustrative",
-      "explanation": "Artwork or schematic that carries no claim to spatial accuracy."
+      "explanation": "A drawing or a choice of ours, without a claim to accuracy."
     }
   },
   "layers": {
-    "dolomites-terrain": "Elevation (TINITALY 10 m, Copernicus 30 m; outer area 90 m)",
-    "geology-suedtirol": "Geological maps (6 open sources)",
+    "dolomites-terrain": "Relief (2.5 m around Val Gardena, 10 m in Italy, 30 to 90 m beyond)",
+    "geology-suedtirol": "Geological maps (6 public sources)",
     "ispra-carg-50k": "Geological map of Italy (ISPRA CARG)",
-    "scotese-paleodem-2018-v2": "Paleogeography (PaleoDEM)",
-    "scotese-wright-2018-model": "Plate model (PALEOMAP)",
+    "scotese-paleodem-2018-v2": "Ancient land and sea (PaleoDEM)",
+    "scotese-wright-2018-model": "Plates (PALEOMAP)",
     "seguinot2018-alps-1km": "Ice thickness (model)",
-    "rgi7-region11": "Glaciers today (RGI 7.0)",
-    "reinthaler-paul-2025-lia": "Little Ice Age extent",
-    "glacimontis-lgm": "Last Glacial Maximum extent",
-    "diss-3-3-1": "Faults (DISS)",
+    "rgi7-region11": "Glaciers in 2003 (RGI 7.0)",
+    "reinthaler-paul-2025-lia": "Glaciers around 1850",
+    "glacimontis-lgm": "Ice at the last maximum",
+    "diss-3-3-1": "Faults that can cause strong earthquakes (DISS)",
     "localities": "Localities"
   },
-  "alt_globe": "Interactive globe showing plate positions and paleogeography at the selected age.",
-  "alt_terrain": "Three-dimensional terrain view of the Dolomites at the selected time, with coloured geological units and data overlays.",
+  "alt_globe": "Globe with the land, sea and plates of the chosen time. A dot marks the Dolomites.",
+  "alt_terrain": "Three-dimensional relief of the Dolomites, with the names of peaks and the layers of this chapter.",
   "credits_title": "Data & credits",
   "rail": {
     "chapter_n": "Chapter {n} of {total}",
@@ -70,7 +70,7 @@
       "seguinot2018-alps-1km": "modelled ice at this time",
       "geology-suedtirol": "rocks coloured by mapped age",
       "geology-dolomites": "rocks coloured by mapped age",
-      "rgi7-region11": "glaciers today",
+      "rgi7-region11": "glaciers in 2003",
       "diss-3-3-1": "faults"
     },
     "prev": "Previous chapter",

@@ -1,6 +1,6 @@
 {
   "site_title": "Dolomiten, tiefe Zeit",
-  "site_tagline": "Dreihundert Millionen Jahre Dolomiten, aus Daten erzählt.",
+  "site_tagline": "Diese Berge wuchsen in einem Meer. 300 Millionen Jahre Dolomiten, aus Daten erzählt.",
   "language": {
     "en": "Englisch",
     "de": "Deutsch",
@@ -8,12 +8,12 @@
   },
   "chapter": "Kapitel",
   "of": "von",
-  "unit_ma": "Millionen Jahre",
-  "unit_ka": "Tausend Jahre",
+  "unit_ma": "Millionen Jahre vor heute",
+  "unit_ka": "Tausend Jahre vor heute",
   "unit_today": "heute",
   "time": "Zeit",
   "paleolatitude": "Paläobreite",
-  "paleolat_model_note": "Modellwert (PALEOMAP). Paläomagnetische Daten können abweichen.",
+  "paleolat_model_note": "Modellwert (PALEOMAP). Der Magnetismus der Gesteine ergibt eine nördlichere Lage.",
   "legend": "Legende",
   "sources": "Quellen",
   "data": "Daten",
@@ -27,32 +27,32 @@
   "labels": {
     "observed": {
       "title": "Beobachtet",
-      "explanation": "Heute direkt gemessen - eine LiDAR-Oberfläche, ein Gletscherumriss."
+      "explanation": "Heute gemessen, zum Beispiel das Relief oder der Umriss eines Gletschers."
     },
     "modeled": {
       "title": "Modelliert",
-      "explanation": "Ausgabe eines veröffentlichten numerischen Modells, mit Version und Auflösung genannt."
+      "explanation": "Von einem veröffentlichten Modell berechnet, mit Version und Auflösung genannt."
     },
     "interpreted": {
       "title": "Interpretiert",
-      "explanation": "Rekonstruktion einer Forscherin aus Geländebefunden, veröffentlicht in einer Arbeit oder Karte."
+      "explanation": "Von Forscherinnen und Forschern aus Gestein und Landschaft erschlossen und in einer Arbeit oder Karte veröffentlicht."
     },
     "illustrative": {
       "title": "Illustration",
-      "explanation": "Zeichnung oder Schema ohne Anspruch auf räumliche Genauigkeit."
+      "explanation": "Eine Zeichnung oder unsere eigene Wahl, ohne Anspruch auf Genauigkeit."
     }
   },
   "layers": {
-    "dolomites-terrain": "Höhenmodell (TINITALY 10 m, Copernicus 30 m; Randbereich 90 m)",
-    "geology-suedtirol": "Geologische Karten (6 offene Quellen)",
+    "dolomites-terrain": "Relief (2,5 m rund um Gröden, 10 m in Italien, sonst 30 bis 90 m)",
+    "geology-suedtirol": "Geologische Karten (6 öffentliche Quellen)",
     "ispra-carg-50k": "Geologische Karte Italiens (ISPRA CARG)",
-    "scotese-paleodem-2018-v2": "Paläogeographie (PaleoDEM)",
-    "scotese-wright-2018-model": "Plattenmodell (PALEOMAP)",
+    "scotese-paleodem-2018-v2": "Land und Meer der Urzeit (PaleoDEM)",
+    "scotese-wright-2018-model": "Platten (PALEOMAP)",
     "seguinot2018-alps-1km": "Eisdicke (Modell)",
-    "rgi7-region11": "Gletscher heute (RGI 7.0)",
-    "reinthaler-paul-2025-lia": "Ausdehnung in der Kleinen Eiszeit",
-    "glacimontis-lgm": "Ausdehnung im Letzteiszeitlichen Maximum",
-    "diss-3-3-1": "Störungen (DISS)",
+    "rgi7-region11": "Gletscher 2003 (RGI 7.0)",
+    "reinthaler-paul-2025-lia": "Gletscher um 1850",
+    "glacimontis-lgm": "Eis beim letzten Höchststand",
+    "diss-3-3-1": "Störungen, die starke Erdbeben auslösen können (DISS)",
     "localities": "Orte"
   },
   "ics_names": {
@@ -97,8 +97,8 @@
     "chart": "https://stratigraphy.org/ICSchart/ChronostratChart2022-02German.pdf",
     "note": "Internationale Chronostratigraphische Tabelle v2022/02, Version in Deutsch: Deutsche Stratigraphische Kommission (DSK, M. Menning), Oesterreichische Kommission fuer Stratigraphie (ACS, W.E. Piller). All names copied as printed. Upper Pennsylvanian is printed only as Ober within Pennsylvanium and is left in English."
   },
-  "alt_globe": "Interaktiver Globus mit Plattenlagen und Paläogeographie im gewählten Alter.",
-  "alt_terrain": "Dreidimensionale Geländedarstellung der Dolomiten zur gewählten Zeit, mit farbig markierten Gesteinseinheiten und Datenüberlagerungen.",
+  "alt_globe": "Globus mit Land, Meer und Platten der gewählten Zeit. Ein Punkt markiert die Dolomiten.",
+  "alt_terrain": "Dreidimensionales Relief der Dolomiten mit Gipfelnamen und den Ebenen dieses Kapitels.",
   "credits_title": "Daten & Nachweise",
   "rail": {
     "chapter_n": "Kapitel {n} von {total}",
@@ -112,7 +112,7 @@
       "seguinot2018-alps-1km": "modelliertes Eis zu dieser Zeit",
       "geology-suedtirol": "Gesteine nach kartiertem Alter gefärbt",
       "geology-dolomites": "Gesteine nach kartiertem Alter gefärbt",
-      "rgi7-region11": "Gletscher heute",
+      "rgi7-region11": "Gletscher 2003",
       "diss-3-3-1": "Störungen"
     },
     "prev": "Vorheriges Kapitel",

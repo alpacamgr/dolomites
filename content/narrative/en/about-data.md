@@ -5,7 +5,7 @@ lang: en
 
 Every claim in this story has a source. The Source button on each card opens it, with the exact number and how sure it is. Four words tell you what you are looking at.
 
-**Observed** was measured: the relief, the outline of a glacier. **Modeled** was calculated by a published model: the ice, the path of a continent. **Interpreted** was worked out by researchers from rocks and landforms: a geological map, the depth of a vanished sea. **Illustrative** was chosen by us: the light and the colours.
+**Observed** was measured: the relief, the outline of a glacier. **Modelled** was calculated by a published model: the ice, the path of a continent. **Interpreted** was worked out by researchers from rocks and landforms: a geological map, the depth of a vanished sea. **Illustrative** was chosen by us: the light and the colours.
 
 ## The mountains
 
