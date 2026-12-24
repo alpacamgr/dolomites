@@ -31,7 +31,7 @@ Version 2 (2026-12-24, [ADR 0009](decisions/0009-beats-and-full-bleed-stage.md))
 
 The scroll position drives a single `time` value. A beat can anchor it to a time, and two beats with the same time hold it (docs/04 section 5.2).
 
-**Crystal page** (`/[lang]/crystals/`): the terrain engine alone, no globe, no page scroll. It is a finder: 26 named places, ranked by this project from rock and documented finds, each with its reasons, sources and rules; any other spot can be pressed or searched (ADR 0010, docs/04 section 7).
+**Crystal page** (`/[lang]/crystals/`): the terrain engine alone, no globe, no page scroll. It is a finder: 28 named places, ranked by this project from rock and documented finds, each with its reasons, sources and rules; any other spot can be pressed or searched (ADR 0010, docs/04 section 7).
 
 ## Data pipeline (Python, in `data/scripts/`)
 
