@@ -200,7 +200,7 @@ export function createCloseSlot(el: HTMLElement, { light, reduced, onState }: { 
       if (need) void begin(need);
       else if (waiting) { const next = waiting; waiting = null; void begin(next); }
       judge();
-      if (state === 'live') scene!.frame(f);
+      if (state === 'live') scene?.frame(f);
       update(state === 'live' ? 0 : LATE_FADE_MS);
     },
     warm(next) { waiting = null; return begin(next); },
