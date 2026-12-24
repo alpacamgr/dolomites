@@ -5,9 +5,9 @@ shows, blends the ground itself (height, shading, distance to the coast) and col
 This script writes what that needs.
 
 Output, app/public/data/globe/motion/ (contract: docs/04 section 1.4):
-  relief/{age}.webp   lossy grey WebP, four planes stacked: elevation code, shading, coast field towards the
-                      next younger map, coast field towards the next older map
-  overview/{n}.webp   the same four planes, small, eight maps to a file: what the globe shows until the full map is here
+  relief/{age}.avif   lossy grey AVIF, four planes stacked: elevation code, shading, and the coast fields towards the
+                      next younger and the next older map as their mean and their difference (older - younger + 128)
+  overview/{n}.avif   the same four planes, small, eight maps to a file: what the globe shows until the full map is here
   flow.bin            gzip Int16: where the ground of every map lies one map later, on a 2 degree grid
   ice.webp            grey WebP, share of ice-covered ground at 0 Ma (ETOPO 2022)
   rotations.bin       gzip Int16 quaternions of every plate, one per map
@@ -69,9 +69,9 @@ AGES = list(range(0, 301, STEP))
 # All grids. Coarser than the 0.1 degree source on purpose: its single-cell speckle averages out, a slice is
 # about 100 kB, and the app draws the coast as a sharp line between the cells at any zoom.
 GRID = (2048, 1024)
-QUALITY = 62
+QUALITY = 36              # AVIF
 
-# Elevation code: sea 0..SEA_TOP, land LAND_LOW..255. The gap keeps WebP noise and texture
+# Elevation code: sea 0..SEA_TOP, land LAND_LOW..255. The gap keeps the noise of the lossy files and texture
 # filtering from moving ground across sea level; the app draws the coast at COAST.
 SEA_TOP, COAST, LAND_LOW = 116, 128, 140
 DEEPEST, HIGHEST = 8000.0, 6500.0
@@ -86,7 +86,7 @@ SMOOTH_DEG = 1.5
 COAST_KM = 60.0           # L
 EPS = 0.02                # phi is stored as asinh(phi / EPS): exact near the coast, coarse far from it
 
-OVERVIEW = (512, 256)
+OVERVIEW = (384, 192)
 OVERVIEW_AGES = 8
 
 
@@ -182,7 +182,7 @@ def save(path: Path, data: bytes | Image.Image, **kw) -> int:
     if isinstance(data, bytes):
         tmp.write_bytes(data)
     else:
-        data.save(tmp, format="WEBP", method=6, **kw)
+        data.save(tmp, **({"format": "AVIF", "speed": 3} if path.suffix == ".avif" else {"format": "WEBP", "method": 6}), **kw)
     tmp.replace(path)
     return path.stat().st_size
 
@@ -190,8 +190,9 @@ def save(path: Path, data: bytes | Image.Image, **kw) -> int:
 def planes(age: int) -> np.ndarray:
     zz = resize(elevation(age), GRID)
     younger, older = TMP / f"phi-{age}-younger.npy", TMP / f"phi-{age}-older.npy"
-    y, o = (np.load(p if p.exists() else q) for p, q in ((younger, older), (older, younger)))
-    return np.stack([encode(zz), shading(zz), y, o])
+    y, o = (np.load(p if p.exists() else q).astype(int) for p, q in ((younger, older), (older, younger)))
+    # mean and difference: smaller than the two fields, and noise in the mean moves the coast of both alike
+    return np.stack([encode(zz), shading(zz), (y + o) // 2, np.clip(o - y + 128, 0, 255)]).astype(np.uint8)
 
 
 def build_relief(age: int) -> str:
@@ -201,7 +202,7 @@ def build_relief(age: int) -> str:
         save(OUT / "ice.webp", Image.fromarray(np.round(ice * 255).astype(np.uint8)), quality=85)
     p = planes(age)
     np.save(TMP / f"small-{age}.npy", np.stack([np.asarray(Image.fromarray(x).resize(OVERVIEW, Image.BOX)) for x in p]))
-    return f"{age} {save(OUT / 'relief' / f'{age}.webp', Image.fromarray(np.vstack(p)), quality=QUALITY)}"
+    return f"{age} {save(OUT / 'relief' / f'{age}.avif', Image.fromarray(np.vstack(p)), quality=QUALITY)}"
 
 
 def build_overview() -> None:
@@ -209,7 +210,7 @@ def build_overview() -> None:
     cell off, which the app takes into account."""
     for n in range(0, len(AGES), OVERVIEW_AGES):
         rows = [np.hstack(np.load(TMP / f"small-{a}.npy")) for a in AGES[n:n + OVERVIEW_AGES]]
-        print("overview", n // OVERVIEW_AGES, save(OUT / "overview" / f"{n // OVERVIEW_AGES}.webp", Image.fromarray(np.vstack(rows)), quality=QUALITY))
+        print("overview", n // OVERVIEW_AGES, save(OUT / "overview" / f"{n // OVERVIEW_AGES}.avif", Image.fromarray(np.vstack(rows)), quality=QUALITY))
 
 
 # ------------------------------------------------------------------ plates
@@ -534,8 +535,8 @@ def write_index(pids) -> None:
     save(OUT / "index.json", json.dumps({
         "ages_ma": AGES,
         "size": list(GRID),
-        "relief_pattern": "globe/motion/relief/{age}.webp",
-        "overview": {"pattern": "globe/motion/overview/{n}.webp", "size": list(OVERVIEW), "ages_per_file": OVERVIEW_AGES},
+        "relief_pattern": "globe/motion/relief/{age}.avif",
+        "overview": {"pattern": "globe/motion/overview/{n}.avif", "size": list(OVERVIEW), "ages_per_file": OVERVIEW_AGES},
         "flow": {"path": "globe/motion/flow.bin", "size": list(FLOW_GRID), "unit": FLOW_UNIT},
         "phi_eps": EPS,
         "rotations": "globe/motion/rotations.bin",

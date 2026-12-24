@@ -25,29 +25,25 @@
  "script": "data/scripts/plates/build_motion.py",
  "caveats": "At every full 5 Myr the picture is the slice itself. Everything in between is calculated: the ground moves with the rotations of its plates, height and distance to the coast are blended, and a coast that differs between two slices moves from one position to the other at an even speed. No map or measurement gives these positions in between. The model's polygons mark continental crust; between them the movement is an average of the plates around, and it is smoothed over 1.5 degrees, a choice of this project. PaleoDEM names round the ages of the maps to 5 Myr (the '205 Ma' map states 204.9 Ma, the '50 Ma' map 52.2 Ma). Elevations are stored as 8-bit codes for colour and shading and must not be read as measurements.",
  "check": {
-  "what": "slice moved 5 Myr with the plate rotations, compared with the next slice; medians over 60 pairs",
+  "what": "map moved 5 Myr along the flow, compared with the next map; medians over 60 pairs",
   "rms_m": {
-   "in place": 724.5,
-   "moved": 447.5
-  },
-  "rms_outside_polygons_m": {
-   "in place": 1074.0,
-   "moved": 704.0
+   "in place": 733.0,
+   "moved": 469.5
   },
   "coast_changed_share_of_land": {
-   "in place": 0.178,
-   "moved": 0.11
+   "in place": 0.1835,
+   "moved": 0.112
   },
   "largest": {
    "from_ma": 70,
    "to_ma": 75,
    "coast_changed_share_of_land": {
-    "in place": 0.33,
-    "moved": 0.343
+    "in place": 0.334,
+    "moved": 0.347
    },
    "rms_m": {
-    "in place": 912,
-    "moved": 895
+    "in place": 931,
+    "moved": 902
    },
    "largest_change_near": [
     11,
@@ -56,14 +52,14 @@
   },
   "pairs_where_moving_is_worse": [
    [
-    120,
-    125
-   ],
-   [
     200,
     205
    ]
   ],
-  "ages_where_marker_is_not_on_its_plate": []
+  "marker_off_its_ground_deg_per_step": {
+   "median": 0.017,
+   "max": 0.103,
+   "at_ma": 10
+  }
  }
 }

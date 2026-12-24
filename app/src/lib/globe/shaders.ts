@@ -31,7 +31,7 @@ export const MAX_LATITUDES = 5;
 
 export const globeFragmentShader = /* glsl */ `
   precision highp float;
-  uniform sampler2D mapA;      // R height code, G shading (0.5 = flat), B coast field towards the younger map, A towards the older
+  uniform sampler2D mapA;      // R height code, G shading (0.5 = flat), B mean of the coast fields towards the younger and the older map, A older - younger
   uniform sampler2D mapB;
   uniform highp sampler2DArray overview; // all maps, small
   uniform vec2 layer;          // of A and B in it
@@ -74,11 +74,14 @@ export const globeFragmentShader = /* glsl */ `
       vec2((p.z * dy.x - p.x * dy.z) / (2.0 * PI * r2), -dy.y * ir));
   }
 
+  /** Code of a coast field from the mean and the difference; \`side\`: -0.5 = towards the younger map, 0.5 = the older. */
+  float coastCodeOf(vec4 t, float side) { return t.b + side * (t.a - 128.0 / 255.0); }
+
   /** Coast field from its stored code: exact near the coast, coarse far away. */
   float coast(float code) { return sinh((code * 255.0 - 128.0) / 127.0 * asinh(1.0 / phiEps)); }
 
-  /** Height code, shading and coast field of a map; \`side\`: how much of either coast field. */
-  vec3 readMap(sampler2D map, float layer, float sharp, vec4 side, Spot s) {
+  /** Height code, shading and coast field of a map. */
+  vec3 readMap(sampler2D map, float layer, float sharp, float side, Spot s) {
     vec3 ground = vec3(0.0);
     if (sharp > 0.0) {
       vec4 t = textureGrad(map, s.uv, s.gx, s.gy);
@@ -87,15 +90,20 @@ export const globeFragmentShader = /* glsl */ `
       ivec2 c = ivec2(floor(q)), n = ivec2(size);
       vec2 f = fract(q);
       ivec4 at = ivec4((c.x + n.x) % n.x, (c.x + 1) % n.x, clamp(ivec2(c.y, c.y + 1), 0, n.y - 1));
-      vec2 west = vec2(coast(dot(texelFetch(map, at.xz, 0), side)), coast(dot(texelFetch(map, at.xw, 0), side)));
-      vec2 east = vec2(coast(dot(texelFetch(map, at.yz, 0), side)), coast(dot(texelFetch(map, at.yw, 0), side)));
+      vec2 west = vec2(coast(coastCodeOf(texelFetch(map, at.xz, 0), side)), coast(coastCodeOf(texelFetch(map, at.xw, 0), side)));
+      vec2 east = vec2(coast(coastCodeOf(texelFetch(map, at.yz, 0), side)), coast(coastCodeOf(texelFetch(map, at.yw, 0), side)));
       vec2 line = mix(west, east, f.x);
       float cells = max(length(s.gx * size), length(s.gy * size)); // per pixel
-      ground = vec3(t.rg, mix(mix(line.x, line.y, f.y), coast(dot(t, side)), smoothstep(1.0, 2.0, cells)));
+      ground = vec3(t.rg, mix(mix(line.x, line.y, f.y), coast(coastCodeOf(t, side)), smoothstep(1.0, 2.0, cells)));
     }
     if (sharp == 1.0) return ground;
     vec4 t = textureLod(overview, vec3(s.uv, layer), 0.0);
-    return mix(vec3(t.rg, coast(dot(t, side))), ground, sharp);
+    return mix(vec3(t.rg, coast(coastCodeOf(t, side))), ground, sharp);
+  }
+
+  /** Height code averaged over cells of 300 km. */
+  float broad(sampler2D map, float layer, float sharp, vec2 uv) {
+    return mix(textureLod(overview, vec3(uv, layer), 0.0).r, textureLod(map, uv, 4.0).r, sharp);
   }
 
   /** A finer map over a coarser one: soft at its edge, and only once the rows of the coarser one are larger than a pixel. */
@@ -110,25 +118,29 @@ export const globeFragmentShader = /* glsl */ `
 
   void main() {
     vec3 p = normalize(vPos);
-    Spot at = spot(normalize(vA));
+    Spot at = spot(normalize(vA)), bt = spot(normalize(vB));
     // both coast fields of a map have the same coast. Around the age of the map their mean is read, so that nothing
     // stirs when the pair of maps changes; from 0.75 Myr on only the one towards the other map
-    vec2 one = 0.5 + 0.5 * smoothstep(0.0, 0.15, vec2(share, 1.0 - share));
-    vec3 a = readMap(mapA, layer.x, sharp.x, vec4(0.0, 0.0, 1.0 - one.x, one.x), at);
+    vec2 side = 0.5 * smoothstep(0.0, 0.15, vec2(share, 1.0 - share));
+    vec3 a = readMap(mapA, layer.x, sharp.x, side.x, at);
     if (today > 0.0) {
       a = refine(a, alps0, alpsBox[0], alpsRow[0], alpsOn.x, at);
       a = refine(a, alps1, alpsBox[1], alpsRow[1], alpsOn.y, at);
       a = refine(a, alps2, alpsBox[2], alpsRow[2], alpsOn.z, at);
     }
-    vec3 b = readMap(mapB, layer.y, sharp.y, vec4(0.0, 0.0, one.y, 1.0 - one.y), spot(normalize(vB)));
+    vec3 b = readMap(mapB, layer.y, sharp.y, -side.y, bt);
     float phi = mix(a.z, b.z, share);
     // one pixel wide at every zoom
     float w = max(fwidth(phi) * 0.75, 1e-3);
     float land = smoothstep(-w, w, phi);
 
-    // ground that is under water in one map only starts, or ends, at sea level
-    float depth = mix(min(a.x, coastCode.x), min(b.x, coastCode.x), share);
-    float height = mix(max(a.x, coastCode.z), max(b.x, coastCode.z), share);
+    // Height on land, depth at sea. A map counts less the closer the ground is to its coast (seen over 300 km), or if it
+    // has water where land is drawn: the coast of a map must not stay behind as an edge once the coast has moved on
+    vec2 inland = smoothstep(coastCode.x, coastCode.x + 0.17, vec2(broad(mapA, layer.x, sharp.x, at.uv), broad(mapB, layer.y, sharp.y, bt.uv)));
+    vec2 part = vec2(1.0 - share, share);
+    vec2 dry = part * (0.15 + inland), wet = part * (1.15 - inland);
+    float depth = dot(min(vec2(a.x, b.x), coastCode.x), wet) / (wet.x + wet.y);
+    float height = dot(max(vec2(a.x, b.x), coastCode.z), dry) / (dry.x + dry.y);
     vec3 sea = texture2D(palette, vec2(depth, 0.5)).rgb;
     vec3 soil = texture2D(palette, vec2(height, 0.5)).rgb;
     float iced = today > 0.0 ? textureGrad(iceMap, at.uv, at.gx, at.gy).r * (1.0 - share) : 0.0;

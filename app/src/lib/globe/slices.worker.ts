@@ -1,6 +1,6 @@
 /**
  * Worker: fetch and decode maps, so that no image work runs on the main thread. A file holds four grey planes
- * per map (elevation code, shading, coast field towards the younger and towards the older map), one below the
+ * per map (elevation code, shading and two for the coast, see shaders.ts), one below the
  * other for a full map, side by side for the small ones; they become the channels of one RGBA texture per map.
  */
 export interface MapRequest { id: number; url: string; planes: 'below' | 'beside' }

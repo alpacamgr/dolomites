@@ -156,7 +156,8 @@ export class SliceStore {
     } else {
       const { size: [w, h], ages_per_file } = this.index.overview;
       const first = (-1 - item.key) * ages_per_file;
-      const src = new THREE.DataArrayTexture(data, w, h, data.length / (w * h * 4));
+      // not a DataArrayTexture: as a source, copyTextureToTexture (three 0.185) does not read its data
+      const src = new THREE.Data3DTexture(data, w, h, data.length / (w * h * 4));
       renderer.copyTextureToTexture(src, this.overview, null, new THREE.Vector3(0, 0, first));
       src.dispose();
       item.bytes = data.length;

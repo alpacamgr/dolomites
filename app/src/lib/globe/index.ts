@@ -86,7 +86,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   const dataBase = (options.dataBase ?? '/data').replace(/\/+$/, '');
   const text = (k: string, fallback: string) => options.strings?.[`play.${k}`] ?? fallback;
   const phone = window.matchMedia('(pointer: coarse)').matches;
-  const capacity = phone ? 4 : 7;
+  const capacity = phone ? 4 : 5;
 
   let container: HTMLElement | null = null;
   let renderer: THREE.WebGLRenderer | null = null;
