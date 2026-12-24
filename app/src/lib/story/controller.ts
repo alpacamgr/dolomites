@@ -107,15 +107,16 @@ export function startStory(opts: StartOptions): StoryController {
     const landscape = window.matchMedia(LANDSCAPE_PHONE).matches;
     const portrait = !landscape && window.matchMedia(PORTRAIT).matches;
     phone = landscape || portrait;
-    const top = window.scrollY;
+    const top = window.scrollY + narrative.getBoundingClientRect().top;
     const places = cards.map((list) => list.map((el): Place => {
-      const box = el.getBoundingClientRect();
       const reading = parseFloat(getComputedStyle(el).scrollMarginTop);
-      return [Math.max(0, Math.round(box.top + top - reading)), Math.max(0, Math.round(reading + box.height + 60 - screen))];
+      // offsetTop, because a leaving card on a phone is shifted by a transform
+      return [Math.max(0, Math.round(el.offsetTop + top - reading)), Math.max(0, Math.round(reading + el.offsetHeight + 60 - screen))];
     }));
     // the opening fills the screen and leaves at the first touch of the wheel
     places[0][0][1] = 0;
-    track = buildTrack(chapters, places, screen, phone);
+    // a portrait tablet has room for the framing of the desktop
+    track = buildTrack(chapters, places, screen, landscape || (portrait && window.innerWidth <= 600));
     // the camera centres in what the card column and the rail leave free
     const card = cards.at(-1)!.at(-1)!;
     const column = card.getBoundingClientRect();

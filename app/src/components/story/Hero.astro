@@ -56,6 +56,15 @@ if (tiles.detail_bbox) relief.unshift(t['stage.hero.credit_dtm']);
     .doors .btn { flex: 1 1 240px; }
     .credit { margin-top: 14px; }
   }
+  /* the shade behind title and line; it ends a little below them, so that the lit mountains stay clear */
+  @media (max-width: 900px) and (orientation: portrait) {
+    .hero-text { isolation: isolate; }
+    .line { position: relative; }
+    .line::before {
+      content: ""; position: absolute; z-index: -1; inset: -100svh auto -110px -18px; width: 100vw;
+      background: linear-gradient(to top, transparent, rgba(18, 21, 28, 0.6) 110px, rgba(18, 21, 28, 0.78) 190px);
+    }
+  }
   @media (orientation: landscape) and (max-height: 500px) {
     .hero { min-height: 0; }
     .hero-text { padding: 56px max(20px, env(safe-area-inset-right)) 10px max(20px, env(safe-area-inset-left)); }

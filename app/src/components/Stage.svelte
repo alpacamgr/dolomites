@@ -183,6 +183,7 @@
   bind:height
   title={pick ? (pick.unitName ?? t(pick.source ? 'stage.rock.unnamed' : 'stage.rock.no_map')) : t('stage.key.title')}
   grabFocus={!pick}
+  side="left"
   {uiStrings}
 >
   {#if pick}
@@ -219,9 +220,8 @@
   }
   @media (max-width: 900px) and (orientation: portrait) {
     .shade {
-      background:
-        linear-gradient(rgba(18, 21, 28, 0.78) 34%, rgba(18, 21, 28, 0.6) 46%, transparent 62%),
-        linear-gradient(transparent 62%, rgba(18, 21, 28, 0.82) 88%);
+      /* the upper half ends with the text, wherever that is: Hero.astro */
+      background: linear-gradient(transparent 62%, rgba(18, 21, 28, 0.82) 88%);
     }
   }
   @media (orientation: landscape) and (max-height: 500px) {

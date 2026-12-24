@@ -84,7 +84,7 @@
   /** the part of the window the camera rests in while nothing is pressed */
   function frame() {
     if (wide) return { top: 48, right: 0, bottom: 110, left: PANEL_W + 16 };
-    return cover.right ? { top: 0, right: cover.right, bottom: 0, left: 0 } : { top: 40, right: 0, bottom: 150, left: 0 };
+    return cover.right ? { top: 0, right: cover.right, bottom: 0, left: 0 } : { top: 40, right: 0, bottom: 230, left: 0 };
   }
 
   function getGrid() {
@@ -404,7 +404,7 @@
 
   @media (max-width: 380px) { .bar { padding: 0 12px 0 68px; } }
 
-  .note { position: absolute; left: 12px; bottom: 8px; width: min(100vw - 24px - var(--side), 616px); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transform: translateY(calc(-1 * max(var(--cover), env(safe-area-inset-bottom)))); transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1); }
+  .note { position: absolute; left: 8px; bottom: 6px; width: min(100vw - 16px - var(--side), 616px); padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transform: translateY(calc(-1 * max(var(--cover), env(safe-area-inset-bottom)))); transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1); }
   @media (min-width: 640px) { .note { left: max(12px, (100vw - 616px - var(--side)) / 2); } }
 
   .banner { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 56px); left: 12px; right: calc(12px + var(--side)); max-width: 460px; margin: 0 auto; padding: 12px 16px; border-radius: 12px; background: var(--card); font: 400 15px/1.45 var(--font-sans); text-align: center; pointer-events: none; }

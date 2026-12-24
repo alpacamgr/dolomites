@@ -93,12 +93,12 @@ scene:
   beats:
     - id: three-great-faults
       camera: { lon: 11.75, lat: 46.35, zoom: 8.7, pitch: 52, bearing: 10 }
-      camera_phone: { lon: 11.4, lat: 46.25, zoom: 7.6, pitch: 30, bearing: 0 }
+      camera_phone: { lon: 11.5, lat: 46.2, zoom: 7.45, pitch: 30, bearing: 0 }
       labels: [marmolada, schlern, peitlerkofel, latemar]
       sources: [brandner-keim-2011, diss-3-3-1]
     - id: strongest-lift
       camera: { lon: 11.75, lat: 46.44, zoom: 10.4, pitch: 66, bearing: 345 }
-      camera_phone: { lon: 11.695, lat: 46.45, zoom: 9.4, pitch: 60, bearing: 345 }
+      camera_phone: { lon: 11.71, lat: 46.43, zoom: 9.2, pitch: 60, bearing: 345 }
       labels: [marmolada, langkofel, rosengarten, latemar, schlern, piz-boe]
       layers:
         - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }

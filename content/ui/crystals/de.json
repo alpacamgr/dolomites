@@ -160,6 +160,7 @@
   },
   "game": {
     "title": "Wo wuchsen Kristalle?",
+    "play": "Spielen",
     "start": "Spiel: Wo wuchsen Kristalle?",
     "intro": "Die Farben sind weg. Setz drei Fahnen dorthin, wo deiner Meinung nach Kristalle wuchsen.",
     "left": {

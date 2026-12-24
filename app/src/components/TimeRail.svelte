@@ -170,9 +170,9 @@
     .next { left: auto; right: 2px; }
     .age {
       position: static; height: 54px; padding: 0 46px; align-content: center; justify-content: center; justify-items: center;
-      grid-template-columns: auto auto; column-gap: 8px;
+      grid-template-columns: auto minmax(0, auto); column-gap: 8px;
     }
-    .unit { align-self: end; margin: 0 0 2px; font: var(--type-note); }
+    .unit { align-self: end; max-width: 100%; margin: 0 0 2px; font: var(--type-note); overflow: hidden; text-overflow: ellipsis; }
     .period { grid-column: 1 / -1; min-height: 16px; font: var(--type-note); }
     .map-today, .ticks, .stop, .seg b { display: none; }
     .axis { height: 6px; margin: 0 14px; }
@@ -180,6 +180,11 @@
     .marker { top: -4px; height: 12px; }
     .span { top: -4px; height: 12px; }
     em { top: -2px; height: 8px; }
+  }
+  /* "247–237 Millionen Jahre vor heute" in full on the smallest phones */
+  @media (max-width: 380px) {
+    .age { column-gap: 6px; }
+    .numeral { font-size: 24px; }
   }
   @media (orientation: landscape) and (max-height: 500px) {
     .rail {

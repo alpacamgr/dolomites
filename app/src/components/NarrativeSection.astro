@@ -27,3 +27,13 @@ const age = createAgeReader(locale, loadUi(locale), loadIcs())(0, {
   {/* a chapter that is not split into beats yet */}
   {beats.length === 0 && <article class="card beat" set:html={loadNarrative(chapter.id, locale)?.html} />}
 </section>
+
+<script>
+  // Phones without scroll-driven animations (global.css): a card fades out when little of it is left below the rail.
+  if (!CSS.supports('animation-timeline: view()')) {
+    const seen = new IntersectionObserver((entries) => {
+      for (const e of entries) e.target.classList.toggle('past', !e.isIntersecting && e.boundingClientRect.top < innerHeight / 2);
+    }, { rootMargin: '-190px 0px 0px' });
+    for (const card of document.querySelectorAll('.chapter .card')) seen.observe(card);
+  }
+</script>
