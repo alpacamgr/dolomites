@@ -6,10 +6,10 @@ plate model the slices were made with (Scotese and Wright 2018, PALEOMAP), so th
 glide and features of two neighbouring slices lie on top of each other.
 
 Output, app/public/data/globe/motion/ (contract: docs/04 section 1.4):
-  relief/{size}/{age}.webp  lossy grey WebP, two planes stacked: elevation code above, shading below
-  ice.webp                  grey WebP, share of ice-covered ground at 0 Ma (ETOPO 2022)
-  plates/{age}.bin          gzip, Uint8 plane: index of the plate that carries each cell, 0 = none
-  rotations.bin             gzip, Int16 quaternions of every plate for every full Myr
+  relief/{age}.webp  lossy grey WebP, two planes stacked: elevation code above, shading below
+  ice.webp           grey WebP, share of ice-covered ground at 0 Ma (ETOPO 2022)
+  plates/{age}.bin   gzip, Uint8 plane: index of the plate that carries each cell, 0 = none
+  rotations.bin      gzip, Int16 quaternions of every plate for every full Myr
   index.json, meta.json
 
 Grids are registered to the nodes of the PaleoDEM: column i lies at lon -180 + i * 360 / W and
@@ -46,8 +46,9 @@ ETOPO = RAW / "noaa-etopo2022-60s"
 
 STEP = 5
 AGES = list(range(0, 301, STEP))
-SIZES = {"3k6": (3600, 1800), "2k": (2048, 1024)}   # 3k6 = the native 0.1 degree grid
-IDS = (2048, 1024)
+# All grids. Coarser than the 0.1 degree source on purpose: its single-cell speckle averages out, a slice is
+# about 100 kB, and the app draws the coast as a sharp line between the cells at any zoom.
+GRID = (2048, 1024)
 QUALITY = 62
 
 # Elevation code: sea 0..SEA_TOP, land LAND_LOW..255. The gap keeps WebP noise and texture
@@ -145,18 +146,14 @@ def save(path: Path, data: bytes | Image.Image, **kw) -> int:
     return path.stat().st_size
 
 
-def build_relief(age: int, names: list[str]) -> list[int]:
+def build_relief(age: int) -> int:
     z = elevation(age)
-    sizes = []
-    for name in names:
-        size = SIZES[name]
-        zz = resize(z, size)
-        sizes.append(save(OUT / "relief" / name / f"{age}.webp",
-                          Image.fromarray(np.vstack([encode(zz), shading(zz)])), quality=QUALITY))
+    zz = resize(z, GRID)
+    size = save(OUT / "relief" / f"{age}.webp", Image.fromarray(np.vstack([encode(zz), shading(zz)])), quality=QUALITY)
     if age == 0:
         ice = resize(np.clip((z - etopo("bed") - 30) / 40, 0, 1), (1024, 512))
         save(OUT / "ice.webp", Image.fromarray(np.round(ice * 255).astype(np.uint8)), quality=85)
-    return sizes
+    return size
 
 
 # ------------------------------------------------------------------ plates
@@ -167,8 +164,8 @@ def load_model():
     return rot, polys, sorted({f.get_reconstruction_plate_id() for f in polys})
 
 
-def grid_vectors(size=IDS) -> np.ndarray:
-    W, H = size
+def grid_vectors() -> np.ndarray:
+    W, H = GRID
     lo, la = np.meshgrid(np.radians(-180 + np.arange(W) * 360 / W), np.radians(90 - np.arange(H) * 180 / H))
     return np.stack([np.cos(la) * np.cos(lo), np.cos(la) * np.sin(lo), np.sin(la)], -1)
 
@@ -176,7 +173,7 @@ def grid_vectors(size=IDS) -> np.ndarray:
 def plate_polygons(rot, polys, pids, age: int) -> np.ndarray:
     """Plate index (1-based position in pids) of every cell, 0 outside the polygons. The highest
     plate id wins where polygons overlap, at every age, so overlaps do not flicker."""
-    W, H = IDS
+    W, H = GRID
     found = []
     pygplates.reconstruct(polys, rot, found, float(age))
     wrapper, shapes = pygplates.DateLineWrapper(), []
@@ -205,7 +202,7 @@ def extend(ids: np.ndarray, z: np.ndarray, vec: np.ndarray) -> np.ndarray:
 
 
 def plate_map(rot, polys, pids, age: int, vec: np.ndarray) -> np.ndarray:
-    return extend(plate_polygons(rot, polys, pids, age), resize(elevation(age), IDS), vec)
+    return extend(plate_polygons(rot, polys, pids, age), resize(elevation(age), GRID), vec)
 
 
 def quaternion(q) -> np.ndarray:
@@ -228,10 +225,9 @@ def rotations(rot, pids) -> np.ndarray:
 def write_index(pids) -> None:
     save(OUT / "index.json", json.dumps({
         "ages_ma": AGES,
-        "sizes": {k: list(v) for k, v in SIZES.items()},
-        "relief_pattern": "globe/motion/relief/{size}/{age}.webp",
+        "size": list(GRID),
+        "relief_pattern": "globe/motion/relief/{age}.webp",
         "plates_pattern": "globe/motion/plates/{age}.bin",
-        "plates_size": list(IDS),
         "rotations": "globe/motion/rotations.bin",
         "ice": "globe/motion/ice.webp",
         "plate_ids": pids,
@@ -253,9 +249,9 @@ def write_meta() -> None:
         "attribution": {
             "0Ma": "NOAA National Centers for Environmental Information (2022), ETOPO 2022 Global Relief Model "
                    "(60 arc-second, ice-surface and bedrock), doi:10.25921/fd45-gt74. Public domain (modified: "
-                   "averaged to 0.1 degree).",
+                   "averaged to 0.18 degrees).",
             "5..300Ma": "Scotese, C. R. and Wright, N. M. (2018), PALEOMAP Paleodigital Elevation Models (PaleoDEMS) "
-                        "for the Phanerozoic, 0.1 deg, Zenodo, doi:10.5281/zenodo.5460860. CC BY 4.0 (modified: moved "
+                        "for the Phanerozoic, 0.1 deg, Zenodo, doi:10.5281/zenodo.5460860. CC BY 4.0 (modified: resampled to 0.18 degrees, moved "
                         "between the slices with the rotations of the PALEOMAP plate model).",
         },
         "license": "CC BY 4.0",
@@ -278,7 +274,6 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--only", default="")
     ap.add_argument("--part", default="relief,plates,rotations,meta")
-    ap.add_argument("--sizes", default=",".join(SIZES))
     a = ap.parse_args()
     ages = [int(x) for x in a.only.split(",")] if a.only else AGES
     parts = a.part.split(",")
@@ -292,7 +287,7 @@ def main() -> None:
     for age in ages:
         line = [age]
         if "relief" in parts:
-            line += build_relief(age, a.sizes.split(","))
+            line.append(build_relief(age))
         if "plates" in parts:
             line.append(save(OUT / "plates" / f"{age}.bin",
                              gzip.compress(plate_map(rot, polys, pids, age, vec).tobytes(), 9, mtime=0)))

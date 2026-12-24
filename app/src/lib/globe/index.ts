@@ -103,6 +103,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   let meta: MotionMeta | null = null;
   let ro: ResizeObserver | null = null;
   let failed = false;
+  let compiled = false;
 
   let width = 1;
   let height = 1;
@@ -148,7 +149,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   }
 
   function schedule() {
-    if (raf || disposed || lost || !renderer || (paused && !store?.pendingUploads())) return;
+    if (raf || disposed || lost || !compiled || !renderer || (paused && !store?.pendingUploads())) return;
     raf = requestAnimationFrame(frame);
   }
 
@@ -559,7 +560,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
           equator: v(0.34),
         },
       });
-      const ball = new THREE.SphereGeometry(1, 192, 96);
+      const ball = new THREE.SphereGeometry(1, 128, 64);
       scene.add(new THREE.Mesh(ball, globe));
 
       const air = new THREE.ShaderMaterial({
@@ -589,6 +590,10 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       ro.observe(el);
       resize();
       void load();
+      // shaders compile in the driver's own threads; drawing starts when they are done
+      await renderer.compileAsync(scene, camera);
+      compiled = true;
+      schedule();
     },
 
     async setState(state: SceneState) {

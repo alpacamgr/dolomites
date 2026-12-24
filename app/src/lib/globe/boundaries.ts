@@ -44,6 +44,10 @@ export class Boundaries {
       const s = BOUNDARY_STYLE[k];
       return [k, new LineMaterial({ color: s.color, linewidth: s.width, transparent: true, depthWrite: false })];
     })) as Record<BoundaryKind, LineMaterial>);
+    // an invisible line, so that the line shader is compiled with the globe and not in the middle of the story
+    const first = new LineSegments2(new LineSegmentsGeometry().setPositions([0, 0, 0, 0, 0, 0]), this.materials[0].subduction);
+    first.visible = false;
+    this.group.add(first);
     this.worker.onmessage = (e: MessageEvent<BoundaryResponse>) => this.receive(e.data);
   }
 
