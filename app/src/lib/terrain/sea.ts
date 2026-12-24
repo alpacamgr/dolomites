@@ -521,4 +521,4 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
 }
 
 /** Over this many metres of camera height the surface passes over the screen when the camera dives through it. */
-const LENS_M = 90;
+const LENS_M = 150;
