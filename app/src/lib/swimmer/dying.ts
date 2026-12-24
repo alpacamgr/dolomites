@@ -47,7 +47,7 @@ export function createDying({ gl, light }: PartContext): Part {
   const u = {
     noise: { value: noise.texture as THREE.Texture | null }, clock: { value: 0 }, eye: { value: new THREE.Vector3() }, sun: { value: SUN }, day: { value: 1 }, dead: { value: 0 },
     storm: { value: new THREE.Vector2() }, level: { value: 0 }, levels: { value: new THREE.Vector3(...MUD.slice(0, 3)) }, haze: { value: 1 }, at: { value: 0 }, blows: { value: new THREE.Vector3(...BLOWS) },
-    joinLow: { value: srgb(BLUE) }, joinHigh: { value: srgb(BLUE) }, join: { value: 0 },
+    joinLow: { value: srgb(BLUE) }, joinHigh: { value: srgb(BLUE) }, join: { value: 0 }, arrive: { value: 0 }, screen: { value: new THREE.Vector2(1, 1) }, blow: { value: 0 },
     shadowMap: { value: depth }, shadowMatrix: { value: new THREE.Matrix4() }, above: { value: above.texture }, aboveBox: { value: aboveBox }, unproject: { value: new THREE.Matrix4() }, pixels: { value: 900 },
   };
   function material(vertexShader: string, fragmentShader: string, own: Record<string, THREE.IUniform> = {}, defines: Record<string, number> = {}, options: THREE.ShaderMaterialParameters = {}) {
@@ -71,7 +71,7 @@ export function createDying({ gl, light }: PartContext): Part {
     g.instanceCount = near.length;
     disposables.push(g);
     const vertex = own.supple ? plantVertex : shellVertex;
-    const uniforms = { lift: { value: own.lift }, gape: { value: new THREE.Vector2(...(own.gape ?? [0, 0])) }, supple: { value: new THREE.Vector2(...(own.supple ?? [1, 0])) } };
+    const uniforms = { lift: { value: own.lift }, gape: { value: new THREE.Vector2(...(own.gape ?? [0, 0])) }, supple: { value: new THREE.Vector2(...(own.supple ?? [1, 0])) }, most: { value: own.supple ? 0.8 : 30 } };
     const seen = material(vertex, bodyFragment, uniforms, { KIND: kind }, { side: THREE.DoubleSide, alphaToCoverage: kind === 5 });
     const mesh = new THREE.Mesh(g, seen);
     mesh.frustumCulled = false;
@@ -215,12 +215,16 @@ export function createDying({ gl, light }: PartContext): Part {
       u.at.value = t;
       u.clock.value = clock;
       u.level.value = BLOWS.reduce((h, b, i) => h + (MUD[i + 1] - MUD[i]) * smoothstep(t, b - 0.02, b + 0.035), 0);
-      u.storm.value.set(Math.min(1, blow(0) * 0.85 + blow(1) * 0.95 + blow(2) * 1.1), 900 * t + clock * 5);
+      u.blow.value = Math.min(1, blow(0) * 0.8 + blow(1) * 0.9 + blow(2));
+      const next = BLOWS.find((b) => t < b + 0.0625) ?? BLOWS[2];
+      u.storm.value.set(-250 - 9000 * (t - next), 900 * t + clock * 5);
       u.dead.value = 0.3 * smoothstep(t, BLOWS[0] - 0.02, BLOWS[0] + 0.03) + 0.32 * smoothstep(t, BLOWS[1] - 0.02, BLOWS[1] + 0.03) + 0.38 * smoothstep(t, BLOWS[2] - 0.02, BLOWS[2] + 0.04);
       u.day.value = 1 - 0.16 * smoothstep(t, 0.38, 0.46) - 0.18 * smoothstep(t, 0.5, 0.58) - 0.2 * smoothstep(t, 0.62, 0.72) - 0.2 * smoothstep(t, 0.72, 0.95);
       u.haze.value = 1 + 1.6 * (1 - smoothstep(t, 0.02, 0.2)) + 0.7 * u.dead.value;
+      u.arrive.value = 1 - smoothstep(t, 0.03, 0.17);
+      gl.getDrawingBufferSize(u.screen.value);
       const end = t > 0.5;
-      u.join.value = end ? smoothstep(t, 0.9, 0.995) : 1 - smoothstep(t, 0.005, 0.12);
+      u.join.value = end ? smoothstep(t, 0.9, 0.995) : 1 - smoothstep(t, 0, 0.06);
       u.joinLow.value.copy(srgb(end ? DARK : BLUE));
       u.joinHigh.value.copy(srgb(end ? DARK.map((c) => c * 1.3) : BLUE));
       look(t, view);

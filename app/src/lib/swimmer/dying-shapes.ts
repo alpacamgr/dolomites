@@ -265,6 +265,6 @@ export async function beings(light: boolean, rest: Rest): Promise<Record<Kind, B
   await scatter('grain', many(1900), () => 0.24 + 0.3 * r(), 0.25, 45, 0.9, () => 0);
   // afterwards the floor is free
   taken.length = 0;
-  await scatter('claraia', many(110), () => 1.3 + 1.5 * r(), 0.1, 90, 0.9, () => 3, 1.1);
+  await scatter('claraia', many(230), () => 1.1 + 1.6 * r() ** 1.5, 0.14, 90, 1.2, () => 3, 1.1);
   return all;
 }

@@ -16,7 +16,7 @@ uniform vec3 sun;
 uniform float day;
 /** 0 the living sea, 1 the dead one */
 uniform float dead;
-/** how much mud hangs in the water, and how far it has drifted */
+/** where the front of the mud cloud stands (cm to the right), and how far the water has drifted */
 uniform vec2 storm;
 /** height of the mud now, and before each of the storms */
 uniform float level;
@@ -26,28 +26,44 @@ uniform float haze;
 uniform vec3 joinLow;
 uniform vec3 joinHigh;
 uniform float join;
+/** 1 while the reader comes down through the blue */
+uniform float arrive;
+/** strength of the current in a storm, 0 to 1 */
+uniform float blow;
+/** size of the picture in its own pixels */
+uniform vec2 screen;
 const vec3 WARM = vec3(1.0, 0.93, 0.78);
 
 float dither(vec2 p) { return fract(52.9829 * fract(dot(p, vec2(0.06711, 0.00584)))); }
-/** long swells of the sea floor, without the mud of the storms */
-float land(vec2 p) { return 8.0 * (textureLod(noise, p / 230.0 + 0.13, 5.0).r - 0.5) + 2.4 * (textureLod(noise, p / 71.0 + 0.4, 4.4).g - 0.5); }
+/** The sea floor: swells, small heaps where worms have turned it over, and the ripples that the storms leave. */
+float land(vec2 p) {
+  float h = 8.0 * (textureLod(noise, p / 230.0 + 0.13, 5.0).r - 0.5) + 2.4 * (textureLod(noise, p / 71.0 + 0.4, 4.4).g - 0.5);
+  h += mix(1.0, 0.3, dead) * (1.1 * (textureLod(noise, p / 31.0, 4.0).r - 0.5) + 0.30 * (textureLod(noise, p / 9.0 + 0.6, 2.8).g - 0.5));
+  vec2 w = p + 13.0 * (textureLod(noise, p / 90.0 + 0.2, 4.0).rg - 0.5);
+  float k = 1.0 - abs(sin((w.x * 0.93 + w.y * 0.36) * 0.50));
+  return h + 0.95 * dead * dead * k * k * (0.25 + 1.1 * textureLod(noise, p / 60.0, 4.0).g);
+}
 `;
 
 /** Water between the reader and a place, and the film. */
 const COMMON = SEA + /* glsl */`
 /** Open water in a direction. */
 vec3 water(vec3 d) {
-  vec3 c = mix(vec3(0.012, 0.062, 0.090), vec3(0.060, 0.235, 0.29), smoothstep(-0.65, 0.30, d.y));
+  vec3 c = mix(vec3(0.010, 0.066, 0.092), vec3(0.058, 0.245, 0.30), smoothstep(-0.65, 0.30, d.y));
   c += vec3(0.10, 0.17, 0.14) * pow(max(dot(normalize(d.xz + 1e-5), normalize(sun.xz)), 0.0), 3.0) * smoothstep(-0.8, 0.1, d.y);
-  return mix(c, c.ggb * vec3(0.42, 0.62, 0.78), 0.75 * dead) * mix(0.12, 1.0, day);
+  c = mix(c, vec3(0.060, 0.256, 0.369), arrive);
+  return mix(c, mix(vec3(0.0030, 0.024, 0.040), vec3(0.0058, 0.052, 0.086), smoothstep(-0.6, 0.25, d.y)), dead * dead);
 }
 /** The mud in the water at a place. It is thick near the floor and comes in clouds. */
 float mudAt(vec3 p) {
   vec2 q = p.xz + vec2(storm.y, 0.12 * storm.y);
   float high = p.y - level;
-  float a = textureLod(noise, (q + vec2(high * 0.9, high * 0.3)) / 190.0, 2.0).r;
-  float b = textureLod(noise, (q * 1.1 + vec2(high * 1.6, 0.0)) / 67.0 + 0.3, 1.0).g;
-  return exp(-max(high, 0.0) / 34.0) * smoothstep(0.62 - 0.55 * storm.x, 1.05 - 0.45 * storm.x, a * 0.72 + b * 0.42);
+  float a = textureLod(noise, (q + vec2(high * 1.1, high * 0.5)) / 240.0, 3.0).r - 0.5;
+  float b = textureLod(noise, (q * 1.15 + vec2(high * 1.8, high)) / 88.0 + 0.3, 2.0).g - 0.5;
+  // it comes from the right, stands over the picture and leaves to the left
+  float from = p.x + 260.0 * a + 90.0 * b + 0.8 * high;
+  float body = smoothstep(storm.x, storm.x + 70.0, from) * smoothstep(storm.x + 520.0, storm.x + 330.0, from);
+  return body * exp(-max(high, 0.0) / 30.0) * clamp(0.62 + 2.6 * a + 2.0 * b, 0.05, 1.6);
 }
 /** What the water between the reader and a place leaves of its colour. */
 vec3 throughWater(vec3 c, vec3 p) {
@@ -56,21 +72,21 @@ vec3 throughWater(vec3 c, vec3 p) {
   d /= t;
   vec3 left = exp(-vec3(0.0072, 0.0048, 0.0046) * haze * max(t - 30.0, 0.0));
   c = c * left + water(d) * (1.0 - left);
-  if (storm.x > 0.004) {
-    float sum = 0.0, step_ = min(t, 260.0) / float(STEPS), g = dither(gl_FragCoord.xy);
+  if (storm.x < 400.0) {
+    float sum = 0.0, step_ = min(t, 260.0) / float(STEPS), g = 0.4 + 0.2 * dither(gl_FragCoord.xy);
     for (int i = 0; i < STEPS; i++) sum += mudAt(eye + d * step_ * (float(i) + g));
-    float a = 1.0 - exp(-sum * step_ * 0.055 * storm.x);
+    float a = 1.0 - exp(-sum * step_ * 0.05);
     // the cloud is lit from above and dark inside
-    vec3 cloud = vec3(0.30, 0.31, 0.25) * mix(0.16, 1.0, day) * (1.15 - 0.5 * a);
+    vec3 cloud = mix(vec3(0.42, 0.40, 0.29), vec3(0.085, 0.105, 0.095), smoothstep(0.15, 1.0, a)) * day;
     c = mix(c, cloud, a);
   }
   return c;
 }
 /** Film: soft shoulder, sRGB, and a grain of half a step so that the dark parts do not band. */
-vec4 film(vec3 c, float high) {
+vec4 film(vec3 c) {
   c = 1.0 - exp(-max(c, 0.0) * 1.35);
   c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
-  c = mix(c, mix(joinLow, joinHigh, high), join);
+  c = mix(c, mix(joinLow, joinHigh, gl_FragCoord.y / screen.y), join);
   float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
   return vec4(c + (g - 0.5) / 170.0, 1.0);
 }
@@ -83,11 +99,10 @@ uniform sampler2DShadow shadowMap;
 uniform mat4 shadowMatrix;
 uniform sampler2D above;
 uniform vec4 aboveBox;
-uniform vec2 screen;
 float net(vec3 p) {
   vec2 q = (p.xz - sun.xz / sun.y * p.y) / 64.0;
   float a = texture(noise, q + clock * vec2(0.013, 0.006)).b, b = texture(noise, q.yx * 0.83 + 0.37 - clock * vec2(0.009, 0.012)).b;
-  return 1.1 * (a * b) + 0.42 * (a + b) * smoothstep(0.1, 0.5, max(a, b));
+  return 1.7 * a * b + 0.40 * (a + b);
 }
 float shadow(vec3 p, vec3 n) {
   vec4 s = shadowMatrix * vec4(p + n * 0.12, 1.0);
@@ -103,7 +118,7 @@ float shadow(vec3 p, vec3 n) {
 }
 /** The light falls through a gap between darker water: a pool in the middle of the picture. */
 float pool(vec3 p) { vec2 q = (p.xz - vec2(9.0, -10.0)) / vec2(38.0, 40.0); return 0.07 + 0.93 * exp(-dot(q, q)); }
-vec3 sunAt(vec3 p, vec3 n) { return WARM * shadow(p, n) * (0.55 + 1.9 * net(p) * mix(1.0, 0.2, dead)) * pool(p) * 4.0 * day; }
+vec3 sunAt(vec3 p, vec3 n) { return WARM * shadow(p, n) * (0.55 + 1.9 * net(p) * mix(1.0, 0.2, dead)) * pool(p) * 4.2 * day * (1.0 - 0.55 * blow); }
 /** Height of what stands on the mud, seen from above and blurred. */
 float over(vec2 p, float lod) { return textureLod(above, (p - aboveBox.xy) * aboveBox.zw + 0.5, lod).r; }
 /** Weak light from all sides: water above, pale mud below. */
@@ -128,18 +143,13 @@ uniform mat4 unproject;
 void main() {
   vec4 w = unproject * vec4(at, 1.0, 1.0);
   vec3 d = normalize(w.xyz / w.w - eye);
-  result = film(throughWater(water(d), eye + d * 900.0), 0.5 + 0.5 * at.y);
+  result = film(throughWater(water(d), eye + d * 900.0));
 }`;
 
 const GROUND = /* glsl */`
-/** The mud: swells, small pits and heaps, and it lies against whatever stands in it. */
+/** The mud lies against whatever stands in it. */
 float ground(vec2 p) {
   float h = land(p) + level;
-  // worms have turned it over; the storms leave ripples instead
-  h += mix(1.0, 0.45, dead) * (1.1 * (textureLod(noise, p / 31.0, 4.0).r - 0.5) + 0.30 * (textureLod(noise, p / 9.0 + 0.6, 2.8).g - 0.5));
-  vec2 w = p + 9.0 * (textureLod(noise, p / 90.0 + 0.2, 3.0).rg - 0.5);
-  float k = sin((w.x * 0.93 + w.y * 0.36) * 0.62);
-  h += 0.42 * dead * (1.0 - abs(k)) * (0.5 + textureLod(noise, p / 60.0, 3.0).g);
   float drape = 0.30 * over(p, 3.0) + 0.42 * over(p, 4.4);
   return h + min(drape, 2.6) * mix(0.55, 1.0, dead);
 }`;
@@ -161,7 +171,7 @@ void main() {
   float t = length(vPos - eye), e = max(0.10, t * 0.0016);
   vec3 n = normalize(vec3(ground(p - vec2(e, 0.0)) - ground(p + vec2(e, 0.0)), 2.0 * e, ground(p - vec2(0.0, e)) - ground(p + vec2(0.0, e))));
   vec4 fine = texture(noise, p / 3.1), broad = texture(noise, p / 43.0 + 0.7);
-  n = normalize(n + vec3(fine.r - 0.5, 0.0, texture(noise, p / 3.1 + 0.37).r - 0.5) * 0.30 + vec3(fine.g - 0.5, 0.0, texture(noise, p.yx / 2.3).g - 0.5) * 0.22);
+  n = normalize(n + vec3(fine.r - 0.5, 0.0, texture(noise, p / 3.1 + 0.37).r - 0.5) * 0.17 + vec3(fine.g - 0.5, 0.0, texture(noise, p.yx / 2.3).g - 0.5) * 0.14);
   // lime mud, warm and pale with darker, slimy patches; grey after the storms
   vec3 albedo = mix(vec3(0.225, 0.195, 0.14), vec3(0.29, 0.255, 0.19), smoothstep(0.3, 0.7, broad.r));
   albedo = mix(albedo, vec3(0.20, 0.215, 0.125), 0.45 * smoothstep(0.5, 0.75, broad.g) * (1.0 - dead));
@@ -172,7 +182,7 @@ void main() {
   albedo = mix(albedo, vec3(0.66, 0.60, 0.50), smoothstep(0.80, 0.93, speck) * 0.75 * (1.0 - 0.8 * dead));
   float close = clamp(1.0 - 0.36 * max(over(p, 2.2) - 0.1, 0.0) - 0.24 * over(p, 4.0) - 0.12 * over(p, 5.4), 0.22, 1.0);
   vec3 c = albedo * (sunAt(vPos, n) * max(dot(n, sun), 0.0) + skyAt(n) * close * close);
-  result = film(throughWater(c, vPos), 0.5 + 0.5 * n.y); 
+  result = film(throughWater(c, vPos)); 
 }`;
 
 // ---------------------------------------------------------------------------------- bodies
@@ -228,7 +238,7 @@ void main() {
   p.yz = vec2(p.y * c + p.z * s, p.z * c - p.y * s);
   n.yz = vec2(n.y * c + n.z * s, n.z * c - n.y * s);
   // the current rolls it over a little and leaves it askew
-  vec4 fall = about(normalize(vec3(sin(root.w * 50.0), 0.0, cos(root.w * 50.0))), gone * (0.25 + 0.9 * own));
+  vec4 fall = about(normalize(vec3(sin(root.w * 50.0), 0.0, cos(root.w * 50.0))), gone * (0.25 + 0.9 * own) * mix(1.0, 0.3, smoothstep(2.5, 4.0, size)));
   p = turn(fall, turn(spin, p)); n = turn(fall, turn(spin, n));
   vec2 xz = root.xy + vec2(-4.0, 1.0) * gone * (0.3 + own) * (1.0 - 0.6 * smoothstep(3.0, 6.0, size));
   vPos = vec3(xz.x, land(xz) + stand() + lift * size, xz.y) + p * size;
@@ -242,7 +252,7 @@ uniform vec4 aboveBox;
 uniform vec2 supple;
 void main() {
   float gone = taken(), size = root.z;
-  float push = storm.x * (0.9 + 0.25 * sin(clock * 3.1 + root.w * 9.0));
+  float push = blow * (0.9 + 0.25 * sin(clock * 3.1 + root.w * 9.0));
   float lean = supple.y * (swell(root.xy) + 0.16 + 0.85 * push) + gone * (1.15 + 0.4 * fract(root.w * 5.7));
   vec3 p = position, n = normal;
   // no two crowns stand open alike
@@ -256,8 +266,9 @@ void main() {
     p = vec3(mid.x + p.x * c, mid.y + p.x * s + min(p.y, 0.0), p.z);
     n = vec3(n.x * c - n.y * s, n.x * s + n.y * c, n.z);
   }
-  // torn off it lies on the mud
+  // torn off it lies on the mud, and an alga falls to pieces
   p.y = max(p.y, 0.05) + gone * 0.02;
+  if (skin.z > 2.5) p *= 1.0 - 0.6 * gone;
   vPos = vec3(root.x, land(root.xy) + stand(), root.y) + p * size;
   vNormal = n;
 ${BODY_END}`;
@@ -265,9 +276,9 @@ ${BODY_END}`;
 export const aboveFragment = /* glsl */`
 precision highp float;
 in float vUp;
-in vec3 vSkin;
 out vec4 result;
-void main() { result = vec4(max(vUp, 0.0), 0.0, 0.0, 1.0); }`;
+uniform float most;
+void main() { result = vec4(clamp(vUp, 0.0, most), 0.0, 0.0, 1.0); }`;
 export const shadowFragment = /* glsl */`
 precision highp float;
 in vec3 vSkin;
@@ -307,9 +318,10 @@ void main() {
 #if KIND == 0 // Comelicania: smooth and heavy, steps of growth
   vec3 a = mix(vec3(0.60, 0.46, 0.31), vec3(0.34, 0.175, 0.105), smoothstep(0.35, 0.95, own(3.1)));
   a = mix(a, vec3(0.62, 0.40, 0.31), smoothstep(0.6, 1.0, own(5.9)));
-  c = mix(a * 0.8, a * 1.08, smoothstep(0.36, 0.62, lines)) * (0.92 + 0.16 * line2) * (0.8 + 0.4 * stain.r);
+  float halt = smoothstep(0.045, 0.0, abs(fract(ring * 5.0 + 1.6 * lines) - 0.5)) * smoothstep(0.2, 0.5, age);
+  c = mix(a * 0.86, a * 1.08, smoothstep(0.36, 0.62, lines)) * (1.0 - 0.35 * halt * soft) * (0.8 + 0.4 * stain.r);
   c = mix(c, vec3(0.74, 0.65, 0.52), 0.5 * smoothstep(0.3, 0.0, age));
-  slope.x = 0.004 * step2 + 0.006 * step1;
+  slope.x = 0.0015 * step2 + 0.004 * step1;
   thin = smoothstep(0.75, 1.0, age); gloss = 0.75;
 #elif KIND == 1 // Orthothetina: many fine ribs
   vec3 a = mix(vec3(0.50, 0.47, 0.37), vec3(0.42, 0.29, 0.20), own(3.1));
@@ -334,7 +346,7 @@ void main() {
   float ball = abs(sin(vSkin.x * vSkin.z * 3.14159));
   c = mix(vec3(0.105, 0.20, 0.060), vec3(0.27, 0.39, 0.14), smoothstep(0.1, 1.0, vSkin.x) * 0.7 + 0.3 * own(3.1)) * mix(0.35, 1.15, ball);
   c = mix(c, vec3(0.50, 0.52, 0.38), 0.45 * smoothstep(0.35, 0.0, vSkin.x));
-  c = mix(c, vec3(0.44, 0.43, 0.36) * mix(0.5, 1.1, ball), 0.9 * vGone);
+  c = mix(c, vec3(0.55, 0.53, 0.45) * mix(0.7, 1.1, ball), vGone);
   n = normalize(n + V * 0.35 * (ball - 0.5)); thin = 0.75 * (1.0 - vGone); gloss = 0.5;
 #elif KIND == 5 // sea lily
   vec3 a = mix(vec3(0.60, 0.47, 0.35), vec3(0.42, 0.17, 0.15), smoothstep(0.3, 0.9, own(3.1)));
@@ -355,9 +367,9 @@ void main() {
   gloss = 0.4;
 #else // Claraia: wrinkled in rings, thin
   float wave = sin((ring + 0.035 * sin(side * 5.0 + vSeed * 20.0) + 0.05 * lines) * 58.0), keep = clamp(1.7 - fwidth(ring) * 26.0, 0.0, 1.0);
-  vec3 a = mix(vec3(0.34, 0.315, 0.27), vec3(0.24, 0.215, 0.195), own(3.1));
+  vec3 a = mix(vec3(0.52, 0.47, 0.38), vec3(0.36, 0.31, 0.26), own(3.1));
   c = a * mix(1.0, 0.86 + 0.22 * wave, keep) * mix(0.8, 1.25, smoothstep(0.3, 0.7, lines));
-  slope.x = 0.012 * 58.0 * cos((ring + 0.035 * sin(side * 5.0 + vSeed * 20.0) + 0.05 * lines) * 58.0) * keep + 0.02 * step2; gloss = 0.35; thin = 0.5;
+  slope.x = 0.0055 * 58.0 * cos((ring + 0.035 * sin(side * 5.0 + vSeed * 20.0) + 0.05 * lines) * 58.0) * keep * (0.3 + stain.g) + 0.012 * step2; gloss = 0.35; thin = 0.5;
 #endif
   // the inside of a shell is smooth and pale
 #if KIND < 3
@@ -385,7 +397,7 @@ void main() {
   light += c * vec3(0.55, 0.5, 0.36) * lit * thin * max(-face * 0.8 + 0.25, 0.0);
   float edge = pow(1.0 - max(dot(n, V), 0.0), 4.0);
   light += gloss * (lit * pow(max(dot(n, normalize(sun + V)), 0.0), 38.0) * 0.16 + water(reflect(-V, n)) * edge * 0.55 * crowd) * (1.0 - 0.8 * dust);
-  result = vec4(film(throughWater(light, vPos), 0.5).rgb, alpha);
+  result = vec4(film(throughWater(light, vPos)).rgb, alpha);
 }`;
 
 // ---------------------------------------------------------------------------------- what drifts in the water
@@ -459,7 +471,7 @@ void main() {
   vec2 p = at * 0.5 + 0.5;
   vec2 w = p + 0.05 * vec2(perlin(p * 5.0, 5.0), perlin(p * 5.0 + 2.5, 5.0)) + 0.012 * vec2(perlin(p * 13.0, 13.0), perlin(p * 13.0 + 4.5, 13.0));
   float s = seams(w * 7.0, 7.0, 3.0), s2 = seams(w * 13.0, 13.0, 9.0);
-  float net = 0.80 * exp(-s * 17.0) + 0.16 * exp(-s * 4.0) + 0.30 * exp(-s2 * 13.0);
+  float net = (0.55 * exp(-s * 13.0) + 0.22 * exp(-s * 3.5)) * (0.55 + 0.9 * hills(p + 0.7, 6.0, 2, 0.5)) + 0.22 * exp(-s2 * 9.0);
   vec2 g = hash2(floor(p * 512.0));
   result = vec4(hills(p, 5.0, 6, 0.55), hills(p + 0.31, 9.0, 5, 0.5), clamp(net, 0.0, 1.0), clamp(0.5 + 0.5 * perlin(p * 128.0, 128.0) + 0.35 * (g.x - 0.5) + step(0.985, g.y) * 0.4, 0.0, 1.0));
 }`;
