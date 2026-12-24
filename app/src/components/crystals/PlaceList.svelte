@@ -1,9 +1,10 @@
 <!-- The first view: what are you looking for, and the places in that order. -->
 <script lang="ts">
+  import KindAnswer from './KindAnswer.svelte';
   import KindChips from './KindChips.svelte';
   import LawSign from './LawSign.svelte';
   import Marks from './Marks.svelte';
-  import { fold, type Choice, type Ranked } from '@/lib/crystals/rank';
+  import { fold, meantKind, type Choice, type Ranked } from '@/lib/crystals/rank';
   import type { T } from '@/lib/crystals/text';
   import type { Kind, Lang, MapName, Place } from '@/lib/crystals/types';
 
@@ -19,7 +20,9 @@
   let all = $state(false);
   const chosen = $derived(kinds.find((k) => k.id === choice.kind));
   const q = $derived(fold(query.trim()));
-  const found = $derived(q ? rows.filter((r) => r.place.words.includes(q)) : rows);
+  /** the kind somebody asks for in the search field: "fool's gold" */
+  const meant = $derived(meantKind(kinds, q));
+  const found = $derived(q ? rows.filter((r) => r.place.words.includes(q) || (meant && r.place.kinds[meant.id])) : rows);
   const shown = $derived(q || all ? found : found.slice(0, FIRST));
   const spots = $derived(q.length < 2 ? [] : names.flatMap((n) => {
     const at = Math.min(...[n.lad, n.de, n.it].map((s) => { const i = s ? fold(s).indexOf(q) : -1; return i < 0 ? 99 : i; }));
@@ -35,14 +38,15 @@
   }
   // the filter must not hide the place somebody asks for by name
   function search() {
-    if (q && !found.length && places.some((p) => p.words.includes(q))) choice = { kind: 'all', outside: false };
+    if (q && !found.length && (meant || places.some((p) => p.words.includes(q)))) choice = { kind: 'all', outside: false };
   }
 </script>
 
 {#if !phone}<h2 class="question">{t('question')}</h2>{/if}
 <KindChips {t} {kinds} bind:value={() => choice.kind, (kind) => (choice = { ...choice, kind })} />
 
-{#if chosen}<p class="note look"><strong>{chosen.name}.</strong> {chosen.look[0]}</p>{/if}
+{#if chosen?.answer}<KindAnswer {t} kind={chosen} />
+{:else if chosen}<p class="note look"><strong>{chosen.name}.</strong> {chosen.look[0]}</p>{/if}
 
 <label class="switch">
   <input type="checkbox" role="switch" bind:checked={() => choice.outside, (outside) => (choice = { ...choice, outside })} />
@@ -55,9 +59,11 @@
   <input type="search" aria-label={t('places.search')} placeholder={t('places.search')} autocomplete="off" spellcheck="false" bind:value={query} oninput={search} />
 </div>
 
+{#if meant?.answer && meant !== chosen}<KindAnswer {t} kind={meant} />{/if}
+
 <p class="count" role="status">
   {#if q}{found.length === 1 ? t('places.found_one') : found.length ? t('places.found', { n: found.length }) : t('places.found_none')}
-  {:else if rows.length}{rows.length === 1 ? t('places.one') : t('places.count', { n: rows.length })}
+  {:else if rows.length}{rows.length === 1 ? t('places.one') : t(chosen?.answer ? 'elsewhere.here' : 'places.count', { n: rows.length })}
   {:else}{t('places.none')}{/if}
 </p>
 <ol>

@@ -157,13 +157,28 @@
   /** a press moves the map only when the panel or sheet would cover the pin */
   const onPress = (p: LngLat) => void press(p).then(() => afterPaint(() => map?.keepVisible(p, covered())));
 
+  /** the camera beside the list: where the reader left it, or on the few places of a kind that has an answer (pyrite) */
+  function rest() {
+    if (finder.kinds.find((k) => k.id === choice.kind)?.answer && rows.length > 1) {
+      before ??= map?.view() ?? null;
+      map?.visitAll(rows.map((r) => r.place), covered());
+    } else {
+      if (before) map?.goBack(before);
+      before = null;
+    }
+  }
+  function choose(c: Choice) {
+    const other = c.kind !== choice.kind;
+    choice = c;
+    if (other) afterPaint(rest);
+  }
+
   function home() {
     view = 'list';
     place = null;
     spot = null;
     map?.pin(null);
-    if (before) map?.goBack(before);
-    before = null;
+    rest();
     setHash('');
     fromTop();
   }
@@ -260,7 +275,7 @@
 
 {#snippet content()}
   {#if view === 'list'}
-    <PlaceList {t} {lang} kinds={finder.kinds} {rows} places={finder.places} {names} phone={!wide} bind:choice bind:query onplace={openPlace} onname={(n) => void goToSpot(n.at)} />
+    <PlaceList {t} {lang} kinds={finder.kinds} {rows} places={finder.places} {names} phone={!wide} bind:choice={() => choice, choose} bind:query onplace={openPlace} onname={(n) => void goToSpot(n.at)} />
     <About {t} {uiStrings} {finder} {credits} {licenses} />
     {#if !wide}{@render languages?.()}{/if}
   {:else if view === 'place' && place}

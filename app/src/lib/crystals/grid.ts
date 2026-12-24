@@ -34,7 +34,7 @@ export class FinderGrid {
     this.units = units;
     this.info = info;
     this.n = info.cols * info.rows;
-    if (planes.length !== 5 * this.n || rock.length < this.n) throw new Error(`crystal grid: ${planes.length} and ${rock.length} bytes for ${this.n} cells`);
+    if (planes.length !== 6 * this.n || rock.length < this.n) throw new Error(`crystal grid: ${planes.length} and ${rock.length} bytes for ${this.n} cells`);
   }
 
   /** null outside the area */
@@ -47,25 +47,32 @@ export class FinderGrid {
   }
 
   cell(i: number): Cell {
-    const [kinds, reasons, bare, origin, law] = [0, 1, 2, 3, 4].map((p) => this.planes[p * this.n + i]);
+    const [, reasons, bare, origin, law] = [0, 1, 2, 3, 4].map((p) => this.planes[p * this.n + i]);
     const unit = (u: number) => (u ? this.units[u - 1] : null);
     return {
       unit: unit(this.rock[i]), bare, origin: unit(origin), law: this.info.laws[law],
-      kinds: Object.fromEntries(this.info.kinds.map((k, b) => [k, (kinds >> (2 * b)) & 3])),
+      kinds: Object.fromEntries(this.info.kinds.map((k, b) => [k, this.level(b, i)])),
       has: (r) => ((reasons >> this.info.reasons.indexOf(r)) & 1) === 1,
     };
   }
 
-  /** Good ground opaque, possible ground faint, everything else clear. */
+  /** Class of the kind with number `b` in one cell: four kinds share the first plane, the fifth starts the last one. */
+  private level(b: number, i: number): number {
+    return (this.planes[(b < 4 ? 0 : 5) * this.n + i] >> (2 * (b % 4))) & 3;
+  }
+
+  /**
+   * Good ground opaque, possible ground faint, everything else clear. `all` shows only the ground of the places on the list,
+   * so every coloured patch of the overview has a number.
+   */
   draw(kind: string, outside: boolean): ImageData {
     const { cols, rows, kinds, laws } = this.info;
-    const shift = 2 * kinds.indexOf(kind), permit = laws.indexOf('permit');
-    // the best class of any kind, worked out once for each of the 256 values of the plane
-    const alpha = Uint8Array.from({ length: 256 }, (_, v) =>
-      ALPHA[kind === 'all' ? Math.max(...kinds.map((_, b) => (v >> (2 * b)) & 3)) : (v >> shift) & 3] ?? 0);
+    const own = kinds.indexOf(kind), permit = laws.indexOf('permit'), more = 5 * this.n;
+    // the best class of the first four kinds, worked out once for each of the 256 values of the plane
+    const best = Uint8Array.from({ length: 256 }, (_, v) => Math.max(v & 3, (v >> 2) & 3, (v >> 4) & 3, v >> 6));
     const img = new ImageData(cols, rows);
     for (let i = 0; i < this.n; i++) {
-      const a = alpha[this.planes[i]];
+      const a = ALPHA[kind !== 'all' ? this.level(own, i) : this.planes[more + i] & 4 ? Math.max(best[this.planes[i]], this.level(4, i)) : 0];
       if (!a || (outside && this.planes[4 * this.n + i] !== permit)) continue;
       img.data.set(RGB, 4 * i);
       img.data[4 * i + 3] = a;

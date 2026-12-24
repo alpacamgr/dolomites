@@ -79,9 +79,9 @@ kinds:
     name: {en: "Pyrite, fool's gold", de: "Pyrit, Katzengold", it: "Pirite, oro degli stolti"}
     minerals: [pyrite]
     words:
-      en: "fool's gold fools gold golden cubes cubic iron pyrites"
-      de: "katzengold narrengold goldwürfel goldene würfel schwefelkies eisenkies"
-      it: "oro degli stolti oro degli sciocchi oro falso cubi cubetti cubo d'oro dorati dorato"
+      en: "pyrites fool's fools gold golden gold-coloured gold-colored cubes cubic shiny metal"
+      de: "pyrite narrengold katzengold goldwürfel goldene goldfarbene gold-würfel würfelförmig kubisch schwefelkies eisenkies"
+      it: "piriti sciocchi falso cubi cubetti cubo d'oro dorati dorato dorata"
     answer:
       en: ["Golden cubes are pyrite, also called fool's gold.", "In Val Gardena itself we know of two reports only: small balls and lumps. We found no report of cubes here."]
       de: ["Die goldenen Würfel sind Pyrit, auch Katzengold genannt.", "In Gröden selbst kennen wir nur zwei Berichte: kleine Kugeln und Knollen. Von Würfeln haben wir hier keinen Bericht gefunden."]
@@ -92,7 +92,7 @@ kinds:
         year: 1859
         name: {en: "Old mine above Klausen (Chiusa)", de: "Altes Bergwerk über Klausen", it: "Vecchia miniera sopra Chiusa"}
         found: {en: "Shiny cubes, about 3 to 13 mm.", de: "Glänzende Würfel, etwa 3 bis 13 mm.", it: "Cubi lucenti, da circa 3 a 13 mm."}
-        allowed: {en: "Go in on a guided tour only.", de: "Hinein nur mit einer Führung.", it: "Si entra solo con una visita guidata."}
+        allowed: {en: "Guided tours only.", de: "Nur mit Führung.", it: "Solo con visita guidata."}
         tours: "https://www.bergwerk.it"
       - id: pyrite-finsterbach-steg
         year: 1895

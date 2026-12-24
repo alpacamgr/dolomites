@@ -1,6 +1,6 @@
 {
   "page_title": "Cristalli della Val Gardena",
-  "description": "26 luoghi in Val Gardena e sull'Alpe di Siusi, ordinati per roccia e vecchi ritrovamenti: che cosa cercare con gli occhi, chi ha trovato che cosa e che cosa è permesso.",
+  "description": "28 luoghi in Val Gardena e sull'Alpe di Siusi, ordinati per roccia e vecchi ritrovamenti: che cosa cercare con gli occhi, chi ha trovato che cosa e che cosa è permesso.",
   "back": "Torna alla storia",
   "question": "Che cosa cerchi?",
   "press": "Scegli un luogo dall'elenco o premi un pendio sulla mappa.",
@@ -17,7 +17,8 @@
     "zeolite": "Zeoliti",
     "geode": "Geodi",
     "reef": "Calcite",
-    "cipit": "Celestina"
+    "cipit": "Celestina",
+    "pyrite": "Pirite"
   },
   "tags": {
     "good": "Terreno buono",
@@ -36,6 +37,12 @@
     "found_one": "1 luogo in elenco",
     "found_none": "Nessun luogo del nostro elenco ha questo nome.",
     "names": "Sulla mappa: e qui?"
+  },
+  "elsewhere": {
+    "title": "Cubi documentati più vicini, fuori mappa",
+    "tours": "Visite guidate alla miniera",
+    "here": "{n} luoghi in valle con una vecchia segnalazione, senza cubi",
+    "note": "In linea d'aria da Ortisei. Le segnalazioni sono vecchie: non sappiamo se ci siano ancora cubi. A parte la visita guidata, non entrare mai in vecchie miniere, gallerie o cave."
   },
   "sign": {
     "look": "Protetto: solo guardare",
@@ -56,6 +63,8 @@
     "VABd": "tufo nero",
     "CAT": "roccia di scogliera",
     "WENa": "vecchi detriti con blocchi di scogliera",
+    "WEN": "argilla e marna scure",
+    "PUE": "marna grigio-verde",
     "bare": "terreno nudo",
     "step": "gradini ripidi",
     "gully": "solchi",
@@ -175,6 +184,7 @@
     "key": "Che cosa mostra la mappa",
     "good": "Terreno buono: la roccia giusta, e si vede",
     "possible": "Possibile: per lo più coperto, o una roccia più debole",
+    "listed": "Con \"Tutto\" è colorato solo il terreno dei luoghi in elenco. Scegli un tipo per vedere tutto il suo terreno.",
     "zones": "Confine di un parco naturale, del piano dell'Alpe di Siusi o del Trentino",
     "number": "Luogo dell'elenco. Il numero è un'etichetta, non un punto di ritrovamento.",
     "museum": "I pezzi veri sono al Museum Gherdëina di Ortisei"

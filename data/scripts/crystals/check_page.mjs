@@ -55,7 +55,7 @@ await step('places', async () => {
       const card = await ev(`({ text: document.querySelector('.panel').textContent, links: [...document.querySelectorAll('.find a')].map((a) => a.href), marks: document.querySelectorAll('.dots').length })`);
       const want = [
         ...Object.keys(p.law.shares).map((k) => finder.law[k][lang]), finder.law.danger[lang], finder.law.single[lang],
-        ...p.reasons.map((r) => finder.reasons[r.code][lang].split('{')[0]), ...p.finds.map((f) => finds.find((x) => x.id === f).statement[lang]),
+        ...p.reasons.map((r) => (finder.kinds.find((k) => k.id === p.best).reasons?.[r.code] ?? finder.reasons[r.code])[lang].split('{')[0]), ...p.finds.map((f) => finds.find((x) => x.id === f).statement[lang]),
       ];
       const missing = want.filter((x) => !card.text.includes(x));
       const sources = p.finds.filter((f) => !card.links.includes(new URL(finds.find((x) => x.id === f).source_url).href));
@@ -78,7 +78,9 @@ await step('choice', async () => {
     check(`kind "${kind}" re-orders list and map`, got.join() === names(finder.ranking[kind]).join() && (await marks()) === got.length, `${got.length} places`);
   }
   await ev(`document.querySelector('.switch input').click()`);
-  check('no place outside for the last kind: the page says so', (await shown()).length === 0 && (await ev(`document.querySelector('.count').textContent`)) === ui.en.places.none);
+  check('pyrite outside protected areas: Ciampinoi only', (await shown()).join() === names(['ciampinoi']).join());
+  await ev(`document.querySelector('.chips [value="cipit"]').click()`);
+  check('no place outside for celestine: the page says so', (await shown()).length === 0 && (await ev(`document.querySelector('.count').textContent`)) === ui.en.places.none);
   await ev(`document.querySelector('.chips [value="all"]').click()`);
   check('only outside protected areas', (await shown()).join() === names(finder.ranking.outside).join());
   await ev(`document.querySelector('.switch input').click()`);
@@ -91,6 +93,42 @@ await step('choice', async () => {
   await ev(`document.querySelector('button.name').click()`);
   await until(`document.querySelector('.panel .danger') && location.hash.startsWith('#p=')`, 5000);
   check('search takes the reader to a town', true, await ev('location.hash'));
+});
+
+await step('pyrite', async () => {
+  const pyrite = finder.kinds.find((k) => k.id === 'pyrite');
+  const want = (l) => [...pyrite.answer[l], pyrite.look[l][1], ...pyrite.elsewhere.flatMap((e) => [e.name[l], e.found[l], e.allowed[l], `${e.km} km`, e.source]), ui[l].elsewhere.title, ui[l].elsewhere.note];
+  const words = {
+    en: ['pyrite', "fool's gold", 'fool’s gold', 'fools gold', 'gold cube', 'golden cubes', 'Gold'],
+    de: ['Pyrit', 'Katzengold', 'Narrengold', 'Goldwürfel', 'goldene Würfel', 'Gold'],
+    it: ['pirite', 'oro degli stolti', 'cubi dorati', "cubo d'oro", 'oro'],
+  };
+  const type = async (q) => { await ev(`(() => { const i = document.querySelector('[type=search]'); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`); await sleep(80); };
+  const titles = () => ev(`[...document.querySelectorAll('.row .title')].map((x) => x.textContent).join('|')`);
+  for (const [w, h, touch] of [[1440, 900], [390, 844, true]]) {
+    await size(w, h, touch);
+    for (const l of LANGS) {
+      await open(`/${l}/crystals/`);
+      const both = finder.ranking.pyrite.map((id) => places.find((p) => p.id === id).names[l]).join('|');
+      const wrong = [];
+      for (const q of words[l]) {
+        await ev(`document.querySelector('.chips [value="zeolite"]').click()`); // the search must also leave another kind
+        await type(q);
+        const text = await ev(`document.querySelector('.lead')?.textContent ?? ''`);
+        if (!text.includes(pyrite.answer[l][1]) || !(await titles()).includes(both)) wrong.push(q);
+        await type('');
+      }
+      check(`${l} ${w}: the search understands ${words[l].length} words for it`, !wrong.length, wrong.join(', '));
+      await ev(`document.querySelector('.chips [value="pyrite"]').click()`);
+      await sleep(100);
+      check(`${l} ${w}: the honest answer is on screen at once`, await seen('.lead'));
+      const text = await ev(`document.querySelector('.panel .top, .sheet .content').textContent`);
+      check(`${l} ${w}: cubes elsewhere with distance, source and rule, then the two places`, want(l).every((x) => text.includes(x)) && (await titles()) === both, want(l).find((x) => !text.includes(x)) ?? '');
+      await sleep(4200);
+      const marks = await ev(`[...document.querySelectorAll('.crystal-mark')].map((e) => { const r = e.getBoundingClientRect(), x = r.x + 22, y = r.y + 22; return !!document.elementFromPoint(x, y)?.closest('.crystal-mark'); })`);
+      check(`${l} ${w}: both numbers can be seen on the map`, marks.length === 2 && marks.every(Boolean), marks.join());
+    }
+  }
 });
 
 await step('spot', async () => {
@@ -125,8 +163,9 @@ await step('layout', async () => {
         wide: [...document.querySelectorAll('.top, .sheet .content, .note, .bar h1')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className),
         small: [...document.querySelectorAll('button, .bar a, .site-header a, .chips label, .switch, [type=search]')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('[inert]') && !e.matches('.skip, .scrim')).map((e) => [e, e.getBoundingClientRect()]).filter(([, b]) => b.width > 0 && (b.width < 43.5 || b.height < 43.5)).map(([e, b]) => (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height)),
         tiny: [...document.querySelectorAll('.explorer *, .sheet *')].filter((e) => !e.closest('.dot') && e.checkVisibility({ visibilityProperty: true }) && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length,
+        chips: [...document.querySelectorAll('.chips span')].filter((s) => { const q = document.createRange(); q.selectNodeContents(s); const a = q.getBoundingClientRect(), b = s.closest('.explorer, .sheet').getBoundingClientRect(); return q.getClientRects().length > 1 || a.left < b.left || a.right > b.right; }).map((s) => s.textContent),
         cls: +__qa.cls.toFixed(3) })`);
-      check(`${lang} ${w}x${h} ${hash || 'list'}: nothing too wide, targets 44 px, text 12 px, no jump`, r.over <= 0 && !r.wide.length && !r.small.length && !r.tiny && r.cls < 0.02, JSON.stringify(r));
+      check(`${lang} ${w}x${h} ${hash || 'list'}: nothing too wide, chip names whole, targets 44 px, text 12 px, no jump`, r.over <= 0 && !r.wide.length && !r.chips.length && !r.small.length && !r.tiny && r.cls < 0.02, JSON.stringify(r));
     }
   }
 });

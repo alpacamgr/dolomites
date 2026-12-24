@@ -57,7 +57,27 @@ const groups = [
     ))}
     <section>
       <h3>{t('place.look')}</h3>
-      {finder.kinds.map((k) => <><h4>{k.name}</h4><p>{k.look.join(' ')}</p></>)}
+      {finder.kinds.map((k) => (
+        <>
+          <h4>{k.name}</h4>
+          {k.answer && <p><strong>{k.answer.join(' ')}</strong></p>}
+          <p>{k.look.join(' ')}</p>
+          {k.elsewhere.length > 0 && (
+            <>
+              <p>{t('elsewhere.title')}:</p>
+              <ul>
+                {k.elsewhere.map((e) => (
+                  <li>
+                    <p><strong>{e.name}, {e.km} km.</strong> {e.found} {e.allowed}</p>
+                    <p class="small">{t('list.source')}: <a href={e.source_url}>{e.source}</a>{e.tours && <>. <a href={e.tours}>{t('elsewhere.tours')}</a></>}</p>
+                  </li>
+                ))}
+              </ul>
+              <p>{t('elsewhere.note')}</p>
+            </>
+          )}
+        </>
+      ))}
       <p>{finder.law.single}</p>
     </section>
     <section>

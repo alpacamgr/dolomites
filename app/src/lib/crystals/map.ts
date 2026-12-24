@@ -251,7 +251,12 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
     const c = map.getCenter();
     const km = Math.hypot((v.center[0] - c.lng) * 76.5, (v.center[1] - c.lat) * 111.3);
     const turn = Math.abs(((v.bearing - map.getBearing() + 540) % 360) - 180);
-    map.flyTo({ ...v, offset: offset(cover), curve: 1.15, easing: smooth, duration: ms(Math.min(3200, 1400 + 130 * km + 6 * turn)), essential: true });
+    // MapLibre keeps the height of the old centre for the whole flight: a higher place would end up above the middle, or out
+    // of view. So aim behind it, where the line of sight through the place meets that height.
+    const rise = (map.queryTerrainElevation(v.center) ?? 0) - map.getCenterElevation();
+    const behind = rise * Math.tan((v.pitch * Math.PI) / 180), way = (v.bearing * Math.PI) / 180;
+    const center: LngLat = [v.center[0] + (behind * Math.sin(way)) / 76500, v.center[1] + (behind * Math.cos(way)) / 111300];
+    map.flyTo({ ...v, center, offset: offset(cover), curve: 1.15, easing: smooth, duration: ms(Math.min(3200, 1400 + 130 * km + 6 * turn)), essential: true });
   }
 
   if (import.meta.env.DEV) Object.assign(window, { __crystalMap: map }); // for the screenshot tools
@@ -313,6 +318,14 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
       const free = Math.min(canvas.clientWidth - cover.left - cover.right, 1.6 * (canvas.clientHeight - cover.top - cover.bottom));
       const zoom = Math.max(12.6, Math.min(14.3, Math.log2((78271.5 * Math.cos((p.point[1] * Math.PI) / 180) * free * 0.8) / metres)));
       fly({ center: [(w + e) / 2, (s + n) / 2], zoom, pitch: 58, bearing: towards(p.facing) }, cover);
+    },
+    /** Fly to where several places are in view together. */
+    visitAll(places: Place[], cover: ViewPadding) {
+      const box = [0, 1, 2, 3].map((i) => Math[i < 2 ? 'min' : 'max'](...places.map((p) => p.box[i])));
+      const metres = Math.hypot((box[2] - box[0]) * 76500, (box[3] - box[1]) * 111300);
+      const free = Math.min(canvas.clientWidth - cover.left - cover.right, 1.6 * (canvas.clientHeight - cover.top - cover.bottom));
+      const zoom = Math.log2((78271.5 * Math.cos((box[1] * Math.PI) / 180) * free * 0.7) / metres);
+      fly({ center: [(box[0] + box[2]) / 2, (box[1] + box[3]) / 2], zoom, pitch: START.pitch, bearing: START.bearing }, cover);
     },
     /** Fly to a spot and keep the direction. */
     show(p: LngLat, cover: ViewPadding, zoom = 13.6) { fly({ center: p, zoom, pitch: map.getPitch(), bearing: map.getBearing() }, cover); },

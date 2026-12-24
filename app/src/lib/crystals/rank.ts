@@ -1,5 +1,5 @@
 /** The list: which places, in which order, with which marks. */
-import type { Finder, Marks, Place } from './types';
+import type { Finder, Kind, Marks, Place } from './types';
 
 /** `kind` is a kind of the finder or 'all'; `outside` keeps only ground outside the protected areas of South Tyrol. */
 export interface Choice { kind: string; outside: boolean }
@@ -19,7 +19,11 @@ export function ranked(f: Finder, { kind, outside }: Choice): Ranked[] {
 }
 
 /** Small letters without accents: "Urtijëi" and "urtijei" are the same. */
-export const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('ß', 'ss');
+export const fold = (s: string) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replaceAll('ß', 'ss').replaceAll('’', "'");
+
+/** "gold cube", "katzengold": every word of the query begins a word of the kind; words of up to three letters must be whole. */
+export const meantKind = (kinds: Kind[], query: string) =>
+  query ? kinds.find((k) => query.split(/\s+/).every((q) => k.words.some((w) => (q.length > 3 ? w.startsWith(q) : w === q)))) : undefined;
 
 export type Sign = 'look' | 'partly' | 'permit' | 'trentino';
 /** The one word for the rules of a place. A sliver of protected ground under 5 % does not change it; the card names it all the same. */

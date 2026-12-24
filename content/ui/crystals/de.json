@@ -1,6 +1,6 @@
 {
   "page_title": "Kristalle in Gröden",
-  "description": "26 Orte in Gröden und auf der Seiser Alm, geordnet nach Gestein und alten Funden: worauf du achten kannst, wer was gefunden hat und was erlaubt ist.",
+  "description": "28 Orte in Gröden und auf der Seiser Alm, geordnet nach Gestein und alten Funden: worauf du achten kannst, wer was gefunden hat und was erlaubt ist.",
   "back": "Zurück zur Geschichte",
   "question": "Was suchst du?",
   "press": "Wähl einen Ort aus der Liste oder drück auf einen Hang in der Karte.",
@@ -17,7 +17,8 @@
     "zeolite": "Zeolithe",
     "geode": "Geoden",
     "reef": "Kalzit",
-    "cipit": "Coelestin"
+    "cipit": "Coelestin",
+    "pyrite": "Pyrit"
   },
   "tags": {
     "good": "Gutes Gelände",
@@ -36,6 +37,12 @@
     "found_one": "1 Ort auf der Liste",
     "found_none": "Kein Ort auf unserer Liste heißt so.",
     "names": "Auf der Karte: Und hier?"
+  },
+  "elsewhere": {
+    "title": "Nächste belegte Würfel, außerhalb der Karte",
+    "tours": "Führungen im Bergwerk",
+    "here": "{n} Orte im Tal mit einem alten Bericht, ohne Würfel",
+    "note": "Luftlinie ab St. Ulrich. Die Berichte sind alt: Ob dort noch Würfel sind, wissen wir nicht. Geh außer bei der Führung nie in alte Bergwerke, Stollen oder Steinbrüche."
   },
   "sign": {
     "look": "Geschützt: nur schauen",
@@ -56,6 +63,8 @@
     "VABd": "schwarzer Tuff",
     "CAT": "helles Riffgestein",
     "WENa": "alter Schutt mit Riffblöcken",
+    "WEN": "dunkler Ton und Mergel",
+    "PUE": "graugrüner Mergel",
     "bare": "kahle Stellen",
     "step": "steile Stufen",
     "gully": "Gräben",
@@ -175,6 +184,7 @@
     "key": "Was die Karte zeigt",
     "good": "Gutes Gelände: das passende Gestein, und es zeigt sich",
     "possible": "Möglich: meist bedeckt oder ein schwächeres Gestein",
+    "listed": "Bei \"Alles\" ist nur das Gelände der Orte auf der Liste gefärbt. Wähl eine Art, um ihr ganzes Gelände zu sehen.",
     "zones": "Grenze eines Naturparks, des Landschaftsplans Seiser Alm oder des Trentino",
     "number": "Ort der Liste. Die Nummer ist eine Beschriftung, keine Fundstelle.",
     "museum": "Echte Stücke zeigt das Museum Gherdëina in St. Ulrich"
