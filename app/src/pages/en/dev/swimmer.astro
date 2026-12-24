@@ -15,7 +15,9 @@
   document.getElementById('way')!.style.height = `${(screens + 1) * 100}vh`;
   const swimmer = createSwimmer({ light: q.has('light'), reduced: q.has('reduced') });
   const out = document.querySelector('output')!;
-  const padding = { top: 0, right: 0, bottom: 0, left: 0 };
+  const tall = innerHeight > innerWidth;
+  // what the story leaves free beside or over the card
+  const padding = tall ? { top: 72, right: 0, bottom: 290, left: 0 } : { top: 48, right: 0, bottom: 44, left: 440 };
   let shown = -1;
   let held = false;
   const wanted = () => scrollY / innerHeight / screens;
