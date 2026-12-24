@@ -2,5 +2,5 @@
 # false: only chapters that declare beats are checked.
 # true:  the build also fails on any pending fact in any chapter, on more than 1,900 English words
 #        in all beats together, and on a peak label that is not in content/peaks.yaml.
-# Package WP-D sets this to true when its texts are done.
-strict: false
+# Switched on by WP-D on 2026-12-24. Needs content/peaks.yaml (WP-E): without it every peak label fails the build.
+strict: true

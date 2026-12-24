@@ -7,57 +7,107 @@ age_start_ma: 300.0
 age_end_ma: 252.0
 ics_stage: Permian
 ics_chart_version: "ICS 2026/06"
-summary:
-  en: "The Permian world was one continent. What will become the Dolomites sits inside Pangea, close to the equator, above the eroded roots of the Variscan mountains. In the Early Permian a huge silicic volcanic complex, the Athesian Group, erupts across the future Bolzano/Bozen area."
-  de: "In der permischen Welt gab es einen einzigen Kontinent. Die spätere Dolomitenregion liegt tief in Pangaea, nahe dem Äquator, über den abgetragenen Wurzeln des variszischen Gebirges. Im frühen Perm bricht über dem heutigen Bozen ein riesiger silikatischer Vulkankomplex aus, die Athesische Gruppe."
-  it: "Il mondo permiano è un solo continente. Ciò che diventeranno le Dolomiti si trova dentro la Pangea, vicino all'equatore, sopra le radici erose delle catene varisciche. All'inizio del Permiano un grande complesso vulcanico silicico, il Gruppo Atesino, erutta sull'area della futura Bolzano/Bozen."
-map_state:
-  layers:
-    - id: "scotese-wright-2018-model"
-      label: modeled
-      source_ref: "scotese-2018"
-    - id: "scotese-paleodem-2018-v2"
-      label: interpreted
-      source_ref: "scotese-2018"
 facts:
-  - text:
-      en: "The globe's continents, coastlines and Dolomites marker come from the PALEOMAP plate model of Scotese & Wright 2018 for the whole range from 300 Ma to today, the same reconstruction on which the PaleoDEM is built, so outlines and relief share one reference frame. The model draws plate boundaries only for the last 100 million years, so none appear in this chapter."
-      de: "Kontinente, Küstenlinien und die Markierung der Dolomiten auf dem Globus stammen für die ganze Spanne von 300 Ma bis heute aus dem PALEOMAP-Plattenmodell von Scotese & Wright 2018, derselben Rekonstruktion, auf der das PaleoDEM beruht; Umrisse und Relief teilen damit ein Bezugssystem. Plattengrenzen zeichnet das Modell nur für die letzten 100 Millionen Jahre, in diesem Kapitel also keine."
-      it: "Continenti, linee di costa e l'indicatore delle Dolomiti sul globo provengono, per l'intero arco da 300 Ma a oggi, dal modello a placche PALEOMAP di Scotese & Wright 2018, la stessa ricostruzione su cui si basa il PaleoDEM; contorni e rilievo condividono così lo stesso sistema di riferimento. Il modello traccia i margini di placca solo per gli ultimi 100 milioni di anni, quindi in questo capitolo non ne compaiono."
-    source_ref: "scotese-2018"
+  - beat: one-continent
+    text:
+      en: "Latitude of the Dolomites (46.5° N, 11.8° E today) in the PALEOMAP plate model, computed by this project from the published rotations. The model gives no error margin."
+      de: "Breite der Dolomiten (heute 46,5° N, 11,8° O) im Plattenmodell PALEOMAP, von diesem Projekt aus den veröffentlichten Rotationen berechnet. Das Modell nennt keine Fehlerspanne."
+      it: "Latitudine delle Dolomiti (oggi 46,5° N, 11,8° E) nel modello a placche PALEOMAP, calcolata da questo progetto con le rotazioni pubblicate. Il modello non indica un margine d'errore."
+    value:
+      en: "9.9° S at 300 million years ago"
+      de: "9,9° S vor 300 Millionen Jahren"
+      it: "9,9° S a 300 milioni di anni fa"
+    label: modeled
+    source_ref: scotese-2018
     confidence: established
-  - text:
-      en: "Paleomagnetic data show that the Southern Alps, including the Dolomites, a relatively unrotated remnant of the Adria margin, have moved in close conjunction with Africa since at least Permian times."
-      de: "Paläomagnetische Daten zeigen, dass sich die Südalpen mit den Dolomiten, ein relativ unrotierter Rest des Adria-Randes, mindestens seit dem Perm in enger Verbindung mit Afrika bewegt haben."
-      it: "I dati paleomagnetici mostrano che le Alpi Meridionali, Dolomiti comprese, resto relativamente non ruotato del margine di Adria, si sono mosse in stretta connessione con l'Africa almeno dal Permiano."
-    source_ref: "muttoni-2001"
+  - beat: bolzano-volcanoes
+    text:
+      en: "Age of the volcanic rocks (Athesian Volcanic Group), from uranium-lead dates on single zircon crystals. A newer study gives 289 to 274 million years."
+      de: "Alter der Vulkangesteine (Etschtaler Vulkanit-Gruppe), aus Uran-Blei-Datierungen an einzelnen Zirkonkristallen. Eine neuere Studie nennt 289 bis 274 Millionen Jahre."
+      it: "Età delle rocce vulcaniche (Gruppo Vulcanico Atesino), da datazioni uranio-piombo su singoli cristalli di zircone. Uno studio più recente indica da 289 a 274 milioni di anni."
+    value:
+      en: "about 285 to 274 million years ago"
+      de: "vor etwa 285 bis 274 Millionen Jahren"
+      it: "da circa 285 a 274 milioni di anni fa"
+    label: interpreted
+    source_ref: marocchi-2008
     confidence: established
-  - text:
-      en: "The Athesian Volcanic Group of the Southern Alps ranges from basaltic andesites to rhyolites; single-zircon U-Pb ages indicate that its volcanism lasted about 10 million years, between about 285 and 274 Ma."
-      de: "Die Athesische Vulkangruppe der Südalpen reicht von basaltischen Andesiten bis zu Rhyolithen; U-Pb-Alter an Einzelzirkonen zeigen, dass ihr Vulkanismus rund 10 Millionen Jahre dauerte, zwischen etwa 285 und 274 Ma."
-      it: "Il Gruppo Vulcanico Atesino delle Alpi Meridionali comprende rocce dalle andesiti basaltiche alle rioliti; le età U-Pb su singoli zirconi indicano che il suo vulcanismo durò circa 10 milioni di anni, tra circa 285 e 274 Ma."
-    value: "about 285 to 274 Ma"
-    source_ref: "marocchi-2008"
+  - beat: bolzano-volcanoes
+    text:
+      en: "Thickness of the volcanic rocks and the sediments between them in the Bolzano basin (pp. 78 and 80)."
+      de: "Mächtigkeit der Vulkangesteine und der Ablagerungen dazwischen im Bozner Becken (S. 78 und 80)."
+      it: "Spessore delle vulcaniti e dei sedimenti intercalati nel bacino di Bolzano (pp. 78 e 80)."
+    value:
+      en: "up to 3 km thick"
+      de: "bis zu 3 km mächtig"
+      it: "fino a 3 km di spessore"
+    label: interpreted
+    source_ref: brandner-keim-2011
     confidence: established
-  - text:
-      en: "The Ora Ignimbrite, about 275 Ma, is a supereruption-sized rhyolite of about 1300 km3 and the final eruptive product of the Athesian Volcanic Group, which the same study calls the largest Permian volcanic district in Europe and dates to 289 to 274 Ma."
-      de: "Der Auer-Ignimbrit (Ora), rund 275 Ma alt, ist ein Rhyolith in Supereruptions-Größe von etwa 1300 km3 und das letzte Eruptionsprodukt der Athesischen Vulkangruppe, die dieselbe Studie als größten permischen Vulkandistrikt Europas bezeichnet und auf 289 bis 274 Ma datiert."
-      it: "L'Ignimbrite di Ora, circa 275 Ma, è una riolite di dimensioni da super-eruzione, circa 1300 km3, e l'ultimo prodotto eruttivo del Gruppo Vulcanico Atesino, che lo stesso studio definisce il maggiore distretto vulcanico permiano d'Europa e data a 289 - 274 Ma."
-    value: "about 1300 km3"
-    source_ref: "chiaro-2024"
+  - beat: bolzano-volcanoes
+    text:
+      en: "The globe paints shallow sea around the dot at this time. The rocks say otherwise: these volcanoes stood on land, inside the continent. The globe's map is too coarse to get every place right."
+      de: "Der Globus malt zu dieser Zeit flaches Meer rund um den Punkt. Die Gesteine sagen etwas anderes: Diese Vulkane standen an Land, mitten im Kontinent. Die Karte des Globus ist zu grob, um überall richtig zu liegen."
+      it: "In questo momento il globo dipinge mare basso intorno al punto. Le rocce dicono altro: questi vulcani stavano sulla terraferma, dentro il continente. La carta del globo è troppo grossolana per essere giusta ovunque."
+    label: interpreted
+    source_ref: scotese-2018
     confidence: established
-localities: []
+  - beat: last-eruption
+    text:
+      en: "Size and age of the Ora Ignimbrite, as the study gives them, without an error margin."
+      de: "Größe und Alter des Auer-Ignimbrits (Ora), so wie die Studie sie nennt, ohne Fehlerspanne."
+      it: "Volume ed età dell'Ignimbrite di Ora, come li indica lo studio, senza margine d'errore."
+    value:
+      en: "about 1,300 km³, about 275 million years ago"
+      de: "etwa 1300 km³, vor rund 275 Millionen Jahren"
+      it: "circa 1300 km³, circa 275 milioni di anni fa"
+    label: interpreted
+    source_ref: chiaro-2024
+    confidence: established
+  - beat: last-eruption
+    text:
+      en: "A comparison by this project, with the area of South Tyrol. The real rock lies in one place and is much thicker there."
+      de: "Ein Vergleich dieses Projekts mit der Fläche Südtirols. In Wirklichkeit liegt das Gestein an einem Ort und ist dort viel mächtiger."
+      it: "Un confronto di questo progetto con la superficie dell'Alto Adige. In realtà la roccia sta in un solo luogo, dove è molto più spessa."
+    value:
+      en: "1,300 km³ ÷ 7,400 km² = 0.176 km"
+      de: "1300 km³ ÷ 7400 km² = 0,176 km"
+      it: "1300 km³ ÷ 7400 km² = 0,176 km"
+    label: illustrative
+    source_ref: wifo-2026
+    confidence: established
+  - beat: last-eruption
+    text:
+      en: "Latitude of the Dolomites in the PALEOMAP model, computed by this project. Other models would give another date."
+      de: "Breite der Dolomiten im Modell PALEOMAP, von diesem Projekt berechnet. Andere Modelle ergäben einen anderen Zeitpunkt."
+      it: "Latitudine delle Dolomiti nel modello PALEOMAP, calcolata da questo progetto. Altri modelli darebbero un'altra data."
+    value:
+      en: "0.3° S at 275, 0.0° at 274 million years ago"
+      de: "0,3° S vor 275, 0,0° vor 274 Millionen Jahren"
+      it: "0,3° S a 275, 0,0° a 274 milioni di anni fa"
+    label: modeled
+    source_ref: scotese-2018
+    confidence: established
 review:
   reviewer: ""
   date: ""
 scene:
   view: globe
-  time:
-    unit: ma
-    start: 300
-    end: 252
+  time: { unit: ma, start: 300, end: 252 }
   camera:
-    globe: { lat: 5, lon: 10, distance: 2.7 }
+    globe: { lat: 0, lon: 20, distance: 2.7 }
   layers:
-    - { id: "scotese-wright-2018-model", label: modeled, source_ref: "scotese-2018", style: "continents+boundaries+landmass" }
-    - { id: "scotese-paleodem-2018-v2", label: interpreted, source_ref: "scotese-2018" }
+    - { id: scotese-wright-2018-model, label: modeled, source_ref: scotese-2018, style: "continents+boundaries+landmass" }
+    - { id: scotese-paleodem-2018-v2, label: interpreted, source_ref: scotese-2018 }
+  beats:
+    - id: one-continent
+      time: 300
+      sources: [scotese-2018]
+    - id: bolzano-volcanoes
+      time: 285
+      camera: { lat: -3, lon: 25, distance: 2 }
+      sources: [marocchi-2008, brandner-keim-2011, chiaro-2024, scotese-2018]
+    - id: last-eruption
+      time: 275
+      camera: { lat: 0, lon: 27, distance: 1.75 }
+      sources: [chiaro-2024, wifo-2026, scotese-2018]

@@ -1,12 +1,16 @@
 ---
 chapter: ice-ages
 lang: en
-status: draft
-sources: [seguinot-2018, rossato-2025, ivyochs-2017, flantua-2026]
 ---
 
-For the last chapter of the story, ice takes over the terrain. Seguinot and colleagues in 2018 ran the Parallel Ice Sheet Model across the entire Alpine arc through the full last glacial cycle, from 120 thousand years ago to today, on a one-kilometre grid. Their continuous-variable Zenodo release holds ice thickness, velocity and surface elevation as thousand-year snapshots that this site interpolates as you scroll [@seguinot-2018]. The Last Glacial Maximum outline drawn behind the modelled ice comes from the open GLACIMONTIS database [@flantua-2026].
+<!-- beat:ice-comes-and-goes -->
+In this chapter 120,000 years pass, and the ice comes and goes. It is drawn by a computer model, in squares one kilometre wide. In the model, ice buries the place where Bolzano stands three times. The last time it stays for about 20,000 years [@seguinot-2018].
 
-In the model, the ice above Bolzano is thickest around twenty-four thousand years ago, at about 2150 metres. That figure is model output for one grid cell, not a measurement [@seguinot-2018].
+<!-- beat:ice-above-bolzano -->
+24,000 years ago the model puts about 2,150 metres of ice above Bolzano [@seguinot-2018]. That is nearly the whole climb from the city to the top of the Schlern [@tarquini-2023]. Nobody measured this ice. It is what the model calculates for one square.
 
-Deglaciation was quick where it began. Cosmogenic exposure ages in Alta Badia record the collapse of the high-valley glaciers from about seventeen thousand years ago, with later Lateglacial re-advances [@rossato-2025]. When the ice left, the unbuttressed valley walls failed. The Marocche di Dro in the Sarca valley are among the largest Holocene rockslides in the Alps: 36Cl dates place the Marocca Principale about 5300 years ago and the Kas event about 1080 years ago, close to human historical memory [@ivyochs-2017].
+<!-- beat:did-the-peaks-stand-free -->
+Did the Langkofel look out over the ice? Not in this model: some 70 metres lie on top of it [@seguinot-2018]. But squares one kilometre wide flatten the real tower by more than 300 metres [@tarquini-2023]. Whether its summit stood free, this model cannot tell you.
+
+<!-- beat:ice-lets-go -->
+In Alta Badia the ice began to leave more than 17,000 years ago. How do we know? Where rock lies open to the sky, cosmic rays slowly change its atoms, and that can be measured. Twice the glaciers crept back. Then only remnants stayed [@rossato-2025].

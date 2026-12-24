@@ -1,12 +1,13 @@
 ---
 chapter: world-cenozoic
 lang: it
-status: draft
-sources: [scotese-2018, muller-2019, lebreton-2021, jolivet-2023, sanchez-2018]
 ---
 
-L'oceano stretto si chiude. Adria si spinge verso nord dentro l'Europa, la crosta oceanica viene consumata nelle zone di subduzione alpine e nasce una catena montuosa. Il globo segue questa fase con il modello PALEOMAP di Scotese & Wright 2018 [@scotese-2018]. Per la cinematica alpina, il modello di Müller et al. 2019 e l'aggiornamento regionale di Le Breton et al. 2021 sono coerenti, perché condividono la stessa linea di file di rotazione [@muller-2019; @lebreton-2021].
+<!-- beat:ocean-swallowed -->
+Ora l'oceano si chiude. In 84 milioni di anni Adria si è avvicinata all'Europa di circa 680 chilometri, molto più di quanto l'oceano fosse largo. A essere inghiottito è stato soprattutto il bordo sottile e sommerso dei continenti. Quello che ne è stato raschiato via fa parte delle Alpi [@lebreton-2021].
 
-A questa scala le Dolomiti sono un piccolo punto su Adria. Che cosa sia Adria di per sé è oggetto di dibattito dai tempi di Argand, negli anni Venti del Novecento. Una lettura la considera un promontorio dell'Africa, mai davvero separato. L'altra la considera una microplacca indipendente, divisa dall'Africa da un dominio oceanico interposto. La rassegna di Jolivet del 2023 osserva che le sole barre d'errore paleomagnetiche coprono diverse centinaia di chilometri e non bastano a sciogliere la questione; a favore della lettura oceanica si portano le ofioliti di Cipro e della Turchia meridionale [@jolivet-2023].
+<!-- beat:spur-or-plate -->
+Adria è uno sperone dell'Africa o una placca a sé? I geologi ne discutono da cento anni. La maggior parte delle ricostruzioni la disegna separata. Il magnetismo delle sue rocce non mostra differenze dall'Africa, ma un oceano stretto fra le due sarebbe troppo piccolo per notarlo [@jolivet-2023].
 
-Comunque vada, la spinta non è finita. Le misure GNSS della soluzione ALPS2017 mostrano che le Alpi Sud-Orientali, e con esse le Dolomiti, si stanno ancora sollevando di circa uno-uno e mezzo millimetri all'anno [@sanchez-2018].
+<!-- beat:push-goes-on -->
+La spinta non è finita. Ricevitori satellitari fissati al suolo mostrano che la parte meridionale delle Alpi Orientali si alza di circa 1,0-1,5 millimetri all'anno [@sanchez-2018]. In una vita di 80 anni fanno circa dieci centimetri. E adesso giù, verso le montagne.

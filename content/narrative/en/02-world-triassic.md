@@ -1,12 +1,16 @@
 ---
 chapter: world-triassic
 lang: en
-status: draft
-sources: [scotese-2018, muller-2019, merdith-2021, ics-2026, bosellini-2003, muttoni-1997]
 ---
 
-The Triassic is the heart of the Dolomites' story, and the globe cannot do it justice. What it can show is where the region sat. Continents and the marker come from the PALEOMAP model of Scotese & Wright 2018, the same reconstruction behind the PaleoDEM; the model draws plate boundaries only for the last hundred million years, so none appear here [@scotese-2018]. The current international time scale places the base of the Middle Triassic just after 247 million years ago [@ics-2026].
+<!-- beat:sea-arrives -->
+A shallow sea creeps in from the east, over plains where rivers had left red sand. That sand is rock today, and it carries the name of a valley: Val Gardena Sandstone [@bosellini-2003].
 
-Adria drifts across the northern tropics, but exactly where is contested. For 240 million years ago the displayed model puts the Dolomites at about seven degrees north [@scotese-2018]. Two other global models, computed for this site from their published rotation files, put the same point between about one degree (Müller et al. 2019) and about twelve (Merdith et al. 2021) [@muller-2019; @merdith-2021]. Paleomagnetic measurements from the Seceda section, in the Dolomites themselves, give sixteen to eighteen [@muttoni-1997]. The models use different reference frames, and paleomagnetic latitudes carry their own uncertainty.
+<!-- beat:guess-the-latitude -->
+Here time stops, 240 million years ago. Reefs are growing in a warm sea. But how far from the equator? Drag the dot north or south and take a guess. Then see what four studies say [@scotese-2018; @muller-2019; @merdith-2021; @maron-2019].
 
-Above the moving marker, a warm shallow arm of Tethys spreads out. On this shelf, carbonate platforms grow into towers. Deep basins settle black hemipelagic muds. Volcanoes cut briefly through. None of it is visible on the globe: a single grid cell of the high-resolution PaleoDEM is about the size of the Sella group. The reefs belong to the next chapter, which switches to the terrain [@bosellini-2003].
+<!-- beat:answers-disagree -->
+Three plate models put the young Dolomites about 1, 7 and 12 degrees north [@muller-2019; @scotese-2018; @merdith-2021]. Tiny magnets in rocks of the Seiser Alm say 27.5, give or take 4 [@maron-2019]. Lowest and highest answer lie almost 3,000 kilometres apart. The question is still open.
+
+<!-- beat:too-small-to-see -->
+Reefs are growing under the dot, and you cannot see them. The finest square of this globe is about 11 kilometres wide [@scotese-2018]: the whole Sella group would fit inside one [@tarquini-2023]. Never mind. The real reefs are still standing, and this story will take you there.

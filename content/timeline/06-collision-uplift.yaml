@@ -1,70 +1,110 @@
 id: collision-uplift
 title:
-  en: "The push from the south"
-  de: "Der Druck aus dem Süden"
-  it: "La spinta da sud"
+  en: "Lifted, not crumpled"
+  de: "Gehoben, nicht zerknittert"
+  it: "Sollevate, non accartocciate"
 age_start_ma: 0.0
 age_end_ma: 0.0
 subject_age_start_ma: 35.0
 subject_age_end_ma: 0.0
 ics_stage: Rupelian
 ics_chart_version: "ICS 2026/06"
-summary:
-  en: "The Dolomites are the internal, lightly deformed part of a young thrust belt. Great faults frame them: the Periadriatic-Insubric line to the north, the Giudicarie fault system to the west, the Valsugana thrust system to the south. Miocene shortening carried the Triassic rocks skywards without crumpling them; the range is still rising today at about a millimetre a year."
-  de: "Die Dolomiten sind der innere, nur schwach verformte Teil eines jungen Faltengebirges. Große Störungen rahmen sie ein: die Periadriatische Insubrische Linie im Norden, das Giudicarie-System im Westen, die Valsugana-Überschiebungen im Süden. Miozäne Einengung hob die triassischen Gesteine in den Himmel, ohne sie zu zerknittern; das Gebirge steigt bis heute mit rund einem Millimeter pro Jahr."
-  it: "Le Dolomiti sono la parte interna e poco deformata di una catena a pieghe e faglie giovane. Grandi lineamenti le incorniciano: la linea Periadriatico-Insubrica a nord, il sistema di faglie delle Giudicarie a ovest, il sistema dei sovrascorrimenti della Valsugana a sud. L'accorciamento miocenico ha portato in alto le rocce triassiche senza spiegazzarle; la catena continua a sollevarsi ancora oggi di circa un millimetro all'anno."
-map_state:
-  layers:
-    - id: "dolomites-terrain"
-      label: observed
-      source_ref: "tarquini-2023"
-    - id: "diss-3-3-1"
-      label: interpreted
-      source_ref: "diss-3-3-1"
-    - id: "geology-suedtirol"
-      label: interpreted
-      source_ref: ["bolzano-geologia", "pat-geologia", "veneto-litologia", "swisstopo-geocover", "ispra-geologia-100k", "geosphere-ge-500k"]
 facts:
-  - text:
-      en: "The Dolomites are the internal domain of a south-vergent thin- to thick-skinned Alpine thrust belt, bounded to the north by the Periadriatic-Insubric line, to the west by the Giudicarie fault system, and to the south by the Valsugana thrust system."
-      de: "Die Dolomiten bilden den inneren Bereich eines südvergenten flach- bis tiefwurzelnden alpinen Deckenbaus; im Norden begrenzt durch die Periadriatische Insubrische Linie, im Westen durch das Giudicarie-System, im Süden durch die Valsugana-Überschiebungen."
-      it: "Le Dolomiti costituiscono il dominio interno di una catena di sovrascorrimenti alpini sud-vergente, da poco a molto radicata, delimitata a nord dalla linea Periadriatico-Insubrica, a ovest dal sistema di faglie delle Giudicarie e a sud dai sovrascorrimenti della Valsugana."
-    source_ref: "bosellini-2003"
+  - beat: three-great-faults
+    text:
+      en: "The authors describe the Dolomites as a block squeezed upwards between these faults, with only weak deformation (p. 76). A fault is a break along which rock moves."
+      de: "Die Autoren beschreiben die Dolomiten als Block, der zwischen diesen Störungen nach oben gepresst wurde, nur schwach verformt (S. 76). Eine Störung ist ein Bruch, an dem sich Gestein bewegt."
+      it: "Gli autori descrivono le Dolomiti come un blocco spinto verso l'alto tra queste faglie, poco deformato (p. 76). Una faglia è una frattura lungo la quale la roccia si muove."
+    label: interpreted
+    source_ref: brandner-keim-2011
     confidence: established
-  - text:
-      en: "Apatite fission-track and (U-Th)/He data narrow the main Valsugana-phase shortening and cooling in the Dolomites to roughly 17 to 9 Ma."
-      de: "Apatit-Spaltspuren und (U-Th)/He-Daten engen die Hauptphase der Valsugana-Einengung und -Abkühlung in den Dolomiten auf etwa 17 bis 9 Ma ein."
-      it: "I dati di tracce di fissione su apatite e (U-Th)/He restringono la fase principale di raccorciamento e raffreddamento della Valsugana nelle Dolomiti a circa 17 - 9 Ma."
-    value: "about 17 to 9 Ma"
-    source_ref: "zattin-2006"
+  - beat: three-great-faults
+    text:
+      en: "The database lists only faults thought able to cause strong earthquakes, so it is not a full map of faults. More of its lines run along the southern foothills."
+      de: "Die Datenbank führt nur Störungen, denen starke Erdbeben zugetraut werden, und ist deshalb keine vollständige Störungskarte. Weitere Linien verlaufen am südlichen Alpenrand."
+      it: "La banca dati elenca solo le faglie ritenute capaci di forti terremoti, quindi non è una carta completa delle faglie. Altre sue linee corrono lungo le Prealpi meridionali."
+    value:
+      en: "possible sources of earthquakes above magnitude 5.5"
+      de: "mögliche Quellen von Erdbeben über Magnitude 5,5"
+      it: "possibili sorgenti di terremoti oltre magnitudo 5,5"
+    label: interpreted
+    source_ref: diss-3-3-1
     confidence: established
-    verification: pending
-  - text:
-      en: "In the Dolomites-facing sector of the Southern Eastern Alps, the ALPS2017 GNSS solution reports present-day vertical uplift of about 1.0 to 1.5 mm per year."
-      de: "Im dolomitenzugewandten Sektor der Südlichen Ostalpen berichtet die GNSS-Lösung ALPS2017 heutige vertikale Hebungen von rund 1,0 bis 1,5 mm pro Jahr."
-      it: "Nel settore delle Alpi Sud-Orientali che affaccia sulle Dolomiti la soluzione GNSS ALPS2017 stima un sollevamento verticale attuale di circa 1,0 - 1,5 mm all'anno."
-    value: "1.0 to 1.5 mm/yr"
-    source_ref: "sanchez-2018"
+  - beat: strongest-lift
+    text:
+      en: "The phase is on p. 92, the 4 km on p. 80 (both after earlier papers by Castellarin and colleagues). Erosion has removed part of the lifted rock since. The reefs, at least 237 million years old today, were then at least 224."
+      de: "Die Phase steht auf S. 92, die 4 km auf S. 80 (beides nach älteren Arbeiten von Castellarin und Kollegen). Ein Teil des gehobenen Gesteins ist seither abgetragen. Die Riffe, heute mindestens 237 Millionen Jahre alt, waren damals mindestens 224."
+      it: "La fase è a p. 92, i 4 km a p. 80 (entrambi da lavori precedenti di Castellarin e colleghi). Da allora l'erosione ha asportato parte della roccia sollevata. Le scogliere, che oggi hanno almeno 237 milioni di anni, allora ne avevano almeno 224."
+    value:
+      en: "13 to 7 million years ago; about 4 km"
+      de: "vor 13 bis 7 Millionen Jahren; rund 4 km"
+      it: "da 13 a 7 milioni di anni fa; circa 4 km"
+    label: interpreted
+    source_ref: brandner-keim-2011
     confidence: established
-  - text:
-      en: "Compared with the Central and Western Alps, the Dolomites are only lightly metamorphosed: the Triassic sedimentary architecture is preserved essentially intact, which is why the platform-and-basin geometries are still visible in the modern peaks."
-      de: "Verglichen mit den Zentral- und Westalpen sind die Dolomiten nur schwach metamorph: die triassische Sedimentarchitektur ist im Kern erhalten geblieben, weshalb die Plattform-Becken-Geometrien in den heutigen Gipfeln noch sichtbar sind."
-      it: "Rispetto alle Alpi Centrali e Occidentali le Dolomiti sono solo leggermente metamorfosate: l'architettura sedimentaria triassica è conservata pressoché intatta, e per questo le geometrie piattaforma-bacino sono ancora leggibili nei rilievi odierni."
-    source_ref: "bosellini-2003"
+  - beat: strongest-lift
+    text:
+      en: "A second source: most of today's height was made in this time (p. 181)."
+      de: "Eine zweite Quelle: In dieser Zeit entstand der größte Teil der heutigen Höhe (S. 181)."
+      it: "Una seconda fonte: in questo periodo si è formata gran parte dell'altezza attuale (p. 181)."
+    value:
+      en: "the last 10 million years"
+      de: "die letzten 10 Millionen Jahre"
+      it: "gli ultimi 10 milioni di anni"
+    label: interpreted
+    source_ref: bosellini-2003
     confidence: established
-localities: []
+  - beat: shore-in-the-sky
+    text:
+      en: "The authors call it a coastline of Oligocene to Miocene age (p. 80, after Keim & Stingl 2000, not opened for this site)."
+      de: "Die Autoren nennen sie eine Küstenlinie aus Oligozän bis Miozän (S. 80, nach Keim & Stingl 2000, für diese Seite nicht eingesehen)."
+      it: "Gli autori parlano di una linea di costa di età oligocenica-miocenica (p. 80, da Keim & Stingl 2000, non consultato per questo sito)."
+    value:
+      en: "about 2,600 m, southern flank"
+      de: "rund 2600 m, Südflanke"
+      it: "circa 2600 m, fianco meridionale"
+    label: interpreted
+    source_ref: brandner-keim-2011
+    confidence: established
+  - beat: shore-in-the-sky
+    text:
+      en: "The boundary between the two epochs. The shore itself could be some million years older or younger."
+      de: "Die Grenze zwischen beiden Epochen. Die Küste selbst kann einige Millionen Jahre älter oder jünger sein."
+      it: "Il limite tra le due epoche. La costa può essere di qualche milione di anni più vecchia o più giovane."
+    value:
+      en: "23.04 million years ago"
+      de: "vor 23,04 Millionen Jahren"
+      it: "23,04 milioni di anni fa"
+    label: interpreted
+    source_ref: ics-2026
+    confidence: established
 review:
   reviewer: ""
   date: ""
 scene:
   view: terrain
-  time:
-    unit: ma
-    start: 0
-    end: 0
+  time: { unit: ma, start: 0, end: 0 }
+  look: day
   camera:
-    terrain: { lon: 11.55, lat: 46.35, zoom: 8.9, pitch: 45, bearing: 20 }
+    terrain: { lon: 11.65, lat: 46.27, zoom: 8.4, pitch: 32, bearing: 0 }
   layers:
-    - { id: "dolomites-terrain", label: observed, source_ref: "tarquini-2023" }
-    - { id: "diss-3-3-1", label: interpreted, source_ref: "diss-3-3-1", style: "fault-lines" }
-    - { id: "geology-suedtirol", label: interpreted, source_ref: ["bolzano-geologia", "pat-geologia", "veneto-litologia", "swisstopo-geocover", "ispra-geologia-100k", "geosphere-ge-500k"] }
+    - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
+    - { id: diss-3-3-1, label: interpreted, source_ref: diss-3-3-1, style: fault-lines }
+  beats:
+    - id: three-great-faults
+      camera: { lon: 11.65, lat: 46.27, zoom: 8.4, pitch: 32, bearing: 0 }
+      camera_phone: { lon: 11.4, lat: 46.25, zoom: 7.6, pitch: 30, bearing: 0 }
+      labels: [marmolada, schlern, peitlerkofel, latemar]
+      sources: [brandner-keim-2011, diss-3-3-1]
+    - id: strongest-lift
+      camera: { lon: 11.75, lat: 46.44, zoom: 10.4, pitch: 66, bearing: 345 }
+      camera_phone: { lon: 11.695, lat: 46.45, zoom: 9.4, pitch: 60, bearing: 345 }
+      labels: [marmolada, langkofel, rosengarten, latemar, schlern, piz-boe]
+      layers:
+        - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
+      sources: [brandner-keim-2011, bosellini-2003]
+    - id: shore-in-the-sky
+      camera: { lon: 12.02, lat: 46.6, zoom: 11.7, pitch: 63, bearing: 248 }
+      camera_phone: { lon: 11.995, lat: 46.59, zoom: 10.4, pitch: 46, bearing: 245 }
+      labels: [monte-parei, sassongher, piz-boe, puezspitze, furchetta, langkofel]
+      sources: [brandner-keim-2011, ics-2026]

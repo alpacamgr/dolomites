@@ -1,12 +1,13 @@
 ---
 chapter: world-cenozoic
 lang: de
-status: draft
-sources: [scotese-2018, muller-2019, lebreton-2021, jolivet-2023, sanchez-2018]
 ---
 
-Der schmale Ozean schließt sich. Adria drückt nordwärts in Europa, ozeanische Kruste wird an alpinen Subduktionszonen verschluckt, und ein Gebirgsgürtel entsteht. Der Globus zeigt diesen Abschnitt nach dem PALEOMAP-Modell von Scotese & Wright 2018 [@scotese-2018]. Für die alpine Kinematik sind das Modell von Müller et al. 2019 und die regionale Fortschreibung von Le Breton et al. 2021 miteinander verträglich, weil beide auf dieselben Rotationsdateien zurückgehen [@muller-2019; @lebreton-2021].
+<!-- beat:ocean-swallowed -->
+Jetzt schließt sich der Ozean. In 84 Millionen Jahren ist Adria rund 680 Kilometer näher an Europa gerückt, viel mehr, als der Ozean breit war. Verschluckt wurde vor allem der dünne, versunkene Rand der Kontinente. Was dabei abgeschabt wurde, steckt heute in den Alpen [@lebreton-2021].
 
-Auf dieser Skala sind die Dolomiten nur ein kleiner Punkt auf Adria. Was Adria selbst ist, wird seit Argand in den 1920er Jahren diskutiert. Die eine Sicht macht Adria zum Sporn Afrikas, nie wirklich davon getrennt. Die andere sieht Adria als eigenständige Mikroplatte, von Afrika durch einen zwischenliegenden ozeanischen Bereich getrennt. Der Übersichtsartikel von Jolivet 2023 hält fest, dass die paläomagnetischen Fehlerbalken allein mehrere hundert Kilometer umspannen und die Frage nicht klären können; als Beleg für den ozeanischen Fall dienen Ophiolithe aus Zypern und der Südtürkei [@jolivet-2023].
+<!-- beat:spur-or-plate -->
+Ist Adria ein Sporn Afrikas oder eine eigene Platte? Darüber streitet die Geologie seit hundert Jahren. Die meisten Rekonstruktionen zeichnen Adria getrennt. Der Magnetismus im Gestein zeigt keinen Unterschied zu Afrika, aber ein schmaler Ozean dazwischen fiele bei dieser Messung gar nicht auf [@jolivet-2023].
 
-Welche Version auch immer sich durchsetzt, der Druck ist nicht vorbei. GNSS-Messungen der ALPS2017-Lösung zeigen, dass sich die Südlichen Ostalpen und mit ihnen die Dolomiten heute noch um etwa ein bis anderthalb Millimeter pro Jahr heben [@sanchez-2018].
+<!-- beat:push-goes-on -->
+Der Schub hat nicht aufgehört. Satellitenempfänger, fest im Boden verankert, zeigen: Der südliche Teil der Ostalpen hebt sich um etwa 1,0 bis 1,5 Millimeter im Jahr [@sanchez-2018]. In einem Leben von 80 Jahren sind das rund zehn Zentimeter. Und jetzt hinunter zu den Bergen.

@@ -1,14 +1,19 @@
 ---
 chapter: triassic-reefs
 lang: de
-status: draft
-sources: [bosellini-2003, iugs-latemar, marangon-2021, storck-2019]
 ---
 
-Die mitteltriassischen Riffe sind auf diesem Bildschirm keine Rekonstruktion. Sie sind die Berge selbst. Im Anis und Ladin wuchsen isolierte Karbonatplattformen auf dem flachen tethyischen Schelf, getrennt durch tiefe Becken, in denen sich dunkle hemipelagische Schlämme und vulkaniklastische Turbidite ablagerten [@bosellini-2003]. Ihre Namen stehen heute auf den Gipfeln: Schlern/Sciliar, Latemar, Sella, Marmolada, Rosengarten/Catinaccio, Civetta und andere. Weil die Dolomiten später nur schwach verformt wurden, ist die Plattform-Becken-Geometrie im Kern erhalten geblieben. Die Einfärbung des heutigen Geländes nach Gesteinseinheit zeichnet die Riffe genau auf die Gipfel, die ihre Namen tragen.
+<!-- beat:names-on -->
+Schlern, Rosengarten, Latemar, Marmolada: Diese Berge sind Riffe. Vor rund 240 Millionen Jahren ragten sie steil aus tiefem Wasser auf [@bosellini-2003]. Mit heutigen Korallenriffen hatten sie wenig gemein: Algen und Mikroben haben kräftig mitgebaut [@bosellini-2003; @preto-2021].
 
-Der Latemar ist der klassische Fall, von der IUGS als globale Geoerbestätte geführt [@iugs-latemar]. Rekonstruktionen der Schlern/Sciliar-Plattform geben ihr rund achthundert Meter erhaltene Mächtigkeit, gerechnet als Näherung für das maximale Riff-Becken-Relief der westlichen Dolomiten [@marangon-2021].
+<!-- beat:reef-rock -->
+Was jetzt aufleuchtet, ist Riffgestein aus jener Zeit, so wie Geologen es kartiert haben. Zwischen den Riffen war das Wasser tief [@bosellini-2003]. Die Sella bleibt fast ganz dunkel, denn sie ist jünger [@preto-2021]. Drück auf einen Hang und frag ihn, aus welchem Gestein er besteht und wie alt es ist.
 
-Wie lange der Aufbau dauerte, ist strittig. Zyklostratigraphie der Milankovitch-Präzessionsbänder liefert für den Latemar mindestens neun Millionen Jahre; U-Pb-Alter an den zwischengeschalteten Tuffen lassen nur ein bis zwei Millionen zu. Die Latemar-Kontroverse ist offen [@iugs-latemar].
+<!-- beat:depth-beside-the-schlern -->
+Die Wiesen der Seiser Alm liegen dort, wo das Meer tief war. Rund 50 Meter dünne Schichten setzten sich hier ab, während der Schlern nebenan um etwa 800 Meter wuchs. Aus diesem Unterschied lesen Geologen die Wassertiefe: rund 800 Meter [@brandner-keim-2011].
 
-Um die wachsenden Riffe herum zeigen hochpräzise Zirkon-U-Pb-Alter, dass der Hauptpuls des mitteltriassischen Magmatismus in den Südalpen mindestens fünf Millionen Jahre andauerte: zuerst silikatische Eruptionen, dann in weniger als einer Million Jahren voluminöse basaltische Lavaströme und am Ende ein letzter Satz silikatischer Tuffe [@storck-2019].
+<!-- beat:pace-of-the-latemar -->
+Der Latemar wuchs Bank für Bank, jede etwa einen Meter dick. Wie schnell? Darüber wurde heftig gestritten [@bosellini-2003]. Eine Studie las den Magnetismus gleich alter Schichten vom Meeresboden und gibt dem Großteil seiner 670 Meter rund eine Million Jahre [@spahn-2013]. Das ist weniger als ein Millimeter im Jahr.
+
+<!-- beat:lava-with-bubbles -->
+Vor rund 238 Millionen Jahren breitete sich Lava auf diesem Meeresboden aus und legte sich an die Riffe. Gas hinterließ Blasen in ihr. Später füllten neue Minerale sie aus, darunter Zeolithe [@brandner-2016]. Wenn du wissen willst, wo Kristalle wachsen konnten, schau dir dieses Gestein an.
