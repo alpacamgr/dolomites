@@ -16,9 +16,10 @@
  * | `gestures`    | 'page': one finger and the wheel scroll the page, two fingers or Ctrl/Cmd + wheel move the map | 'map': one finger pans, the wheel zooms |
  * | `maxTileZoom` | 12                                               | 14, on touch devices 13                     |
  *
- * `getMap()` returns the MapLibre map from the end of `mount()` on. Add own layers with `beforeId: 'peaks'` once
- * `setState({ labels })` has resolved, or before 'hillshade' to let the relief shade them. Own layers and sources
- * survive a lost WebGL context, own feature states do not. `setState` without `camera.terrain` leaves the view
+ * `getMap()` returns the MapLibre map from the end of `mount()` on; the relief layers exist from the first
+ * `setState` with a camera on. Add own layers with `beforeId: 'peaks'` once
+ * `setState({ labels })` has resolved, or before 'hillshade' to let the relief shade them. After a lost WebGL
+ * context there is a new map: on `onContext('restored')` call `getMap()` again and add own layers again. `setState` without `camera.terrain` leaves the view
  * alone, so a panel can change `padding` while the reader looks around; `setCamera(camera, 1400)` flies.
  * A press reports the rock through `onPick` in both modes, also where the geology was not loaded before.
  */
@@ -59,7 +60,7 @@ export interface TerrainOptions {
 export interface TerrainEngine extends SceneEngine {
   onPick(cb: (p: RockPick | null) => void): () => void;
   onContext(cb: (s: 'lost' | 'restored') => void): () => void;
-  /** Remove the outline of the picked rock; the pick listeners get null. */
+  /** Remove the ring at the picked rock; the pick listeners get null. */
   clearPick(): void;
   getMap(): maplibregl.Map | null;
   getTerrainInfo(): DetectedTerrain | null;
@@ -96,7 +97,7 @@ interface GeologyMeta extends Meta {
 const ORDER = [
   // rock colours sit under the hillshade so the relief keeps reading through them
   'color-relief', 'geology-fill', 'geology-reefs', 'geology-volcanics', 'hillshade', 'valley-shade', 'geology-gaps', 'geology-line',
-  'geology-extent', 'ice', 'lgm-line', 'lia-casing', 'lia-line', 'rgi-fill', 'rgi-line', 'faults-casing', 'faults-line', 'peaks',
+  'geology-extent', 'ice', 'lgm-line', 'lia-casing', 'lia-line', 'rgi-fill', 'rgi-line', 'faults-casing', 'faults-line', 'pick', 'peaks',
 ];
 
 type Position = [number, number];
@@ -208,7 +209,7 @@ const NO_PADDING: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 
 const ENGINE_CSS = `
 .maplibregl-cooperative-gesture-screen{display:none}
-.tg-cross{display:none;position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;
+.tg-cross{display:none;position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;pointer-events:none;
 background:linear-gradient(#fff8ee,#fff8ee) 50% 50%/2px 100% no-repeat,linear-gradient(#fff8ee,#fff8ee) 50% 50%/100% 2px no-repeat;
 filter:drop-shadow(0 0 2px #12151c)}
 .maplibregl-canvas:focus-visible~.tg-cross{display:block}
@@ -335,7 +336,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       f.draw(f.value);
       busy ||= f.value !== f.to;
     }
-    if (stepCamera(dt)) busy = true;
+    if (stepCamera()) busy = true;
     if (labels?.step(now, dt, padding)) busy = true;
     lastFrame = busy ? now : 0;
     if (busy) wake();
@@ -351,6 +352,16 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   let gesture = false;
   let ground = 0;
   let padding = NO_PADDING;
+
+  /** Middle of the part of the map that is not covered, where the keyboard cross stands. */
+  function middle(): [x: number, y: number] {
+    const { clientWidth: w, clientHeight: h } = map!.getContainer();
+    return [(w + padding.left - padding.right) / 2, (h + padding.top - padding.bottom) / 2];
+  }
+  function placeCross() {
+    const [x, y] = middle();
+    cross.style.translate = `${x}px ${y}px`;
+  }
 
   function place() {
     const g = given!;
@@ -376,7 +387,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       };
       ground = m.getCenterElevation();
     }
-    moved = false;
+    moved = gesture = false;
     // a cut, not a move: nothing to glide from
     const pxPerDeg = (512 * 2 ** c.zoom) / 360;
     const cut = !given || Math.hypot(c.lon - given.lon, c.lat - given.lat) * pxPerDeg > m.getContainer().clientWidth;
@@ -385,13 +396,32 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       drift = null;
       ground = m.queryTerrainElevation([c.lon, c.lat]) ?? 0;
     }
+    softBusy = followSoftly(sinceStep());
     place();
     wake();
   }
 
-  /** The parts of the camera that follow softly: ground height, leftover of the reader's move, padding. */
-  function stepCamera(dt: number): boolean {
-    if (!given || gesture) return false;
+  /** Time of the last camera step, on the clock that stands still within a frame. */
+  let steppedAt = 0;
+  let softBusy = false;
+  function sinceStep(): number {
+    const now = Number(document.timeline.currentTime);
+    const dt = unseen ? Infinity : Math.min(64, now - steppedAt);
+    steppedAt = now;
+    return dt;
+  }
+  /** Engine side of the camera, for frames in which the caller did not set one. */
+  function stepCamera(): boolean {
+    if (!given || gesture || steppedAt === Number(document.timeline.currentTime)) return softBusy;
+    softBusy = followSoftly(sinceStep());
+    if (softBusy) {
+      if (moved || !pageOwnsFinger) map!.jumpTo({ padding }); else place();
+    }
+    return softBusy;
+  }
+
+  /** Move ground height, the rest of the reader's own move and the padding towards their goals. */
+  function followSoftly(dt: number): boolean {
     const m = map!;
     let changed = false;
     const target = state?.padding ?? NO_PADDING;
@@ -403,14 +433,10 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
         top: ease(padding.top, target.top), right: ease(padding.right, target.right),
         bottom: ease(padding.bottom, target.bottom), left: ease(padding.left, target.left),
       };
-      cross.style.left = `${(m.getContainer().clientWidth + padding.left - padding.right) / 2}px`;
-      cross.style.top = `${(m.getContainer().clientHeight + padding.top - padding.bottom) / 2}px`;
+      placeCross();
       changed = true;
     }
-    if (moved || !pageOwnsFinger) {
-      if (changed) m.jumpTo({ padding });
-      return changed;
-    }
+    if (moved || !pageOwnsFinger || !given) return changed;
     const height = m.queryTerrainElevation([given.lon, given.lat]) ?? 0;
     if (Math.abs(height - ground) > 0.5) {
       ground += (height - ground) * near(GROUND_TAU_MS);
@@ -423,7 +449,6 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       if (px < 0.3 && Math.abs(drift.zoom) < 1e-3 && Math.abs(drift.pitch) + Math.abs(drift.bearing) < 0.02) drift = null;
       changed = true;
     }
-    if (changed) place();
     return changed;
   }
 
@@ -447,7 +472,6 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   // ---------- style ----------
   const cross = document.createElement('div');
   cross.className = 'tg-cross';
-  cross.style.left = cross.style.top = '50%';
 
   /** The elevation follows in begin(): with it in the style, MapLibre would load tiles of a wrong first view. */
   function emptyStyle(): maplibregl.StyleSpecification {
@@ -481,6 +505,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     padding = state?.padding ?? NO_PADDING;
     const m = map!;
     m.jumpTo({ center: [c.lon, c.lat], zoom: c.zoom, pitch: Math.min(MAX_PITCH, c.pitch), bearing: c.bearing, padding });
+    placeCross();
     const t = terrain!;
     const v = mixLooks(0);
     m.addSource('dem', {
@@ -530,15 +555,6 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       ['to-color', ['get', 'color'], GEOLOGY_UNDATED_FILL], ['to-color', GEOLOGY_UNDATED_FILL]]],
     ['rgba', ['at', 0, ['var', 'c']], ['at', 1, ['var', 'c']], ['at', 2, ['var', 'c']], alpha]];
   }
-  const isPicked = ['boolean', ['feature-state', 'picked'], false];
-  /** Contacts between units on the age map, a firm edge around the picked rock. */
-  function drawGeologyLines() {
-    if (!map?.getLayer('geology-line')) return;
-    const ages = !!state?.ageMap;
-    map.setPaintProperty('geology-line', 'line-color', ['case', isPicked, '#fff8ee', ages ? 'rgba(61,53,44,.35)' : 'rgba(61,53,44,0)'] as never);
-    map.setPaintProperty('geology-line', 'line-opacity', ages || picked ? 1 : 0);
-  }
-
   async function installGeology() {
     const [tj, meta] = await Promise.all([
       readTileJson(dataBase, 'terrain/geology/tiles.json'),
@@ -555,12 +571,14 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const source = { source: 'geology', 'source-layer': 'units' };
     map.addSource('geology', {
       type: 'vector', tiles: [tj.tiles], minzoom: tj.minzoom, maxzoom: tj.maxzoom, bounds: tj.bounds,
-      promoteId: { units: 'unit_name' },
     });
     // The fills stay in the style at opacity 0: MapLibre skips drawing them, a press can still read the rock,
     // and a fade needs no new tile parsing.
     addOrdered({ id: 'geology-fill', type: 'fill', ...source, paint: { 'fill-color': ageColor() as never, 'fill-opacity': 0 } });
-    addFade('ages', COLOR_MS, (v) => map!.setPaintProperty('geology-fill', 'fill-opacity', v));
+    addFade('ages', COLOR_MS, (v) => {
+      map!.setPaintProperty('geology-fill', 'fill-opacity', v);
+      map!.setPaintProperty('geology-line', 'line-opacity', v * 0.35);
+    });
     for (const id of Object.keys(HIGHLIGHTS) as HighlightId[]) {
       const h = HIGHLIGHTS[id];
       const layer = `geology-${id}`;
@@ -576,13 +594,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     }
     addOrdered({
       id: 'geology-line', type: 'line', ...source,
-      paint: {
-        'line-width': ['interpolate', ['linear'], ['zoom'],
-          8, ['case', isPicked, 1.4, 0], 10, ['case', isPicked, 1.8, 0.2], 13, ['case', isPicked, 2.2, 0.8]] as never,
-        'line-opacity': 0,
-      },
+      paint: { 'line-color': '#3d352c', 'line-width': zoomWidth(9, 0.2, 13, 0.8), 'line-opacity': 0 },
     });
-    drawGeologyLines();
     // the hatched gaps and the outer border of the maps belong to the age map
     const extras: string[] = [];
     if (meta?.coverage?.gaps_file) {
@@ -611,22 +624,25 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   let geologyBounds: [number, number, number, number] | null = null;
 
   // ---------- a press reads the rock ----------
-  let picked: string | null = null;
+  let picked: Position | null = null;
   let pickRun = 0;
-  let hasPick = false;
 
-  function mark(name: string | null) {
+  /** A ring on the ground marks the press. An outline of the rock would break at every tile edge. */
+  function mark(at: Position | null) {
+    picked = at;
     const m = map!;
-    const set = (id: string, on: boolean) => m.setFeatureState({ source: 'geology', sourceLayer: 'units', id }, { picked: on });
-    if (picked != null) set(picked, false);
-    picked = name;
-    if (picked != null) set(picked, true);
-    drawGeologyLines();
+    const data = { type: 'FeatureCollection', features: at ? [{ type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: at } }] : [] };
+    const src = m.getSource<maplibregl.GeoJSONSource>('pick');
+    if (src) { src.setData(data as GeoJSON.GeoJSON); return; }
+    m.addSource('pick', { type: 'geojson', data: data as GeoJSON.GeoJSON });
+    addOrdered({
+      id: 'pick', type: 'circle', source: 'pick',
+      paint: { 'circle-radius': 7, 'circle-color': 'rgba(18,21,28,.35)', 'circle-stroke-color': '#fff8ee', 'circle-stroke-width': 2.5 },
+    });
   }
   function clearPick() {
     pickRun++;
-    if (!hasPick) return;
-    hasPick = false;
+    if (!picked) return;
     if (live) mark(null); else picked = null;
     pickListeners.forEach((cb) => cb(null));
   }
@@ -650,8 +666,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const text = (v: unknown) => (v == null || v === '' ? null : String(v));
     const num = (v: unknown) => (typeof v === 'number' ? v : null);
     const u = unit ?? {};
-    mark(text(u.unit_name));
-    hasPick = true;
+    mark([at.lng, at.lat]);
     emitStatus();
     const result: RockPick = {
       lngLat: [at.lng, at.lat], unitName: text(u.unit_name), unitCode: text(u.unit_code), source: text(u.source),
@@ -735,6 +750,23 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     }
     return p;
   }
+  /**
+   * Draw new layers once, invisibly, while nothing moves. The first draw of a layer type compiles its shader,
+   * 10 to 40 ms on a fast machine, which would otherwise be a dropped frame in the middle of a scroll.
+   */
+  async function warm(id: string) {
+    if (warmed.has(id)) return;
+    warmed.add(id);
+    const mine = id === GEOLOGY ? ['ages', ...Object.keys(HIGHLIGHTS)] : [id];
+    const idle = () => mine.flatMap((k) => { const f = fades.get(k); return f && !f.value && !f.to ? [f] : []; });
+    await whenIdle();
+    if (!live) return;
+    labels?.warm();
+    idle().forEach((f) => f.draw(0.004));
+    await whenIdle();
+    if (live) idle().forEach((f) => f.draw(0));
+  }
+  const warmed = new Set<string>();
   const needs = (s: SceneState) => [
     ...s.layers.map((l) => canonical(l.id)).filter((id) => id !== DEM),
     ...(s.highlight || s.ageMap ? [GEOLOGY] : []),
@@ -760,7 +792,6 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     for (const id of Object.keys(HIGHLIGHTS)) fadeTo(id, s.highlight === id ? 1 : 0);
     if (installed.has(GEOLOGY) && (fades.get('ages')?.to === 1) !== !!s.ageMap) {
       fadeTo('ages', s.ageMap ? 1 : 0);
-      drawGeologyLines();
       for (const id of ageExtras) map!.setLayoutProperty(id, 'visibility', s.ageMap ? 'visible' : 'none');
       if (s.ageMap) keyDirty = true; else publishKey(null);
     }
@@ -834,6 +865,90 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     onIdle(step);
   }
 
+  // ---------- map ----------
+  async function createMap() {
+    const t = terrain!;
+    const [w, s, e, n] = t.bounds;
+    const request = elevationRequest(t);
+    const m = map = new maplibregl.Map({
+      container: container!,
+      style: emptyStyle(),
+      center: [(w + e) / 2, (s + n) / 2],
+      zoom: 8,
+      minZoom: 7,
+      maxZoom: maxTileZoom + 1,
+      maxPitch: MAX_PITCH,
+      // at pitch 0 the view never leaves the elevation data; pitched views end in fog
+      maxBounds: [[w, s], [e, n]],
+      transformRequest: (url, type) => (type === 'Tile' ? request(url) : { url }),
+      renderWorldCopies: false,
+      // more than an ordinary screen has: it smooths the ridge lines, which antialiasing here does not
+      pixelRatio: PIXEL_RATIO,
+      fadeDuration: reduceMotion ? 0 : 200,
+      attributionControl: false,
+      refreshExpiredTiles: false,
+      cooperativeGestures: pageOwnsFinger,
+      centerClampedToGround: !pageOwnsFinger,
+    });
+    m.getCanvasContainer().appendChild(cross);
+    addFade('look', LOOK_MS, drawLook);
+
+    m.on('terrain', tuneTerrain);
+    m.on('dataloading', () => setLoading(true));
+    m.on('idle', () => {
+      setLoading(false);
+      if (keyDirty) computeKey();
+    });
+    m.on('sourcedata', (ev) => {
+      if (!ev.tile) return;
+      if (ev.sourceId === 'geology') keyDirty = true;
+      if (ev.sourceId === 'dem') wake(); // finer tiles change the height of the ground
+    });
+    m.on('error', (ev) => console.warn('[terrain] map error:', ev.error?.message ?? ev));
+    m.on('movestart', (ev) => { if ((ev as { originalEvent?: Event }).originalEvent) { gesture = moved = true; drift = null; } });
+    m.on('move', () => { movedSince = true; wake(); });
+    m.on('moveend', (ev) => {
+      if ((ev as { originalEvent?: Event }).originalEvent) gesture = false;
+      keyDirty = true;
+    });
+    m.on('render', watchFrameTime);
+    m.on('click', (ev) => { void pick(ev.point); });
+    m.getCanvas().addEventListener('keydown', (ev) => {
+      if (ev.key === 'Escape') clearPick();
+      if (ev.key === 'Enter') void pick(new maplibregl.Point(...middle()));
+    });
+    m.on('webglcontextlost', () => {
+      live = false;
+      clearPick();
+      contextListeners.forEach((cb) => cb('lost'));
+    });
+    m.on('webglcontextrestored', () => { setTimeout(() => { void rebuild(); }); });
+    await new Promise<void>((resolve) => { m.once('load', () => resolve()); });
+    if (disposed) return;
+    live = true;
+    if (state) void engine.setState(state);
+  }
+
+  /**
+   * The WebGL context came back. MapLibre restores its style, but with one elevation source the drape stays
+   * partly black (seen in 6.7), so the map is built again from the last state. Layers added by others are gone.
+   */
+  async function rebuild() {
+    if (disposed) return;
+    ice?.dispose();
+    ice = null;
+    labels = null;
+    for (const c of [installs, installed, warmed, fades]) c.clear();
+    if (state && given) state = { ...state, camera: { terrain: given } };
+    given = drift = null;
+    begun = moved = gesture = false;
+    unseen = true;
+    map!.remove();
+    await createMap();
+    await whenIdle();
+    if (live) contextListeners.forEach((cb) => cb('restored'));
+  }
+
   // ---------- engine ----------
   let paused = false;
   let beat = '';
@@ -854,79 +969,9 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
         maplibregl.setWorkerUrl(workerUrl);
         workerConfigured = true;
       }
-      const t = terrain = await detectTerrain(dataBase);
-      metas.set(DEM, { attribution: t.attribution, label: t.fallback ? 'observed, stand-in' : t.label });
-      if (disposed) return;
-      const [w, s, e, n] = t.bounds;
-      const request = elevationRequest(t);
-      const m = map = new maplibregl.Map({
-        container: el,
-        style: emptyStyle(),
-        center: [(w + e) / 2, (s + n) / 2],
-        zoom: 8,
-        minZoom: 7,
-        maxZoom: maxTileZoom + 1,
-        maxPitch: MAX_PITCH,
-        // at pitch 0 the view never leaves the elevation data; pitched views end in fog
-        maxBounds: [[w, s], [e, n]],
-        transformRequest: (url, type) => (type === 'Tile' ? request(url) : { url }),
-        renderWorldCopies: false,
-        // more than an ordinary screen has: it smooths the ridge lines, which antialiasing here does not
-        pixelRatio: PIXEL_RATIO,
-        fadeDuration: reduceMotion ? 0 : 200,
-        attributionControl: false,
-        refreshExpiredTiles: false,
-        cooperativeGestures: pageOwnsFinger,
-        centerClampedToGround: !pageOwnsFinger,
-      });
-      m.getCanvasContainer().appendChild(cross);
-      addFade('look', LOOK_MS, drawLook);
-
-      m.on('terrain', tuneTerrain);
-      m.on('dataloading', () => setLoading(true));
-      m.on('idle', () => {
-        setLoading(false);
-        if (keyDirty) computeKey();
-      });
-      m.on('sourcedata', (ev) => {
-        if (!ev.tile) return;
-        if (ev.sourceId === 'geology') keyDirty = true;
-        if (ev.sourceId === 'dem') wake(); // finer tiles change the height of the ground
-      });
-      m.on('error', (ev) => console.warn('[terrain] map error:', ev.error?.message ?? ev));
-      m.on('movestart', (ev) => { if ((ev as { originalEvent?: Event }).originalEvent) { gesture = moved = true; drift = null; } });
-      m.on('move', () => { movedSince = true; wake(); });
-      m.on('moveend', (ev) => {
-        if ((ev as { originalEvent?: Event }).originalEvent) gesture = false;
-        keyDirty = true;
-      });
-      m.on('render', watchFrameTime);
-      m.on('click', (ev) => { void pick(ev.point); });
-      m.getCanvas().addEventListener('keydown', (ev) => {
-        if (ev.key === 'Escape') clearPick();
-        if (ev.key === 'Enter') void pick(new maplibregl.Point(parseFloat(cross.style.left), parseFloat(cross.style.top)));
-      });
-      m.on('webglcontextlost', () => {
-        live = false;
-        contextListeners.forEach((cb) => cb('lost'));
-      });
-      m.on('webglcontextrestored', () => {
-        void (async () => {
-          if (!m.isStyleLoaded()) await new Promise<void>((r) => { m.once('style.load', () => r()); });
-          if (disposed) return;
-          live = true;
-          ice?.upload();
-          labels?.restore();
-          if (picked != null) mark(picked);
-          wake();
-          await whenIdle();
-          if (live) contextListeners.forEach((cb) => cb('restored'));
-        })();
-      });
-      await new Promise<void>((resolve) => { m.once('load', () => resolve()); });
-      if (disposed) return;
-      live = true;
-      if (state) void engine.setState(state);
+      terrain = await detectTerrain(dataBase);
+      metas.set(DEM, { attribution: terrain.attribution, label: terrain.fallback ? 'observed, stand-in' : terrain.label });
+      if (!disposed) await createMap();
     },
 
     async setState(next) {
@@ -951,7 +996,11 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     },
 
     setCamera(camera: GlobeCamera | TerrainCamera, durationMs = 0) {
-      if (!('zoom' in camera) || !live) return;
+      if (!('zoom' in camera)) return;
+      if (!live) {
+        if (state) state = { ...state, camera: { terrain: camera } };
+        return;
+      }
       begin(camera);
       if (durationMs <= 0 || reduceMotion) { takeCamera(camera); return; }
       given = { ...camera };
@@ -968,7 +1017,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
         if (!begun) padding = next.padding ?? NO_PADDING;
         begin(next.camera.terrain);
       }
-      await Promise.all(needs(next).map(install));
+      await Promise.all(needs(next).map((id) => install(id).then(() => warm(id))));
       if (next.layers.some((l) => l.id === ICE) && !fades.get(ICE)?.to) ice?.setTime(next.time.unit === 'ka' ? next.time.value : next.time.value * 1000);
     },
 

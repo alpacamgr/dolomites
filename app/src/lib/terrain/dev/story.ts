@@ -91,7 +91,8 @@ export function runStory(engine: TerrainEngine, cards: HTMLElement[]) {
     const near = t < 0.6 ? i : i + 1;
     if (near !== active) {
       active = near;
-      void engine.setState({ ...(near === i ? from : to), camera: { terrain: camera }, time: { unit: 'ka', value: ka } });
+      void engine.setState({ ...(near === i ? from : to), camera: { terrain: camera }, time: { unit: 'ka', value: ka } })
+        .then(() => { for (const b of BEATS.slice(near + 1, near + 5)) void engine.preload(beatState(b)); });
     } else {
       engine.setTime('ka', ka);
       engine.setCamera(camera);

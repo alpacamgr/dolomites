@@ -106,8 +106,11 @@ export class PeakLabels {
     return busy;
   }
 
-  /** The WebGL context came back with an empty feature state. */
-  restore() {
-    for (const p of this.peaks.values()) this.map.setFeatureState({ source: 'peaks', id: p.id }, { opacity: p.opacity });
+  /** Let MapLibre load the font and compile the text shader before the first name is needed. */
+  warm() {
+    if (this.filtered) return;
+    const first = this.peaks.keys().next().value!;
+    this.map.setFilter('peaks', ['==', ['get', 'id'], first]);
+    this.filtered = first;
   }
 }

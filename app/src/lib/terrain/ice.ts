@@ -43,8 +43,7 @@ export class IceLayer {
 
   private send(m: IceRequest) { this.worker.postMessage(m); }
 
-  /** Give the current picture to the map; also needed after the WebGL context came back. */
-  upload() {
+  private upload() {
     const src = this.map.getSource<maplibregl.ImageSource>(SOURCE);
     if (!src || !this.last) return;
     src.updateImage({ image: this.last });
