@@ -48,7 +48,7 @@ const legs = times.slice(1).map((t, i) => {
 
 <script>
   // The card that is being read is there, the others are not: a card comes in shortly before its reading position and goes
-  // when it nears the top. A tall one (its sources are open) stays until its end is in the upper half.
+  // when it nears the top. A tall one (its sources are open) stays until its end is in the upper half. Never two at once.
   const story = document.querySelector<HTMLElement>('.story')!;
   const narrative = story.querySelector<HTMLElement>('[data-narrative]')!;
   const cards = [...narrative.querySelectorAll<HTMLElement>('.chapter .card')].map((el) => ({ el, top: 0, height: 0, on: false }));
@@ -57,9 +57,10 @@ const legs = times.slice(1).map((t, i) => {
 
   function show() {
     let reading = false;
-    for (const c of cards) {
+    for (const [i, c] of cards.entries()) {
       const top = c.top - scrollY;
-      const on = top < enter && top + c.height > Math.min(leave + c.height, half);
+      const next = cards[i + 1];
+      const on = top < enter && top + c.height > Math.min(leave + c.height, half) && !(next && next.top - scrollY < enter);
       if (on !== c.on) c.el.classList.toggle('on', (c.on = on));
       reading ||= on;
     }

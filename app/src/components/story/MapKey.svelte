@@ -53,7 +53,7 @@
     .says { flex: 1; }
   }
   @media (orientation: landscape) and (max-height: 500px) {
-    .about { right: calc(var(--edge) - 10px + env(safe-area-inset-right)); bottom: calc(2px + env(safe-area-inset-bottom)); max-width: 50vw; }
+    .about { right: calc(var(--edge) - 10px + env(safe-area-inset-right)); bottom: calc(2px + env(safe-area-inset-bottom)); }
   }
   @media (scripting: none) { .about { pointer-events: none; } svg { display: none; } }
   @media (prefers-reduced-motion: reduce) { .says, .wait { animation: none; } }

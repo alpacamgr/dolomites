@@ -121,7 +121,8 @@ export class PeakLabels {
   tone(ice: boolean) {
     if (ice === this.dark || !this.map.getLayer('peaks')) return;
     this.dark = ice;
-    for (const [k, v] of Object.entries(ice ? DARK : LIGHT)) this.map.setPaintProperty('peaks', k, v);
+    const colors = ice ? DARK : LIGHT;
+    for (const k of ['text-color', 'text-halo-color'] as const) this.map.setPaintProperty('peaks', k, colors[k]);
   }
 
   /** Names to show, most important first, at most `limit` of those that fit. They start to fade in after `delayMs`. */

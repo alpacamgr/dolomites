@@ -53,6 +53,8 @@
   {#if terrain}<li><p class="name">{t('relief')}</p><p>{t('relief_note')}</p></li>{/if}
 </ul>
 
+{#if stretched}<p class="scale">{t('time_scale').replace('{years}', stretched.toLocaleString(locale))}</p>{/if}
+
 {#if terrain && ageMap !== null}
   <button type="button" class="btn" aria-pressed={ageMap} onclick={() => onagemap(!ageMap)}>{t(ageMap ? 'age_map_off' : 'age_map_on')}</button>
   {#if ages.length}
@@ -78,8 +80,6 @@
   <div class="ways"><a href={`/${locale}/crystals/`}>{uiStrings['nav.crystals']}</a>{@render languages?.()}</div>
 </nav>
 
-{#if stretched}<p>{t('time_scale').replace('{years}', stretched.toLocaleString(locale))}</p>{/if}
-
 {#if attributions.length}
   <h3>{t('credits')}</h3>
   <ul class="credits">
@@ -101,6 +101,7 @@
   h3 { margin: 28px 0 8px; font: 600 16px/1.3 var(--font-serif); }
   .entries li + li { margin-top: 20px; }
   .name { display: flex; align-items: center; gap: 10px; color: var(--paper); font: 600 16px/1.35 var(--font-serif); }
+  .scale { margin: 0 0 20px; }
   .btn { width: 100%; }
   .ages { display: flex; align-items: center; gap: 12px; min-height: 28px; font: 400 14px/1.4 var(--font-sans); }
   .strip { flex: none; display: flex; width: 32px; height: 12px; border-radius: 3px; overflow: hidden; }

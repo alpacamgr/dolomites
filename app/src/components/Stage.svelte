@@ -214,14 +214,15 @@
     --s: 14, 20, 34;
     pointer-events: none;
     background:
-      radial-gradient(ellipse 66% 92% at 0 42%, rgba(var(--s), 0.80) 46%, rgba(var(--s), 0.72) 57%, rgba(var(--s), 0.52) 68%, rgba(var(--s), 0.28) 78%, rgba(var(--s), 0.08) 89%, transparent 100%),
+      radial-gradient(ellipse max(66vw, 940px) 92% at 0 42%, rgba(var(--s), 0.80) 46%, rgba(var(--s), 0.72) 57%, rgba(var(--s), 0.52) 68%, rgba(var(--s), 0.28) 78%, rgba(var(--s), 0.08) 89%, transparent 100%),
       radial-gradient(ellipse 480px 190px at 100% 100%, rgba(var(--s), 0.76) 40%, rgba(var(--s), 0.68) 52%, rgba(var(--s), 0.49) 64%, rgba(var(--s), 0.27) 76%, rgba(var(--s), 0.08) 88%, transparent 100%);
   }
   .edges {
+    --low: var(--edge);
     background:
       linear-gradient(rgba(var(--s), 0.45), rgba(var(--s), 0.2) 70px, rgba(var(--s), 0.05) 130px, transparent 170px),
-      radial-gradient(ellipse 460px 290px at 100% 0, rgba(var(--s), 0.78) 42%, rgba(var(--s), 0.70) 54%, rgba(var(--s), 0.51) 65%, rgba(var(--s), 0.27) 77%, rgba(var(--s), 0.08) 88%, transparent 100%),
-      linear-gradient(to top, rgba(var(--s), 0.72) calc(var(--edge) + 10px), rgba(var(--s), 0.65) calc(var(--edge) + 34px), rgba(var(--s), 0.47) calc(var(--edge) + 58px), rgba(var(--s), 0.25) calc(var(--edge) + 82px), rgba(var(--s), 0.07) calc(var(--edge) + 106px), transparent calc(var(--edge) + 130px));
+      radial-gradient(ellipse calc(var(--edge) + 440px) calc(var(--edge) + 260px) at 100% 0, rgba(var(--s), 0.78) 42%, rgba(var(--s), 0.70) 54%, rgba(var(--s), 0.51) 65%, rgba(var(--s), 0.27) 77%, rgba(var(--s), 0.08) 88%, transparent 100%),
+      linear-gradient(to top, rgba(var(--s), 0.72) calc(var(--low) + 10px), rgba(var(--s), 0.65) calc(var(--low) + 34px), rgba(var(--s), 0.47) calc(var(--low) + 58px), rgba(var(--s), 0.25) calc(var(--low) + 82px), rgba(var(--s), 0.07) calc(var(--low) + 106px), transparent calc(var(--low) + 130px));
     transition: opacity 300ms ease-out;
   }
   .edges.gone { opacity: 0; }
@@ -230,6 +231,7 @@
     background: radial-gradient(ellipse calc(var(--card-left) + var(--card-w) + 340px) 105svh at 0 38svh, rgba(var(--s), 0.68) 50%, rgba(var(--s), 0.61) 60%, rgba(var(--s), 0.44) 70%, rgba(var(--s), 0.24) 80%, rgba(var(--s), 0.07) 90%, transparent 100%);
   }
   :global(.reading) .side { opacity: 1; transition-delay: 0s; }
+  @media (scripting: none) { .side { opacity: 1; } }
   @media (max-width: 900px) and (orientation: portrait) {
     /* the upper half ends with the text, wherever that is: Hero.astro */
     .shade { background: linear-gradient(to top, rgba(var(--s), 0.82) 14%, rgba(var(--s), 0.74) 19%, rgba(var(--s), 0.53) 24%, rgba(var(--s), 0.29) 30%, rgba(var(--s), 0.08) 35%, transparent 40%); }
@@ -275,5 +277,9 @@
     :global(:root body .sheet h2) { margin-left: 24px; padding-block: 16px 8px; white-space: normal; }
     :global(:root body .sheet .content) { padding: 0 24px 24px; mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
   }
-  @media (min-width: 901px) and (max-width: 1279px) and (min-height: 501px) { :global(:root) { --sheet-bottom: calc(var(--edge) + 64px); } }
+  /* the line about the picture stands above the timeline */
+  @media (min-width: 901px) and (max-width: 1279px) and (min-height: 501px) {
+    :global(:root) { --sheet-bottom: calc(var(--edge) + 64px); }
+    .edges { --low: calc(var(--edge) + 34px); }
+  }
 </style>
