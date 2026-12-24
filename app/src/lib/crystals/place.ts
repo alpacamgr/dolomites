@@ -49,5 +49,8 @@ export function describe(grid: CrystalGrid, finds: Find[], lngLat: LngLat): Plac
 export type Strength = 'strong' | 'medium' | 'weak' | 'none';
 export const strength = (v: number): Strength => (v >= 0.75 ? 'strong' : v >= 0.45 ? 'medium' : v > 0 ? 'weak' : 'none');
 
+/** How much of the ground above a loose deposit is crystal rock, as a word. */
+export const uphill = (c: Cell) => (c.uphill >= 0.5 ? 'much' : c.uphill >= 0.02 ? 'some' : 'none');
+
 /** Distances rounded so they do not look finer than a 20 m grid and a hand-placed point allow. */
 export const roundMetres = (m: number) => Math.max(10, Math.round(m / 10) * 10);

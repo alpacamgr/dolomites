@@ -19,7 +19,7 @@ const BOUNDS: [LngLat, LngLat] = [[11.36, 46.36], [12.06, 46.74]];
 const PEAKS = ['langkofel', 'schlern', 'plattkofel', 'puflatsch', 'seceda', 'santnerspitze', 'sass-rigais', 'marmolada'];
 const FADE_MS = 700;
 /** colours of the classes, in the order they are drawn, with their opacity */
-const COLOURS: [layer: string, opacity: number][] = [['crystal-2', 0.72], ['crystal-1', 1]];
+const COLOURS: [layer: string, opacity: number][] = [['crystal-2', 0.58], ['crystal-1', 0.9]];
 
 export interface CrystalMapOptions {
   lang: Lang;
@@ -94,8 +94,11 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
   const canvas = map.getCanvas();
   const release = () => { map.terrain?.tileManager.releaseAllRTT(); map.triggerRepaint(); };
 
-  // ---------- layers, below the shading so the relief shows through, lines above it ----------
-  const labels = map.getStyle().layers.find((l) => l.type === 'symbol')?.id;
+  // ---------- layers: colours on top of the painted light, which would turn them pink, lines above them ----------
+  const style = map.getStyle().layers;
+  const labels = style.find((l) => l.type === 'symbol')?.id;
+  const light = style.findLastIndex((l) => l.type === 'hillshade' || l.type === 'color-relief');
+  const aboveLight = style[light + 1]?.id;
   map.addImage('crystal-hatch', hatch(CRYSTAL, 2.8, 'rgba(47,127,128,0.34)'), { pixelRatio: 2 });
   map.addImage('grey-hatch', hatch('rgba(185,179,168,0.42)', 2, 'rgba(18,21,28,0.18)'), { pixelRatio: 2 });
   map.addSource('crystal-classes', { type: 'geojson', data: `${DATA}/classes.geojson`, tolerance: 0.2 });
@@ -114,8 +117,8 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
   });
   const ofClass = (c: number) => ['==', ['get', 'class'], c] as never;
   const of = (type: string, display?: string) => ['all', ['==', ['geometry-type'], type], ...(display ? [['==', ['get', 'display'], display]] : [])] as never;
-  map.addLayer({ id: 'crystal-2', type: 'fill', source: 'crystal-classes', filter: ofClass(2), paint: { 'fill-color': CRYSTAL, 'fill-opacity': 0.72, 'fill-antialias': false } }, 'hillshade');
-  map.addLayer({ id: 'crystal-1', type: 'fill', source: 'crystal-classes', filter: ofClass(1), paint: { 'fill-pattern': 'crystal-hatch', 'fill-antialias': false } }, 'hillshade');
+  map.addLayer({ id: 'crystal-2', type: 'fill', source: 'crystal-classes', filter: ofClass(2), paint: { 'fill-color': CRYSTAL, 'fill-opacity': COLOURS[0][1], 'fill-antialias': false } }, aboveLight);
+  map.addLayer({ id: 'crystal-1', type: 'fill', source: 'crystal-classes', filter: ofClass(1), paint: { 'fill-pattern': 'crystal-hatch', 'fill-opacity': COLOURS[1][1], 'fill-antialias': false } }, aboveLight);
   map.addLayer({ id: 'crystal-none', type: 'fill', source: 'crystal-none', paint: { 'fill-pattern': 'grey-hatch' } }, labels);
   map.addLayer({ id: 'crystal-mask', type: 'fill', source: 'crystal-mask', paint: { 'fill-color': '#12151c', 'fill-opacity': 0.5 } }, labels);
   map.addLayer({ id: 'crystal-zones', type: 'line', source: 'crystal-zones', layout: { 'line-join': 'round' }, paint: { 'line-color': PAPER, 'line-opacity': 0.6, 'line-width': 1.2, 'line-dasharray': [4, 3] } }, labels);
@@ -132,19 +135,30 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
   });
 
   // ---------- input ----------
-  map.on('click', (e) => o.onPress([e.lngLat.lng, e.lngLat.lat]));
-  canvas.addEventListener('keydown', (e) => {
-    if (e.key !== 'Enter') return;
+  // Presses are taken before MapLibre sees them: the engine would answer them too, by loading the story's geology tiles
+  // and outlining the rock from another map. A press is a click without a drag.
+  let from = [0, 0];
+  container.addEventListener('pointerdown', (e) => { from = [e.clientX, e.clientY]; }, true);
+  container.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (Math.hypot(e.clientX - from[0], e.clientY - from[1]) > 6) return;
+    const box = canvas.getBoundingClientRect();
+    const p = map.unproject([e.clientX - box.left, e.clientY - box.top]);
+    o.onPress([p.lng, p.lat]);
+  }, true);
+  container.addEventListener('keydown', (e) => {
+    if (e.key !== 'Enter' || e.target !== canvas) return;
     e.preventDefault();
+    e.stopPropagation();
     const { left, right, top, bottom } = map.getPadding() as Required<ViewPadding>;
     const p = map.unproject([left + (canvas.clientWidth - left - right) / 2, top + (canvas.clientHeight - top - bottom) / 2]);
     o.onPress([p.lng, p.lat]);
-  });
+  }, true);
   map.on('movestart', (e) => { if ((e as { originalEvent?: unknown }).originalEvent) o.onGesture(); });
   map.on('move', () => o.onTurn(map.getBearing(), map.getPitch()));
 
   // ---------- pins and flags ----------
-  const pin = new Marker({ element: Object.assign(document.createElement('div'), { className: 'crystal-pin' }), anchor: 'center' });
+  const pin = new Marker({ element: Object.assign(document.createElement('div'), { className: 'crystal-pin' }), anchor: 'center', opacityWhenCovered: '1' });
   let flags: Marker[] = [];
 
   let fade = 0;
@@ -207,7 +221,7 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
         const element = document.createElement('div');
         element.className = 'crystal-flag';
         element.innerHTML = `<svg viewBox="0 0 30 40" aria-hidden="true"><path class="pole" d="M5 39V3"/><path class="cloth" d="M5 3h22l-5 8 5 8H5z"/></svg><b>${flags.length + 1}</b>`;
-        flags.push(new Marker({ element, anchor: 'bottom-left', offset: [-5, 0] }).setLngLat(p).addTo(map));
+        flags.push(new Marker({ element, anchor: 'bottom-left', offset: [-5, 0], opacityWhenCovered: '1' }).setLngLat(p).addTo(map));
       });
     },
 

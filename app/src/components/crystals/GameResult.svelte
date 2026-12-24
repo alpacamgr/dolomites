@@ -1,7 +1,7 @@
 <!-- What the three flags hit: class and reason each, then the law. No points, no ranking list. -->
 <script lang="ts">
   import Source from './Source.svelte';
-  import { roundMetres, type Place } from '@/lib/crystals/place';
+  import { roundMetres, uphill, type Place } from '@/lib/crystals/place';
   import type { Strings, T } from '@/lib/crystals/text';
   import type { Lang } from '@/lib/crystals/types';
 
@@ -21,6 +21,7 @@
       </button>
       <p>
         {f.cell.unit ? t(`kind.${f.cell.unit.kind}`) : t('class.none.text')}
+        {#if f.cell.unit?.loose}{t(`place.uphill.${uphill(f.cell)}`)}{/if}
         {#if f.site}{t('game.site', { m: roundMetres(f.site.metres) })}{/if}
       </p>
     </li>

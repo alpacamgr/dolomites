@@ -5,7 +5,7 @@
 <script lang="ts">
   import Meter from './Meter.svelte';
   import Source from './Source.svelte';
-  import { roundMetres, strength, type Place } from '@/lib/crystals/place';
+  import { roundMetres, strength, uphill, type Place } from '@/lib/crystals/place';
   import { LINKS, decimals, type Strings, type T } from '@/lib/crystals/text';
   import type { Lang } from '@/lib/crystals/types';
 
@@ -16,7 +16,6 @@
   const cls = $derived(String(cell.class ?? 'none'));
   const n = $derived(decimals(lang));
   const quote = $derived(unit?.[`quote_${lang}`] ?? null);
-  const uphill = $derived(cell.uphill >= 0.5 ? 'much' : cell.uphill >= 0.02 ? 'some' : 'none');
   const m = (v: number) => roundMetres(v);
   const rockWord = $derived(strength(cell.host));
   const groundWord = $derived(strength(cell.exposure));
@@ -53,7 +52,7 @@
   <h3>{t('place.rock')}</h3>
   {#if unit}
     {#if place.site}<p class="name">{unit[`name_${lang}`]}</p>{/if}
-    <p>{t(`kind.${unit.kind}`)} {#if unit.loose && unit.kind !== 'water'}{t(`place.uphill.${uphill}`)}{/if}</p>
+    <p>{t(`kind.${unit.kind}`)} {#if unit.loose && unit.kind !== 'water'}{t(`place.uphill.${uphill(cell)}`)}{/if}</p>
     {#if quote}<p class="quote">{t('place.quote')}{#if lang === 'en'}&nbsp;({t('place.translated')}){/if}: <q>{quote}</q></p>{/if}
     <Meter label={t('place.meter_rock')} word={t(`place.meter.${rockWord}`)} value={rockWord} />
   {:else}
