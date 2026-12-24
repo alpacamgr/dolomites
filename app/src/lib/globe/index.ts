@@ -1,9 +1,9 @@
 /**
  * Globe engine: the whole Earth through 300 million years. Implements SceneEngine (../scene-api.ts), kind 'globe'.
  *
- *  - The relief of the PALEOMAP elevation maps, one slice per 5 Myr. Between two slices the ground moves
- *    with the rotations of the same plate model, so continents glide (shaders.ts, docs/04 section 1.4).
- *  - If a slice is late, the nearest ones that are here keep moving to where their plates are now.
+ *  - The relief of the PALEOMAP elevation maps, one every 5 Myr. In between, the ground moves with the rotations of
+ *    the same plate model, and the ground itself is blended, not its picture (shaders.ts, docs/04 section 1.4).
+ *  - If a map is late, its small version stands in and sharpens when the full one is here (slices.ts).
  *  - The caller owns time and camera (one motion clock, docs/04 section 6): setTime and setCamera are
  *    drawn as they come. The engine only adds what the reader does to the globe (controls.ts).
  *  - Draws on demand: idle = no frames, no GPU work.
@@ -13,7 +13,8 @@ import type { SceneEngine, SceneState, EngineStatus, TimeUnit, GlobeCamera, Terr
 import {
   globeVertexShader, globeFragmentShader, atmosphereVertexShader, atmosphereFragmentShader, MAX_LATITUDES,
 } from './shaders';
-import { SliceStore, type MotionIndex, type Slice } from './slices';
+import { SliceStore, type MotionIndex } from './slices';
+import { Flow } from './flow';
 import { Rotations } from './rotations';
 import { GlobeControls, type GlobeView } from './controls';
 import { createStars } from './stars';
@@ -69,9 +70,11 @@ const NEAREST = 1.25;
 /** The reader's zoom stops where one texel of relief covers this many CSS pixels. The coast stays sharp (shaders.ts). */
 const MAX_TEXEL_PX = 4;
 const TEXEL_DEG = 360 / 2048;
-/** Slices further away than this are not used as a stand-in for a late one. */
-const REACH_MA = 40;
-/** Relief from further away stays this long, for a reader who scrolls faster than the files come; then the globe is plain. */
+/** From this age on the finer maps of the Alps are loaded, for the way down to them. */
+const ALPS_MA = 40;
+/** A late map sharpens over its small version in this time. */
+const SHARPEN_MS = 400;
+/** If not even the small maps are here, the last relief stays this long; then the globe is plain. */
 const OUT_OF_REACH_MS = 1000;
 const INK = 0x12151c;
 
@@ -82,7 +85,8 @@ interface MotionMeta { attribution: Record<string, string>; labels: Record<strin
 export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & GlobeRuntime {
   const dataBase = (options.dataBase ?? '/data').replace(/\/+$/, '');
   const text = (k: string, fallback: string) => options.strings?.[`play.${k}`] ?? fallback;
-  const capacity = window.matchMedia('(pointer: coarse)').matches ? 4 : 7;
+  const phone = window.matchMedia('(pointer: coarse)').matches;
+  const capacity = phone ? 4 : 7;
 
   let container: HTMLElement | null = null;
   let renderer: THREE.WebGLRenderer | null = null;
@@ -90,6 +94,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.05, 200);
   const lightDir = new THREE.Vector3(0, 0, 1);
   const disposables: Array<{ dispose(): void }> = [];
+  const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
   let globe: THREE.ShaderMaterial | null = null;
   let stars: THREE.Points | null = null;
   let controls: GlobeControls | null = null;
@@ -100,7 +105,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   let equatorLabel: ReturnType<Labels['add']> | null = null;
   let store: SliceStore | null = null;
   let rotations: Rotations | null = null;
-  let spin: THREE.DataTexture | null = null;
+  let flow: Flow | null = null;
   let index: MotionIndex | null = null;
   let meta: MotionMeta | null = null;
   let ro: ResizeObserver | null = null;
@@ -115,8 +120,8 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
 
   let ma = Number.NaN;
   let direction: 1 | -1 = -1;
-  let shownA: Slice | null = null;
-  let shownB: Slice | null = null;
+  /** ages of the two maps on screen */
+  let shown: [number, number] | null = null;
   let ready = 0;
   let plainTimer = 0;
   let wantedKey = '';
@@ -203,12 +208,21 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     renderer.render(scene, camera);
   }
 
-  /** Fades that belong to the engine: relief over the neutral sphere, and the lines of the toy. */
+  /** Fades that belong to the engine: relief over the neutral sphere, full maps over their small version, and the lines of the toy. */
   function stepFades(dt: number): boolean {
     if (!globe) return false;
     const u = globe.uniforms;
     let moving = false;
-    if (shownA && ready < 1) {
+    for (const s of shown ? [store?.get(shown[0]), store?.get(shown[1]), ...[0, 1, 2].map((n) => store?.getAlps(n))] : []) {
+      if (!s || s.sharp === 1) continue;
+      s.sharp = Math.min(1, s.sharp + dt / SHARPEN_MS);
+      moving = true;
+    }
+    if (shown) {
+      u.sharp.value.fromArray(shown.map((age) => store?.get(age)?.sharp ?? 0));
+      u.alpsOn.value.fromArray([0, 1, 2].map((n) => store?.getAlps(n)?.sharp ?? 0));
+    }
+    if (shown && ready < 1) {
       ready = Math.min(1, ready + dt / 500);
       u.ready.value = ready * ready * (3 - 2 * ready);
       moving = true;
@@ -242,60 +256,57 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
 
   // ------------------------------------------------------------ slices
 
-  function slicePair(t: number): [number, number] {
-    const a = Math.floor(t / SLICE_MA) * SLICE_MA;
-    return [a, a === t ? a : a + SLICE_MA];
+  /** The younger map at or before t, the next older one, and how far t is on the way between them. */
+  function slicePair(t: number): { a: number; b: number; share: number } {
+    const a = Math.min(300 - SLICE_MA, Math.floor(t / SLICE_MA) * SLICE_MA);
+    return { a, b: a + SLICE_MA, share: (t - a) / SLICE_MA };
+  }
+
+  /** The maps that are visible at t: one at a full 5 Myr, two in between. */
+  function needed(t: number): number[] {
+    const { a, b, share } = slicePair(t);
+    return share === 0 ? [a] : share === 1 ? [b] : [a, b];
   }
 
   function updateWanted() {
     if (!store || !index || !(ma >= 0)) return;
-    const [a, b] = slicePair(ma);
+    const { a, b } = slicePair(ma);
     const key = `${a},${b},${direction},${preloadMa}`;
     if (key === wantedKey) return;
     wantedKey = key;
     const ahead = direction < 0 ? [a - SLICE_MA, a - 2 * SLICE_MA, b + SLICE_MA] : [b + SLICE_MA, b + 2 * SLICE_MA, a - SLICE_MA];
-    const list = [a, b, ...(preloadMa === null ? [] : slicePair(preloadMa)), ...ahead];
+    const list = [a, b, ...(preloadMa === null ? [] : needed(preloadMa)), ...ahead];
+    store.setAlps(Math.min(ma, preloadMa ?? ma) <= ALPS_MA);
     store.setWanted([...new Set(list)].filter((x) => index!.ages_ma.includes(x)).slice(0, capacity));
   }
 
-  /** Bind the two best slices for the current time and the rotations onto them. */
+  /** Bind the two maps around the current time and the movement between them. */
   function bind() {
-    if (!globe || !store || !rotations || !spin || !(ma >= 0)) return;
+    if (!globe || !store || !index || !flow || !(ma >= 0)) return;
     const u = globe.uniforms;
-    const a = store.nearest(ma, -1, REACH_MA) ?? store.nearest(ma, 1, REACH_MA);
-    const b = store.nearest(ma, 1, REACH_MA) ?? a;
-    if (a) {
-      clearTimeout(plainTimer);
-      plainTimer = 0;
-    } else if (shownA) plainTimer ||= window.setTimeout(goPlain, OUT_OF_REACH_MS);
-    if (a && b && (a !== shownA || b !== shownB)) {
-      shownA = a;
-      shownB = b;
-      store.setShown([a.age, b.age]);
-      u.reliefA.value = a.relief;
-      u.reliefB.value = b.relief;
-      u.platesA.value = a.plates;
-      u.platesB.value = b.plates;
-      u.ice.value.set(a.age === 0 ? 1 : 0, b.age === 0 ? 1 : 0);
-      dirty = true;
+    const { a, b, share } = slicePair(ma);
+    if (!needed(ma).every((age) => store!.get(age) || store!.hasSmall(age))) {
+      if (shown) plainTimer ||= window.setTimeout(goPlain, OUT_OF_REACH_MS);
+      return;
     }
-    if (!shownA || !shownB) return;
-    // Both maps show the same ground at the same place, but where they disagree about it, a long blend is a double
-    // image: each map stands alone around its own age and they change over in the middle.
-    const between = shownA === shownB ? 0 : (ma - shownA.age) / (shownB.age - shownA.age);
-    u.mixAmount.value = THREE.MathUtils.smoothstep(between, 0.3, 0.7);
-    const data = spin.image.data as Float32Array;
-    const w = spin.image.width;
-    rotations.toSlice(ma, shownA.age, data, 0, w);
-    rotations.toSlice(ma, shownB.age, data, 1, w);
-    spin.needsUpdate = true;
+    clearTimeout(plainTimer);
+    plainTimer = 0;
+    shown = [a, b];
+    store.setShown(shown);
+    flow.show(a / SLICE_MA);
+    u.mapA.value = store.get(a)?.texture ?? blank;
+    u.mapB.value = store.get(b)?.texture ?? blank;
+    u.layer.value.set(index.ages_ma.indexOf(a), index.ages_ma.indexOf(b));
+    u.today.value = a === 0 ? 1 : 0;
+    for (let n = 0; n < 3; n++) u[`alps${n}`].value = store.getAlps(n)?.texture ?? blank;
+    u.share.value = share;
   }
 
   /** Relief of another period is a wrong map: better none until the right one is here. */
   function goPlain() {
     plainTimer = 0;
-    if (!globe || !store || !shownA) return;
-    shownA = shownB = null;
+    if (!globe || !store || !shown) return;
+    shown = null;
     store.setShown([]);
     ready = globe.uniforms.ready.value = 0;
     markDirty();
@@ -327,6 +338,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       startStore();
       const [rot] = await Promise.all([
         Rotations.load(`${dataBase}/${idx.rotations}`, idx.plate_ids),
+        Flow.load(`${dataBase}/${idx.flow.path}`, idx.flow).then((f) => { flow = f; }),
         // only the ice cover of today's map: the globe can do without it
         loadIce().catch((err) => console.warn('[globe] ice cover unavailable', err)),
       ]);
@@ -336,11 +348,14 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       disposables.push(palette);
       globe.uniforms.palette.value = palette;
       globe.uniforms.coastCode.value.set(c.sea_top / 255, c.coast / 255, c.land_low / 255);
+      globe.uniforms.size.value.fromArray(idx.size);
+      idx.alps.boxes.forEach(([w, s, e, n], i) => {
+        globe!.uniforms.alpsBox.value[i].set((w + 180) / 360, (90 - n) / 180, 360 / (e - w), 180 / (n - s));
+      });
+      globe.uniforms.phiEps.value = idx.phi_eps;
+      globe.uniforms.flow.value = flow!.texture;
+      disposables.push(flow!);
       rotations = rot;
-      const w = idx.plate_ids.length + 1;
-      spin = new THREE.DataTexture(new Float32Array(w * 2 * 4), w, 2, THREE.RGBAFormat, THREE.FloatType);
-      disposables.push(spin);
-      globe.uniforms.spin.value = spin;
       marker = new Marker(rot, idx.plate_ids.indexOf(idx.dolomites.plate_id), idx.dolomites.lat, idx.dolomites.lon);
       scene.add(marker.group);
       nameLabel = labels!.add(text('marker', 'Dolomites'), 18, 0, '#fff6e8', 14);
@@ -376,10 +391,11 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
 
   function startStore() {
     if (!index || !renderer) return;
-    store = new SliceStore(dataBase, index, capacity, Math.min(8, renderer.capabilities.getMaxAnisotropy()), schedule, () => {
+    store = new SliceStore(dataBase, index, capacity, Math.min(8, renderer.capabilities.getMaxAnisotropy()), phone ? 'phone' : 'desktop', schedule, () => {
       markDirty();
       refreshStatus();
     });
+    if (globe) globe.uniforms.overview.value = store.overview;
     wantedKey = '';
     updateWanted();
   }
@@ -399,9 +415,8 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
 
   function isLoading(): boolean {
     if (failed || !(ma >= 0)) return false;
-    if (!store || !rotations) return true;
-    const [a, b] = slicePair(ma);
-    return [a, b].some((x) => !store!.get(x)) || ready < 1;
+    if (!store || !rotations || !flow) return true;
+    return needed(ma).some((x) => !store!.get(x)) || ready < 1;
   }
 
   function refreshStatus() {
@@ -558,7 +573,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     lost = false;
     // the pixels of the slices are gone from the GPU and were not kept in memory: fetch them again
     store?.dispose();
-    shownA = shownB = null;
+    shown = null;
     ready = 0;
     if (globe) globe.uniforms.ready.value = 0;
     if (failed) void load(); else startStore();
@@ -582,22 +597,23 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       await new Promise((r) => setTimeout(r, 16));
       if (disposed) return;
 
-      const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
-      const still = new THREE.DataTexture(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1]), 1, 2, THREE.RGBAFormat, THREE.FloatType);
-      blank.needsUpdate = still.needsUpdate = true;
+      const still = new THREE.DataTexture(new Float32Array(8), 1, 2, THREE.RGBAFormat, THREE.FloatType);
+      const none = new THREE.DataArrayTexture(new Uint8Array(4), 1, 1, 1);
+      blank.needsUpdate = still.needsUpdate = none.needsUpdate = true;
       const v = (value: unknown) => ({ value });
       globe = new THREE.ShaderMaterial({
         vertexShader: globeVertexShader,
         fragmentShader: globeFragmentShader,
         uniforms: {
-          reliefA: v(blank), reliefB: v(blank), platesA: v(blank), platesB: v(blank), spin: v(still), palette: v(blank), iceMap: v(blank),
-          ice: v(new THREE.Vector2()), mixAmount: v(0), ready: v(0), coastCode: v(new THREE.Vector3()), lightDir: v(lightDir),
+          mapA: v(blank), mapB: v(blank), overview: v(none), layer: v(new THREE.Vector2()), sharp: v(new THREE.Vector2()), size: v(new THREE.Vector2(1, 1)),
+          flow: v(still), share: v(0), phiEps: v(0.02), palette: v(blank), iceMap: v(blank), today: v(0), ready: v(0), coastCode: v(new THREE.Vector3()),
+          alps0: v(blank), alps1: v(blank), alps2: v(blank), alpsOn: v(new THREE.Vector3()), alpsBox: v([0, 1, 2].map(() => new THREE.Vector4())), alpsRow: v([1 / 1024, 1 / 5400, 1 / 10800]), lightDir: v(lightDir),
           latitudes: v(Array.from({ length: MAX_LATITUDES }, () => new THREE.Vector4())),
           latitudeColor: v(Array.from({ length: MAX_LATITUDES }, () => new THREE.Color())),
           equator: v(0.34),
         },
       });
-      const ball = new THREE.SphereGeometry(1, 128, 64);
+      const ball = new THREE.SphereGeometry(1, 180, 90); // its vertices are the nodes of the flow grid
       scene.add(new THREE.Mesh(ball, globe));
 
       const air = new THREE.ShaderMaterial({
@@ -611,7 +627,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
 
       stars = createStars();
       scene.add(stars);
-      disposables.push(blank, still, globe, ball, air, shell, stars.geometry, stars.material as THREE.Material);
+      disposables.push(blank, still, none, globe, ball, air, shell, stars.geometry, stars.material as THREE.Material);
 
       boundaries = new Boundaries(dataBase, markDirty);
       scene.add(boundaries.group);
@@ -757,7 +773,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       frames,
       uploads: store?.uploads ?? 0,
       maxUploadMs: store?.maxUploadMs ?? 0,
-      shown: shownA && shownB ? [shownA.age, shownB.age] : null,
+      shown,
       textureMB: (store?.textureBytes() ?? 0) / 1e6,
       pixelRatio: renderer?.getPixelRatio() ?? 0,
       loading: status.loading,

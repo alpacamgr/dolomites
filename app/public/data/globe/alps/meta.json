@@ -1,0 +1,19 @@
+{
+ "dataset_id": "copernicus-dem-glo30",
+ "source_datasets": [
+  "noaa-etopo2022-60s",
+  "copernicus-dem-glo30",
+  "copernicus-dem-glo90",
+  "earthbyte-muller2019"
+ ],
+ "label": "observed",
+ "source_ref": [
+  "noaa-etopo2022",
+  "copernicus-dem"
+ ],
+ "attribution": "NOAA National Centers for Environmental Information (2022), ETOPO 2022 Global Relief Model (60 arc-second, ice-surface), doi:10.25921/fd45-gt74, public domain; produced using Copernicus WorldDEM-30 and WorldDEM-90 (c) DLR e.V. 2010-2014 and (c) Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved (both modified: averaged, stored as 8-bit codes); coastlines for land below sea level: Muller et al. (2019), CC BY 4.0.",
+ "license": "public domain (ETOPO 2022); Copernicus DEM licence (GLO-30, GLO-90)",
+ "generated": "2026-12-24",
+ "script": "data/scripts/plates/build_alps.py",
+ "caveats": "Heights are stored as 8-bit codes for colour and shading and must not be read as measurements. The coast field is only a help for drawing the coast between 0 and 5 Ma."
+}

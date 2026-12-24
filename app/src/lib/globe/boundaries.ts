@@ -1,7 +1,7 @@
 /**
  * Plate boundaries of the PALEOMAP model on the globe: one set of lines per full Myr. The model has none
  * before 100 Ma, so nothing is loaded or drawn there, and the key says so. Between two full Myr both sets
- * are drawn and cross-fade, so the lines do not step.
+ * are drawn where the ground has carried them, and one fades into the other, so the lines glide and do not double.
  * Fetching, parsing and the conversion to the sphere run in a worker.
  */
 import * as THREE from 'three';
@@ -40,11 +40,21 @@ export class Boundaries {
   private direction: 1 | -1 = -1;
   private on = false;
   private readonly fade = [0, 0];
+  /** Myr from the age of each set to the age shown */
+  private readonly elapsed = [{ value: 0 }, { value: 0 }];
 
   constructor(private readonly dataBase: string, private readonly onChanged: () => void) {
-    this.materials = [0, 1].map(() => Object.fromEntries(BOUNDARY_KINDS.map((k) => {
+    this.materials = [0, 1].map((i) => Object.fromEntries(BOUNDARY_KINDS.map((k) => {
       const s = BOUNDARY_STYLE[k];
-      return [k, new LineMaterial({ color: s.color, linewidth: s.width, transparent: true, depthWrite: false })];
+      const m = new LineMaterial({ color: s.color, linewidth: s.width, transparent: true, depthWrite: false });
+      m.onBeforeCompile = (shader) => {
+        shader.uniforms.elapsed = this.elapsed[i];
+        shader.vertexShader = shader.vertexShader
+          .replace('attribute vec3 instanceStart;', 'uniform float elapsed;\nattribute vec3 driftStart;\nattribute vec3 driftEnd;\nattribute vec3 instanceStart;')
+          .replace('vec4( instanceStart, 1.0 )', 'vec4( instanceStart + elapsed * driftStart, 1.0 )')
+          .replace('vec4( instanceEnd, 1.0 )', 'vec4( instanceEnd + elapsed * driftEnd, 1.0 )');
+      };
+      return [k, m];
     })) as Record<BoundaryKind, LineMaterial>);
     // an invisible line, so that the line shader is compiled with the globe and not in the middle of the story
     const first = new LineSegments2(new LineSegmentsGeometry().setPositions([0, 0, 0, 0, 0, 0]), this.materials[0].subduction);
@@ -96,6 +106,8 @@ export class Boundaries {
     for (const [age, e] of this.entries) if (e.group) e.group.visible = age === young || age === young + 1;
     // the model stops at 100 Ma: fade out over the last Myr instead of cutting
     const end = Math.min(1, Math.max(0, OLDEST_BOUNDARY_MA - this.ma));
+    this.elapsed[young & 1].value = w;
+    this.elapsed[(young + 1) & 1].value = w - 1;
     this.fade[young & 1] = a * end;
     this.fade[(young + 1) & 1] = b * end;
     for (const i of [0, 1]) for (const k of BOUNDARY_KINDS) this.materials[i][k].opacity = this.fade[i] * BOUNDARY_STYLE[k].opacity;
@@ -122,9 +134,12 @@ export class Boundaries {
     if (e && r.segments) {
       e.group = new THREE.Group();
       for (const k of BOUNDARY_KINDS) {
-        if (!r.segments[k].length) continue;
+        if (!r.segments[k].at.length) continue;
         const g = new LineSegmentsGeometry();
-        g.setPositions(r.segments[k]);
+        g.setPositions(r.segments[k].at);
+        const drift = new THREE.InstancedInterleavedBuffer(r.segments[k].drift, 6, 1);
+        g.setAttribute('driftStart', new THREE.InterleavedBufferAttribute(drift, 3, 0));
+        g.setAttribute('driftEnd', new THREE.InterleavedBufferAttribute(drift, 3, 3));
         e.geoms.push(g);
         const line = new LineSegments2(g, this.materials[r.age & 1][k]);
         line.frustumCulled = false;
