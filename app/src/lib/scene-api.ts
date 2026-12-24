@@ -38,6 +38,18 @@ export interface TerrainCamera {
   bearing: number;
   /** as in SceneState, for a caller that moves it with the camera */
   padding?: ViewPadding;
+  /** the middle of the view lies at `height` m instead of on the ground, as far as `share` (0 to 1) says */
+  fixed?: { height: number; share: number };
+}
+
+/** The drawn-in sea and the height of the mountains (terrain/sea.ts). Illustrative. */
+export interface SeaState {
+  /** height of the shore on today's mountains, m; at -80 and below there is no water */
+  level: number;
+  /** height of the relief, 1 = today's; level and shore are lowered with it */
+  relief: number;
+  /** 0 clear sea in low sun, 1 dark sea */
+  dark: number;
 }
 
 export type TimeUnit = 'ma' | 'ka';
@@ -129,6 +141,8 @@ export interface SceneEngine {
   setCamera(camera: GlobeCamera | TerrainCamera, durationMs?: number): void;
   /** Terrain: the caller sets the strength of a light, a painted rock group or a layer on every frame; null gives it back (terrain/index.ts). */
   setLayerProgress?(id: string, value: number | null): void;
+  /** Terrain: the sea and the relief of this frame. */
+  setSea?(sea: SeaState): void;
   /** Ask the engine to fetch what it will need for `state` without showing it. */
   preload(state: SceneState): Promise<void>;
   /** Stop the render loop and release GPU resources that are not needed to resume quickly. */

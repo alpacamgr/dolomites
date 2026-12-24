@@ -31,7 +31,7 @@ const [opening, ...story] = chapters;
 
 const clientLayers = (layers: LayerRef[]): ClientLayer[] => layers.map((l) => ({ ...l, cites: [l.source_ref].flat().map(shortCite) }));
 const shotOf = (b: Beat): Shot => ({
-  camera: b.camera!, cameraPhone: b.cameraPhone, look: b.look, highlight: b.highlight, labels: b.labels, layers: clientLayers(b.layers),
+  id: b.id, camera: b.camera!, cameraPhone: b.cameraPhone, look: b.look, highlight: b.highlight, labels: b.labels, layers: clientLayers(b.layers),
   guess: b.action === 'latitude-guess', time: b.time,
 });
 function clientChapter({ chapter: ch, beats }: (typeof chapters)[number]): ClientChapter {
@@ -44,7 +44,7 @@ function clientChapter({ chapter: ch, beats }: (typeof chapters)[number]): Clien
     subject: ch.subject_age_start_ma !== undefined ? { start_ma: ch.subject_age_start_ma, end_ma: ch.subject_age_end_ma! } : undefined,
     shots: [
       {
-        camera: scene.camera[scene.view]!, cameraPhone: null, look: scene.look ?? null, highlight: null, labels: [],
+        id: ch.id, camera: scene.camera[scene.view]!, cameraPhone: null, look: scene.look ?? null, highlight: null, labels: [],
         layers: clientLayers(scene.layers), guess: false, time: null,
       },
       ...beats.map(shotOf),

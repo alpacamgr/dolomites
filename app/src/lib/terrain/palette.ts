@@ -157,3 +157,13 @@ export function faultColorExpression(): unknown[] {
  * sky, level snow between the two, and the colour of the stripes. Illustrative, like the light itself.
  */
 export const ICE_COLORS = { lit: '#fffbf5', level: '#e6edf3', shade: '#9db5d0', stripe: '#b7cbdd' };
+
+/**
+ * The drawn-in sea and the land that rises out of it (terrain/sea.ts). Illustrative. Deep and shallow water, the reef
+ * rock below it, foam, the sky in the mirror (away from the sun, towards it), and inside the water: downwards and
+ * upwards. Then the low land: beach, meadow, bare rock, high rock.
+ */
+export const SEA_COLORS = {
+  deep: '#123a54', shallow: '#2f9c9c', bed: '#efe3c4', foam: '#fff3e2', sky: '#5f86a8', dusk: '#c79aa0', warm: '#ffc9a0', abyss: '#06202f', blue: '#3f9aa4',
+  low: '#d8c39c', meadow: '#8d9a78', rock: '#bda88f', high: '#ead6bf',
+};

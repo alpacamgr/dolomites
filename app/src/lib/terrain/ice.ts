@@ -178,9 +178,9 @@ void main() {
 
 type GL = WebGL2RenderingContext;
 interface Target { texture: WebGLTexture; buffer: WebGLFramebuffer; width: number; height: number }
-interface Program { program: WebGLProgram; at: Record<string, WebGLUniformLocation> }
+export interface Program { program: WebGLProgram; at: Record<string, WebGLUniformLocation> }
 
-function link(gl: GL, vertex: string, fragment: string): Program {
+export function link(gl: GL, vertex: string, fragment: string): Program {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const shader = gl.createShader(type)!;
@@ -213,8 +213,8 @@ function target(gl: GL, format: number, width: number, height: number): Target {
   return { texture, buffer, width, height };
 }
 
-const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
-const mercatorY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI;
+export const rgb = (hex: string) => [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255) as [number, number, number];
+export const mercatorY = (lat: number) => Math.log(Math.tan(Math.PI / 4 + (lat * Math.PI) / 360)) / Math.PI;
 
 export class IceLayer implements maplibregl.CustomLayerInterface {
   readonly id = 'ice';

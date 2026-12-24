@@ -13,7 +13,8 @@
  *  - Light, painted rock and data layers ease along the same spline as the camera. Names, key and the card of the
  *    moment change once, in the middle of a gap.
  */
-import type { GlobeCamera, TerrainCamera, TimeUnit, ViewPadding } from '../scene-api';
+import type { GlobeCamera, SeaState, TerrainCamera, TimeUnit, ViewPadding } from '../scene-api';
+import { seaOf } from './sea';
 import { toMa, type ClientChapter, type Shot } from './types';
 
 export type View = 'globe' | 'terrain';
@@ -30,6 +31,8 @@ export interface Frame {
   alpha: number;
   /** strengths of the terrain's lights, painted rock and layers (`setLayerProgress`), 0 to 1 */
   strengths: Record<string, number>;
+  /** the drawn-in sea and the height of the relief */
+  sea: SeaState;
   time: { unit: TimeUnit; value: number };
   /** what the age numeral reads, Ma */
   shownMa: number;
@@ -255,6 +258,12 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     return run ? { unit: run.unit, value: run.at(y) } : { unit: 'ma', value: 0 };
   }
 
+  const seaAt = seaOf((card, way) => {
+    const i = stops.findIndex((s) => s.shot.id === card);
+    const other = stops[way < 0 ? i - 1 : i + 1];
+    return i < 0 ? null : way && other ? stops[i].y + Math.abs(way) * (other.y - stops[i].y) : stops[i].y;
+  }, curve);
+
   function sample(at: number, still = false): Frame {
     let i = Math.max(0, stops.findLastIndex((s) => s.y <= at));
     const next = stops[i + 1];
@@ -292,7 +301,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const flying = leg && y < leg.y1 - 0.55 * height;
     const { subject, time: own } = chapters[chapter];
     return {
-      stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) }, time,
+      stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) }, sea: seaAt(y), time,
       shownMa: view === 'globe' || own.start !== own.end ? toMa(time.unit, time.value) : 0,
       interval: subject && own.start === own.end && !flying ? subject : null,
     };
