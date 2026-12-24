@@ -32,7 +32,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 // and hand MapLibre the URL. Works in dev and in the static build.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import type {
-  SceneEngine, SceneState, EngineStatus, GlobeCamera, HighlightId, RockPick, TerrainCamera, ViewPadding,
+  SceneEngine, SceneState, EngineStatus, GlobeCamera, HighlightId, Mood, RockPick, TerrainCamera, ViewPadding,
 } from '../scene-api';
 import {
   mixLooks, HIGHLIGHTS, geologyIsDatedExpression, isDatedColor, faultColorExpression, GEOLOGY_UNDATED_FILL,
@@ -349,10 +349,13 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       map!.setPaintProperty(l.id, opacityOf(l.type) as 'fill-opacity', base[i] * value);
     });
   }
+  /** Look, distance and painted rock share these properties: set them once per frame. */
+  let lookChanged = false;
   function drawLook() {
+    lookChanged = false;
     const t = fades.get('look')!.value;
     const quiet = Math.max(...Object.keys(HIGHLIGHTS).map((id) => fades.get(id)?.value ?? 0));
-    const v = mixLooks(t * t * (3 - 2 * t), quiet);
+    const v = mixLooks(t * t * (3 - 2 * t), quiet, fades.get('space')!.value);
     const m = map!;
     m.setPaintProperty('color-relief', 'color-relief-color', v.relief as never, { validate: false });
     m.setPaintProperty('valley-shade', 'color-relief-color', v.veil as never, { validate: false });
@@ -377,6 +380,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       f.draw(f.value);
       busy ||= f.value !== f.to;
     }
+    if (lookChanged) drawLook();
     if (stepCamera()) busy = true;
     if (labels?.step(now, dt, padding)) busy = true;
     lastFrame = busy ? now : 0;
@@ -419,7 +423,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
 
   function takeCamera(c: TerrainCamera) {
     const m = map!;
-    if (given && (Object.keys(c) as Array<keyof TerrainCamera>).every((k) => c[k] === given![k])) return;
+    if (c.padding) { padding = c.padding; placeCross(); }
+    if (given && JSON.stringify(c) === JSON.stringify(given)) return;
     if (moved && given) {
       const at = m.getCenter();
       drift = {
@@ -514,7 +519,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   function followSoftly(dt: number): boolean {
     const m = map!;
     let changed = false;
-    const target = state?.padding ?? NO_PADDING;
+    const target = given?.padding ?? state?.padding ?? NO_PADDING;
     const near = (tau: number) => (reduceMotion ? 1 : 1 - Math.exp(-dt / tau));
     if ((Object.keys(target) as Array<keyof ViewPadding>).some((k) => padding[k] !== target[k])) {
       const k = near(PADDING_TAU_MS);
@@ -594,7 +599,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   function begin(c: TerrainCamera) {
     if (begun) return;
     begun = true;
-    padding = state?.padding ?? NO_PADDING;
+    padding = c.padding ?? state?.padding ?? NO_PADDING;
     const m = map!;
     m.jumpTo({ center: [c.lon, c.lat], zoom: c.zoom, pitch: Math.min(MAX_PITCH, c.pitch), bearing: c.bearing, padding });
     placeCross();
@@ -675,7 +680,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
         id: layer, type: 'fill', source: GROUPS, 'source-layer': id, layout: { visibility: 'none' },
         paint: { 'fill-color': ['rgba', r, g, b, h.weak ? ['case', ['has', 'weak'], h.weak.opacity / h.opacity, 1] : 1] as never, 'fill-opacity': 0 },
       });
-      addFade(id, COLOR_MS, (v) => { drawLayers([{ id: layer, type: 'fill' }], [h.opacity], v); drawLook(); });
+      addFade(id, COLOR_MS, (v) => { drawLayers([{ id: layer, type: 'fill' }], [h.opacity], v); lookChanged = true; });
     }
     return true;
   }
@@ -927,22 +932,25 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   ];
 
   // ---------- state ----------
+  /** given by a caller that eases light and layers with its own clock */
+  let mood: Mood | null = null;
   const iceKa = () => (state!.time.unit === 'ka' ? state!.time.value : state!.time.value * 1000);
 
   /** Bring everything that is installed to what the state asks for. Cheap when nothing changed. */
   function sync() {
     const s = state;
     if (!s) return;
-    fadeTo('look', s.look === 'dusk' ? 1 : 0);
-    const shown = new Map(s.layers.map((l) => [canonical(l.id), l.opacity ?? 1]));
+    fadeTo('look', mood?.dusk ?? (s.look === 'dusk' ? 1 : 0));
+    fadeTo('space', mood?.space ?? 0);
+    const shown = new Map(mood ? Object.entries(mood.layers).map(([id, v]) => [canonical(id), v]) : s.layers.map((l) => [canonical(l.id), l.opacity ?? 1]));
     for (const id of Object.keys(OVERLAYS)) if (installed.has(id)) fadeTo(id, shown.get(id) ?? 0);
     if (ice) {
       const ka = iceKa();
-      const on = shown.has(ICE) && ka >= iceRange[0] && ka <= iceRange[1] + 1;
+      const on = !!shown.get(ICE) && ka >= iceRange[0] && ka <= iceRange[1] + 1;
       if (on) ice.setTime(ka);
       fadeTo(ICE, on ? shown.get(ICE)! : 0);
     }
-    for (const id of Object.keys(HIGHLIGHTS)) fadeTo(id, s.highlight === id ? 1 : 0);
+    for (const id of Object.keys(HIGHLIGHTS) as HighlightId[]) fadeTo(id, mood?.highlight[id] ?? (s.highlight === id ? 1 : 0));
     if (installed.has(GEOLOGY) && (fades.get('ages')?.to === 1) !== !!s.ageMap) {
       fadeTo('ages', s.ageMap ? 1 : 0);
       for (const id of ageExtras) map!.setLayoutProperty(id, 'visibility', s.ageMap ? 'visible' : 'none');
@@ -1045,7 +1053,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       centerClampedToGround: !pageOwnsFinger,
     });
     m.getCanvasContainer().appendChild(cross);
-    addFade('look', LOOK_MS, drawLook);
+    for (const id of ['look', 'space']) addFade(id, LOOK_MS, () => { lookChanged = true; });
 
     m.on('terrain', tuneTerrain);
     m.on('dataloading', () => setLoading(true));
@@ -1150,6 +1158,12 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       if (!state) return;
       state = { ...state, time: { unit, value } };
       if (live && ice) sync();
+    },
+
+    setMood(next) {
+      if (JSON.stringify(next) === JSON.stringify(mood)) return;
+      mood = next;
+      if (live) sync();
     },
 
     setCamera(camera: GlobeCamera | TerrainCamera, durationMs = 0) {

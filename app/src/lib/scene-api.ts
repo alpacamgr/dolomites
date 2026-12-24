@@ -21,8 +21,13 @@ export interface LayerRef {
 export interface GlobeCamera {
   lat: number;
   lon: number;
-  /** distance from Earth centre in Earth radii (1 = surface). Typical 2.2..3.5 */
+  /** distance from the Earth's centre in Earth radii (1 = surface), along the line of sight above the point in the middle */
   distance: number;
+  /** degrees away from looking straight down, and heading; absent = 0 */
+  pitch?: number;
+  bearing?: number;
+  /** as in SceneState, for a caller that moves it with the camera */
+  padding?: ViewPadding;
 }
 
 export interface TerrainCamera {
@@ -31,6 +36,8 @@ export interface TerrainCamera {
   zoom: number;
   pitch: number;
   bearing: number;
+  /** as in SceneState, for a caller that moves it with the camera */
+  padding?: ViewPadding;
 }
 
 export type TimeUnit = 'ma' | 'ka';
@@ -40,6 +47,17 @@ export type Look = 'day' | 'dusk';
 
 /** Rock groups painted by unit code, listed in docs/04 section 2.5. */
 export type HighlightId = 'reefs' | 'volcanics';
+
+/** What eases with the scroll besides camera and time. Every value runs from 0 to 1. */
+export interface Mood {
+  /** terrain light between day and dusk */
+  dusk: number;
+  /** terrain light and colours like those of the globe, for the cross-fade between the two */
+  space: number;
+  highlight: Record<HighlightId, number>;
+  /** opacity by layer id */
+  layers: Record<string, number>;
+}
 
 /** Pixels at each edge covered by cards, rail or sheet: the camera centres in what is left. */
 export interface ViewPadding {
@@ -120,6 +138,11 @@ export interface SceneEngine {
    * on every frame. With a duration it is one eased flight, which the next call or a gesture ends where it is.
    */
   setCamera(camera: GlobeCamera | TerrainCamera, durationMs?: number): void;
+  /**
+   * Terrain: light, painted rock and layers for this frame. From the first call on these values count, and no longer
+   * `look`, `highlight` and the layer opacities of the state.
+   */
+  setMood?(mood: Mood): void;
   /** Ask the engine to fetch what it will need for `state` without showing it. */
   preload(state: SceneState): Promise<void>;
   /** Stop the render loop and release GPU resources that are not needed to resume quickly. */

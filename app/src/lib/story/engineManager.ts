@@ -1,36 +1,43 @@
 /**
- * The two engines on the stage, one slot each.
+ * The two engines on the stage, one slot each, the terrain above the globe.
  *
  *  - Engines load by dynamic import, so neither three.js nor MapLibre is in the first bundle, and are
  *    mounted when a chapter needs them or when the controller asks for it in an idle moment (`warm`).
- *  - A change of view fades through ink: the outgoing slot fades out first, the incoming one fades in once
- *    its engine is mounted and holds its camera. Both engines are never visible together. A slot the reader
- *    returns to while it is still fading comes back from its current opacity.
+ *  - A flight between the views is a cross-fade: the story says how opaque the terrain is, the globe lies opaque under
+ *    it, so the brightness never dips. An engine works only while something of it can be seen.
+ *  - An engine that is late does not leave a hole: the other one stays, where it is, until the picture is there.
+ *    After a jump behind ink there is nothing to stay for (`cut`).
  *  - The first picture of the page fades in over the poster, so it waits until its tiles are there.
  *  - There is no stand-in engine: a failed start or a lost context is reported through `onHealth`, and the
  *    stage shows the chapter's still picture instead. Health and status are kept per engine, and the page hears
  *    those of the engine in view.
  */
-import type { EngineStatus, GlobeCamera, SceneEngine, SceneState, TerrainCamera, TimeUnit } from '../scene-api';
+import type { EngineStatus, SceneEngine, SceneState } from '../scene-api';
 import { importWithReload } from './chunkReload';
+import type { Frame } from './track';
 
 export type EngineKind = SceneEngine['kind'];
 export type Health = 'ok' | 'lost' | 'failed';
 
-const FADE_OUT_MS = 260;
-const FADE_IN_MS = 380;
+/** for a picture that comes late, and for the changes of the calm version of the page */
+const LATE_FADE_MS = 500;
 const FADE_REDUCED_MS = 150;
 const FIRST_FADE_MS = 900;
+/** an engine that is out of sight rests after this long, so that turning round costs nothing */
+const REST_MS = 400;
 /** the first picture is shown after this long even if a tile is still missing */
 const FIRST_WAIT_MS = 6000;
-const FADE_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
-
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 interface Slot {
   el: HTMLElement;
   engine: SceneEngine | null;
   mounting: Promise<SceneEngine> | null;
+  /** the state asked for last */
+  state: SceneState | null;
+  /** it has a picture to show */
+  ready: boolean;
+  shown: boolean;
   offs: (() => void)[];
   pauseTimer: number;
   health: Health;
@@ -38,10 +45,12 @@ interface Slot {
 }
 
 export interface EngineManager {
-  /** Show this state. Resolves when the engine has everything it needs for it. */
-  apply(state: SceneState, instant?: boolean): Promise<void>;
-  /** Camera and time of this animation frame, for every view that is mounted. */
-  frame(cameras: { globe?: GlobeCamera; terrain?: TerrainCamera }, time: { unit: TimeUnit; value: number }): void;
+  /** Give the engine of `state.view` this state. Resolves when it has everything it needs for it. */
+  apply(state: SceneState): Promise<void>;
+  /** Cameras, time, light and the share of both pictures in this animation frame. */
+  frame(f: Pick<Frame, 'cameras' | 'time' | 'mood' | 'alpha' | 'view'>): void;
+  /** The next frame is a jump: what is on screen does not stand in for a picture that is late. */
+  cut(): void;
   /** Mount an engine without showing it. */
   warm(kind: EngineKind): Promise<unknown>;
   preload(state: SceneState): void;
@@ -70,13 +79,17 @@ export function createEngineManager(
 ): EngineManager {
   const { reduceMotion } = options;
   const slots = Object.fromEntries((['globe', 'terrain'] as const).map((k) =>
-    [k, { el: els[k], engine: null, mounting: null, offs: [], pauseTimer: 0, health: 'ok', status: null }])) as unknown as Record<EngineKind, Slot>;
+    [k, { el: els[k], engine: null, mounting: null, state: null, ready: false, shown: false, offs: [], pauseTimer: 0, health: 'ok', status: null }])) as unknown as Record<EngineKind, Slot>;
   let active: EngineKind | null = null;
-  let current: SceneState | null = null;
+  /** opacity of the terrain that the story asks for */
+  let alpha = 1;
   /** nothing but the poster has been on screen */
   let first = true;
-  let fadedOutAt = 0;
-  let revealTimer = 0;
+  let standIn = false;
+  let jumped = true;
+  let mood: Frame['mood'] | null = null;
+  /** until then changes of opacity are eased by CSS and do not follow the scroll */
+  let easeUntil = 0;
   const engineCbs: Record<EngineKind, ((e: SceneEngine | null) => void)[]> = { globe: [], terrain: [] };
   const statusCbs: ((s: EngineStatus) => void)[] = [];
   const healthCbs: ((h: Health) => void)[] = [];
@@ -88,12 +101,28 @@ export function createEngineManager(
     if (kind === active) sendHealth();
   }
 
-  function fade(kind: EngineKind, opacity: 0 | 1, ms: number) {
-    const { style } = slots[kind].el;
-    style.transition = `opacity ${ms}ms ${FADE_EASING}`;
-    style.opacity = String(opacity);
-    style.pointerEvents = opacity ? 'auto' : 'none';
+  /** Bring both slots to what can be shown now. */
+  function show() {
+    const [g, t] = [slots.globe, slots.terrain];
+    const over = !t.ready ? 0 : alpha === 0 ? (g.ready || !standIn ? 0 : 1) : g.ready ? alpha : 1;
+    const under = g.ready && (alpha < 1 || (!t.ready && standIn)) ? 1 : 0;
+    const ms = Math.max(0, easeUntil - performance.now());
+    t.el.style.transition = ms ? `opacity ${Math.round(ms)}ms` : 'none';
+    // the globe lies under the terrain: it comes at once and leaves when it is covered
+    g.el.style.transition = !ms ? 'none' : under && !t.shown ? `opacity ${Math.round(ms)}ms` : `opacity 0s ${under ? 0 : Math.round(ms)}ms`;
+    t.el.style.opacity = String(over);
+    g.el.style.opacity = String(under);
+    t.el.style.pointerEvents = alpha > 0.5 ? 'auto' : 'none';
+    g.el.style.pointerEvents = alpha > 0.5 ? 'none' : 'auto';
+    for (const [slot, visible] of [[g, under > 0], [t, over > 0]] as const) {
+      if (visible === slot.shown) continue;
+      slot.shown = visible;
+      window.clearTimeout(slot.pauseTimer);
+      if (visible) slot.engine?.resume();
+      else slot.pauseTimer = window.setTimeout(() => slot.engine?.pause(), ms + REST_MS);
+    }
   }
+  function ease(ms: number) { easeUntil = performance.now() + ms; }
 
   function mount(kind: EngineKind): Promise<SceneEngine> {
     const slot = slots[kind];
@@ -109,7 +138,7 @@ export function createEngineManager(
         engine.onStatus((s) => { slot.status = s; if (kind === active) sendStatus(); }),
         engine.onContext?.((s) => setHealth(kind, s === 'restored' ? 'ok' : s)) ?? (() => {}),
       ];
-      if (active !== kind) engine.pause();
+      if (!slot.shown) engine.pause();
       engineCbs[kind].forEach((cb) => cb(engine));
       return engine;
     })().catch((err) => {
@@ -130,74 +159,70 @@ export function createEngineManager(
     slot.mounting = null;
     slot.health = 'ok';
     slot.status = null;
+    slot.ready = slot.shown = false;
     slot.el.replaceChildren();
+    show();
   }
 
-  /** The outgoing view leaves at once, however long the incoming one takes to start. */
-  function leave(prev: EngineKind, instant: boolean) {
-    const ms = instant || reduceMotion ? 0 : FADE_OUT_MS;
-    first = false;
-    fade(prev, 0, ms);
-    fadedOutAt = performance.now() + ms;
-    window.clearTimeout(slots[prev].pauseTimer);
-    slots[prev].pauseTimer = window.setTimeout(() => { if (active !== prev) slots[prev].engine?.pause(); }, ms + 40);
-  }
-
-  function reveal(kind: EngineKind, instant: boolean) {
-    window.clearTimeout(revealTimer);
-    const shown = Number(getComputedStyle(slots[kind].el).opacity);
-    const ms = instant ? 0 : reduceMotion ? FADE_REDUCED_MS : first ? FIRST_FADE_MS : FADE_IN_MS;
-    const run = () => { if (active === kind) fade(kind, 1, ms * (1 - shown)); };
-    const delay = instant || shown > 0 ? 0 : fadedOutAt - performance.now();
-    if (delay > 0) revealTimer = window.setTimeout(run, delay);
-    else run();
-    first = false;
-  }
-
-  async function apply(state: SceneState, instant = false): Promise<void> {
-    current = state;
+  async function apply(state: SceneState): Promise<void> {
     const kind = state.view;
-    if (active !== kind) {
-      if (active) leave(active, instant);
-      active = kind;
-      window.clearTimeout(slots[kind].pauseTimer);
-      sendHealth();
-      sendStatus();
-    }
+    const slot = slots[kind];
+    slot.state = state;
+    active ??= kind;
     let engine: SceneEngine;
     try {
-      engine = slots[kind].engine ?? (await mount(kind));
+      engine = slot.engine ?? (await mount(kind));
     } catch (err) {
       console.error(`[stage] the ${kind} engine did not start`, err);
       setHealth(kind, 'failed');
       return;
     }
-    if (current !== state) return; // the reader moved on while it was loading
-    engine.resume();
+    if (slot.state !== state) return; // the reader moved on while it was loading
+    if (mood) engine.setMood?.(mood);
     const settled = engine.setState(state);
-    engine.setCamera(state.camera[kind]!, 0);
-    if (first) await Promise.race([settled, wait(FIRST_WAIT_MS)]);
-    if (active === kind) reveal(kind, instant);
+    if (!slot.ready) {
+      if (first || standIn) await Promise.race([settled, wait(FIRST_WAIT_MS)]);
+      if (slot.engine !== engine) return;
+      slot.ready = true;
+      ease(reduceMotion ? FADE_REDUCED_MS : first ? FIRST_FADE_MS : LATE_FADE_MS);
+      first = false;
+      show();
+    }
     await settled;
   }
 
   return {
     apply,
-    frame(cameras, time) {
+    frame({ cameras, time, mood: light, alpha: next, view }) {
+      if (view !== active) {
+        active = view;
+        sendHealth();
+        sendStatus();
+      }
+      if (next !== alpha) {
+        if (reduceMotion) ease(FADE_REDUCED_MS);
+        alpha = next;
+        standIn = !jumped;
+        show();
+      }
+      jumped = false;
+      mood = light;
+      slots.terrain.engine?.setMood?.(light);
       for (const kind of ['globe', 'terrain'] as const) {
         const engine = slots[kind].engine;
         const camera = cameras[kind];
         if (!engine || !camera) continue;
         engine.setCamera(camera, 0);
-        if (kind === active) engine.setTime(time.unit, time.value);
+        if (kind === view) engine.setTime(time.unit, time.value);
       }
     },
+    cut() { jumped = true; },
     warm: (kind) => mount(kind).catch(() => {}),
     preload(state) { slots[state.view].engine?.preload(state).catch(() => {}); },
-    release(kind) { if (kind !== active && slots[kind].engine) unmount(kind); },
+    release(kind) { if (!slots[kind].shown && slots[kind].engine) unmount(kind); },
     async restart() {
-      if (!current) return;
-      const state = current;
+      const state = active && slots[active].state;
+      if (!state) return;
       unmount(state.view);
       sendHealth();
       await apply({ ...state });
@@ -211,7 +236,6 @@ export function createEngineManager(
       slots.terrain.engine?.resize();
     },
     destroy() {
-      window.clearTimeout(revealTimer);
       unmount('globe');
       unmount('terrain');
     },

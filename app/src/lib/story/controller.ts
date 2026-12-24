@@ -2,7 +2,8 @@
  * The story controller: the only motion clock of the page.
  *
  *  - The page scrolls natively. The controller follows `scrollY` with one critically damped spring and takes
- *    everything that moves from that single eased position (track.ts): camera, time, age numeral, opening title.
+ *    everything that moves from that single eased position (track.ts): camera, time, light, the cross-fade between
+ *    the engines, age numeral, opening title.
  *    A wheel step therefore becomes a glide, and a reversal turns round without a jerk. The loop stops when
  *    the spring has settled.
  *  - A card is at its reading position when its top is `scroll-margin-top` below the top of the screen. The
@@ -12,9 +13,9 @@
  *    story, not the scroll position. A browser bar that folds changes neither the stage nor the cards.
  *  - The hash follows the chapter (`replaceState`), so the language links keep the place.
  */
-import type { EngineStatus, SceneState, TerrainCamera, ViewPadding } from '../scene-api';
+import type { EngineStatus, SceneState, ViewPadding } from '../scene-api';
 import { createEngineManager, type EngineManager, type Health } from './engineManager';
-import { buildTrack, type Frame, type Place, type Track } from './track';
+import { buildTrack, type Frame, type Place, type Track, type View } from './track';
 import type { ClientChapter } from './types';
 
 export interface StoryState {
@@ -42,6 +43,8 @@ export interface StoryController {
   subscribe(cb: (s: StoryState) => void): void;
   goToChapter(index: number): void;
   step(delta: number): void;
+  /** what the film shows at this scroll position (QA) */
+  sample(y: number): Frame;
   /** Jump to the globe at this age; false when the story does not reach it. */
   goToTime(ma: number): boolean;
   /** Return to where goToTime was called. */
@@ -68,7 +71,6 @@ const SPRING_TOUCH = 13;
 /** Further behind than this many screens the camera does not chase the page, it cuts. */
 const CUT_SCREENS = 2.2;
 const INK_MS = 200;
-const NUMERAL_RUN_MS = 700;
 /** The opening's camera turns this far, once, starting from the still picture. */
 const DRIFT_DEG = 5;
 const DRIFT_MS = 9000;
@@ -121,14 +123,14 @@ export function startStory(opts: StartOptions): StoryController {
     }));
     // the opening fills the screen and leaves at the first touch of the wheel
     places[0][0][1] = 0;
-    // a portrait tablet has room for the framing of the desktop
-    track = buildTrack(chapters, places, screen, landscape || (portrait && window.innerWidth <= 600));
     // the camera centres in what the card column and the rail leave free
     const card = cards.at(-1)!.at(-1)!;
     const column = card.getBoundingClientRect();
     padding = portrait
       ? { top: 72, right: 0, bottom: Math.round(screen - parseFloat(getComputedStyle(card).scrollMarginTop)), left: 0 }
       : { top: landscape ? 44 : 48, right: 0, bottom: landscape ? 0 : 44, left: Math.round(column.right + (landscape ? 8 : 26)) };
+    // a portrait tablet has room for the framing of the desktop
+    track = buildTrack(chapters, places, { width, height: screen, phone: landscape || (portrait && window.innerWidth <= 600), padding });
     return before !== JSON.stringify([phone, padding]);
   }
 
@@ -149,11 +151,11 @@ export function startStory(opts: StartOptions): StoryController {
   let destroyed = false;
   /** the ink is closing: the old picture stays until it is covered */
   let hold = false;
-  let shownStop = -1;
+  /** the card whose state each engine has */
+  let shown: Record<View, number> = { globe: -1, terrain: -1 };
   let titleGone = false;
   let ageMap = false;
   let driftStart = 0;
-  let numeral: { from: number; t0: number } | null = null;
   let returnTo: Anchor | null = null;
   /** the stage changed its size and the cards are not measured yet: `scrollY` means nothing until then */
   let anchor: Anchor | null = null;
@@ -179,18 +181,19 @@ export function startStory(opts: StartOptions): StoryController {
   });
   em?.onHealth((h) => { state.health = h; emit(); });
 
-  function sceneState(f: Frame): SceneState {
-    const { shot } = f;
+  function sceneState(f: Frame, view: View = f.view): SceneState {
+    const { chapter, shot } = track.stops[f.stops[view]!];
     return {
-      view: f.view,
-      time: f.time,
+      view,
+      // in a flight between the views both show today
+      time: view === f.view ? f.time : { unit: 'ma', value: 0 },
       camera: f.cameras,
       layers: shot.layers,
       look: shot.look ?? undefined,
       highlight: shot.highlight,
       labels: phone ? shot.labels.slice(0, NAMES_ON_PHONES) : shot.labels,
-      ageMap: ageMap && f.view === 'terrain',
-      padding: f.chapter === 0 ? { top: 0, right: 0, bottom: 0, left: 0 } : padding,
+      ageMap: ageMap && view === 'terrain' && chapter === f.chapter,
+      padding,
     };
   }
 
@@ -213,16 +216,24 @@ export function startStory(opts: StartOptions): StoryController {
   // ---- one frame ---------------------------------------------------------------------------
   function render(now: number, instant = false) {
     const f = track.sample(y, reduced.matches);
-    if (f.chapter === 0 && driftStart && f.cameras.terrain) {
-      const cam: TerrainCamera = f.cameras.terrain;
-      f.cameras.terrain = { ...cam, bearing: cam.bearing + DRIFT_DEG * smooth(clamp01((now - driftStart) / DRIFT_MS)) };
+    if (f.chapter === 0 && driftStart) {
+      // it eases out on the way up, so that both engines have the same heading in the cross-fade
+      const turn = DRIFT_DEG * smooth(clamp01((now - driftStart) / DRIFT_MS)) * (1 - f.mood.space);
+      if (f.cameras.terrain) f.cameras.terrain.bearing += turn;
     }
-    if (f.stop !== shownStop) {
-      shownStop = f.stop;
-      if (f.chapter !== state.frame.chapter) ageMap = false;
-      if (em) applied = em.apply(sceneState(f), instant);
-      whenIdle(() => { if (f.stop === shownStop) prepare(f); });
-    } else em?.frame(f.cameras, f.time);
+    if (f.chapter !== state.frame.chapter) ageMap = false;
+    if (em) {
+      if (instant) em.cut();
+      em.frame(f);
+      for (const view of ['globe', 'terrain'] as const) {
+        if (f.stops[view] === undefined || f.stops[view] === shown[view]) continue;
+        shown[view] = f.stops[view];
+        const job = em.apply(sceneState(f, view));
+        if (view !== f.view) continue;
+        applied = job;
+        whenIdle(() => { if (f.stop === state.frame.stop) prepare(f); });
+      }
+    }
 
     const gone = clamp01(y / (0.4 * screen));
     if (gone < 1 || !titleGone) {
@@ -232,17 +243,11 @@ export function startStory(opts: StartOptions): StoryController {
       }
       titleGone = gone === 1;
     }
-    let shownMa = f.shownMa;
-    if (numeral) {
-      const k = clamp01((now - numeral.t0) / NUMERAL_RUN_MS);
-      shownMa = numeral.from + (shownMa - numeral.from) * smooth(k);
-      if (k === 1) numeral = null;
-    }
     if (f.chapter !== placed) keepPlace(f.chapter);
     if (state.canReturn && f.view === 'terrain' && !state.ink) { returnTo = null; state.canReturn = false; }
     state.chapter = f.chapter;
     state.frame = f;
-    state.shownMa = shownMa;
+    state.shownMa = f.shownMa;
     state.opening = f.chapter === 0 && y < 0.4 * screen;
     emit();
   }
@@ -269,7 +274,7 @@ export function startStory(opts: StartOptions): StoryController {
     }
     if (!hold) render(now);
     const drifting = driftStart > 0 && now - driftStart < DRIFT_MS && state.frame.chapter === 0;
-    if (y !== target || numeral || drifting) schedule();
+    if (y !== target || drifting) schedule();
     else lastT = 0;
   }
 
@@ -289,7 +294,6 @@ export function startStory(opts: StartOptions): StoryController {
     await wait(reduced.matches ? 0 : INK_MS);
     if (id !== cutId || destroyed) return;
     if (to !== null) window.scrollTo({ top: to, behavior: 'instant' });
-    numeral = reduced.matches ? null : { from: state.shownMa, t0: performance.now() };
     y = window.scrollY;
     velocity = 0;
     hold = false;
@@ -345,7 +349,7 @@ export function startStory(opts: StartOptions): StoryController {
     if (stage.offsetWidth !== width || stage.offsetHeight !== screen) anchor ??= anchorAt(y);
   }, { signal });
   const ro = new ResizeObserver(() => {
-    if (layout()) shownStop = -1;
+    if (layout()) shown = { globe: -1, terrain: -1 };
     if (anchor) {
       window.scrollTo({ top: topOf(anchor), behavior: 'instant' });
       anchor = null;
@@ -381,13 +385,13 @@ export function startStory(opts: StartOptions): StoryController {
     engines: em,
     subscribe(cb) { subs.push(cb); cb(state); },
     goToChapter,
+    sample: (at) => track.sample(at),
     step(delta) { goToChapter((pending ?? state.chapter) + delta); },
     goToTime(ma) {
       let top = track.yAt(ma);
       if (top === null) return false;
-      // the latitude toy hides the dot of the Dolomites: go to the last card of the same standstill of time
-      const { shot, chapter } = track.sample(top, reduced.matches);
-      if (shot.guess) top = track.stops.findLast((s) => s.chapter === chapter && s.shot.time === shot.time)!.y;
+      // the latitude toy hides the dot of the Dolomites: go a little further, to where its card has made room
+      while (track.sample(top, reduced.matches).shot.guess) top += 20;
       returnTo = anchorAt(window.scrollY);
       void cut(Math.round(top)).then(() => { state.canReturn = returnTo !== null; emit(); });
       return true;
@@ -402,7 +406,7 @@ export function startStory(opts: StartOptions): StoryController {
     setAgeMap(on) {
       if (ageMap === on) return;
       ageMap = on;
-      shownStop = -1;
+      shown.terrain = -1;
       schedule();
     },
     destroy() {
