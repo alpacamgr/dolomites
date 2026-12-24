@@ -79,7 +79,7 @@ const FADE_LEVELS = 1.4;
 const LIGHT_LEVELS = 1.7;
 /** The flights between the views, by share of the way: scale 1 = where the terrain covers the screen. */
 const DIVE = [{ at: 0.36, scale: 5.5, pad: 0.5 }, { at: 0.68, scale: 0.8, pad: 0 }];
-const RISE = [{ at: 0.27, scale: 0.62, turn: 0.72 }, { at: 0.46, scale: 3, turn: 0.32 }, { at: 0.59, scale: 13, turn: 0.1 }, { at: 0.72, scale: 0, turn: 0 }];
+const RISE = [{ at: 0.27, scale: 0.62, turn: 0.72 }, { at: 0.46, scale: 3, turn: 0.32 }, { at: 0.6, scale: 13, turn: 0.1 }, { at: 0.75, scale: 0, turn: 0 }];
 /** Share of the way from the opening to the first globe card in which time runs back. */
 const REWIND = [0.5, 1];
 /** The first card of the globe has the whole Earth of today before it. */
@@ -347,7 +347,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     }
     run.from = paced[0][0];
     run.to = paced.at(-1)![0];
-    const at = curve(rounded(paced), [1, 0.7]);
+    const at = curve(rounded(paced), [1, 0.75]);
     run.at = (y) => Math.max(end, at(y));
   }
   const globeRun = runs.find((r) => chapters[r.first].view === 'globe');

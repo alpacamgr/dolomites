@@ -94,12 +94,12 @@ scene:
   beats:
     # the land lies low in a shallow sea here and rises on the way to the next cards: app/src/lib/story/sea.ts
     - id: shore-in-the-sky
-      lead: 1.6
+      lead: 1.5
       camera: { lon: 11.99, lat: 46.585, zoom: 11.3, pitch: 72, bearing: 248 }
       camera_phone: { lon: 11.98, lat: 46.58, zoom: 10.3, pitch: 66, bearing: 245 }
       sources: [brandner-keim-2011, ics-2026]
     - id: strongest-lift
-      lead: 2.9
+      lead: 2.75
       camera: { lon: 11.8, lat: 46.5, zoom: 10.9, pitch: 70, bearing: 298 }
       camera_phone: { lon: 11.76, lat: 46.49, zoom: 9.9, pitch: 65, bearing: 298 }
       # shown once the mountains stand

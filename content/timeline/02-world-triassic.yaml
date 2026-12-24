@@ -113,13 +113,13 @@ scene:
     - { id: scotese-paleodem-2018-v2, label: interpreted, source_ref: scotese-2018 }
   beats:
     - id: sea-arrives
-      time: 248.7
+      time: 249
       sources: [bosellini-2003]
     - id: near-the-equator
-      time: 243
+      time: 243.2
       camera: { lat: 14, lon: 22, distance: 2 }
       sources: [bosellini-2003, muller-2019, scotese-2018, merdith-2021, maron-2019]
     - id: too-small-to-see
-      time: 237
+      time: 236.8
       camera: { lat: 8, lon: 22.5, distance: 1.6 }
       sources: [scotese-2018, tarquini-2023]
