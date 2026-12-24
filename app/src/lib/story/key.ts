@@ -30,7 +30,7 @@ export function keyEntries(shot: Shot): KeyEntry[] {
   const geology = shot.layers.find((l) => l.id.startsWith('geology-'));
   const out: KeyEntry[] = [];
   const drawn = SCENES[shot.id];
-  if (drawn) out.push({ id: drawn, kind: 'fill', color: '#2f9c9c', note: true, label: 'illustrative', cites: [] });
+  if (drawn) out.push({ id: drawn, kind: 'fill', color: '#34929a', note: true, label: 'illustrative', cites: [] });
   if (shot.highlight) {
     out.push({
       id: shot.highlight, kind: 'fill', color: `var(--${shot.highlight === 'reefs' ? 'reef' : 'crystal'})`,
