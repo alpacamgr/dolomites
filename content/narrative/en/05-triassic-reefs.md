@@ -4,7 +4,7 @@ lang: en
 ---
 
 <!-- beat:names-on -->
-Schlern, Rosengarten, Latemar, Marmolada: these mountains are reefs. About 240 million years ago they rose steeply out of deep water [@bosellini-2003]. They had little in common with the coral reefs of today: algae and microbes did much of the building [@bosellini-2003; @preto-2021].
+Schlern, Rosengarten, Latemar, Marmolada: these mountains are reefs. About 240 million years ago they rose steeply out of deep water [@bosellini-2003]. Unlike today's coral reefs, they were built in good part by algae and microbes [@bosellini-2003; @preto-2021]. The sea is drawn in here, around today's mountains.
 
 <!-- beat:reef-rock -->
 What lights up now is reef rock from that time, as geologists have mapped it. Between the reefs the water was deep [@bosellini-2003]. Most of the Sella stays dark because it is younger [@preto-2021]. Press any slope to ask what its rock is, and how old.

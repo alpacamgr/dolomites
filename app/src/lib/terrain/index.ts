@@ -452,8 +452,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   }
   /** Height of the middle of the view. `ground` is in metres of today's relief. */
   function middleHeight() {
-    const { height, share } = given!.fixed ?? { height: 0, share: 0 };
-    return ground * seaState.relief * (1 - share) + height * share;
+    const { elevation = 0, aloft = given!.elevation === undefined ? 0 : 1 } = given!;
+    return ground * seaState.relief * (1 - aloft) + elevation * aloft;
   }
 
   function takeCamera(c: TerrainCamera) {

@@ -2,7 +2,7 @@
 /**
  * A chapter: its title card, then its beats. Each card is one shot of the story controller. A leg is the stretch of
  * scroll from one card to the next. Where time runs it is at least as long as the time that passes on it (`--d`), so that
- * no turn of the wheel rushes through the ages (lib/story/track.ts).
+ * no turn of the wheel rushes through the ages (lib/story/track.ts). A beat's `lead` gives a scene without a clock its room.
  */
 import Beat from './story/Beat.astro';
 import type { Beat as BeatData } from '@/lib/content/beats';
@@ -26,6 +26,7 @@ const flight = next && next.scene.view !== chapter.scene.view;
 const times = [start, ...beats.map((b) => b.time), end];
 const legs = times.slice(1).map((t, i) => {
   if (flight && i === beats.length) return '--d: var(--flight)';
+  if (beats[i]?.lead) return `--d: ${beats[i].lead! * 100}svh`;
   return start === end || t === null || times[i] === null ? undefined : `--d: calc(${times[i] - t} * var(--${unit}))`;
 });
 ---

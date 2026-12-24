@@ -37,6 +37,8 @@ export interface Beat {
   layers: LayerRef[];
   /** time anchor in the chapter's unit; null = time runs on between the anchors around it */
   time: number | null;
+  /** least way from the card before, in screens */
+  lead: number | null;
   /** bibliography keys; [@key] links in `html` carry the position in this list (from 1) */
   sources: string[];
   action: BeatAction | null;
@@ -72,6 +74,7 @@ export function loadBeats(ch: LoadedChapter, locale: Locale): Beat[] {
       id: b.id,
       ...shown,
       time: b.time ?? null,
+      lead: b.lead ?? null,
       sources: b.sources,
       action: b.action ?? null,
       html: renderMarkdown(text?.beats.find((t) => t.id === b.id)?.text ?? '', b.sources).html,

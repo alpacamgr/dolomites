@@ -38,8 +38,10 @@ export interface TerrainCamera {
   bearing: number;
   /** as in SceneState, for a caller that moves it with the camera */
   padding?: ViewPadding;
-  /** the middle of the view lies at `height` m instead of on the ground, as far as `share` (0 to 1) says */
-  fixed?: { height: number; share: number };
+  /** the middle of the view lies at this height, m, instead of on the ground: for views of the sea */
+  elevation?: number;
+  /** how far `elevation` counts, 0 to 1 (default): on the way from a camera on the ground to one that has it */
+  aloft?: number;
 }
 
 /** The drawn-in sea and the height of the mountains (terrain/sea.ts). Illustrative. */

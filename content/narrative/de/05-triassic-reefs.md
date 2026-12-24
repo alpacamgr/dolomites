@@ -4,7 +4,7 @@ lang: de
 ---
 
 <!-- beat:names-on -->
-Schlern, Rosengarten, Latemar, Marmolada: Diese Berge sind Riffe. Vor rund 240 Millionen Jahren ragten sie steil aus tiefem Wasser auf [@bosellini-2003]. Mit heutigen Korallenriffen hatten sie wenig gemein: Algen und Mikroben haben kräftig mitgebaut [@bosellini-2003; @preto-2021].
+Schlern, Rosengarten, Latemar, Marmolada: Diese Berge sind Riffe. Vor rund 240 Millionen Jahren ragten sie steil aus tiefem Wasser auf [@bosellini-2003]. Mit heutigen Korallenriffen hatten sie wenig gemein: Algen und Mikroben haben kräftig mitgebaut [@bosellini-2003; @preto-2021]. Das Meer ist hier hineingezeichnet, die Berge sind die von heute.
 
 <!-- beat:reef-rock -->
 Was jetzt aufleuchtet, ist Riffgestein aus jener Zeit, so wie Geologen es kartiert haben. Zwischen den Riffen war das Wasser tief [@bosellini-2003]. Die Sella bleibt fast ganz dunkel, denn sie ist jünger [@preto-2021]. Drück auf einen Hang und frag ihn, aus welchem Gestein er besteht und wie alt es ist.

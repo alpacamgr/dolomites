@@ -4,7 +4,7 @@ lang: it
 ---
 
 <!-- beat:names-on -->
-Sciliar, Catinaccio, Latemar, Marmolada: queste montagne sono scogliere. Circa 240 milioni di anni fa si alzavano ripide da un mare profondo [@bosellini-2003]. Con le barriere coralline di oggi avevano poco in comune: gran parte del lavoro la fecero alghe e microbi [@bosellini-2003; @preto-2021].
+Sciliar, Catinaccio, Latemar, Marmolada: queste montagne sono scogliere. Circa 240 milioni di anni fa si alzavano ripide da un mare profondo [@bosellini-2003]. Con le barriere coralline di oggi avevano poco in comune: gran parte del lavoro la fecero alghe e microbi [@bosellini-2003; @preto-2021]. Qui il mare è disegnato, le montagne sono quelle di oggi.
 
 <!-- beat:reef-rock -->
 Quello che ora si accende è roccia di scogliera di quel tempo, così come l'hanno cartografata i geologi. Tra una scogliera e l'altra l'acqua era profonda [@bosellini-2003]. Il Sella resta quasi tutto scuro perché è più giovane [@preto-2021]. Premi su un versante e chiedigli di che roccia è fatto, e quanti anni ha.

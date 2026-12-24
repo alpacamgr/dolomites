@@ -8,7 +8,7 @@
  * Marmolada stand out as islands, and the middle of the Seiser Alm (1,860 m) lies some 620 m deep.
  * The later shore stands at 2,600 m, the height of the shore rocks on Monte Parei.
  */
-import type { SeaState } from '../scene-api';
+import type { SeaState, TerrainCamera } from '../scene-api';
 
 const DRY = -80;
 export const REEF_SEA = 2480;
@@ -28,6 +28,25 @@ const KEYS: Key[] = [
   { card: 'shore-in-the-sky', level: SHORE, relief: LOW, dark: 0 },
   { card: 'strongest-lift', level: 900, relief: 0.62 },
   { card: 'three-great-faults', way: -0.35, level: DRY, relief: 1 },
+];
+
+/** Which drawn scene a card stands in, for the key. */
+export const SCENES: Record<string, 'sea' | 'rise'> = {
+  'triassic-reefs': 'sea', 'names-on': 'sea', 'reef-rock': 'sea', 'depth-beside-the-schlern': 'sea', 'pace-of-the-latemar': 'sea', 'lava-with-bubbles': 'sea',
+  'collision-uplift': 'rise', 'shore-in-the-sky': 'rise', 'strongest-lift': 'rise',
+};
+
+/**
+ * Cameras between two cards: `way` of the distance from the card `after` to the next one. The dive goes down over the
+ * Seiser Alm, looks at the slope of the Schlern from inside the water and comes up again on the way to the Latemar.
+ */
+export const WAYS: { after: string; way: number; camera: TerrainCamera; phone?: Partial<TerrainCamera> }[] = [
+  { after: 'reef-rock', way: 0.36, camera: { lon: 11.62, lat: 46.53, zoom: 12.5, pitch: 74, bearing: 125, elevation: REEF_SEA } },
+  { after: 'reef-rock', way: 0.62, camera: { lon: 11.602, lat: 46.52, zoom: 14.1, pitch: 83, bearing: 158, elevation: 2330 } },
+  { after: 'reef-rock', way: 0.82, camera: { lon: 11.594, lat: 46.517, zoom: 14.5, pitch: 85, bearing: 176, elevation: 2090 } },
+  { after: 'depth-beside-the-schlern', way: 0.2, camera: { lon: 11.584, lat: 46.512, zoom: 14.5, pitch: 85, bearing: 202, elevation: 2070 } },
+  { after: 'depth-beside-the-schlern', way: 0.42, camera: { lon: 11.58, lat: 46.505, zoom: 14.0, pitch: 82, bearing: 204, elevation: 2360 } },
+  { after: 'depth-beside-the-schlern', way: 0.68, camera: { lon: 11.578, lat: 46.46, zoom: 12.6, pitch: 75, bearing: 200, elevation: REEF_SEA } },
 ];
 
 type Curve = (y: number) => number;
