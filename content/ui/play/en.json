@@ -4,8 +4,6 @@
   "handle": "Latitude of the Dolomites 240 million years ago",
   "guess": "Your guess",
   "latitude": {
-    "question": "Where were the Dolomites 240 million years ago?",
-    "how": "Drag the marker on the globe north or south, or move the slider.",
     "slider": "Your guess, in degrees of latitude",
     "show": "Show the answers",
     "again": "Guess again",

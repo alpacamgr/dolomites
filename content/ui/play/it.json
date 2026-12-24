@@ -4,8 +4,6 @@
   "handle": "Latitudine delle Dolomiti 240 milioni di anni fa",
   "guess": "La tua ipotesi",
   "latitude": {
-    "question": "Dov'erano le Dolomiti 240 milioni di anni fa?",
-    "how": "Trascina il segno sul globo verso nord o verso sud, oppure muovi il cursore.",
     "slider": "La tua ipotesi, in gradi di latitudine",
     "show": "Mostra le risposte",
     "again": "Prova di nuovo",

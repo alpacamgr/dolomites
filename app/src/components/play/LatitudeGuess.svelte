@@ -1,6 +1,6 @@
 <!--
   Guess the latitude (brief section 7, toy 2). The reader moves the marker on the globe or the slider here,
-  then sees three plate models and one measurement disagree. Nobody wins.
+  then sees three plate models and one measurement disagree. Nobody wins. The question itself is the text of the beat.
 
   <LatitudeGuess engine={globeEngine} active={beatIsCurrent} {uiStrings} />   uiStrings: play.*, label.*
   While `active`, the globe shows the guess; hold the story at 240 Ma for as long (beat time: 240).
@@ -50,11 +50,6 @@
 </script>
 
 <div class="latitude">
-  {#if !revealed}
-    <h3>{t('question')}</h3>
-    <p class="how">{t('how')}</p>
-  {/if}
-
   <p class="row"><span>{t('slider')}</span><output>{degrees(guess)}</output></p>
   {#if !revealed}
     <input
@@ -86,9 +81,8 @@
 
 <style>
   .latitude { display: grid; gap: 12px; font: var(--type-control); font-weight: 400; color: var(--paper); }
-  h3 { margin: 0; font: 600 20px/1.25 var(--font-serif); }
   p { margin: 0; }
-  .how, details { color: var(--paper-2); }
+  details { color: var(--paper-2); }
   details { margin-top: 8px; font: var(--type-note); }
   details p { margin-top: 6px; }
   summary { padding: 6px 0; cursor: pointer; }

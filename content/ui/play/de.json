@@ -4,8 +4,6 @@
   "handle": "Breitengrad der Dolomiten vor 240 Millionen Jahren",
   "guess": "Dein Tipp",
   "latitude": {
-    "question": "Wo lagen die Dolomiten vor 240 Millionen Jahren?",
-    "how": "Zieh die Markierung auf dem Globus nach Norden oder Süden, oder bewege den Regler.",
     "slider": "Dein Tipp in Breitengraden",
     "show": "Antworten zeigen",
     "again": "Noch einmal raten",
