@@ -230,6 +230,20 @@ await step('back', async () => {
       const now = await inList();
       check(`${w}: ${how} keeps length, scroll and row of the list`, same(now) && now.row === id && now.url === '/en/crystals/', JSON.stringify([was, now]));
     }
+    await ev(`document.querySelector('.about').scrollIntoView({ block: 'nearest' })`);
+    const low = await inList();
+    await press('.about');
+    await until(`!document.querySelector('.chips')`, 3000);
+    await sleep(400); // on a phone the sheet is now at its full height
+    await press(touch ? '.sheet .close' : '.back');
+    await until(LIST, 3000);
+    await sleep(600);
+    const again = await inList();
+    check(`${w}: "About this map" and back keeps length and scroll`, again.rows === low.rows && Math.abs(again.top - low.top) <= 1, `${low.top} then ${again.top}`);
+    await ev(`document.querySelector('.row[data-id="${id}"]').click()`);
+    await until(CARD(id), 5000);
+    await ev('history.back()');
+    await until(LIST, 3000);
     await ev('history.forward()');
     await until(CARD(id), 5000);
     check(`${w}: Forward opens the card again`, true);

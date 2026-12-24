@@ -146,6 +146,12 @@
     const byKey = document.activeElement === document.body || document.activeElement?.matches(':focus-visible');
     void tick().then(() => {
       const b = box(), target = to ? b?.querySelector<HTMLElement>(to) : null;
+      const inner = b?.querySelector<HTMLElement>('.in');
+      if (inner && top) {
+        // a full sheet shrinks its scroll area only after it has moved down: until then the list is too short to go back that far
+        inner.style.minHeight = `calc(100% + ${top}px)`;
+        setTimeout(() => (inner.style.minHeight = ''), 400);
+      }
       b?.scrollTo(0, top);
       target?.scrollIntoView({ block: 'nearest' });
       if (byKey) (target ?? (wide ? b : b?.closest<HTMLElement>('.sheet')))?.focus({ preventScroll: true });
