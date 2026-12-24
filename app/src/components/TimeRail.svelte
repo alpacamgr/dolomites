@@ -132,17 +132,19 @@
   .stop:hover .dot, .stop[aria-current] .dot { background: var(--glow); color: var(--ink); }
   .stop[aria-current] { z-index: 1; }
   .tip {
-    position: absolute; bottom: 48px; left: 50%; padding: 6px 12px; border-radius: 8px; background: var(--ink); color: var(--paper);
+    position: absolute; bottom: 52px; left: 50%; padding: 6px 12px; border-radius: 8px; background: var(--ink); color: var(--paper);
     font: var(--type-control); white-space: nowrap; transform: translateX(-50%); opacity: 0; transition: opacity 120ms; pointer-events: none;
   }
   .tip.left { left: 0; transform: none; }
   .tip.right { left: auto; right: 0; transform: none; }
   .stop:hover .tip, .stop:focus-visible .tip { opacity: 1; }
   .ticks {
-    position: absolute; inset: auto -12px 44px -100px; height: 22px; padding-left: 0; background: var(--card);
+    position: absolute; inset: -23px 0 auto; height: 22px;
     opacity: 0; transition: opacity 150ms; pointer-events: none;
   }
-  .ticks span { position: absolute; margin-left: 100px; color: var(--paper-2); font: 400 12px/22px var(--font-sans); white-space: nowrap; }
+  .ticks::before { content: ""; position: absolute; inset: 0 -12px 0 -100px; background: var(--card); }
+  .ticks span { position: absolute; color: var(--paper-2); font: 400 12px/22px var(--font-sans); white-space: nowrap; }
+  .ticks span:last-child { transform: translateX(-100%); }
   .axis:hover .ticks, .axis:focus-within .ticks { opacity: 1; }
 
   .age {
@@ -160,9 +162,9 @@
   @media (max-width: 900px) {
     .rail {
       inset: max(8px, env(safe-area-inset-top)) 12px auto; height: 64px; padding: 0;
-      border: 0; border-radius: var(--r-card);
+      border: 1px solid var(--line); border-radius: var(--r-card); background: var(--ink);
     }
-    .arrow { top: 5px; left: 2px; }
+    .arrow { top: 4px; left: 2px; }
     .next { left: auto; right: 2px; }
     .age {
       position: static; transform: none; height: 54px; padding: 0 46px; align-content: center; justify-content: center; justify-items: center;

@@ -116,7 +116,7 @@ export function startStory(opts: StartOptions): StoryController {
     const column = card.getBoundingClientRect();
     padding = portrait
       ? { top: 72, right: 0, bottom: Math.round(screen - parseFloat(getComputedStyle(card).scrollMarginTop)), left: 0 }
-      : { top: landscape ? 44 : 0, right: 0, bottom: landscape ? 0 : 44, left: Math.round(column.right + (landscape ? 8 : 26)) };
+      : { top: landscape ? 44 : 48, right: 0, bottom: landscape ? 0 : 44, left: Math.round(column.right + (landscape ? 8 : 26)) };
     return before !== JSON.stringify([phone, padding]);
   }
 

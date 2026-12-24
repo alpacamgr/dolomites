@@ -11,7 +11,7 @@ import LanguageSwitcher from '@/components/ui/LanguageSwitcher.astro';
 import SiteHeader from '@/components/ui/SiteHeader.astro';
 import { loadBeats, type Beat } from '@/lib/content/beats';
 import { shortCite } from '@/lib/content/bibliography';
-import { loadChapters, type LoadedChapter } from '@/lib/content/chapters';
+import { loadChapters } from '@/lib/content/chapters';
 import { loadIcs } from '@/lib/content/ics';
 import { loadLicenseLinks } from '@/lib/content/licenses';
 import { PUBLIC_DATA_DIR } from '@/lib/content/paths';
@@ -29,18 +29,11 @@ const strings = loadUi(locale);
 const chapters = loadChapters().map((chapter) => ({ chapter, beats: loadBeats(chapter, locale) }));
 const [opening, ...story] = chapters;
 
-/** The opening (brief section 5): over the Gardena valley, looking south to Seceda and Langkofel. Only the relief is loaded. */
-const OPENING = {
-  camera: { lon: 11.745, lat: 46.545, zoom: 11.3, pitch: 66, bearing: 170 },
-  cameraPhone: { lon: 11.745, lat: 46.545, zoom: 10.7, pitch: 66, bearing: 170 },
-  look: 'dusk',
-} as const;
-
 const clientLayers = (layers: LayerRef[]): ClientLayer[] => layers.map((l) => ({ ...l, cites: [l.source_ref].flat().map(shortCite) }));
 const shotOf = (b: Beat): Shot => ({
   camera: b.camera!, cameraPhone: b.cameraPhone, look: b.look, highlight: b.highlight, labels: b.labels, layers: clientLayers(b.layers), time: b.time,
 });
-function clientChapter(ch: LoadedChapter, beats: Beat[], first: Partial<Shot>): ClientChapter {
+function clientChapter({ chapter: ch, beats }: (typeof chapters)[number]): ClientChapter {
   const { scene } = ch;
   return {
     id: ch.id,
@@ -51,16 +44,12 @@ function clientChapter(ch: LoadedChapter, beats: Beat[], first: Partial<Shot>): 
     shots: [
       {
         camera: scene.camera[scene.view]!, cameraPhone: null, look: scene.look ?? null, highlight: null, labels: [],
-        layers: clientLayers(scene.layers), time: null, ...first,
+        layers: clientLayers(scene.layers), time: null,
       },
       ...beats.map(shotOf),
     ],
   };
 }
-const clientChapters = [
-  clientChapter(opening.chapter, [], { ...OPENING, layers: clientLayers(opening.chapter.scene.layers.filter((l) => l.id === 'dolomites-terrain')) }),
-  ...story.map(({ chapter, beats }) => clientChapter(chapter, beats, {})),
-];
 
 const poster = fs.existsSync(path.join(PUBLIC_DATA_DIR, '..', 'posters', `${opening.chapter.id}-desktop.avif`));
 const start = `#chapter-${story[0].chapter.id}`;
@@ -72,7 +61,7 @@ const uiStrings = pickUi(strings, ['stage.', 'play.', 'sheet.', 'label.', 'nav.'
   <SiteHeader locale={locale} overOpening />
   <main>
     <div class="story">
-      <Stage client:load chapters={clientChapters} locale={locale} uiStrings={uiStrings} ics={loadIcs()} licenses={loadLicenseLinks()} poster={poster}>
+      <Stage client:load chapters={chapters.map(clientChapter)} locale={locale} uiStrings={uiStrings} ics={loadIcs()} licenses={loadLicenseLinks()} poster={poster}>
         <LanguageSwitcher slot="languages" locale={locale} />
       </Stage>
       <div class="narrative" data-narrative>

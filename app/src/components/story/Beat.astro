@@ -16,16 +16,12 @@ const html = beat.html.replace(/<a href="#src-[^>]*>(\d+)<\/a>/g, '$1');
   {beat.action === 'crystals' && <a class="btn btn-primary" href={`/${locale}/crystals/`}>{t['stage.beat.crystals']}</a>}
   {beat.action === 'latitude-guess' && <div data-latitude-guess></div>}
   {beat.action === 'time-machine' && (
-    <>
-      <p class="press">{t['stage.beat.press']}</p>
-      <button type="button" class="btn keyboard-only" data-focus-map>{t['stage.beat.press_keyboard']}</button>
-    </>
+    <button type="button" class="btn keyboard-only" data-focus-map>{t['stage.beat.press_keyboard']}</button>
   )}
   <SourceNote beat={beat} locale={locale} />
 </article>
 
 <style>
   .btn { margin-top: 4px; }
-  .press { font-weight: 600; }
   .keyboard-only:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
 </style>

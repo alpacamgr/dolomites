@@ -1,33 +1,18 @@
 ---
 /** Where the data come from and what the four labels mean: light ground, for reading. */
-import LabelBadge from '@/components/ui/LabelBadge.svelte';
 import { loadNarrative } from '@/lib/content/narrative';
-import { honestyLabel } from '@/lib/content/schema';
 import { loadUi, type Locale } from '@/lib/i18n';
 
 interface Props { locale: Locale }
 
 const { locale } = Astro.props;
-const t = loadUi(locale);
 const text = loadNarrative('about-data', locale);
 ---
-<section class="read" id="about-data" aria-labelledby="about-title">
-  <div class="read-inner">
-    <h2 id="about-title">{t['stage.about']}</h2>
-    {text && <Fragment set:html={text.html} />}
-    <dl>
-      {honestyLabel.options.map((label) => (
-        <div>
-          <dt><LabelBadge label={label} uiStrings={t} /></dt>
-          <dd>{t[`label.${label}.desc`]}</dd>
-        </div>
-      ))}
-    </dl>
-  </div>
-</section>
-
-<style>
-  dl { margin: 28px 0 0; }
-  dl div { display: grid; grid-template-columns: 120px 1fr; gap: 12px; padding: 10px 0; border-top: 1px solid rgba(29, 31, 38, 0.14); }
-  dd { margin: 0; }
-</style>
+{text && (
+  <section class="read" id="about-data" aria-labelledby="about-title">
+    <div class="read-inner">
+      <h2 id="about-title">{loadUi(locale)['stage.about']}</h2>
+      <Fragment set:html={text.html} />
+    </div>
+  </section>
+)}

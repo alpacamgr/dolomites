@@ -14,7 +14,7 @@ export interface KeyEntry {
   cites: string[];
 }
 
-/** Colours of the thematic layers, as the engines draw them. */
+/** Colours of the thematic layers, as the engines draw them, in the order the key lists them. */
 const LAYERS: Record<string, Pick<KeyEntry, 'id' | 'kind' | 'color' | 'note'>> = {
   'seguinot2018-alps-1km': { id: 'ice', kind: 'fill', color: '#dcebf3' },
   'glacimontis-lgm': { id: 'ice_limit', kind: 'dash', color: '#7c9db3' },
@@ -34,7 +34,10 @@ export function keyEntries(shot: Shot): KeyEntry[] {
       note: true, label: 'interpreted', cites: geology?.cites ?? [],
     });
   }
-  for (const l of shot.layers) if (LAYERS[l.id]) out.push({ ...LAYERS[l.id], label: l.label, cites: l.cites });
+  for (const [id, entry] of Object.entries(LAYERS)) {
+    const layer = shot.layers.find((l) => l.id === id);
+    if (layer) out.push({ ...entry, label: layer.label, cites: layer.cites });
+  }
   // the marker rides on the plate model
   const plates = shot.layers.find((l) => l.id === 'scotese-wright-2018-model');
   if (plates) out.unshift({ id: 'marker', kind: 'ring', color: '#ffd24a', note: true, label: plates.label, cites: plates.cites });
