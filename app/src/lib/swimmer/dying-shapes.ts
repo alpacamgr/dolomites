@@ -152,26 +152,26 @@ export function mizzia(seed: number, strings: number, balls: number): THREE.Buff
   return finished(to.position, to.skin, to.index);
 }
 
-/** A sea lily one unit high: stem, cup and arms with their fine side branches. Arms carry the number 2 in `skin`. */
-export function crinoid(seed: number, arms: number): THREE.BufferGeometry {
+/** A sea lily one unit high: stalk of discs, cup and arms with their fine side branches. Arms carry the number 2 in `skin`. `flare`: 0 the arms form a basket, 1 their tips bend outwards. */
+export function crinoid(seed: number, arms: number, flare: number): THREE.BufferGeometry {
   const r = random(seed);
   const to = { position: [] as number[], skin: [] as number[], index: [] as number[] };
   const line = (n: number, f: (u: number) => [number, number, number]) => Array.from({ length: n + 1 }, (_, k) => new THREE.Vector3(...f(k / n)));
-  tube(to, line(18, (u) => [0.02 * Math.sin(u * 4), u * 0.66 - 0.02, 0.02 * Math.cos(u * 3)]), (u) => 0.0095 * (1 + 0.8 * (1 - u) ** 6), 6, 0);
-  tube(to, line(6, (u) => [0.02 * Math.sin(4), 0.63 + 0.075 * u, 0.02 * Math.cos(3)]), (u) => 0.012 + 0.032 * Math.sin(Math.min(1, u * 1.15) * 1.6), 9, 1);
+  tube(to, line(36, (u) => [0.02 * Math.sin(u * 4), u * 0.66 - 0.02, 0.02 * Math.cos(u * 3)]), (u) => 0.0115 * (1 + 0.7 * (1 - u) ** 6), 7, 0);
+  tube(to, line(6, (u) => [0.02 * Math.sin(4), 0.63 + 0.075 * u, 0.02 * Math.cos(3)]), (u) => 0.013 + 0.027 * Math.sin(Math.min(1, u * 1.15) * 1.6), 9, 1);
   const p = new THREE.Vector3();
   for (let i = 0; i < arms; i++) {
     const a = ((i + 0.25 * r()) / arms) * 2 * Math.PI;
-    const long = 0.32 * (0.85 + 0.3 * r());
-    const open = 0.62 + 0.3 * r();
+    const long = 0.35 * (0.85 + 0.25 * r());
+    const open = 0.5 + 0.22 * r();
     const first = to.position.length / 3;
-    const n = 9;
+    const n = 12;
     for (let k = 0; k <= n; k++) {
       const u = k / n;
-      // out of the cup, then up, the tips bent outwards again
-      const out = 0.03 + long * open * (0.72 * u ** 0.8 - 0.12 * Math.sin(u * 5));
-      p.set(Math.cos(a) * out + 0.02 * Math.sin(4), 0.69 + long * (1.02 * u - 0.22 * u * u), Math.sin(a) * out + 0.02 * Math.cos(3));
-      const w = 0.031 * Math.sin(Math.min(1, u * 1.6 + 0.12) * 1.57) * (1 - 0.75 * u ** 4);
+      // out of the cup in a round bow, then up
+      const out = 0.03 + long * open * (Math.sin(u * 1.9) + flare * 0.7 * u ** 3 - (1 - flare) * 0.45 * u ** 3);
+      p.set(Math.cos(a) * out + 0.02 * Math.sin(4), 0.69 + long * (0.95 * u - 0.3 * flare * u ** 3 - 0.06 * Math.sin(u * 3)), Math.sin(a) * out + 0.02 * Math.cos(3));
+      const w = 0.036 * Math.sin(Math.min(1, u * 1.6 + 0.12) * 1.57) * (1 - 0.85 * u ** 5);
       for (const side of [-1, 0, 1]) {
         to.position.push(p.x - Math.sin(a) * w * side, p.y + 0.35 * w * Math.abs(side), p.z + Math.cos(a) * w * side);
         to.skin.push(u, side, 2);
@@ -198,23 +198,24 @@ export function grain(): THREE.BufferGeometry {
 
 // ---------------------------------------------------------------------------------- places
 
-/** Which storm takes it: 0, 1 or 2; 3 = it came after them. */
-export type Storm = 0 | 1 | 2 | 3;
-export interface Being { x: number; z: number; size: number; turn: THREE.Quaternion; seed: number; storm: Storm }
+/** `when`: place in the act (0 to 1) at which it begins to die, or from which it comes out of the mud. */
+export interface Being { x: number; z: number; size: number; turn: THREE.Quaternion; seed: number; when: number }
 export type Kind = 'comelicania' | 'orthothetina' | 'aviculopecten' | 'bellerophon' | 'mizzia' | 'crinoid' | 'grain' | 'chip' | 'claraia';
+/** The last sea lily: where it stands, and when the mud takes it. */
+export const LAST = { x: 15.5, z: -9, size: 13.6, when: 0.628 };
 
-/** The ones that make the picture: x, z, size, heading in degrees, the storm that takes it. */
-const HAND: [Kind, number, number, number, number, Storm][] = [
-  // the one that lasts longest, in the middle of the light
-  ['comelicania', 4, 2, 7.4, -14, 2],
-  ['comelicania', -17, -9, 6.6, 38, 1], ['comelicania', 25, -16, 6.9, -52, 0], ['comelicania', 21, 14, 6, 24, 1], ['comelicania', -5, -30, 6.4, 8, 1],
-  ['comelicania', -12, 21, 5.6, -30, 0], ['comelicania', 44, 2, 6.2, 70, 1], ['comelicania', 52, -34, 6.6, -20, 0],
-  ['crinoid', 15.5, -9, 13.6, 0, 2], ['crinoid', 19, -12, 11.2, 60, 1], ['crinoid', 11.5, -14, 12, 150, 0], ['crinoid', 23, -7, 9.2, 200, 0], ['crinoid', 14, -19, 14.4, 280, 1],
-  ['crinoid', 40, -21, 12.8, 30, 0], ['crinoid', 45, -25, 11.2, 90, 1], ['crinoid', 37, -28, 14, 170, 0], ['crinoid', 49, -19, 9.6, 250, 0],
-  ['crinoid', -22, -36, 13.2, 20, 0], ['crinoid', -27, -40, 11.2, 100, 1], ['crinoid', -18, -42, 13.6, 230, 0], ['crinoid', -31, -34, 9.6, 310, 0],
-  ['bellerophon', -3, 13, 2.5, 60, 1], ['bellerophon', 13, 9.5, 2.1, 200, 0], ['bellerophon', 30, 3, 2.6, 130, 2],
-  ['aviculopecten', 10, 17, 3, 20, 0], ['aviculopecten', -9, 3, 2.8, 160, 2], ['aviculopecten', 15, 1, 2.5, 80, 1],
-  ['mizzia', -1, -8, 6.5, 0, 1], ['mizzia', 29, -3, 6, 50, 0], ['mizzia', 6, 24, 5.5, 90, 0], ['mizzia', -23, 6, 6, 10, 0],
+/** The ones that make the picture: x, z, size, heading in degrees, when it dies. They go one after the other, those beside the last one at the end. */
+const HAND: [Kind, number, number, number, number, number][] = [
+  // the great shell in the middle of the light
+  ['comelicania', 4, 2, 7.4, -14, 0.445],
+  ['comelicania', -17, -9, 6.6, 38, 0.37], ['comelicania', 25, -16, 6.9, -52, 0.31], ['comelicania', 21, 14, 6, 24, 0.4], ['comelicania', -5, -30, 6.4, 8, 0.34],
+  ['comelicania', -12, 21, 5.6, -30, 0.28], ['comelicania', 44, 2, 6.2, 70, 0.35], ['comelicania', 52, -34, 6.6, -20, 0.25],
+  ['crinoid', LAST.x, LAST.z, LAST.size, 0, LAST.when], ['crinoid', 19, -12, 11.2, 60, 0.43], ['crinoid', 11.5, -14, 12, 150, 0.355], ['crinoid', 23, -7, 9.2, 200, 0.3], ['crinoid', 14, -19, 14.4, 280, 0.395],
+  ['crinoid', 40, -21, 12.8, 30, 0.27], ['crinoid', 45, -25, 11.2, 90, 0.38], ['crinoid', 37, -28, 14, 170, 0.325], ['crinoid', 49, -19, 9.6, 250, 0.23],
+  ['crinoid', -22, -36, 13.2, 20, 0.29], ['crinoid', -27, -40, 11.2, 100, 0.385], ['crinoid', -18, -42, 13.6, 230, 0.25], ['crinoid', -31, -34, 9.6, 310, 0.34],
+  ['bellerophon', -3, 13, 2.5, 60, 0.35], ['bellerophon', 13, 9.5, 2.1, 200, 0.29], ['bellerophon', 30, 3, 2.6, 130, 0.42],
+  ['aviculopecten', 10, 17, 3, 20, 0.27], ['aviculopecten', -9, 3, 2.8, 160, 0.41], ['aviculopecten', 15, 1, 2.5, 80, 0.37],
+  ['mizzia', -1, -8, 6.5, 0, 0.32], ['mizzia', 29, -3, 6, 50, 0.24], ['mizzia', 6, 24, 5.5, 90, 0.21], ['mizzia', -23, 6, 6, 10, 0.26],
 ];
 const REACH: Record<Kind, number> = { comelicania: 0.62, orthothetina: 0.8, aviculopecten: 0.8, bellerophon: 0.85, mizzia: 0.42, crinoid: 0.16, grain: 0.5, chip: 0.4, claraia: 1 };
 
@@ -227,8 +228,8 @@ export async function beings(light: boolean, rest: Rest): Promise<Record<Kind, B
   };
   const all = Object.fromEntries(Object.keys(REACH).map((k) => [k, [] as Being[]])) as Record<Kind, Being[]>;
   const taken: [number, number, number][] = [];
-  for (const [kind, x, z, size, heading, storm] of HAND) {
-    all[kind].push({ x, z, size, turn: turned((heading * Math.PI) / 180, kind === 'crinoid' || kind === 'mizzia' ? 0.08 : 0.14), seed: r(), storm });
+  for (const [kind, x, z, size, heading, when] of HAND) {
+    all[kind].push({ x, z, size, turn: turned((heading * Math.PI) / 180, kind === 'crinoid' || kind === 'mizzia' ? 0.08 : 0.14), seed: r(), when });
     taken.push([x, z, size * REACH[kind]]);
     // nor may anything lie on the tips of its wings
     const a = (heading * Math.PI) / 180;
@@ -239,7 +240,7 @@ export async function beings(light: boolean, rest: Rest): Promise<Record<Kind, B
   const crowd = (x: number, z: number) => lumps.reduce((s, [a, f, p]) => s + Math.sin((x * Math.cos(a) + z * Math.sin(a)) * f * 2 + p), 0) / 6;
   /** as wide as the picture is there */
   const wide = (z: number) => (light ? 0.72 : 1) * (34 + 0.62 * (52 - z));
-  async function scatter(kind: Kind, count: number, size: () => number, tilt: number, back: number, groups: number, storm: () => Storm, apart = 1) {
+  async function scatter(kind: Kind, count: number, size: () => number, tilt: number, back: number, groups: number, from: number, to: number, apart = 1) {
     for (let tries = 0, n = 0; n < count && tries < count * 14; tries++) {
       if (tries % 60 === 0) await rest();
       const z = 40 - (40 + back) * r() ** 1.35;
@@ -250,24 +251,23 @@ export async function beings(light: boolean, rest: Rest): Promise<Record<Kind, B
       const s = size();
       const own = s * REACH[kind] * apart;
       if (taken.some(([a, b, c]) => (a - x) ** 2 + (b - z) ** 2 < (c + own) ** 2 * 0.8)) continue;
-      all[kind].push({ x, z, size: s, turn: turned(r() * 6.283, tilt), seed: r(), storm: storm() });
+      all[kind].push({ x, z, size: s, turn: turned(r() * 6.283, tilt), seed: r(), when: from + (to - from) * r() });
       if (kind !== 'grain' && kind !== 'chip') taken.push([x, z, own]);
       n++;
     }
   }
-  const fate = (first: number, second: number) => (): Storm => { const a = r(); return a < first ? 0 : a < first + second ? 1 : 2; };
   const share = light ? 0.52 : 1;
   const many = (n: number) => Math.round(n * share);
-  await scatter('comelicania', many(26), () => 4 + 2.6 * r(), 0.2, 150, 0.5, fate(0.5, 0.35));
-  await scatter('crinoid', many(44), () => 7 + 7 * r(), 0.08, 170, 1.6, fate(0.7, 0.26));
-  await scatter('mizzia', many(150), () => 2.8 + 3 * r() ** 1.4, 0.14, 120, 1.3, fate(0.6, 0.3));
-  await scatter('bellerophon', many(46), () => 1.2 + 1.5 * r() ** 2, 0.2, 90, 0.6, fate(0.45, 0.35));
-  await scatter('aviculopecten', many(120), () => 1.5 + 1.6 * r(), 0.28, 90, 0.7, fate(0.45, 0.35));
-  await scatter('orthothetina', many(300), () => 1 + 1.3 * r(), 0.4, 80, 1, fate(0.5, 0.33), 0.8);
-  await scatter('chip', many(700), () => 0.3 + 0.5 * r() ** 2, 0.6, 60, 0.4, () => 0);
-  await scatter('grain', many(1900), () => 0.24 + 0.3 * r(), 0.25, 45, 0.9, () => 0);
+  await scatter('comelicania', many(26), () => 4 + 2.6 * r(), 0.2, 150, 0.5, 0.25, 0.44);
+  await scatter('crinoid', many(44), () => 7 + 7 * r(), 0.08, 170, 1.6, 0.22, 0.42);
+  await scatter('mizzia', many(150), () => 2.8 + 3 * r() ** 1.4, 0.14, 120, 1.3, 0.2, 0.36);
+  await scatter('bellerophon', many(46), () => 1.2 + 1.5 * r() ** 2, 0.2, 90, 0.6, 0.24, 0.42);
+  await scatter('aviculopecten', many(120), () => 1.5 + 1.6 * r(), 0.28, 90, 0.7, 0.22, 0.42);
+  await scatter('orthothetina', many(300), () => 1 + 1.3 * r(), 0.4, 80, 1, 0.2, 0.4, 0.8);
+  await scatter('chip', many(700), () => 0.3 + 0.5 * r() ** 2, 0.6, 60, 0.4, 0.16, 0.36);
+  await scatter('grain', many(1900), () => 0.24 + 0.3 * r(), 0.25, 45, 0.9, 0.16, 0.36);
   // afterwards the floor is free
   taken.length = 0;
-  await scatter('claraia', many(230), () => 1.1 + 1.6 * r() ** 1.5, 0.14, 90, 1.2, () => 3, 1.1);
+  await scatter('claraia', many(230), () => 1.1 + 1.6 * r() ** 1.5, 0.14, 90, 1.2, 0.72, 0.84, 1.1);
   return all;
 }

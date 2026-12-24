@@ -1,6 +1,7 @@
 /**
- * The great dying: the floor of a warm shallow sea at the end of the Permian, full of life. Three storms go over it, and
- * after each one fewer stand again, until there is bare mud with one kind of flat shell.
+ * The great dying: the floor of a warm shallow sea at the end of the Permian, full of life. In clear water one after the
+ * other goes out, until a single sea lily stands. Then one cloud of mud covers what is already dead, and it with it, and
+ * out of the bare mud comes one kind of flat shell.
  *
  *  - Illustrative. dying-shapes.ts says what is invented and what follows a source.
  *  - Starts in even water of BLUE and ends in even water of DARK: the pictures that the neighbours show too.
@@ -11,14 +12,17 @@ import type { MakePart, View } from './part';
 import {
   aboveFragment, bodyFragment, driftFragment, driftVertex, floorFragment, floorVertex, noiseFragment, plantVertex, shadowFragment, shellVertex, waterFragment, waterVertex,
 } from './dying-shaders';
-import { AVICULOPECTEN, beings, bellerophon, CLARAIA, COMELICANIA, crinoid, grain, mizzia, ORTHOTHETINA, valves, type Being, type Kind } from './dying-shapes';
+import { AVICULOPECTEN, beings, bellerophon, CLARAIA, COMELICANIA, crinoid, grain, LAST, mizzia, ORTHOTHETINA, valves, type Being, type Kind } from './dying-shapes';
 
 const FOV_DEG = 36.86989764584402;
 const BLUE = [0x4f, 0x93, 0xa8];
 const DARK = [0x0f, 0x3a, 0x4e];
-/** The storms: middle of each in the act, and the height of the mud after it, cm. */
-const BLOWS = [0.375, 0.515, 0.655];
-const MUD = [0, 1.7, 3.6, 8.4];
+/** Height of the mud when the last one is alone, and after the storm, cm. */
+const MUD = [1.6, 8.6];
+/** The storm: when its front comes into the picture (as far to the right as this, cm) and how fast it crosses, cm per act. */
+const FRONT = { at: 0.565, x: 62, pace: 1500 };
+/** Nothing of the old life can be seen from here on. */
+const BURIED = 0.68;
 const SUN = new THREE.Vector3(0.66, 0.68, -0.32).normalize();
 
 const { smoothstep } = THREE.MathUtils;
@@ -45,7 +49,7 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
   const srgb = (c: number[]) => new THREE.Vector3(...c).divideScalar(255);
   const u = {
     noise: { value: noise.texture as THREE.Texture | null }, clock: { value: 0 }, eye: { value: new THREE.Vector3() }, sun: { value: SUN }, day: { value: 1 }, dead: { value: 0 },
-    storm: { value: new THREE.Vector2() }, level: { value: 0 }, levels: { value: new THREE.Vector3(...MUD.slice(0, 3)) }, haze: { value: 1 }, at: { value: 0 }, blows: { value: new THREE.Vector3(...BLOWS) },
+    storm: { value: new THREE.Vector3() }, level: { value: 0 }, slow: { value: MUD[0] }, haze: { value: 1 }, at: { value: 0 }, gap: { value: new THREE.Vector4() },
     joinLow: { value: srgb(BLUE) }, joinHigh: { value: srgb(BLUE) }, join: { value: 0 }, arrive: { value: 0 }, screen: { value: new THREE.Vector2(1, 1) }, blow: { value: 0 },
     shadowMap: { value: depth }, shadowMatrix: { value: new THREE.Matrix4() }, above: { value: above.texture }, aboveBox: { value: aboveBox }, unproject: { value: new THREE.Matrix4() }, pixels: { value: 900 }, card: { value: new THREE.Vector2() },
   };
@@ -57,7 +61,7 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
 
   /** everything that stands on the floor, with its materials for the picture, for the sun and from above */
   const bodies: { mesh: THREE.Mesh; seen: THREE.Material; dark: THREE.Material; high: THREE.Material; late: boolean; tiny: boolean }[] = [];
-  function add(shape: THREE.BufferGeometry, list: Being[], kind: number, own: { lift: number; gape?: [number, number]; supple?: [number, number] }) {
+  function add(shape: THREE.BufferGeometry, list: Being[], kind: number, own: { lift: number; takes: number; gape?: [number, number]; supple?: [number, number] }) {
     const g = new THREE.InstancedBufferGeometry();
     for (const name of ['position', 'normal', 'skin']) g.setAttribute(name, shape.getAttribute(name));
     g.setIndex(shape.getIndex());
@@ -66,7 +70,7 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
     const column = (name: string, size: number, f: (b: Being) => number[]) => g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(near.flatMap(f)), size));
     column('root', 4, (b) => [b.x, b.z, b.size, b.seed]);
     column('spin', 4, (b) => b.turn.toArray());
-    column('fate', 2, (b) => [b.storm, (b.seed * 13.7) % 1]);
+    column('fate', 2, (b) => [b.when, own.takes]);
     g.instanceCount = near.length;
     disposables.push(g);
     const vertex = own.supple ? plantVertex : shellVertex;
@@ -75,9 +79,9 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
     const mesh = new THREE.Mesh(g, seen);
     mesh.frustumCulled = false;
     scene.add(mesh);
-    bodies.push({ mesh, seen, dark: material(vertex, shadowFragment, uniforms, {}, { side: THREE.DoubleSide }), high: material(vertex, aboveFragment, uniforms, { FROM_ABOVE: 1 }, { side: THREE.DoubleSide }), late: kind === 7, tiny: kind === 6 });
+    bodies.push({ mesh, seen, dark: material(vertex, shadowFragment, uniforms, { KIND: kind }, { side: THREE.DoubleSide }), high: material(vertex, aboveFragment, uniforms, { KIND: kind, FROM_ABOVE: 1 }, { side: THREE.DoubleSide }), late: kind === 7, tiny: kind === 6 });
   }
-  const shown = (b: { late: boolean }, t: number) => (b.late ? t > BLOWS[2] : t < BLOWS[2] + 0.06);
+  const shown = (b: { late: boolean }, t: number) => (b.late ? t > BURIED : t < BURIED);
   const drawn = (which: 'seen' | 'dark' | 'high') => { for (const b of bodies) b.mesh.material = b[which]; };
 
   let floor: THREE.Mesh, water: THREE.Mesh, drift: THREE.Points;
@@ -119,20 +123,20 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
     const shell = async (kind: Kind, number: number, shape: THREE.BufferGeometry, own: Parameters<typeof add>[3]) => { add(shape, all[kind], number, own); await rest(); };
     const fine = light ? 0.7 : 1;
     const n = (k: number) => Math.round(k * fine);
-    await shell('comelicania', 0, valves(COMELICANIA, n(42), n(18)), { lift: 0.12, gape: [0.035, 0.22] });
-    await shell('orthothetina', 1, valves(ORTHOTHETINA, n(18), n(8)), { lift: 0.16, gape: [0.05, 0.7] });
-    await shell('aviculopecten', 2, valves(AVICULOPECTEN, n(28), n(9)), { lift: 0.08, gape: [0.16, 1.5] });
-    await shell('bellerophon', 3, bellerophon(n(38), n(18)), { lift: 0.4 });
+    await shell('comelicania', 0, valves(COMELICANIA, n(42), n(18)), { lift: 0.12, takes: 0.06, gape: [0.035, 0.3] });
+    await shell('orthothetina', 1, valves(ORTHOTHETINA, n(18), n(8)), { lift: 0.16, takes: 0.045, gape: [0.05, 0.7] });
+    await shell('aviculopecten', 2, valves(AVICULOPECTEN, n(28), n(9)), { lift: 0.08, takes: 0.045, gape: [0.16, 1.5] });
+    await shell('bellerophon', 3, bellerophon(n(38), n(18)), { lift: 0.4, takes: 0.05 });
     // three tufts and three sea lilies, each used many times at different sizes and turns
     for (let i = 0; i < 3; i++) {
-      add(mizzia(5 + i, n(14), 16), all.mizzia.filter((_, k) => k % 3 === i), 4, { lift: 0, supple: [1, 0.7] });
+      add(mizzia(5 + i, n(14), 16), all.mizzia.filter((_, k) => k % 3 === i), 4, { lift: 0, takes: 0.09, supple: [1, 0.7] });
       await rest();
-      add(crinoid(8 + i, light ? 14 : 20), all.crinoid.filter((_, k) => k % 3 === i), 5, { lift: 0, supple: [0.66, 0.75] });
+      add(crinoid(8 + i, light ? 14 : 20, i / 2), all.crinoid.filter((_, k) => k % 3 === i), 5, { lift: 0, takes: 0.075, supple: [0.66, 0.75] });
       await rest();
     }
-    add(grain(), all.grain, 6, { lift: 0.25 });
-    add(valves(ORTHOTHETINA, 9, 3), all.chip, 6, { lift: 0.1, gape: [1, 1] });
-    await shell('claraia', 7, valves(CLARAIA, n(30), n(14)), { lift: 0.05 });
+    add(grain(), all.grain, 6, { lift: 0.25, takes: 0.05 });
+    add(valves(ORTHOTHETINA, 9, 3), all.chip, 6, { lift: 0.1, takes: 0.05, gape: [1, 1] });
+    await shell('claraia', 7, valves(CLARAIA, n(30), n(14)), { lift: 0.05, takes: 0.03 });
     if (disposed) return;
 
     const ground = floorGeometry();
@@ -149,15 +153,17 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
     for (const [i, o] of [floor, water, drift].entries()) { o.frustumCulled = false; o.renderOrder = 1 + i; scene.add(o); }
   }
 
-  /** The way of the camera: down through the blue, along the floor, up into the dark. */
+  /** The way of the camera: down through the blue, along the floor to the last one, back over the bare mud, up into the dark. */
   function look(t: number, view: View) {
     const phone = view.tall;
-    const down = 1 - smoothstep(t, 0, 0.19);
+    const down = 1 - smoothstep(t, 0, 0.155);
     const up = smoothstep(t, 0.86, 1);
+    const near = smoothstep(t, 0.24, 0.54) * (1 - smoothstep(t, 0.62, 0.78));
     const slow = smoothstep(t, 0.1, 0.9);
-    const far = (phone ? 84 : 68) - 5 * slow + 260 * down * down + 25 * down;
-    const pitch = ((phone ? 38 : 28) + 38 * down - 3 * slow - 46 * up * up) * Math.PI / 180;
-    const aim = new THREE.Vector3(phone ? 5 : 4, u.level.value + 3 + 70 * up, phone ? 0 : -4);
+    const to = (floor: number, last: number) => floor + (last - floor) * near;
+    const far = to((phone ? 92 : 68) - 5 * slow, phone ? 72 : 46) + 260 * down * down + 25 * down;
+    const pitch = (to((phone ? 38 : 28) - 3 * slow, phone ? 20 : 15) + 38 * down - 46 * up * up) * Math.PI / 180;
+    const aim = new THREE.Vector3(to(phone ? 5 : 4, LAST.x - 2), u.level.value + to(3, 7.5) + 70 * up, to(phone ? -8 : -4, LAST.z));
     camera.position.set(aim.x - 3 + 3 * slow, aim.y + Math.sin(pitch) * far, aim.z + Math.cos(pitch) * far);
     camera.lookAt(aim);
     camera.aspect = view.width / view.height;
@@ -170,8 +176,8 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
     const target = gl.getRenderTarget();
     floor.visible = water.visible = drift.visible = false;
     for (const b of bodies) if (b.tiny) b.mesh.visible = false;
-    // the view from above is that of still water, so it changes only while a storm is on
-    const state = BLOWS.reduce((s, b) => s + THREE.MathUtils.clamp(t - b + 0.05, 0, 0.2), 0);
+    // the view from above is that of still water, so it changes only while something dies or comes
+    const state = THREE.MathUtils.clamp(t, 0.15, 0.88);
     if (mudOf !== state) {
       mudOf = state;
       drawn('high');
@@ -223,24 +229,27 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
       drawn('seen');
     },
     draw(t, clock, view) {
-      const blow = (i: number) => Math.exp(-(((t - BLOWS[i]) / 0.034) ** 2));
+      const gone = smoothstep(t, 0.2, 0.5), storm = smoothstep(t, 0.6, BURIED);
       u.at.value = t;
       u.clock.value = clock;
-      u.level.value = BLOWS.reduce((h, b, i) => h + (MUD[i + 1] - MUD[i]) * smoothstep(t, b - 0.02, b + 0.035), 0);
-      u.blow.value = Math.min(1, blow(0) * 0.8 + blow(1) * 0.9 + blow(2));
-      const next = BLOWS.find((b) => t < b + 0.07) ?? BLOWS[2];
-      u.storm.value.set(-90 - 5200 * (t - next), 900 * t + clock * 5);
-      u.dead.value = 0.3 * smoothstep(t, BLOWS[0] - 0.02, BLOWS[0] + 0.03) + 0.32 * smoothstep(t, BLOWS[1] - 0.02, BLOWS[1] + 0.03) + 0.38 * smoothstep(t, BLOWS[2] - 0.02, BLOWS[2] + 0.04);
-      u.day.value = 1 - 0.16 * smoothstep(t, 0.35, 0.43) - 0.18 * smoothstep(t, 0.49, 0.57) - 0.2 * smoothstep(t, 0.62, 0.72) - 0.2 * smoothstep(t, 0.72, 0.95);
-      u.haze.value = 1 + 1.6 * (1 - smoothstep(t, 0.02, 0.2)) + 0.7 * u.dead.value;
-      u.arrive.value = 1 - smoothstep(t, 0.03, 0.17);
+      u.level.value = MUD[0] * smoothstep(t, 0.2, 0.54) + (MUD[1] - MUD[0]) * smoothstep(t, 0.615, 0.67);
+      u.blow.value = smoothstep(t, 0.575, 0.62) * (1 - smoothstep(t, 0.65, 0.72));
+      const way = FRONT.pace * THREE.MathUtils.clamp(t - FRONT.at, 0, 0.18);
+      u.storm.value.set(FRONT.x - way, 90 * t + 0.8 * way + clock * 3, t < FRONT.at - 0.02 ? 0 : 1 - smoothstep(t, 0.63, 0.715));
+      u.dead.value = 0.55 * gone + 0.45 * storm;
+      u.day.value = 1 - 0.12 * gone - 0.3 * storm - 0.2 * smoothstep(t, 0.76, 0.95);
+      u.haze.value = 1 + 1.6 * (1 - smoothstep(t, 0.02, 0.16)) + 0.7 * u.dead.value;
+      const near = smoothstep(t, 0.3, 0.54) * (1 - storm);
+      u.gap.value.set(9, -10, 38, 40).lerp(new THREE.Vector4(LAST.x - 2, LAST.z + 2, 24, 22), near);
+      u.arrive.value = 1 - smoothstep(t, 0.04, 0.15);
       const target = gl.getRenderTarget();
       if (target) u.screen.value.set(target.width, target.height); else gl.getDrawingBufferSize(u.screen.value);
       const end = t > 0.5;
-      u.join.value = end ? smoothstep(t, 0.9, 0.995) : 1 - smoothstep(t, 0, 0.06);
+      u.join.value = end ? smoothstep(t, 0.9, 0.995) : 1 - smoothstep(t, 0.05, 0.1);
       u.joinLow.value.copy(srgb(end ? DARK : BLUE));
       u.joinHigh.value.copy(srgb(end ? DARK.map((c) => c * 1.3) : BLUE));
-      u.card.value.set(view.padding.left / view.width, view.padding.bottom / view.height);
+      // on a wide screen the bar at the bottom is no card
+      u.card.value.set(view.padding.left / view.width, view.tall ? view.padding.bottom / view.height : 0);
       look(t, view);
       u.eye.value.copy(camera.position);
       u.unproject.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse);

@@ -2,7 +2,7 @@
  * Shaders of the great dying. Everything is computed: no picture is loaded.
  *
  * Lengths are centimetres, y is up. The sun stands behind the scene to the right, so the shells have bright edges and
- * their shadows fall towards the reader. A storm is a cloud of lime mud that comes from the right.
+ * their shadows fall towards the reader. The storm is a cloud of lime mud that comes from the right, once.
  */
 
 /** What every shader knows: the state of the sea, and the ground. */
@@ -16,11 +16,10 @@ uniform vec3 sun;
 uniform float day;
 /** 0 the living sea, 1 the dead one */
 uniform float dead;
-/** where the front of the mud cloud stands (cm to the right), and how far the water has drifted */
-uniform vec2 storm;
-/** height of the mud now, and before each of the storms */
+/** the mud cloud: where its front stands (cm to the right), how far the water has drifted, how much of it is still in the water */
+uniform vec3 storm;
+/** height of the mud now */
 uniform float level;
-uniform vec3 levels;
 uniform float haze;
 /** both ends of the act are even water: its colour from below and from above, and its share */
 uniform vec3 joinLow;
@@ -28,14 +27,13 @@ uniform vec3 joinHigh;
 uniform float join;
 /** 1 while the reader comes down through the blue */
 uniform float arrive;
-/** strength of the current in a storm, 0 to 1 */
+/** strength of the current in the storm, 0 to 1 */
 uniform float blow;
 /** size of the picture in its own pixels */
 uniform vec2 screen;
 const vec3 WARM = vec3(1.0, 0.93, 0.78);
 
-float dither(vec2 p) { return fract(52.9829 * fract(dot(p, vec2(0.06711, 0.00584)))); }
-/** The sea floor: swells, small heaps where worms have turned it over, and the ripples that the storms leave. */
+/** The sea floor: swells, small heaps where worms have turned it over, and the ripples that the storm leaves. */
 float land(vec2 p) {
   float h = 8.0 * (textureLod(noise, p / 230.0 + 0.13, 5.0).r - 0.5) + 2.4 * (textureLod(noise, p / 71.0 + 0.4, 4.4).g - 0.5);
   h += mix(1.0, 0.3, dead) * (1.1 * (textureLod(noise, p / 31.0, 4.0).r - 0.5) + 0.30 * (textureLod(noise, p / 9.0 + 0.6, 2.8).g - 0.5));
@@ -46,6 +44,8 @@ float land(vec2 p) {
 
 /** Water between the reader and a place, and the film. */
 const COMMON = SEA + /* glsl */`
+/** A share of a step that differs from pixel to pixel without a pattern. */
+float grit() { return fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453); }
 /** Open water in a direction. */
 vec3 water(vec3 d) {
   vec3 c = mix(vec3(0.010, 0.066, 0.092), vec3(0.058, 0.245, 0.30), smoothstep(-0.65, 0.30, d.y));
@@ -59,10 +59,10 @@ vec2 mudAt(vec3 p) {
   vec2 q = p.xz + vec2(storm.y + 0.5 * high, 0.12 * storm.y);
   float a = textureLod(noise, q / 210.0 + high * vec2(0.0021, 0.0034), 2.0).r - 0.5;
   float b = textureLod(noise, q / 71.0 + 0.3 - high * vec2(0.0090, 0.0051), 1.0).g - 0.5;
-  float from = p.x - storm.x + 0.35 * p.z + 170.0 * a + 75.0 * b;
-  // the front stands steep, the end is long and thin
-  float body = smoothstep(0.0, 26.0, from) * smoothstep(430.0, 190.0, from);
-  float top = (22.0 + 95.0 * a + 62.0 * b) * (0.6 + 0.4 * smoothstep(0.0, 90.0, from)) + 4.0;
+  float from = p.x - storm.x - 0.45 * p.z + 110.0 * a + 60.0 * b;
+  // thinner near the reader, so that what it takes stays in the picture as a dark shape; at the end it sinks
+  float body = smoothstep(0.0, 22.0, from) * smoothstep(44.0, 2.0, p.z) * smoothstep(0.0, 0.5, storm.z);
+  float top = ((24.0 + 80.0 * a + 62.0 * b) * (0.6 + 0.4 * smoothstep(0.0, 60.0, from)) + 4.0) * storm.z;
   float much = 0.10 * exp(-max(high, 0.0) / 30.0) + 0.90 * smoothstep(top, top - 9.0, high);
   return vec2(body * much * clamp(0.8 + 2.2 * b, 0.1, 1.5), max(top - high, 0.0));
 }
@@ -73,16 +73,16 @@ vec3 throughWater(vec3 c, vec3 p) {
   d /= t;
   vec3 left = exp(-vec3(0.0072, 0.0048, 0.0046) * haze * max(t - 30.0, 0.0));
   c = c * left + water(d) * (1.0 - left);
-  if (storm.x < 400.0) {
+  if (storm.z > 0.0 && storm.x < 100.0) {
     // the cloud is lit by the sun from above and dark inside
-    float clear = 1.0, end = min(t, 230.0), last = 0.0, g = 0.33 + 0.34 * dither(gl_FragCoord.xy);
+    float clear = 1.0, end = min(t, 230.0), last = 0.0, g = 0.2 + 0.6 * grit();
     vec3 sum = vec3(0.0);
     for (int i = 0; i < STEPS; i++) {
       float s = end * pow((float(i) + 0.5 + g) / (float(STEPS) + 0.5), 1.4);
       vec3 at = eye + d * s;
       vec2 mud = mudAt(at);
       if (mud.x > 0.004) {
-        float lit = exp(-mud.y / 6.0), a = 1.0 - exp(-mud.x * (s - last) * 0.055);
+        float lit = exp(-mud.y / 6.0), a = 1.0 - exp(-mud.x * (s - last) * 0.034);
         sum += clear * a * mix(water(d), mix(vec3(0.036, 0.052, 0.050), vec3(0.36, 0.335, 0.245), lit) * day, exp(-0.0065 * s));
         clear *= 1.0 - a;
       }
@@ -97,8 +97,7 @@ vec4 film(vec3 c) {
   c = 1.0 - exp(-max(c, 0.0) * 1.35);
   c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
   c = mix(c, mix(joinLow, joinHigh, gl_FragCoord.y / screen.y), join);
-  float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
-  return vec4(c + (g - 0.5) / 170.0, 1.0);
+  return vec4(c + (grit() - 0.5) / 170.0, 1.0);
 }
 `;
 
@@ -111,6 +110,8 @@ uniform sampler2D above;
 uniform vec4 aboveBox;
 /** the edge where the card stands, on the left and at the bottom, as shares of the picture */
 uniform vec2 card;
+/** where the light falls: middle and size */
+uniform vec4 gap;
 float net(vec3 p) {
   vec2 q = (p.xz - sun.xz / sun.y * p.y) / 64.0;
   float a = texture(noise, q + clock * vec2(0.013, 0.006)).b, b = texture(noise, q.yx * 0.83 + 0.37 - clock * vec2(0.009, 0.012)).b;
@@ -121,16 +122,16 @@ float shadow(vec3 p, vec3 n) {
   s.xyz = s.xyz * 0.5 + 0.5;
   vec2 rim = smoothstep(vec2(0.5), vec2(0.46), abs(s.xy - 0.5));
   if (rim.x * rim.y <= 0.0) return 1.0;
-  float turn = 6.2832 * dither(gl_FragCoord.xy), sum = 0.0;
+  float sum = 0.0;
   for (int i = 0; i < TAPS; i++) {
-    float a = turn + float(i) * 2.39996;
+    float a = float(i) * 2.39996;
     sum += texture(shadowMap, vec3(s.xy + vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / float(TAPS)) * 0.0021, s.z - 0.0016));
   }
   return mix(1.0, sum / float(TAPS), rim.x * rim.y);
 }
-/** The light falls through a gap between darker water: a pool in the middle of the picture. */
+/** The light falls through a gap between darker water: a pool in the middle of the picture, in the end round the last one. */
 float pool(vec3 p) {
-  vec2 q = (p.xz - vec2(9.0, -10.0)) / vec2(38.0, 40.0), s = gl_FragCoord.xy / screen;
+  vec2 q = (p.xz - gap.xy) / gap.zw, s = gl_FragCoord.xy / screen;
   // and less of it falls where the white text stands
   float free = smoothstep(0.55 * card.x, 1.35 * card.x + 0.001, s.x) * smoothstep(0.75 * card.y, 1.45 * card.y + 0.001, s.y);
   return (0.07 + 0.93 * exp(-dot(q, q))) * mix(0.42, 1.0, free);
@@ -189,7 +190,7 @@ void main() {
   vec3 n = normalize(vec3(ground(p - vec2(e, 0.0)) - ground(p + vec2(e, 0.0)), 2.0 * e, ground(p - vec2(0.0, e)) - ground(p + vec2(0.0, e))));
   vec4 fine = texture(noise, p / 1.3), broad = texture(noise, p / 43.0 + 0.7);
   n = normalize(n + vec3(fine.r - 0.5, 0.0, texture(noise, p / 1.3 + 0.37).r - 0.5) * 0.24 + vec3(fine.g - 0.5, 0.0, texture(noise, p.yx / 2.3).g - 0.5) * 0.14);
-  // lime mud, warm and pale with darker, slimy patches; grey after the storms
+  // lime mud, warm and pale with darker, slimy patches; grey when life is gone
   vec3 albedo = mix(vec3(0.225, 0.195, 0.14), vec3(0.29, 0.255, 0.19), smoothstep(0.3, 0.7, broad.r));
   albedo = mix(albedo, vec3(0.20, 0.215, 0.125), 0.45 * smoothstep(0.5, 0.75, broad.g) * (1.0 - dead));
   albedo = mix(albedo, vec3(0.255, 0.265, 0.25) * (0.8 + 0.4 * broad.r), 0.85 * dead);
@@ -204,16 +205,17 @@ void main() {
 
 // ---------------------------------------------------------------------------------- bodies
 
-/** Where a body stands and what a storm does to it. `fate`: storm that takes it and its own delay. */
+/** Where a body stands and how it ends. `fate`: when in the act that begins, and how long it takes. */
 const BODY_PLACE = SEA + /* glsl */`
 in vec3 skin;
 in vec4 root;
 in vec4 spin;
 in vec2 fate;
-uniform vec3 blows;
 uniform float at;
 /** cm per unit that the body sits above the mud */
 uniform float lift;
+/** height of the mud before the storm */
+uniform float slow;
 out vec3 vPos;
 out vec3 vNormal;
 out vec3 vSkin;
@@ -221,17 +223,20 @@ out float vUp;
 flat out float vSeed;
 flat out float vGone;
 flat out float vSize;
+/** 1 beyond the place where a stalk breaks */
+out float vPiece;
+flat out float vLast;
 vec3 turn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 vec4 about(vec3 axis, float a) { return vec4(axis * sin(a * 0.5), cos(a * 0.5)); }
-/** 0 alive, 1 taken */
-float taken() { return fate.x > 2.5 ? 0.0 : smoothstep(0.0, 0.035, at - blows[int(fate.x)] + 0.02 - 0.03 * fate.y); }
-/** It climbs back on the new mud after every storm, until the one that takes it. */
-float stand() { return fate.x > 2.5 ? level : min(level, levels[int(fate.x)]); }
+/** 0 alive, 1 at rest */
+float ending() { return clamp((at - fate.x) / fate.y, 0.0, 1.0); }
+/** The mud grows slowly. What lives climbs with it, what is dead stays where it lies and is covered. */
+float stand() { return min(level, slow * smoothstep(0.2, 0.54, fate.x)); }
 /** the swell, as a lean along x */
 float swell(vec2 p) { return 0.10 * sin(clock * 1.15 - p.x * 0.035 + root.w * 1.5) + 0.05 * sin(clock * 2.1 + p.y * 0.06 + root.w * 6.0); }
 `;
 const BODY_END = /* glsl */`
-  vSkin = skin; vSeed = root.w; vGone = gone; vSize = root.z;
+  vSkin = skin; vSeed = root.w; vGone = gone; vSize = root.z; vLast = step(0.55, fate.x);
   vUp = vPos.y - land(vPos.xz) - level;
 #ifdef FROM_ABOVE
   gl_Position = vec4((vPos.xz - aboveBox.xy) * aboveBox.zw * 2.0, 1.0 - clamp(vUp / 30.0, 0.0, 1.0) * 2.0, 1.0);
@@ -246,21 +251,24 @@ uniform vec4 aboveBox;
 /** how far the halves stand open: alive, dead */
 uniform vec2 gape;
 void main() {
-  float gone = taken(), size = root.z, own = fract(root.w * 7.3);
-  if (fate.x > 2.5) size *= smoothstep(0.0, 0.05, at - blows.z - 0.035 - 0.15 * fate.y);
+  float size = root.z, own = fract(root.w * 7.3);
+  bool late = fate.x > 0.7;
+  float gone = late ? 0.0 : smoothstep(0.0, 1.0, ending());
+  vPiece = 0.0;
   vec3 p = position, n = normal;
   float breath = 0.6 + 0.4 * sin(clock * 0.7 + root.w * 40.0);
   float open = skin.z * (gape.x * breath * (1.0 - gone) + gape.y * (0.15 + 0.85 * own * own) * gone);
   float c = cos(open), s = sin(open);
   p.yz = vec2(p.y * c + p.z * s, p.z * c - p.y * s);
   n.yz = vec2(n.y * c + n.z * s, n.z * c - n.y * s);
-  // the current rolls it over a little and leaves it askew
+  // it topples and lies askew
   vec4 fall = about(normalize(vec3(sin(root.w * 50.0), 0.0, cos(root.w * 50.0))), gone * (0.25 + 0.9 * own) * mix(1.0, 0.3, smoothstep(2.5, 4.0, size)));
   p = turn(fall, turn(spin, p)); n = turn(fall, turn(spin, n));
-  vec2 xz = root.xy + vec2(-9.0, 2.0) * gone * (0.3 + own) * (1.0 - 0.8 * smoothstep(2.0, 5.0, size));
+  vec2 xz = root.xy;
   vPos = vec3(xz.x, land(xz) + stand() + lift * size, xz.y) + p * size;
-  if (fate.x > 2.5) {
-    // the flat shell lies as the ripple under it slopes
+  if (late) {
+    // out of the mud, and as the ripple under it slopes
+    vPos.y += level - stand() - (0.2 + 0.22 * size) * (1.0 - smoothstep(0.0, 1.0, ending()));
     vec2 o = vec2(root.z * 0.6, 0.0);
     vec4 h = vec4(land(xz + o), land(xz - o), land(xz + o.yx), land(xz - o.yx));
     vPos.y += dot(h, vec4(0.25)) - land(xz) + dot(h.xz - h.yw, p.xz) * size / (2.0 * o.x);
@@ -275,26 +283,45 @@ uniform vec4 aboveBox;
 /** height at which the bending ends, and how far it bends */
 uniform vec2 supple;
 void main() {
-  float gone = taken(), size = root.z;
+  float end = ending(), size = root.z, own = fract(root.w * 5.7), other = fract(root.w * 9.1);
+  // first the colour goes and the crown closes, then the stalk gives way at its foot
+  float gone = smoothstep(0.0, 0.55, end), sink = smoothstep(0.25, 1.0, end);
   float push = blow * (0.9 + 0.25 * sin(clock * 3.1 + root.w * 9.0));
-  float lean = supple.y * (swell(root.xy) + 0.16 + 0.85 * push) + gone * (1.15 + 0.4 * fract(root.w * 5.7));
+  float lean = supple.y * (swell(root.xy) + 0.16 + 0.85 * push), bend = supple.x;
   vec3 p = position, n = normal;
-  // no two crowns stand open alike
-  if (skin.z > 1.5 && skin.z < 2.5) p.xz *= mix(0.5, 1.15, fract(root.w * 3.7));
+  vPiece = 0.0;
+  if (KIND == 5) {
+    // no two crowns stand open alike, and each is tilted its own way
+    if (skin.z > 1.5) p.xz *= mix(mix(0.8, 1.15, fract(root.w * 3.7)), 0.36, gone);
+    vec4 nod = about(normalize(vec3(other - 0.5, 0.0, 0.9)), smoothstep(0.60, 0.70, position.y) * (0.30 + 0.35 * own + 0.5 * gone));
+    vec3 neck = vec3(0.0, 0.64, 0.0);
+    p = turn(nod, p - neck) + neck; n = turn(nod, n);
+    lean = mix(lean, 1.5, sink);
+    bend = mix(bend, 0.13, sink);
+    // some stalks break as they come down
+    vPiece = own > 0.55 && sink > 0.5 ? step(0.18 + 0.3 * other, position.y) : 0.0;
+  }
   p = turn(spin, p); n = turn(spin, n);
   // an arc of the same length, leaning to the left with the current
-  float y = max(p.y, 0.0), k = lean / supple.x, a = min(y, supple.x) * k;
+  float y = max(p.y, 0.0), k = lean / bend, a = min(y, bend) * k;
   if (abs(k) > 1e-4) {
-    vec2 mid = vec2(-(1.0 - cos(a)) / k, sin(a) / k) + (y - min(y, supple.x)) * vec2(-sin(a), cos(a));
+    vec2 mid = vec2(-(1.0 - cos(a)) / k, sin(a) / k) + (y - min(y, bend)) * vec2(-sin(a), cos(a));
     float c = cos(a), s = sin(a);
+    if (KIND == 5) mid.y *= 1.0 - 0.9 * sink;
     p = vec3(mid.x + p.x * c, mid.y + p.x * s + min(p.y, 0.0), p.z);
     n = vec3(n.x * c - n.y * s, n.x * s + n.y * c, n.z);
   }
-  // torn off it lies on the mud, and an alga falls to pieces
-  p.y = max(p.y, 0.05) + gone * 0.02;
-  if (skin.z > 2.5) p *= 1.0 - 0.6 * gone;
-  vec2 xz = root.xy + vec2(-16.0, 4.0) * gone * fate.y * fate.y;
-  vPos = vec3(xz.x, land(xz) + stand(), xz.y) + p * size;
+  if (KIND == 5) {
+    // each falls its own way and lies in a bow
+    vec4 way = about(vec3(0.0, 1.0, 0.0), sink * ((other - 0.5) * 2.6 + (own - 0.5) * 1.6 * length(p.xz) + 0.22 * vPiece));
+    p = turn(way, p); n = turn(way, n);
+  } else {
+    // the strings of an alga sink down flat
+    p.xz *= 1.0 + 0.35 * sink;
+    p.y *= 1.0 - 0.93 * sink;
+  }
+  vec2 xz = root.xy + p.xz * size;
+  vPos = vec3(xz.x, mix(land(root.xy), land(xz) + 0.15, sink) + stand() + p.y * size, xz.y);
   vNormal = n;
 ${BODY_END}`;
 
@@ -307,10 +334,12 @@ void main() { result = vec4(clamp(vUp, 0.0, most), 0.0, 0.0, 1.0); }`;
 export const shadowFragment = /* glsl */`
 precision highp float;
 in vec3 vSkin;
+in float vPiece;
 out vec4 result;
 void main() {
+  if (vPiece > 0.01 && vPiece < 0.99) discard;
   // the arms of a sea lily are feathers: half of the light goes through
-  if (vSkin.z > 1.5 && vSkin.z < 2.5 && fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584)))) < 0.5) discard;
+  if (vSkin.z > 1.5 && vSkin.z < 2.5 && mod(floor(gl_FragCoord.x) + floor(gl_FragCoord.y), 2.0) < 0.5) discard;
   result = vec4(1.0);
 }`;
 
@@ -322,10 +351,13 @@ in float vUp;
 flat in float vSeed;
 flat in float vGone;
 flat in float vSize;
+in float vPiece;
+/** the last sea lily keeps its colour */
+flat in float vLast;
 out vec4 result;
 float own(float k) { return fract(vSeed * k); }
 void main() {
-  if (vUp < -0.6) discard;
+  if (vUp < -0.6 || (vPiece > 0.01 && vPiece < 0.99)) discard;
   vec3 n = normalize(vNormal), V = normalize(eye - vPos);
   float inner = gl_FrontFacing ? 0.0 : 1.0;
   if (inner > 0.5) n = -n;
@@ -374,7 +406,7 @@ void main() {
   c = mix(c, vec3(0.55, 0.53, 0.45) * mix(0.7, 1.1, ball), vGone);
   n = normalize(n + V * 0.35 * (ball - 0.5)); thin = 0.75 * (1.0 - vGone); gloss = 0.5;
 #elif KIND == 5 // sea lily
-  vec3 a = mix(vec3(0.60, 0.47, 0.35), vec3(0.42, 0.17, 0.15), smoothstep(0.3, 0.9, own(3.1)));
+  vec3 a = mix(mix(vec3(0.56, 0.47, 0.36), vec3(0.40, 0.25, 0.19), own(3.1)), vec3(0.62, 0.27, 0.17), vLast);
   if (vSkin.z > 1.5) {
     // fine side branches, seen as a comb near by and as a veil further away
     float k = vSkin.x * 34.0 + 0.9 * abs(side), wide = fwidth(k);
@@ -383,18 +415,19 @@ void main() {
     c = a * mix(1.25, 0.8, smoothstep(0.0, 0.3, abs(side))) * (0.75 + 0.5 * vSkin.x);
     thin = 1.0;
   } else {
-    float discs = 0.5 + 0.5 * cos(vSkin.x * mix(210.0, 25.0, vSkin.z)), keep = clamp(1.6 - fwidth(vSkin.x) * 130.0, 0.0, 1.0);
-    c = mix(a, vec3(0.72, 0.62, 0.48), 0.75 - 0.3 * vSkin.z) * mix(0.9, 0.6 + 0.6 * discs, keep);
+    float discs = 0.5 + 0.5 * cos(vSkin.x * mix(260.0, 25.0, vSkin.z)), keep = clamp(1.6 - fwidth(vSkin.x) * 130.0, 0.0, 1.0);
+    c = mix(a, vec3(0.80, 0.70, 0.55), 0.8 - 0.4 * vSkin.z) * mix(0.9, 0.5 + 0.7 * discs, keep);
+    thin = 0.4;
   }
   c = mix(c, vec3(0.42, 0.39, 0.32), 0.75 * vGone); gloss = 0.25;
 #elif KIND == 6 // grains and chips of shell
   c = mix(vec3(0.66, 0.58, 0.44), vec3(0.42, 0.33, 0.25), own(3.1) * own(3.1)) * (0.85 + 0.3 * fine.r);
   gloss = 0.4;
 #else // Claraia: wrinkled in rings, thin
-  float wave = sin((ring + 0.035 * sin(side * 5.0 + vSeed * 20.0) + 0.05 * lines) * 58.0), keep = clamp(1.7 - fwidth(ring) * 26.0, 0.0, 1.0);
+  float way = (ring + 0.035 * sin(side * 5.0 + vSeed * 20.0) + 0.16 * lines + 0.03 * stain.r) * 44.0, wave = sin(way), keep = clamp(1.7 - fwidth(ring) * 26.0, 0.0, 1.0);
   vec3 a = mix(vec3(0.62, 0.56, 0.45), vec3(0.46, 0.40, 0.33), own(3.1));
-  c = a * mix(1.0, 0.86 + 0.22 * wave, keep) * mix(0.8, 1.25, smoothstep(0.3, 0.7, lines));
-  slope.x = 0.0055 * 58.0 * cos((ring + 0.035 * sin(side * 5.0 + vSeed * 20.0) + 0.05 * lines) * 58.0) * keep * (0.3 + stain.g) + 0.012 * step2; gloss = 0.35; thin = 0.5;
+  c = a * mix(1.0, 0.93 + 0.11 * wave * stain.g * 2.0, keep) * mix(0.8, 1.25, smoothstep(0.3, 0.7, lines));
+  slope.x = 0.0050 * 44.0 * cos(way) * keep * (1.6 * stain.g - 0.2) + 0.012 * step2; gloss = 0.35; thin = 0.5;
 #endif
   // the inside of a shell is smooth and pale
 #if KIND < 3
