@@ -43,7 +43,7 @@ const hermite = (keys: number[][], x: number, k: number) => {
  * The story runs through the act at an uneven pace (FIND in story/track.ts). What happens here is written down by the
  * scroll instead: 0 at the card, 1 at the next one. So the water has the room that it needs.
  */
-const PACE = [[0, -0.59], [0.385, 0], [0.44, 0.1], [0.79, 0.42], [1, 0.86]];
+const PACE = [[0, -0.555], [0.097, -0.4], [0.246, -0.2], [0.385, 0], [0.44, 0.1], [0.603, 0.25], [0.79, 0.42], [0.898, 0.6], [0.945, 0.7], [0.982, 0.8], [1, 0.86]];
 export const wayOf = (t: number) => hermite(PACE, t, 1);
 
 /** t: 0 to 1 through the act `find`. On an upright screen the animal lies upright too (find.ts turns the slab). */
@@ -54,13 +54,17 @@ export function findCamera(t: number, { width, height, padding: p }: Screen): Fi
   const [far, bones, body] = [Math.log2(FAR), fit(BONES), fit(BODY)];
   const keys = [
     // way, scale, pitch, bearing, x, y
-    [-0.59, far, 46, 190, ...BONES.at],
+    [-0.555, far, 46, 190, ...BONES.at],
     [-0.17, bones + 0.4, 25, 199, ...BONES.at],
     [0.02, bones, 19, 201, ...BONES.at],
     [0.25, body, 8, 201, ...BODY.at],
     [0.5, body + 0.05, 4, 201, ...BODY.at],
-    [0.605, body + 0.3, 6, 199, ...BODY.at],
-    [0.665, body + 2.05, 14, 195, ...BODY.at],
+    // it begins to rise while the animal is over us, or the long way up would be a dash
+    [0.56, body + 0.28, 5, 200, ...BODY.at],
+    [0.6, body + 0.95, 6, 200, ...BODY.at],
+    [0.64, body + 2.35, 16, 196, ...BODY.at],
+    [0.72, (body + 2.35 + far - 1.9) / 2 + 0.05, 41, 184, ...BONES.at],
+    [0.8, far - 1.9, 49, 180.5, ...BONES.at],
     [0.86, far, 50, 180, ...BONES.at],
   ];
   const [scale, pitch, bearing, x, y] = [1, 2, 3, 4, 5].map((k) => hermite(keys, wayOf(t), k));

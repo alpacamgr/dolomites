@@ -37,7 +37,7 @@ const LAID = new THREE.Matrix4().makeRotationY(Math.PI);
 const TIMES = {
   wide: { water: 0.085, body: [0.18, 0.305] },
   upright: { water: 0.14, body: [0.225, 0.34] },
-  stirs: 0.385, gone: 0.65, dry: 0.735,
+  stirs: 0.385, gone: 0.64, dry: 0.74,
 };
 /**
  * The way of the animal once it is free: x and y in metres, how far up to the lens (1), heading, roll, pitch (degrees).
@@ -238,7 +238,7 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
       const { water, body: [from, whole] } = TIMES[upright ? 'upright' : 'wide'];
       const { stirs, gone, dry } = TIMES;
       const [rise, sink] = [smooth(water, water + 0.17, s), smooth(gone - 0.01, dry, s)];
-      uniforms.reach.value = (6.6 * rise ** 1.6 + 4 * smooth(stirs, 0.55, s)) * (1 - sink);
+      uniforms.reach.value = (6.6 * rise ** 1.6 + 14 * smooth(stirs, 0.6, s)) * (1 - sink);
       uniforms.drain.value = smooth(gone - 0.06, gone, s);
       uniforms.sea.value = smooth(water + 0.03, water + 0.15, s) * (1 - smooth(gone, dry - 0.02, s));
       uniforms.aside.value = 1 - 0.75 * uniforms.sea.value;
