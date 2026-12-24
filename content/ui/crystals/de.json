@@ -20,7 +20,7 @@
     },
     "1": {
       "name": "Möglich",
-      "text": "Passendes, aber meist bedecktes Gestein, oder ein schwächerer Kandidat. Kann höher oder tiefer liegen."
+      "text": "Passendes, aber meist bedecktes Gestein, oder ein schwächerer Kandidat. Die Einstufung könnte auch höher oder niedriger ausfallen."
     },
     "0": {
       "name": "Kein bekannter Hinweis",
@@ -159,10 +159,10 @@
     }
   },
   "game": {
-    "title": "Wo wuchsen Kristalle?",
+    "title": "Wo könnten Kristalle gewachsen sein?",
     "play": "Spielen",
-    "start": "Spiel: Wo wuchsen Kristalle?",
-    "intro": "Die Farben sind weg. Setz drei Fahnen dorthin, wo deiner Meinung nach Kristalle wuchsen.",
+    "start": "Spiel: Wo könnten Kristalle gewachsen sein?",
+    "intro": "Die Farben sind weg. Setz drei Fahnen dorthin, wo deiner Meinung nach Kristalle gewachsen sein könnten.",
     "left": {
       "3": "Setz 3 Fahnen",
       "2": "Noch 2 Fahnen",

@@ -34,9 +34,9 @@ facts:
       de: "Am Piz Boè endet die Gesteinsfolge mit rotem Knollenkalk (Ammonitico Rosso, Jura) und Mergeln des offenen Meeres (Puez-Mergel, Kreide), S. 101 und 112. Später schoben sich Späne von älterem Dolomit darüber."
       it: "Sul Piz Boè la successione termina con calcari rossi nodulari (Ammonitico Rosso, Giurassico) e marne di mare aperto (Marne del Puez, Cretacico), pp. 101 e 112. Più tardi scaglie di dolomia più antica vi furono spinte sopra."
     value:
-      en: "3,152 m"
-      de: "3152 m"
-      it: "3152 m"
+      en: "just below the summit (3,152 m)"
+      de: "knapp unter dem Gipfel (3152 m)"
+      it: "poco sotto la cima (3152 m)"
     label: interpreted
     source_ref: brandner-keim-2011
     confidence: established

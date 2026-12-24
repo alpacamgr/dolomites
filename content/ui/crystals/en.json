@@ -20,7 +20,7 @@
     },
     "1": {
       "name": "Possible",
-      "text": "Right rock but mostly covered, or a weaker candidate. Could move up or down."
+      "text": "Right rock but mostly covered, or a weaker candidate. The rating could turn out higher or lower."
     },
     "0": {
       "name": "No known reason",
@@ -159,10 +159,10 @@
     }
   },
   "game": {
-    "title": "Where did crystals grow?",
+    "title": "Where could crystals have grown?",
     "play": "Play",
-    "start": "Play: where did crystals grow?",
-    "intro": "The colours are gone. Place three flags where you think crystals grew.",
+    "start": "Play: where could crystals have grown?",
+    "intro": "The colours are gone. Place three flags where you think crystals could have grown.",
     "left": {
       "3": "Place 3 flags",
       "2": "2 flags left",

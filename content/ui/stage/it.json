@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "Queste montagne sono cresciute in un mare.",
-    "line": "Scorri 300 milioni di anni, oppure vai subito in Val Gardena e scopri dove sono cresciuti i cristalli.",
+    "line": "Scorri 300 milioni di anni, oppure vai subito in Val Gardena e scopri dove potrebbero essere cresciuti i cristalli.",
     "start": "Inizia la storia",
     "crystals": "Cristalli della Val Gardena",
     "credit": "Rilievo misurato: {sources}. Luce e colore sono illustrativi.",
@@ -26,7 +26,7 @@
     "today": "oggi"
   },
   "beat": {
-    "crystals": "Scopri dove sono cresciuti i cristalli",
+    "crystals": "Dove potrebbero essere cresciuti i cristalli?",
     "press_keyboard": "Scegli una roccia con la tastiera"
   },
   "source": {

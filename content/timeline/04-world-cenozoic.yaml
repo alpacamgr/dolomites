@@ -34,9 +34,9 @@ facts:
     confidence: debated
   - beat: push-goes-on
     text:
-      en: "Regional value from about 300 permanent stations, 12.4 years of measurements. Over 80 years: 8 to 12 cm."
-      de: "Regionaler Wert aus rund 300 Dauerstationen und 12,4 Messjahren. In 80 Jahren: 8 bis 12 cm."
-      it: "Valore regionale da circa 300 stazioni permanenti e 12,4 anni di misure. In 80 anni: da 8 a 12 cm."
+      en: "Regional value from about 300 permanent stations, 12.4 years of measurements. Over 80 years: 8 to 12 cm. The authors name two main causes, the push of the plates and the wearing down of the mountains; rebound from the melted ice adds little."
+      de: "Regionaler Wert aus rund 300 Dauerstationen und 12,4 Messjahren. In 80 Jahren: 8 bis 12 cm. Als Hauptursachen nennen die Autoren den Schub der Platten und die Abtragung des Gebirges; die Entlastung durch das geschmolzene Eis trägt wenig bei."
+      it: "Valore regionale da circa 300 stazioni permanenti e 12,4 anni di misure. In 80 anni: da 8 a 12 cm. Gli autori indicano due cause principali, la spinta delle placche e l'erosione delle montagne; il ghiaccio fuso contribuisce poco."
     value:
       en: "about 1.0 to 1.5 mm a year"
       de: "etwa 1,0 bis 1,5 mm pro Jahr"

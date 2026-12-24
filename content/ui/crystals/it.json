@@ -20,7 +20,7 @@
     },
     "1": {
       "name": "Possibile",
-      "text": "Roccia giusta ma per lo più coperta, o un candidato più debole. Potrebbe salire o scendere."
+      "text": "Roccia giusta ma per lo più coperta, o un candidato più debole. La valutazione potrebbe risultare più alta o più bassa."
     },
     "0": {
       "name": "Nessun indizio noto",
@@ -159,10 +159,10 @@
     }
   },
   "game": {
-    "title": "Dove sono cresciuti i cristalli?",
+    "title": "Dove potrebbero essere cresciuti i cristalli?",
     "play": "Gioca",
-    "start": "Gioca: dove sono cresciuti i cristalli?",
-    "intro": "I colori sono spariti. Metti tre bandierine dove pensi che siano cresciuti cristalli.",
+    "start": "Gioca: dove potrebbero essere cresciuti i cristalli?",
+    "intro": "I colori sono spariti. Metti tre bandierine dove pensi che possano essere cresciuti cristalli.",
     "left": {
       "3": "Metti 3 bandierine",
       "2": "Ancora 2 bandierine",

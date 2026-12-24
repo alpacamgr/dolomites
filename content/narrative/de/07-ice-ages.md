@@ -13,4 +13,4 @@ Vor 24.000 Jahren lagen im Modell rund 2150 Meter Eis über Bozen [@seguinot-201
 Schaute der Langkofel aus dem Eis heraus? In diesem Modell nicht: Rund 70 Meter liegen obenauf [@seguinot-2018]. Aber Kästchen von einem Kilometer Breite machen den echten Turm um mehr als 300 Meter flacher [@tarquini-2023]. Ob sein Gipfel frei stand, kann dir dieses Modell nicht sagen.
 
 <!-- beat:ice-lets-go -->
-In Alta Badia begann das Eis vor mehr als 17.000 Jahren zu weichen. Woher wissen wir das? Liegt Gestein erst einmal offen unter dem Himmel, verändern kosmische Strahlen langsam seine Atome, und das lässt sich messen. Zweimal kamen die Gletscher ein Stück zurück. Dann blieben nur Reste [@rossato-2025].
+In Alta Badia begann das Eis vor mehr als 17.000 Jahren zu weichen [@rossato-2025]. Im Modell auf der Karte füllt es das Tal noch [@seguinot-2018]. Das Datum stammt aus freiliegendem Gestein, dessen Atome kosmische Strahlen langsam verändern. Zweimal kamen die Gletscher ein Stück zurück. Dann blieben nur Reste [@rossato-2025].
