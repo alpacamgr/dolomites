@@ -114,7 +114,7 @@ export const globeFragmentShader = /* glsl */ `
     on *= 1.0 - smoothstep(0.35, 1.0, pixel);
     // enlarged many times, the ridges of the coarser map are only dark blots
     coarse.y = mix(coarse.y, 0.502, 0.25 * on);
-    on *= smoothstep(1.0, 0.4, edge);
+    on *= 1.0 - smoothstep(0.4, 1.0, edge);
     if (on <= 0.0) return coarse;
     vec2 blur = box.zw * pow(max(1.0, 1.0 / pixel), smoothstep(0.6, 1.0, edge));
     vec4 t = textureGrad(map, q, s.gx * blur, s.gy * blur);
