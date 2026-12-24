@@ -106,7 +106,7 @@ scene:
     - id: bolzano-volcanoes
       time: 284.5
       camera: { lat: -3, lon: 25, distance: 2 }
-      sources: [marocchi-2008, brandner-keim-2011, chiaro-2024, scotese-2018]
+      sources: [marocchi-2008, brandner-keim-2011, scotese-2018]
     - id: last-eruption
       time: 275
       camera: { lat: 0, lon: 27, distance: 1.75 }

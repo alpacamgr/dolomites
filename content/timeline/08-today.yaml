@@ -131,7 +131,7 @@ scene:
       sources: [himmelbauer-1910]
     - id: needles-and-plates
       hollow: { width_cm: 5.6, pitch: 24, bearing: 138, grow: 0.76 }
-      sources: [himmelbauer-1910, brandner-2016]
+      sources: [himmelbauer-1910]
     - id: your-turn
       hollow: { width_cm: 6.6, pitch: 17, bearing: 122, grow: 0.97 }
       sources: [brandner-2016]

@@ -129,7 +129,7 @@ scene:
       camera_phone: { lon: 11.68, lat: 46.455, zoom: 9.5, pitch: 58, bearing: 70, elevation: 2480 }
       highlight: reefs
       labels: [rosengarten, latemar, schlern, marmolada, langkofel, piz-boe]
-      sources: [bosellini-2003, preto-2021, bolzano-geologia, pat-geologia, veneto-litologia, ispra-geologia-100k]
+      sources: [bosellini-2003, bolzano-geologia, pat-geologia, veneto-litologia, ispra-geologia-100k]
       action: time-machine
     - id: depth-beside-the-schlern
       # below the surface; the way down and up again is in app/src/lib/story/sea.ts
