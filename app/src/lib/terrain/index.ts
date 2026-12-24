@@ -927,7 +927,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (!map) return false;
     const { clientWidth: w, clientHeight: h } = map.getContainer();
     const phone = Math.min(w, h) < 600;
-    labels = new PeakLabels(map, locale, phone ? 4 : 8, phone);
+    labels = new PeakLabels(map, locale, phone ? 3 : 4, phone);
     labels.install(fc);
     return true;
   }
@@ -1009,6 +1009,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       const on = !!(held.get(ICE) ?? shown.get(ICE)) && ka >= iceRange[0] && ka <= iceRange[1] + 1;
       if (on) ice.setTime(ka);
       fadeTo(ICE, on ? shown.get(ICE) ?? 0 : 0);
+      labels?.tone(on && ka > 16); // before the great melt
     }
     for (const id of Object.keys(HIGHLIGHTS)) fadeTo(id, s.highlight === id ? 1 : 0);
     if (installed.has(GEOLOGY) && (fades.get('ages')?.to === 1) !== !!s.ageMap) {

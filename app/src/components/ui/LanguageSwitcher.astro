@@ -1,5 +1,5 @@
 ---
-/** EN DE IT. Keeps the page and its hash, so the reader stays in the same chapter or at the same map place. */
+/** The two other languages. Keeps the page and its hash, so the reader stays in the same chapter or at the same map place. */
 import { LOCALES, loadUi, type Locale } from '@/lib/i18n';
 
 interface Props {
@@ -12,13 +12,12 @@ const { locale, path = '/' } = Astro.props;
 const strings = loadUi(locale);
 ---
 <nav class="languages" aria-label={strings.language_nav}>
-  {LOCALES.map((l) => (
+  {LOCALES.filter((l) => l !== locale).map((l) => (
     <a
       href={`/${l}${path}`}
       lang={l}
       hreflang={l}
       aria-label={`${l.toUpperCase()}, ${strings[`lang.${l}`]}`}
-      aria-current={l === locale ? 'true' : undefined}
       data-lang-switch
     >{l.toUpperCase()}</a>
   ))}
@@ -38,8 +37,8 @@ const strings = loadUi(locale);
   .languages { display: flex; }
   a {
     display: grid; place-items: center; min-width: 44px; min-height: 44px;
-    color: var(--glow); font: var(--type-control); text-decoration: none;
+    color: var(--quiet); font: var(--type-control); text-decoration: none; transition: color 150ms ease-out;
   }
-  a:hover { text-decoration: underline; text-underline-offset: 4px; }
-  a[aria-current] { color: var(--paper); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+  a:hover { color: var(--paper); }
+  :global(.ground) a { color: var(--read-fg); }
 </style>

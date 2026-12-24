@@ -1,7 +1,9 @@
 ---
 /**
- * Site header, 48 px. Desktop: fixed; transparent while the element marked `data-opening` is behind it,
- * ink after that. 900 px and narrower: it scrolls away with the page, and the page repeats the links in its sheet.
+ * Site header: the name, the other languages, the other page, all at the left. The right corner belongs to the age.
+ * Over the film (`overOpening`) it has no bar: it stands on the picture, goes while the reader scrolls down and comes back
+ * on the way up, at the top and with the keyboard focus. Over the light pages at the end it gets their ground.
+ * 900 px and narrower: it stays at the top of the page, and the page repeats the links in its sheet.
  */
 import { loadUi, type Locale } from '@/lib/i18n';
 import LanguageSwitcher from './LanguageSwitcher.astro';
@@ -19,67 +21,70 @@ interface Props {
 const { locale, path = '/', overOpening = false, phone = true } = Astro.props;
 const t = loadUi(locale);
 ---
-<header class:list={['site-header', { over: overOpening, 'desktop-only': !phone }]}>
+<header class:list={['site-header', { film: overOpening, 'desktop-only': !phone }]}>
   <a class="brand" href={`/${locale}/`}>{t['nav.brand']}</a>
-  <nav aria-label={t['nav.site']}>
-    <a href={`/${locale}/crystals/`} aria-current={path === '/crystals/' ? 'page' : undefined}>
-      <span class="long">{t['nav.crystals']}</span><span class="short">{t['nav.crystals_short']}</span>
-    </a>
-    <a href={`/${locale}/#sources`}>{t['nav.sources']}</a>
-  </nav>
   <LanguageSwitcher locale={locale} path={path} />
+  <!-- not over the opening, which has its own door to the crystals -->
+  <nav class="site" aria-label={t['nav.site']}>
+    <a href={`/${locale}/crystals/`} aria-current={path === '/crystals/' ? 'page' : undefined}>{t['nav.crystals']}</a>
+  </nav>
 </header>
 
 <script>
-  const header = document.querySelector('.site-header.over');
-  const opening = document.querySelector('[data-opening]');
-  if (header && opening) {
-    new IntersectionObserver(
-      ([entry]) => header.classList.toggle('over', entry.isIntersecting),
-      { rootMargin: '-48px 0px 0px 0px' },
-    ).observe(opening);
+  const header = document.querySelector<HTMLElement>('.site-header.film');
+  const story = document.querySelector<HTMLElement>('.story');
+  if (header && story) {
+    /** this far in one direction, px, and the header follows */
+    const TURN = 32;
+    let far = scrollY;
+    let away = false;
+    const follow = () => {
+      const y = scrollY;
+      far = away ? Math.max(far, y) : Math.min(far, y);
+      const next = y > 0.3 * innerHeight && (away ? y > far - TURN : y > far + TURN);
+      if (next !== away) { away = next; far = y; }
+      header.classList.toggle('away', away);
+      header.classList.toggle('opening', y < 0.3 * innerHeight);
+    };
+    addEventListener('scroll', follow, { passive: true });
+    follow();
+    new IntersectionObserver(([e]) => header.classList.toggle('ground', !e.isIntersecting), { rootMargin: '0px 0px -94% 0px' }).observe(story);
   }
 </script>
 
 <style>
   .site-header {
     position: fixed; inset: 0 0 auto; z-index: var(--z-header);
-    display: flex; align-items: center; gap: 8px; height: var(--bar-h);
-    padding: 0 max(16px, env(safe-area-inset-right)) 0 max(32px, env(safe-area-inset-left));
-    background-color: var(--ink); border-bottom: 1px solid var(--line);
-    transition: background-color 200ms;
+    display: flex; align-items: center; height: var(--bar-h); padding-left: calc(var(--edge) - 12px);
+    background: var(--ink); color: var(--paper);
   }
-  .over { background: linear-gradient(rgba(18, 21, 28, 0.6), transparent) padding-box; border-color: transparent; }
-  @media (scripting: none) { .over { background: var(--ink); } }
-
-  .site-header > a, nav > a {
-    display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px;
-    color: var(--glow); font: var(--type-control); text-decoration: none; white-space: nowrap;
+  a {
+    display: flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; padding: 0 12px;
+    color: var(--quiet); font: var(--type-control); text-decoration: none; white-space: nowrap; transition: color 150ms ease-out;
   }
-  a:hover, a[aria-current] { text-decoration: underline; text-underline-offset: 4px; }
-  .site-header > .brand { margin-right: auto; color: var(--paper); font: 600 18px/1 var(--font-serif); }
-  nav { display: flex; gap: 20px; margin-right: 12px; }
-  .short { display: none; }
+  a:hover, a[aria-current] { color: var(--paper); }
+  .brand { margin-right: 8px; color: var(--paper); font: 600 18px/1 var(--font-serif); }
 
-  @media (min-width: 1280px) { .site-header { padding-left: var(--card-left); padding-right: 28px; } }
-  @media (max-width: 900px) {
-    .site-header {
-      position: absolute; top: env(safe-area-inset-top);
-      padding: 0 max(4px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
+  .film { background: none; pointer-events: none; }
+  .film a { pointer-events: auto; }
+  @media (min-width: 901px) {
+    .film { inset: calc(var(--edge) - 15px) auto auto 0; height: 44px; transition: opacity 250ms ease-out; }
+    .film::before {
+      content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--edge)) -200px -96px 0; --s: 14, 20, 34;
+      background: radial-gradient(farthest-side at 0 0, rgba(var(--s), 0.72) 50%, rgba(var(--s), 0.65) 60%, rgba(var(--s), 0.47) 70%, rgba(var(--s), 0.25) 80%, rgba(var(--s), 0.07) 90%, transparent 100%);
     }
-    .site-header > .brand { min-width: 0; justify-content: flex-start; overflow: hidden; }
-    .desktop-only, .long { display: none; }
-    .short { display: inline; }
-    nav { gap: 12px; margin-right: 0; }
+    .opening::before { opacity: 0; }
+    .opening .site { visibility: hidden; }
+    .away:not(:focus-within) { opacity: 0; }
+    .away:not(:focus-within) a { pointer-events: none; }
+    .ground { inset: 0 0 auto; height: var(--bar-h); background: var(--read-bg); }
+    .ground::before { display: none; }
+    .ground a { color: var(--read-fg); }
   }
-  @media (max-width: 380px) {
-    .site-header { gap: 4px; padding-left: 12px; }
-    .site-header > .brand { font-size: 16px; }
-    nav { gap: 8px; }
+  @media (max-width: 900px) {
+    .site-header { position: absolute; top: env(safe-area-inset-top); justify-content: space-between; padding: 0 calc(var(--edge) - 12px); }
+    .desktop-only, .film .site { display: none; }
   }
-  /* large text on a small phone: the name goes before a link does */
-  @media (max-width: 340px) {
-    .site-header > .brand { display: none; }
-    nav { margin-right: auto; }
-  }
+  @media (scripting: none) { .film { position: absolute; } }
+  @media (prefers-reduced-motion: reduce) { .film, a { transition: none; } }
 </style>

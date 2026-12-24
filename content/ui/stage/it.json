@@ -1,11 +1,9 @@
 {
   "hero": {
     "title": "Queste montagne sono cresciute in un mare.",
-    "line": "Scorri 300 milioni di anni, oppure vai subito in Val Gardena e scopri dove potrebbero essere cresciuti i cristalli.",
+    "line": "Scorri 300 milioni di anni, dal pianeta intero fino a un cristallo nella roccia.",
     "start": "Inizia la storia",
-    "crystals": "Cristalli della Val Gardena",
-    "credit": "Rilievo misurato: {sources}. Luce e colore sono illustrativi.",
-    "credit_dtm": "modello del terreno dell'Alto Adige 2,5 m"
+    "crystals": "Cristalli della Val Gardena"
   },
   "skip": "Vai alla storia",
   "map": "Mappa",
@@ -14,17 +12,13 @@
     "million_years_to_today": "milioni di anni fa fino a oggi",
     "years_ago": "anni fa",
     "years_to_today": "anni fa fino a oggi",
-    "today": "Oggi",
-    "map_today": "La mappa mostra le montagne di oggi",
-    "map_sea": "Montagne di oggi, mare disegnato",
-    "map_rise": "Montagne di oggi, disegnate più basse"
+    "today": "Oggi"
   },
   "rail": {
     "timeline": "Capitoli sulla linea del tempo",
     "chapter": "Capitolo {n} di {total}",
     "prev": "Capitolo precedente",
     "next": "Capitolo successivo",
-    "inset": "Gli ultimi {years} anni, ingranditi",
     "today": "oggi"
   },
   "beat": {
@@ -32,10 +26,8 @@
     "press_keyboard": "Scegli una roccia con la tastiera"
   },
   "hollow": {
-    "note": "Roccia e cavità inventate. Forme e ordine dei cristalli secondo uno studio del 1910.",
     "undated": "Senza data",
-    "undated_what": "per questi cristalli",
-    "lava": "La lava: circa 238 milioni di anni"
+    "undated_what": "per questi cristalli"
   },
   "source": {
     "open": "Fonte",
@@ -45,10 +37,23 @@
     "marker": "Dolomiti",
     "equator": "Equatore"
   },
+  "says": {
+    "relief": "Rilievo misurato",
+    "sea": "Montagne di oggi, mare disegnato",
+    "rise": "Montagne di oggi, disegnate più basse",
+    "reefs": "Scogliere secondo le carte",
+    "volcanics": "Rocce laviche secondo le carte",
+    "ice": "Ghiaccio da un modello al computer",
+    "glaciers_today": "Ghiacciai nel 2003, misurati",
+    "glaciers_1850": "Intorno al 1850, ricostruiti",
+    "faults": "Faglie secondo i ricercatori",
+    "globe": "La Terra di allora, ricostruita",
+    "hollow": "Cavità inventata, cristalli secondo uno studio del 1910"
+  },
   "key": {
     "hollow": "Cavità nella lava",
     "hollow_note": "La roccia lungo la discesa, questa cavità, la sua grandezza, la luce e il posto di ogni cristallo sono inventati. Le forme dei cristalli e l'ordine in cui crescono seguono la fonte.",
-    "open": "Legenda",
+    "open": "Su questa immagine",
     "title": "Che cosa vedi",
     "relief": "Rilievo: osservato. Luce e colore: illustrativi.",
     "relief_note": "Quote: un modello a 2,5 m intorno alla Val Gardena e all'Alpe di Siusi, uno a 10 m sul lato trentino e nel resto d'Italia.",
@@ -78,7 +83,8 @@
     "scales": "Carte meno dettagliate in vista: {list}.",
     "credits": "Crediti",
     "geology_download": "La nostra carta geologica unificata in tasselli vettoriali, CC BY-SA 4.0",
-    "chapters": "Capitoli"
+    "chapters": "Capitoli",
+    "time_scale": "Sulla linea del tempo gli ultimi {years} anni sono allungati."
   },
   "rock": {
     "unnamed": "Roccia senza nome sulla carta",
@@ -92,6 +98,7 @@
     "withheld": "La carta indica un'età, ma non è abbastanza affidabile.",
     "interval": "L'intervallo vale per tutta l'unità rocciosa. Nessuno conosce l'anno esatto.",
     "map": "Carta",
+    "near": "Cima più vicina: {peak}",
     "basis": {
       "source": "Età indicata dalla carta.",
       "legend_join": "Età ricavata dalla legenda di un'altra carta.",

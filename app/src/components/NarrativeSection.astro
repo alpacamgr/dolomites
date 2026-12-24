@@ -47,11 +47,32 @@ const legs = times.slice(1).map((t, i) => {
 </section>
 
 <script>
-  // Phones without scroll-driven animations (global.css): a card fades out when little of it is left below the rail.
-  if (!CSS.supports('animation-timeline: view()')) {
-    const seen = new IntersectionObserver((entries) => {
-      for (const e of entries) e.target.classList.toggle('past', !e.isIntersecting && e.boundingClientRect.top < innerHeight / 2);
-    }, { rootMargin: '-190px 0px 0px' });
-    for (const card of document.querySelectorAll('.chapter .card')) seen.observe(card);
+  // The card that is being read is there, the others are not: a card comes in shortly before its reading position and goes
+  // when it nears the top. A tall one (its sources are open) stays until its end is in the upper half.
+  const story = document.querySelector<HTMLElement>('.story')!;
+  const narrative = story.querySelector<HTMLElement>('[data-narrative]')!;
+  const cards = [...narrative.querySelectorAll<HTMLElement>('.chapter .card')].map((el) => ({ el, top: 0, height: 0, on: false }));
+  const phone = matchMedia('(max-width: 900px) and (min-height: 501px), (max-width: 900px) and (orientation: portrait)');
+  let [enter, leave, half] = [0, 0, 0];
+
+  function show() {
+    let reading = false;
+    for (const c of cards) {
+      const top = c.top - scrollY;
+      const on = top < enter && top + c.height > Math.min(leave + c.height, half);
+      if (on !== c.on) c.el.classList.toggle('on', (c.on = on));
+      reading ||= on;
+    }
+    story.classList.toggle('reading', reading);
   }
+  /** offsets are read here only, never while the page scrolls */
+  new ResizeObserver(() => {
+    const at = scrollY + narrative.getBoundingClientRect().top;
+    for (const c of cards) { c.top = c.el.offsetTop + at; c.height = c.el.offsetHeight; }
+    const read = parseFloat(getComputedStyle(cards[0].el).scrollMarginTop);
+    [enter, leave, half] = [read + (phone.matches ? 50 : 0.29 * innerHeight), phone.matches ? 92 : 80, 0.45 * innerHeight];
+    show();
+    narrative.classList.add('fading');
+  }).observe(narrative);
+  addEventListener('scroll', show, { passive: true });
 </script>
