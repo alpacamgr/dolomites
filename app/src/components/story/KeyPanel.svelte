@@ -36,14 +36,18 @@
   let ages = $derived(ageMap && geology
     ? groupGeologyKey(ics, geology.units, (n) => uiStrings[`ics_names.${n}`] ?? n, (k, fb) => uiStrings[k] ?? fb ?? k, locale)
     : []);
+  /** One line per source. The licence name is the link, so its bare address can go; how sure the data are stands above. */
+  let credits = $derived([...new Set(attributions.flatMap((a) => a.split(' | ')))].map((a) => {
+    const line = a.replace(/\s*\[[a-z, ]+\]$/, '');
+    return licenses.some((l) => line.includes(l.name)) ? line.replace(/\s*\(https?:[^)]*\)/g, '') : line;
+  }));
 </script>
 
 <ul class="entries">
-  {#each entries as e, i (e.id)}
+  {#each entries as e (e.id)}
     <li>
       <p class="name"><Swatch entry={e} />{t(e.id)}</p>
-      <!-- the word is explained where it comes up first -->
-      <p><LabelBadge label={e.label} {uiStrings} />. {#if entries.findIndex((o) => o.label === e.label) === i}{uiStrings[`label.${e.label}.desc`]}{/if} {e.note ? t(`${e.id}_note`) : ''}{#if e.cites.length}{' '}({e.cites.join('; ')}){/if}</p>
+      <p><LabelBadge label={e.label} {uiStrings} />. {e.note ? t(`${e.id}_note`) : ''}{#if e.cites.length}{' '}({e.cites.join('; ')}){/if}</p>
     </li>
   {/each}
   {#if terrain}<li><p class="name">{t('relief')}</p><p>{t('relief_note')}</p></li>{/if}
@@ -74,17 +78,18 @@
   <div class="ways"><a href={`/${locale}/crystals/`}>{uiStrings['nav.crystals']}</a>{@render languages?.()}</div>
 </nav>
 
+{#if stretched}<p>{t('time_scale').replace('{years}', stretched.toLocaleString(locale))}</p>{/if}
+
 {#if attributions.length}
   <h3>{t('credits')}</h3>
   <ul class="credits">
-    {#each attributions as a (a)}
+    {#each credits as a (a)}
       <li>{#each splitLicenses(a, licenses) as part}{#if part.url}<a href={part.url} rel="license noopener">{part.text}</a>{:else}{part.text}{/if}{/each}</li>
     {/each}
     <!-- ADR 0008: the share-alike source asks us to offer what we made of it -->
     {#if terrain}<li><a href="/data/terrain/geology/tiles.json">{t('geology_download')}</a></li>{/if}
   </ul>
 {/if}
-{#if stretched}<p>{t('time_scale').replace('{years}', stretched.toLocaleString(locale))}</p>{/if}
 <div class="ways">
   <a href="#about-data" onclick={onleave}>{uiStrings['stage.about']}</a>
   <a href="#sources" onclick={onleave}>{uiStrings['nav.sources']}</a>

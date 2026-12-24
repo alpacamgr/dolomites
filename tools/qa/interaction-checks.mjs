@@ -11,7 +11,7 @@
  * Layout takes two minutes: `--only layout --part 1/3` checks every third size; the parts run side by side, each on
  * its own --port.
  *
- *   layout  seven screen sizes in three languages: overflow, text of 12 px or more, 44 px controls on touch
+ *   layout  seven screen sizes in three languages: overflow, text of 13 px or more, 44 px controls on touch
  *   mouse   1280x720: jumps both ways, language switch, lost context of both engines and of the hollow
  *   touch   390x844: jumps, a finger on the picture of every chapter, lost context
  *   faults  a network gap, blocked files, a context lost out of view, credits after a change of view, a turned phone,
@@ -135,7 +135,7 @@ const LAYOUT = (touch) => `(() => {
   for (let n; (n = walk.nextNode());) {
     const e = n.parentElement;
     if (!n.data.trim() || /SCRIPT|STYLE|NOSCRIPT/.test(e.tagName) || e.closest('.sr-only, .debug, [data-debug]') || !seen(e)) continue;
-    if (parseFloat(getComputedStyle(e).fontSize) < 12) small.add(name(e) + ' ' + getComputedStyle(e).fontSize);
+    if (parseFloat(getComputedStyle(e).fontSize) < 13) small.add(name(e) + ' ' + getComputedStyle(e).fontSize);
   }
   if (${!!touch}) for (const e of document.querySelectorAll('button, a[href], input, summary, [role=slider], [role=button]')) {
     // links inside a sentence are read, not hit: WCAG 2.5.8 leaves them out; the addresses in the source list need its 24 px
@@ -165,7 +165,7 @@ async function layout(b) {
         if (args.shots && i) await b.shot(`${args.shots}/${size.width}x${size.height}-${lang}-${i}.jpg`);
       }
       check(where, 'no sideways scrolling', found.over <= 0, found.over > 0 ? `${found.over} px` : '');
-      check(where, 'text of 12 px or more', !found.small.size, [...found.small].join('; '));
+      check(where, 'text of 13 px or more', !found.small.size, [...found.small].join('; '));
       if (size.touch) check(where, 'controls of 44 px', !found.tight.size, [...found.tight].join('; '));
     }
   }
@@ -324,7 +324,7 @@ async function turning(b, where) {
   }
   check(where, 'turning the phone and back keeps the card', bad.length === 0, bad.length ? bad : '');
   // the sources: what is at the top of the screen
-  await b.ev(`(() => { const l = document.querySelectorAll('[id^="src-"]'); l[Math.floor(l.length / 2)].scrollIntoView({ behavior: 'instant' }); })()`);
+  await b.ev(`(() => { document.querySelectorAll('#sources details').forEach((d) => (d.open = true)); const l = document.querySelectorAll('[id^="src-"]'); l[Math.floor(l.length / 2)].scrollIntoView({ behavior: 'instant' }); })()`);
   await sleep(500);
   await settle(b);
   const share = `scrollY / (document.documentElement.scrollHeight - innerHeight)`;

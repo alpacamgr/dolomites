@@ -214,12 +214,13 @@
     --s: 14, 20, 34;
     pointer-events: none;
     background:
-      radial-gradient(ellipse 66% 92% at 0 42%, rgba(var(--s), 0.78) 36%, rgba(var(--s), 0.70) 49%, rgba(var(--s), 0.51) 62%, rgba(var(--s), 0.27) 74%, rgba(var(--s), 0.08) 87%, transparent 100%),
+      radial-gradient(ellipse 66% 92% at 0 42%, rgba(var(--s), 0.80) 46%, rgba(var(--s), 0.72) 57%, rgba(var(--s), 0.52) 68%, rgba(var(--s), 0.28) 78%, rgba(var(--s), 0.08) 89%, transparent 100%),
       radial-gradient(ellipse 480px 190px at 100% 100%, rgba(var(--s), 0.76) 40%, rgba(var(--s), 0.68) 52%, rgba(var(--s), 0.49) 64%, rgba(var(--s), 0.27) 76%, rgba(var(--s), 0.08) 88%, transparent 100%);
   }
   .edges {
     background:
-      radial-gradient(ellipse 460px 290px at 100% 0, rgba(var(--s), 0.70) 40%, rgba(var(--s), 0.63) 52%, rgba(var(--s), 0.45) 64%, rgba(var(--s), 0.24) 76%, rgba(var(--s), 0.07) 88%, transparent 100%),
+      linear-gradient(rgba(var(--s), 0.45), rgba(var(--s), 0.2) 70px, rgba(var(--s), 0.05) 130px, transparent 170px),
+      radial-gradient(ellipse 460px 290px at 100% 0, rgba(var(--s), 0.78) 42%, rgba(var(--s), 0.70) 54%, rgba(var(--s), 0.51) 65%, rgba(var(--s), 0.27) 77%, rgba(var(--s), 0.08) 88%, transparent 100%),
       linear-gradient(to top, rgba(var(--s), 0.72) calc(var(--edge) + 10px), rgba(var(--s), 0.65) calc(var(--edge) + 34px), rgba(var(--s), 0.47) calc(var(--edge) + 58px), rgba(var(--s), 0.25) calc(var(--edge) + 82px), rgba(var(--s), 0.07) calc(var(--edge) + 106px), transparent calc(var(--edge) + 130px));
     transition: opacity 300ms ease-out;
   }
@@ -253,6 +254,12 @@
 
   .controls { position: absolute; inset: 0; transition: opacity 300ms ease-out, visibility 0s; }
   .controls.hidden { opacity: 0; visibility: hidden; transition-delay: 0s, 300ms; }
+  /* an open source note is read alone: it runs down to where the timeline and the line about the picture stand */
+  .controls :global(.rail), .hud > :global(.about) { transition: opacity 200ms ease-out, visibility 0s; }
+  :global(.story:has(.card.on > .source[open])) .hud > :global(.about) { opacity: 0; visibility: hidden; transition-delay: 0s, 200ms; }
+  @media (min-width: 901px) {
+    :global(.story:has(.card.on > .source[open])) .controls :global(.rail) { opacity: 0; visibility: hidden; transition-delay: 0s, 200ms; }
+  }
   .back { position: absolute; left: 50%; bottom: calc(var(--edge) + 48px); transform: translateX(-50%); pointer-events: auto; }
   @media (max-width: 900px), (orientation: landscape) and (max-height: 500px) { .back { bottom: calc(60px + env(safe-area-inset-bottom)); } }
   @media (prefers-reduced-motion: reduce) {
@@ -263,10 +270,10 @@
   /* above the line that opens it; only as tall as its text */
   @media (min-width: 901px) and (min-height: 501px) {
     :global(:root) { --sheet-top: auto; --sheet-bottom: calc(var(--edge) + 32px); }
-    :global(:root .sheet) { right: var(--edge); width: 360px; max-height: calc(100svh - 2 * var(--edge) - 124px); }
-    :global(:root .sheet .bar) { height: auto; min-height: 56px; flex: none; }
-    :global(:root .sheet h2) { margin-left: 24px; padding-block: 16px 8px; white-space: normal; }
-    :global(:root .sheet .content) { padding: 0 24px 24px; mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
+    :global(:root body .sheet) { right: var(--edge); width: 360px; max-height: calc(100svh - 2 * var(--edge) - 124px); }
+    :global(:root body .sheet .bar) { height: auto; min-height: 56px; flex: none; }
+    :global(:root body .sheet h2) { margin-left: 24px; padding-block: 16px 8px; white-space: normal; }
+    :global(:root body .sheet .content) { padding: 0 24px 24px; mask-image: linear-gradient(#000 calc(100% - 24px), transparent); }
   }
   @media (min-width: 901px) and (max-width: 1279px) and (min-height: 501px) { :global(:root) { --sheet-bottom: calc(var(--edge) + 64px); } }
 </style>

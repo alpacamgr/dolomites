@@ -4,7 +4,7 @@ This project exists because most popular visualizations of deep time blur the li
 
 ## Four labels
 
-Every visual element on the site carries exactly one of these labels, visible on hover or in the layer legend:
+Every visual element on the site carries exactly one of these labels. In the story a short line at the edge of the picture says it in plain words ("Ice from a computer model"), always and without a press. One press on that line opens the panel with the label itself, the note, the source and the licence. Each card has its own source note.
 
 | Label | Meaning | Examples |
 |---|---|---|

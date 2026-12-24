@@ -182,6 +182,7 @@
     "link": "Vai alla storia in italiano"
   },
   "sources_list": {
+    "maps": "Mappe e dati",
     "license": "Licenza",
     "data_files": "File di dati",
     "data_files_note": "Questi file di curve sono nella cartella dati del sito; al momento nessuna pagina li rappresenta.",
