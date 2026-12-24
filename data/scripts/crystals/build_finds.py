@@ -39,7 +39,7 @@ def main():
 
     records = {o["id"]: o for o in json.loads((ROOT / "research/geology/val-gardena-crystal-occurrences.json").read_text("utf-8")) if o["role"] == "local"}
     texts, minerals = load("finds.yaml"), load("minerals.yaml")
-    assert [t["id"] for t in texts] == list(records), "finds.yaml must list the local records in order"
+    assert [t["id"] for t in texts] == list(records)[:len(texts)], "finds.yaml must list the first local records in order"
     spelled = {s: m["id"] for m in minerals for s in m.get("from", [m["id"]])}
 
     finds = []

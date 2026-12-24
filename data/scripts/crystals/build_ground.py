@@ -2,9 +2,10 @@
 2.5 m relief. Writes data/processed/crystals/ground.npz for build_finder.py. Method and error rate: ADR 0010.
 
 Photo (South Tyrol only), on pixels averaged to 2.5 m:
-    shadow  brightest channel below 70: the photo cannot tell
-    bare    excess green (2G - R - B) / (R + G + B) below 0.05, brightest channel from 75, in patches of at least 5 x 5 m
-    roads and built-up ground (land use map, classes 1xxxx) do not count
+    shadow  brightest channel below 70, or blue 8 % above red (light from the sky only): the photo cannot tell
+    bare    neither green nor brown: excess green (2G - R - B) / (R + G + B) below 0.06 and (R - B) / (R + G + B) below 0.135,
+            in patches of at least 5 x 5 m (in mapped forest 10 x 10 m: the crown of a dead spruce is as grey as rock)
+    roads, built-up ground and fields do not count (land use map, classes 1xxxx and 2xxxx)
 Relief: cliff = share of 2.5 m pixels steeper than 45 degrees; gully = share lying 4 m or more below the mean height within
 40 m. The 2.5 m relief stops at the Trentino border: there TINITALY 10 m fills in and `fine` is 0.
 
@@ -28,7 +29,7 @@ from rasterio.merge import merge
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject
 from scipy import ndimage as ndi
-from shapely.geometry import shape
+from shapely.geometry import Point, shape
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from build_grid import CELL, H, ROOT, T, W, X0, X1, Y0, Y1  # noqa: E402
@@ -38,9 +39,18 @@ K = int(CELL / PX)
 FINE = (H * K, W * K)
 FT = from_origin(X0, Y1, PX, PX)
 OUT = ROOT / "data/processed/crystals/ground.npz"
-SHADOW, BRIGHT, GREEN = 70, 75, 0.05
+DARK, BRIGHT, SKY, GREEN, BROWN = 70, 75, 1.08, 0.06, 0.135
 STEEP, GULLY_M, GULLY_R = 45, 4, 40
-LANDUSE = {"built": (10000, 20000), "forest": (31000, 32000), "grass": (32000, 33000), "rock": (41000, 42000), "scree": (42000, 43000)}
+LANDUSE = {"built": (10000, 30000), "forest": (31000, 32000), "grass": (32000, 33000), "rock": (41000, 42000), "scree": (42000, 43000)}
+
+# Seen by eye among the 84 largest bare patches on possible crystal ground: bare in the photo, but no rock (east, north, radius m).
+NOT_ROCK = [
+    (711502, 5157173, 170), (712257, 5154217, 170), (715330, 5158997, 170), (711537, 5154025, 180), (699796, 5157096, 100),  # building sites, car parks
+    (707216, 5153652, 80), (712480, 5156920, 90), (711885, 5156202, 110), (711632, 5156092, 90),  # huts, lift stations
+    (711255, 5153813, 250), (711799, 5154556, 220), (710525, 5153864, 110), (702273, 5152582, 130), (712704, 5153940, 110),  # roads and tracks
+    (706421, 5156003, 130), (706742, 5157690, 130), (706325, 5156317, 130), (706899, 5158139, 100), (706201, 5156998, 80), (705921, 5156864, 80),  # felled forest
+    (699822, 5159020, 110),  # dry meadow
+]
 
 
 def raw_finder(argv=None):
@@ -111,10 +121,9 @@ def main():
     rgb, covered = photo(raw)
     r, g, b = (c.astype("f4") for c in rgb)
     top = np.maximum(np.maximum(r, g), b)
-    shadow = covered & (top < SHADOW)
-    bare = covered & (top >= BRIGHT) & ((2 * g - r - b) / np.maximum(r + g + b, 1) < GREEN)
-    bare = ndi.binary_opening(bare, np.ones((2, 2), bool))
-
+    total = np.maximum(r + g + b, 1)
+    shadow = covered & ((top < DARK) | (b > SKY * r))
+    bare = covered & ~shadow & (top >= BRIGHT) & ((2 * g - r - b) / total < GREEN) & ((r - b) / total < BROWN)
     use = {k: [] for k in LANDUSE}
     for f in json.loads(raw("bz-crystal-layers/land-use.geojson").read_text("utf-8"))["features"]:
         code = f["properties"]["CODE"]
@@ -122,8 +131,9 @@ def main():
             if lo <= int(code) < hi:
                 use[k].append(shape(f["geometry"]))
     burn = lambda geoms: rasterize([(q, 1) for q in geoms], FINE, transform=FT, dtype="u1") > 0
-    built = burn(use["built"])
-    bare &= ~built
+    built, forest = burn(use["built"]), burn(use["forest"])
+    patch = lambda n: ndi.binary_opening(bare, np.ones((n, n), bool))
+    bare = np.where(forest, patch(4), patch(2)) & ~built & ~burn([Point(x, y).buffer(r) for x, y, r in NOT_ROCK])
 
     zc = cells(z)
     ey, ex = np.gradient(ndi.gaussian_filter(zc, 1), CELL)

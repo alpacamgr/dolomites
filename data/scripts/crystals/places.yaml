@@ -1,0 +1,147 @@
+# The named places of the crystal finder. By hand: the names and the seed points that say where one place ends and the next
+# begins. Everything else (outline, size, kinds, height, facing, rank, rule, reasons) is computed by build_finder.py.
+# `official` = names that must exist in the official name layers of the Province; the script stops when one is missing.
+# `cells: possible` = also take ground of the class "possible" near the seed: for places that are here because of finds.
+# lad = only a Ladin name that a source gives; null: none known to us. Two places can share one.
+# density = share of such ground nearby that is enough, for thin strips; 0.25 (good) and 0.5 (possible) if not given.
+# r = no cell farther than this many metres from a seed.
+
+- id: frommer
+  names: {lad: "Fram", de: "Frommer Lahn", it: "Conoide di Frommer", en: "Frommer Lahn"}
+  name_source: museum-gherdeina ge0031
+  official: [Frommerbach]
+  seeds: [[11.5955, 46.5335], [11.5984, 46.5365]]
+- id: spitzbichl
+  names: {lad: "Spitzbichl", de: "Spitzbichl (Binderwiese), Westhang", it: "Punta di Razzes, versante ovest", en: "Spitzbichl, west slope"}
+  official: [Spitzbichl, Binderwiese, P.ta di Razzes]
+  seeds: [[11.5965, 46.5275]]
+- id: cepei
+  names: {lad: "Cepëi", de: "Tschapit und Lafreider Höhl", it: "Ciapit e Lafreider Höhl", en: "Tschapit and Lafreider Höhl"}
+  name_source: museum-gherdeina; register of natural monuments
+  official: [Tschapitbach, Rio Ciapit]
+  cells: possible
+  r: 700
+  seeds: [[11.5985, 46.5185], [11.6034, 46.5145], [11.6060, 46.5185]]
+- id: ratzes
+  names: {lad: null, de: "Frötschbachschlucht über Bad Ratzes", it: "Gola del Rio Frötsch sopra Bagni di Razzes", en: "Frötschbach gorge above Bad Ratzes"}
+  name_source: register of natural monuments (033_P13)
+  official: [Ratzesbach, Rio Ratzes]
+  seeds: [[11.5870, 46.5215], [11.5915, 46.5205]]
+- id: bulacia-west
+  names: {lad: "Bulacia", de: "Puflatsch, Westrand", it: "Bullaccia, bordo ovest", en: "Puflatsch, west rim"}
+  official: [Bulacia, Puflatsch]
+  seeds: [[11.5985, 46.5570], [11.5985, 46.5520], [11.6030, 46.5470]]
+- id: bulacia-north
+  names: {lad: "Bulacia, Furceles", de: "Puflatsch, Nordrand und Fortschelles", it: "Bullaccia, bordo nord e Furceles", en: "Puflatsch, north rim and Fortschelles"}
+  official: [Bulacia, Puflatsch, Furceles, Fortschelles]
+  seeds: [[11.6070, 46.5665], [11.6170, 46.5670]]
+- id: bulacia-east
+  names: {lad: "Bulacia", de: "Puflatsch, Ostrand über Pufels", it: "Bullaccia, bordo est sopra Bulla", en: "Puflatsch, east rim above Pufels"}
+  official: [Bulacia, Puflatsch, Bula, Pufels, Bulla]
+  seeds: [[11.6245, 46.5640], [11.6270, 46.5590]]
+- id: strent-bula
+  names: {lad: "Strënt de Bula", de: "Pufler Loch", it: "Forra di Bulla", en: "Pufler Loch"}
+  name_source: museum-gherdeina ge0032
+  official: [Puflerbach, Rio di Bulla]
+  seeds: [[11.6300, 46.5525], [11.6370, 46.5545], [11.6420, 46.5575]]
+- id: piz
+  names: {lad: "Col da la Dodes", de: "Piz Ridl, Nordhang", it: "Monte Piz, versante nord", en: "Piz Ridl, north slope"}
+  official: [Col da la Dodes, Piz Ridl, M. Piz]
+  seeds: [[11.6480, 46.5600], [11.6570, 46.5615], [11.6630, 46.5610]]
+- id: col-da-mesdi
+  names: {lad: "Col da Mesdi", de: "Col da Mesdi", it: "Col dal Mezdì", en: "Col da Mesdi"}
+  official: [Col da Mesdi, Col dal Mezdì]
+  seeds: [[11.6710, 46.5570], [11.6770, 46.5580]]
+- id: jender-west
+  names: {lad: "Ruf de Iender", de: "Jenderbach, Westseite", it: "Rio Saltaria, lato ovest", en: "Jender stream, west side"}
+  name_source: museum-gherdeina ge0026
+  official: [Salteriebach (Jenderbach), Rio Saltaria]
+  seeds: [[11.6930, 46.5500], [11.6890, 46.5450], [11.6860, 46.5395]]
+- id: jender-east
+  names: {lad: "Ruf de Iender", de: "Jenderbach, Ostseite", it: "Rio Saltaria, lato est", en: "Jender stream, east side"}
+  name_source: museum-gherdeina ge0026
+  official: [Salteriebach (Jenderbach), Rio Saltaria]
+  seeds: [[11.6980, 46.5445], [11.7000, 46.5490], [11.6930, 46.5385]]
+- id: s-cristina
+  names: {lad: "S.Cristina Gherdëina", de: "Waldhang über St. Christina", it: "Versante boscoso sopra S. Cristina", en: "Forest slope above S. Cristina"}
+  official: [S.Cristina Val Gardena, Montepanabach]
+  seeds: [[11.7090, 46.5545], [11.7170, 46.5555]]
+- id: tubla
+  names: {lad: "Tubla", de: "Tubla, über dem Cislesbach", it: "Tubla, sopra il Rio Cisles", en: "Tubla, above the Cisles stream"}
+  name_source: OpenStreetMap node 519660715; Reithofer 1928, p. 284
+  official: [Cisles bach, Rio Cisles, La Poza]
+  density: 0.12
+  r: 900
+  seeds: [[11.7420, 46.5720], [11.7410, 46.5665], [11.7440, 46.5630]]
+- id: piz-sella
+  names: {lad: "Eur de Tieja", de: "Piz Sella und Tieja-Sattel", it: "Piz Sella e Sella Tieja", en: "Piz Sella and Tieja saddle"}
+  name_source: OpenStreetMap node 4281651889; Mutschlechner 1935, p. 30
+  official: [Eur de Tieja, Tieja Sattel, Sella Tieja]
+  cells: possible
+  r: 900
+  seeds: [[11.7500, 46.5330], [11.7560, 46.5355]]
+- id: costabela
+  names: {lad: "Costabela", de: "Costabela, Hang über Plan", it: "Costabela, pendio sopra Plan", en: "Costabela, slope above Plan"}
+  name_source: OpenStreetMap node Costabela (11.7684, 46.5528)
+  official: [Kedultalbach, Rio Bustaccio]
+  cells: possible
+  r: 700
+  seeds: [[11.7750, 46.5530], [11.7850, 46.5515], [11.7920, 46.5510]]
+- id: schwarze-haenge
+  names: {lad: null, de: "Schwarze Hänge", it: "Schwarze Hänge", en: "Schwarze Hänge (Black Slopes)"}
+  name_source: register of natural monuments (033_P16)
+  official: [Rosszahn Sch.]
+  cells: possible
+  r: 450
+  seeds: [[11.6500, 46.5035]]
+- id: dialer
+  names: {lad: "Dialer", de: "Dialer", it: "Dialer", en: "Dialer"}
+  name_source: museum-gherdeina ge0029
+  official: [Mahlknecht Joch]
+  cells: possible
+  r: 700
+  seeds: [[11.6600, 46.5000]]
+- id: mahlknecht
+  names: {lad: "Pas de Duron", de: "Mahlknechtjoch", it: "Passo Duron", en: "Mahlknecht pass"}
+  official: [Pas de Duron, Mahlknecht Joch, P.so Duron]
+  cells: possible
+  r: 700
+  seeds: [[11.6500, 46.4965]]
+- id: palacia-north
+  names: {lad: "Palacia", de: "Palatsch, Nordseite", it: "Palaccia, lato nord", en: "Palatsch, north side"}
+  official: [Sela Palacia, Palatsch, Palacia]
+  cells: possible
+  r: 600
+  seeds: [[11.6740, 46.5010], [11.6840, 46.5030], [11.6930, 46.5035]]
+- id: palacia-south
+  names: {lad: "Palacia", de: "Palatsch, Südseite über dem Durontal", it: "Palaccia, lato sud sopra la Val Duron", en: "Palatsch, south side above Val Duron"}
+  official: [Sela Palacia, Palatsch, Palacia]
+  seeds: [[11.6775, 46.4971], [11.6900, 46.4967]]
+- id: val-duron
+  names: {lad: null, de: "Durontal, Südseite", it: "Val Duron, versante sud", en: "Val Duron, south side"}
+  official: [P.so Duron]
+  seeds: [[11.6939, 46.4886], [11.6834, 46.4864], [11.7033, 46.4867]]
+- id: fassajoch
+  names: {lad: "Jeuf de Fascia", de: "Unter dem Fassajoch", it: "Sotto il Giogo di Fassa", en: "Below the Fassajoch"}
+  official: [Jeuf de Fascia, Fassajoch, Giogo di Fassa]
+  seeds: [[11.7090, 46.4965], [11.7154, 46.4930]]
+- id: roterd
+  names: {lad: null, de: "Roterdspitze und Tierser Alpl", it: "Cima di Terrarossa e Alpe di Tires", en: "Roterdspitze and Tierser Alpl"}
+  official: [Roterd Spitz, C. di Terrarossa, Tierser Alpjoch, P.so Alpe di Tires]
+  cells: possible
+  r: 700
+  seeds: [[11.6200, 46.4965], [11.6320, 46.4960]]
+- id: molignon
+  names: {lad: null, de: "Molignon", it: "Molignon", en: "Molignon"}
+  official: [Molignonspitz, Pas de Molignon, Äusere Molignon]
+  r: 700
+  kinds: [reef]
+  seeds: [[11.6435, 46.4880]]
+- id: schlern-foot
+  names: {lad: null, de: "Nordfuß des Schlern", it: "Piede nord dello Sciliar", en: "North foot of the Schlern"}
+  official: [Schlernbach, Rio Sciliar]
+  cells: possible
+  r: 900
+  kinds: [cipit]
+  density: 0.2
+  seeds: [[11.6130, 46.5110], [11.6230, 46.5080]]
