@@ -60,14 +60,17 @@ def main() -> int:
         missing = [k for k in REQUIRED if not p.get(k)]
         if missing:
             sys.exit(f"{p.get('id')}: missing {missing}")
+        town = p.get("town", False)
         official = p.get("ele_official_m")
-        cell = highest_cell(p["id"], p["lon"], p["lat"])
+        cell = None if town else highest_cell(p["id"], p["lon"], p["lat"])
         shown = official if official and cell and abs(official - cell) <= MAX_DIFF_M else None
-        checks[p["id"]] = {"official_m": official, "highest_cell_m": None if cell is None else round(cell, 1), "shown": shown is not None}
-        print(f"{p['id']:20} {p['name_de']} | {p['name_it']} | {p.get('name_lld')}  official {official}  DTM {checks[p['id']]['highest_cell_m']}  -> {shown}")
+        if not town:
+            checks[p["id"]] = {"official_m": official, "highest_cell_m": None if cell is None else round(cell, 1), "shown": shown is not None}
+        print(f"{p['id']:20} {p['name_de']} | {p['name_it']} | {p.get('name_lld')}  official {official}  DTM {None if cell is None else round(cell, 1)}  -> {shown}")
         features.append({"type": "Feature", "geometry": {"type": "Point", "coordinates": [p["lon"], p["lat"]]},
                          "properties": {"id": p["id"], "name_de": p["name_de"], "name_it": p["name_it"],
-                                        "name_lld": p.get("name_lld"), "ele_m": shown, "rank": p["rank"]}})
+                                        "name_lld": p.get("name_lld"), "ele_m": shown, "rank": p["rank"],
+                                        **({"name_en": p["name_en"], "town": True} if town else {})}})
     body = json.dumps({"type": "FeatureCollection", "features": features}, ensure_ascii=False, separators=(",", ":")).encode()
     meta = {
         "dataset_id": "bz-geographical-names",
@@ -87,7 +90,7 @@ def main() -> int:
         tmp = path.with_name(path.name + ".part")
         tmp.write_bytes(data)
         os.replace(tmp, path)
-    print(f"wrote {len(features)} summits, {len(body)} bytes")
+    print(f"wrote {len(features)} names, {len(body)} bytes")
     return 0
 
 

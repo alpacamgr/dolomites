@@ -28,8 +28,6 @@ export const BEATS: DevBeat[] = [
     labels: ['schlern', 'rosengarten', 'langkofel', 'marmolada', 'plattkofel', 'latemar', 'piz-boe', 'vajolettuerme'] },
   { id: 'lavas', text: 'Lavas light up.', look: 'dusk', highlight: 'volcanics', camera: cam(11.665, 46.53, 11.1, 58, 160),
     labels: ['langkofel', 'schlern', 'marmolada', 'rosengarten', 'puflatsch', 'latemar', 'raschoetz', 'seceda'] },
-  { id: 'faults', text: 'Three great faults frame the block.', look: 'day', layers: ['diss-3-3-1'], camera: cam(11.65, 46.3, 9.2, 45, 15),
-    labels: ['schlern', 'marmolada', 'latemar', 'langkofel', 'peitlerkofel', 'piz-boe', 'furchetta'] },
   { id: 'coastline', text: 'An old coastline on Monte Parei.', look: 'day', camera: cam(11.9, 46.58, 10.7, 60, 30),
     labels: ['monte-parei', 'piz-boe', 'sassongher', 'peitlerkofel', 'puezspitze', 'furchetta', 'tullen'] },
   { id: 'ice-start', text: 'Ice comes and goes.', look: 'day', layers: ICE, ka: 119, camera: cam(11.45, 46.45, 9.2, 55, 20) },

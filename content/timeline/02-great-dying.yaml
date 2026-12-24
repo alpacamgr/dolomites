@@ -1,0 +1,97 @@
+id: great-dying
+title:
+  en: "The great dying"
+  de: "Das große Sterben"
+  it: "La grande moria"
+age_start_ma: 252.0
+age_end_ma: 247.0
+ics_stage: Induan
+ics_chart_version: "ICS 2026/06"
+facts:
+  - beat: sea-arrives
+    text:
+      en: "The sea came from the Paleotethys in the east in the Late Permian, over plains of red river sand (p. 182). That sand is rock today and named after a valley: Val Gardena Sandstone."
+      de: "Das Meer kam im späten Perm aus der Paläotethys im Osten, über Ebenen aus rotem Flusssand (S. 182). Dieser Sand ist heute Stein und trägt den Namen eines Tals: Grödner Sandstein."
+      it: "Il mare arrivò da est, dalla Paleotetide, nel Permiano superiore, sopra pianure di sabbia rossa lasciata dai fiumi (p. 182). Oggi quella sabbia è roccia e porta il nome di una valle: Arenaria di Val Gardena."
+    label: interpreted
+    source_ref: bosellini-2003
+    confidence: established
+  - beat: sea-arrives
+    text:
+      en: "Largest shells of Comelicania in the last beds before the dying (p. 12). They look like mussels but belong to the brachiopods, a different group of animals."
+      de: "Größte Schalen von Comelicania in den letzten Schichten vor dem Sterben (S. 12). Sie sehen aus wie Muscheln, gehören aber zu den Brachiopoden (Armfüßern), einer anderen Tiergruppe."
+      it: "Le conchiglie più grandi di Comelicania negli ultimi strati prima della moria (p. 12). Sembrano bivalvi, ma sono brachiopodi, un altro gruppo di animali."
+    value:
+      en: "up to 15 cm wide"
+      de: "bis zu 15 cm breit"
+      it: "larghe fino a 15 cm"
+    label: observed
+    source_ref: posenato-2019
+    confidence: established
+  - beat: great-dying
+    text:
+      en: "Genera of the last beds in the Dolomites that vanish in the first phase, which lasted only a few thousand years; shells and other remains become rare at the same time (pp. 11, 26 and 28). A second phase followed a few thousand years later."
+      de: "So viele Gattungen der letzten Schichten in den Dolomiten verschwinden in der ersten Phase, die nur wenige Jahrtausende dauerte; zugleich werden Schalen und andere Reste selten (S. 11, 26 und 28). Eine zweite Phase folgte wenige Jahrtausende später."
+      it: "I generi degli ultimi strati delle Dolomiti che spariscono nella prima fase, durata solo pochi millenni; nello stesso momento gusci e altri resti diventano rari (pp. 11, 26 e 28). Una seconda fase seguì poche migliaia di anni dopo."
+    value:
+      en: "32 of 50 genera, 64 %"
+      de: "32 von 50 Gattungen, 64 %"
+      it: "32 generi su 50, il 64 %"
+    label: interpreted
+    source_ref: posenato-2019
+    confidence: established
+  - beat: great-dying
+    text:
+      en: "The sea floor in the picture is drawn, and it keeps one kind of shell. In the rock a few small kinds live on, among them Lingula and Unionites, later Claraia."
+      de: "Der Meeresboden im Bild ist gezeichnet, und eine einzige Art von Schalen bleibt übrig. Im Gestein leben einige kleine Formen weiter, darunter Lingula und Unionites, später Claraia."
+      it: "Il fondale nell'immagine è disegnato, e resta un solo tipo di conchiglia. Nella roccia sopravvivono alcune forme piccole, tra cui Lingula e Unionites, più tardi Claraia."
+    label: illustrative
+    source_ref: posenato-2019
+    confidence: established
+  - beat: great-dying
+    text:
+      en: "The authors call it the most severe mass extinction since life with shells and skeletons became common. What it did to life on land is still poorly known."
+      de: "Die Autoren nennen es das schwerste Massenaussterben, seit Leben mit Schalen und Skeletten verbreitet ist. Was es an Land anrichtete, ist noch wenig bekannt."
+      it: "Gli autori la definiscono la più grave estinzione di massa da quando è diffusa la vita con gusci e scheletri. Che cosa provocò sulla terraferma si sa ancora poco."
+    value:
+      en: "about 252 million years ago"
+      de: "vor rund 252 Millionen Jahren"
+      it: "circa 252 milioni di anni fa"
+    label: interpreted
+    source_ref: kustatscher-2019
+    confidence: established
+  - beat: great-dying
+    text:
+      en: "The section runs along the abandoned road to Pufels (Bulla). Above the last beds full of fossils come limestones with hardly any. The first reef builders return much later, in the Middle Triassic."
+      de: "Das Profil verläuft an der aufgelassenen Straße nach Pufels. Über den letzten Schichten voller Fossilien liegen Kalke, in denen kaum noch welche stecken. Die ersten Riffbauer kehren erst viel später zurück, in der Mitteltrias."
+      it: "La sezione corre lungo la vecchia strada abbandonata per Bulla. Sopra gli ultimi strati pieni di fossili ci sono calcari che quasi non ne contengono. I primi costruttori di scogliere tornano molto più tardi, nel Triassico medio."
+    label: observed
+    source_ref: brandner-2009
+    confidence: established
+review:
+  reviewer: ""
+  date: ""
+scene:
+  view: globe
+  time: { unit: ma, start: 252, end: 252 }
+  lead: 1.4
+  # above the light point, on the way down into the sea
+  camera:
+    globe: { lat: 5, lon: 25.9, distance: 1.5 }
+  layers:
+    - { id: scotese-wright-2018-model, label: modeled, source_ref: scotese-2018, style: "continents+boundaries+landmass" }
+    - { id: scotese-paleodem-2018-v2, label: interpreted, source_ref: scotese-2018 }
+  beats:
+    # lib/swimmer, act dying
+    - id: sea-arrives
+      lead: 1.5
+      # the globe falls on the light point until the shallow sea there fills the picture
+      camera: { lat: 5.05, lon: 25.86, distance: 1.02 }
+      swimmer: { act: dying, at: 0.28 }
+      layers:
+        - { id: swimmer-scene, label: illustrative, source_ref: posenato-2019 }
+      sources: [bosellini-2003, posenato-2019]
+    - id: great-dying
+      lead: 1.3
+      swimmer: { act: dying, at: 0.7 }
+      sources: [posenato-2019, kustatscher-2019, brandner-2009]

@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "These mountains grew in a sea.",
-    "line": "Scroll through 300 million years, from the whole planet down to a crystal in the rock.",
+    "line": "In 1968, two men found the bones of a sea creature near the top of the Seceda. Scroll back to when it was alive.",
     "start": "Start the story",
     "crystals": "Crystals of Val Gardena"
   },
@@ -33,10 +33,6 @@
     "open": "Source",
     "method": "How this value was obtained"
   },
-  "globe": {
-    "marker": "Dolomites",
-    "equator": "Equator"
-  },
   "says": {
     "relief": "Measured relief",
     "sea": "Today's mountains, sea drawn in",
@@ -46,11 +42,19 @@
     "ice": "Ice from a computer model",
     "glaciers_today": "Glaciers in 2003, measured",
     "glaciers_1850": "Around 1850, reconstructed",
-    "faults": "Faults, as researchers see them",
     "globe": "Reconstructed globe",
-    "hollow": "Invented hollow, crystals after a study from 1910"
+    "hollow": "Invented hollow, crystals after a study from 1910",
+    "dying": "Invented sea floor, real layer",
+    "animal": "Invented scene, real find",
+    "find": "Drawn after the real bones"
   },
   "key": {
+    "dying": "The sea floor of about 252 million years ago",
+    "dying_note": "Real are the layer beside the old road to Pufels, the big shells in it, and the loss: about two thirds of the genera of the Dolomites. This sea floor, the place of every shell and the order in which they go are drawn. A few small kinds lived on; the picture keeps one.",
+    "animal": "The animal and its sea",
+    "animal_note": "Real are the bones, the fish scales, and the layers of mud and lava. The water, the light, the animal's head, flippers and tail, and the way it swims and sinks are drawn, after its relatives. That the lava ran over this very animal is not shown.",
+    "find": "The bones of the Seceda",
+    "find_note": "The bones follow the first study of the find, from 1980: rows of vertebrae, pieces of rib, parts of a hind leg. The stone, its light and the place of each bone in it are drawn. What completes the body is light, not bone.",
     "hollow": "Hollow in the lava",
     "hollow_note": "The ground and rock on the way down, this hollow, its size, its light and the place of every crystal are invented. The shapes of the crystals and the order in which they grow follow the source.",
     "open": "About this picture",
@@ -58,7 +62,7 @@
     "relief": "Relief: observed. Light and colour: illustrative.",
     "relief_note": "Heights: a 2.5 m model around Val Gardena and the Seiser Alm, a 10 m model on the Trentino side and in the rest of Italy.",
     "sea": "The sea of about 240 million years ago",
-    "sea_note": "Today's mountains, with the sea of that time drawn in. At its highest the shore lies at 2,480 m on today's mountains: a level chosen so that the named reefs stand in it as islands and banks. For the lava it draws back.",
+    "sea_note": "Today's mountains, with the sea of that time drawn in. At its highest the shore lies at 2,480 m on today's mountains: a level chosen so that the named reefs stand in it as islands and banks.",
     "rise": "Land rising out of the sea",
     "rise_note": "Illustration on today's relief. The peaks were carved while the land rose and never lay this low in today's shape. Sea, shore and pace of the rise are drawn, not measured.",
     "reefs": "Reef rock of the Middle Triassic",
@@ -69,14 +73,12 @@
     "ice_note": "Height of the ice from a computer model in squares of 1 km. Thin ice is spread over the finer relief of the map. Peaks stand out because of that relief. The stripes follow the modelled flow; single stripes are drawn, not observed.",
     "glaciers_today": "Glaciers in 2003",
     "glaciers_1850": "Glaciers around 1850",
-    "faults": "Faults that can cause strong earthquakes",
-    "faults_note": "From a database of possible earthquake sources, not a map of all faults.",
     "globe": "Land and sea of the past",
     "globe_note": "Relief: PaleoDEM. Maps every 5 million years; the movement between them is calculated, coasts included.",
     "plates": "Continents and plate edges",
     "plates_note": "The model has plate edges only from 100 million years ago.",
     "marker": "The Dolomites",
-    "marker_note": "The dot: the place where they stand today, carried back in time by the plate model.",
+    "marker_note": "The point of light: the place where they stand today, carried back in time by the plate model.",
     "age_map_on": "See every rock by age",
     "age_map_off": "Hide the rock ages",
     "age_map": "Rock by age, as mapped",
@@ -131,10 +133,6 @@
       "ispra-geologia-100k-inspire": "Geological map of Italy 1:100,000 (ISPRA)",
       "geosphere-geologicunits-500k": "Geological units of Austria, 1:500,000 (GeoSphere Austria)"
     }
-  },
-  "fault": {
-    "ATCS010": "Western Periadriatic",
-    "ITCS048": "Giudicarie"
   },
   "still": {
     "lost": "The 3D view has stopped.",

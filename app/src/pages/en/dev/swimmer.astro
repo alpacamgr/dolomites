@@ -1,0 +1,44 @@
+---
+/**
+ * Test bench of the swimmer (lib/swimmer): scroll through an act, ?act=sea|find|dying, ?screens=6, ?light for phones,
+ * ?at=0.4 to start there. `hold(at, clock)` in the console draws one place and stops the clock. Not in the static output.
+ */
+---
+<html lang="en"><head><meta name="viewport" content="width=device-width"><title>Swimmer</title>
+<style>html,body{margin:0;background:#12151c}#s{position:fixed;inset:0}output{position:fixed;right:12px;bottom:8px;font:12px monospace;color:#fff8;pointer-events:none}</style></head>
+<body><div id="s"></div><div id="way"></div><output></output>
+<script>
+  import { createSwimmer, type Act } from '@/lib/swimmer';
+  const q = new URLSearchParams(location.search);
+  const act = (q.get('act') ?? 'sea') as Act;
+  const screens = Number(q.get('screens') ?? 6);
+  document.getElementById('way')!.style.height = `${(screens + 1) * 100}vh`;
+  const swimmer = createSwimmer({ light: q.has('light'), reduced: q.has('reduced') });
+  const out = document.querySelector('output')!;
+  const tall = innerHeight > innerWidth;
+  // what the story leaves free beside or over the card
+  const padding = tall ? { top: 72, right: 0, bottom: 290, left: 0 } : { top: 48, right: 0, bottom: 44, left: 440 };
+  let shown = -1;
+  let held = false;
+  const wanted = () => scrollY / innerHeight / screens;
+  const show = (at: number) => { shown = at; swimmer.frame({ act, at, cover: 1, padding }); out.textContent = `${act} ${at.toFixed(3)}`; };
+  /** the film's own easing between wheel steps */
+  let last = 0;
+  let running = false;
+  function loop(t: number) {
+    const dt = Math.min(0.05, (t - last) / 1000);
+    last = t;
+    const d = wanted() - shown;
+    if (held) { running = false; return; }
+    show(Math.abs(d) < 1e-5 ? wanted() : shown + d * Math.min(1, dt * 9));
+    running = shown !== wanted();
+    if (running) requestAnimationFrame(loop);
+  }
+  await swimmer.mount(document.getElementById('s')!);
+  await swimmer.warm(act);
+  if (q.has('at')) scrollTo(0, Number(q.get('at')) * screens * innerHeight);
+  show(wanted());
+  addEventListener('scroll', () => { if (!running) { running = true; last = performance.now(); requestAnimationFrame(loop); } }, { passive: true });
+  addEventListener('resize', () => swimmer.resize());
+  Object.assign(window, { swimmer, ready: true, hold: (at: number) => { held = true; show(at); }, free: () => { held = false; } });
+</script></body></html>

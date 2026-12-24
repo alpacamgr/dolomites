@@ -14,7 +14,8 @@ export async function importWithReload<T>(load: () => Promise<T>): Promise<T> {
     return await load();
   } catch (err) {
     const message = err instanceof Error ? err.message : String(err);
-    if (CHUNK_ERROR.test(message) && typeof window !== 'undefined') {
+    // without a network a reload would leave the reader on the browser's error page
+    if (CHUNK_ERROR.test(message) && typeof window !== 'undefined' && navigator.onLine) {
       let allowed = false;
       try {
         const last = Number(window.sessionStorage.getItem(KEY) ?? 0);

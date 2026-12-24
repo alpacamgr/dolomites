@@ -1,14 +1,11 @@
 ---
 // Development harness for the globe; stripped from the build.
-// ?t=240&lat=20&lon=25&dist=2.6&pad=0,0,44,490 (top, right, bottom, left) &bounds=0 &lang=de &ui=0
+// ?t=240&lat=20&lon=25&dist=2.6&pad=0,0,44,490 (top, right, bottom, left) &bounds=0 &ui=0
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import { loadUi, pickUi } from '@/lib/content/ui-strings';
-import { LOCALES } from '@/lib/content/schema';
 export const prerender = true;
-const strings = Object.fromEntries(LOCALES.map((l) => [l, pickUi(loadUi(l), ['stage.globe.'])]));
 ---
 <BaseLayout locale="en" title="Globe engine - dev">
-  <div id="globe-stage" data-strings={JSON.stringify(strings)}></div>
+  <div id="globe-stage"></div>
   <div id="globe-panel">
     <strong id="age"></strong>
     <input type="range" id="time" min="0" max="300" step="0.01" aria-label="Age" />

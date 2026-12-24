@@ -2,7 +2,7 @@
  * Terrain engine: MapLibre GL JS 6.7 implementation of SceneEngine (../scene-api.ts).
  *
  * What it draws, bottom to top: height tint in one of two lights (`look`), geology by age (`ageMap` only),
- * painted rock groups (`highlight`), hillshade, modelled ice, outlines and faults, peak names (`labels`).
+ * painted rock groups (`highlight`), hillshade, modelled ice, outlines, peak names (`labels`).
  *
  * Motion (docs/04 section 6): the caller owns the clock. `setState` and `setCamera(camera)` place the camera
  * in that frame. The engine only fades look, colours and names, follows the ground height softly, so that
@@ -35,13 +35,13 @@ import type {
   SceneEngine, SceneState, EngineStatus, GlobeCamera, HighlightId, RockPick, SeaState, TerrainCamera, ViewPadding,
 } from '../scene-api';
 import {
-  mixLooks, HIGHLIGHTS, geologyIsDatedExpression, isDatedColor, faultColorExpression, GEOLOGY_UNDATED_FILL,
+  mixLooks, HIGHLIGHTS, geologyIsDatedExpression, isDatedColor, GEOLOGY_UNDATED_FILL,
 } from './palette';
 import { checkElevationTile, detectTerrain, fetchJson, noTile, readTileJson, type DetectedTerrain, type IceIndex, type Meta } from './data';
 import { easeTo, type Eased } from './ease';
 import { IceLayer } from './ice';
 import { DRY, SeaLayer } from './sea';
-import { drawLetters, FAULT_NAMES, FaultLabels, faultNames, isNamedFault, PeakLabels, PEAK_FONT } from './labels';
+import { drawLetters, PeakLabels, PEAK_FONT } from './labels';
 import { unitKey, type GeologyFocus, type GeologyKeyData } from '../story/geologyKey';
 
 export interface TerrainOptions {
@@ -85,7 +85,6 @@ const GEOLOGY = 'geology-dolomites';
 /** the two painted groups, cut out of the geology into small tiles of their own */
 const GROUPS = 'rock-groups';
 const ICE = 'seguinot2018-alps-1km';
-const FAULTS = 'diss-3-3-1';
 /** The chapters still name the South Tyrol geology; both ids mean the merged tiles. */
 const canonical = (id: string) => (id === 'geology-suedtirol' ? GEOLOGY : id);
 
@@ -110,9 +109,9 @@ interface GeologyMeta extends Meta {
 const ORDER = [
   // rock colours sit under the hillshade so the relief keeps reading through them
   'color-relief', 'geology-fill', 'geology-reefs', 'geology-volcanics', 'hillshade', 'valley-shade', 'geology-gaps', 'geology-line',
-  'geology-extent', 'lgm-line', 'lia-casing', 'lia-line', 'rgi-fill', 'rgi-line', 'faults-casing', 'faults-line',
+  'geology-extent', 'lgm-line', 'lia-casing', 'lia-line', 'rgi-fill', 'rgi-line',
   // from here on nothing lies on the relief: a layer that does, above the ice, would cost every tile a second texture
-  'sea', 'ice', 'faults-names', 'pick', 'peaks',
+  'sea', 'ice', 'pick', 'peaks',
 ];
 
 type Position = [number, number];
@@ -124,40 +123,10 @@ interface Overlay {
   /** folder of a vector tileset instead of the GeoJSON file; it is the source of the layers too */
   tiles?: string;
   layers: maplibregl.AddLayerObject[];
-  /** optional client-side reduction of the file before it is drawn */
-  transform?: (fc: FeatureCollection, strings: Record<string, string>) => FeatureCollection;
 }
 
 const zoomWidth = (z0: number, w0: unknown, z1: number, w1: unknown) =>
   ['interpolate', ['linear'], ['zoom'], z0, w0, z1, w1] as never;
-
-/**
- * DISS 3.3.1 fault traces only. Composite sources come as `composite_top` LineStrings
- * (the CSS top trace). Individual sources (ISS) are MultiPolygons holding the source's
- * surface-projection rectangle plus its top trace stored as a zero-area ring (A, B, A, A);
- * the trace is kept, the rectangles are not drawn.
- */
-function faultTraces(fc: FeatureCollection, strings: Record<string, string>): FeatureCollection {
-  const area = (ring: Position[]) => {
-    let a = 0;
-    for (let i = 0; i < ring.length - 1; i++) a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
-    return Math.abs(a / 2);
-  };
-  const out: FeatureCollection['features'] = [];
-  for (const f of fc.features) {
-    const g = f.geometry;
-    if (!g) continue;
-    if (g.type === 'LineString' || g.type === 'MultiLineString') { out.push(f); continue; }
-    const polys = (g.type === 'Polygon' ? [g.coordinates] : g.type === 'MultiPolygon' ? g.coordinates : []) as Position[][][];
-    for (const ring of polys.flat()) {
-      if (area(ring) > 1e-10) continue;
-      const pts: Position[] = [];
-      for (const p of ring) if (!pts.some((q) => q[0] === p[0] && q[1] === p[1])) pts.push(p);
-      if (pts.length >= 2) out.push({ type: 'Feature', properties: f.properties, geometry: { type: 'LineString', coordinates: pts } });
-    }
-  }
-  return { type: 'FeatureCollection', features: [...out, ...faultNames(fc, strings)] };
-}
 
 const OVERLAYS: Record<string, Overlay> = {
   'glacimontis-lgm': {
@@ -186,20 +155,6 @@ const OVERLAYS: Record<string, Overlay> = {
       { id: 'rgi-fill', type: 'fill', source: 'glaciers', 'source-layer': 'rgi', paint: { 'fill-color': '#d6efff', 'fill-opacity': 0.9 } },
       { id: 'rgi-line', type: 'line', source: 'glaciers', 'source-layer': 'rgi',
         paint: { 'line-color': '#1c7fb0', 'line-width': zoomWidth(9, 0.6, 12, 1.6), 'line-opacity': 1 } },
-    ],
-  },
-  [FAULTS]: {
-    file: 'faults',
-    transform: faultTraces,
-    layers: [
-      // light casing keeps the thin traces legible on dark valleys
-      { id: 'faults-casing', type: 'line', source: FAULTS, filter: isNamedFault as never,
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#fff4e4', 'line-width': zoomWidth(8, 6.5, 12, 8.5), 'line-opacity': 0.85 } },
-      { id: 'faults-line', type: 'line', source: FAULTS,
-        layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': faultColorExpression() as never, 'line-width': zoomWidth(8, ['case', isNamedFault, 3.8, 1.4], 12, ['case', isNamedFault, 5, 1.8]), 'line-opacity': 1 } },
-      FAULT_NAMES,
     ],
   },
 };
@@ -318,10 +273,9 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   let container: HTMLElement | null = null;
   let terrain: DetectedTerrain | null = null;
   let labels: PeakLabels | null = null;
-  let faults: FaultLabels | null = null;
   let ice: IceLayer | null = null;
   let sea: SeaLayer | null = null;
-  let seaState: SeaState = { level: DRY, relief: 1, dark: 0 };
+  let seaState: SeaState = { level: DRY, relief: 1 };
   let iceRange: [number, number] = [0, 0];
   let disposed = false;
   /** the style is loaded and the WebGL context is alive */
@@ -419,7 +373,6 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (lookChanged) { lookChanged = false; drawLook(); }
     if (stepCamera()) busy = true;
     if (labels?.step(now, dt, padding)) busy = true;
-    if (fades.get(FAULTS)?.value && faults?.step(dt, padding)) busy = true;
     lastFrame = busy ? now : 0;
     if (busy) wake();
   }
@@ -648,7 +601,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     // MapLibre draws the whole relief a second time, into a depth picture that only names and marks look at
     const { painter } = map!;
     const drawDepth = painter.maybeDrawDepth.bind(painter);
-    painter.maybeDrawDepth = () => { if (!pageOwnsFinger || picked || labels?.drawn || fades.get(FAULTS)?.value) drawDepth(); };
+    painter.maybeDrawDepth = () => { if (!pageOwnsFinger || picked || labels?.drawn) drawDepth(); };
   }
 
   /**
@@ -943,19 +896,15 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     addOverlay(id, o);
   }
   async function installOverlay(id: string, o: Overlay) {
-    const url = `${dataBase}/terrain/${o.file}.geojson`;
-    const [meta, ok, fc] = await Promise.all([
+    const [meta, ok] = await Promise.all([
       fetchJson<Meta>(`${dataBase}/terrain/${o.file}.meta.json`),
       !o.tiles || addTiles(o.tiles),
-      o.transform ? fetchJson<FeatureCollection>(url) : null,
     ]);
-    if (!map || !ok || (o.transform && !fc)) return false;
+    if (!map || !ok) return false;
     if (meta) metas.set(id, meta);
     if (o.tiles) { addOverlay(id, o); return true; }
     addSpeck(id, o);
-    const drawn = fc && o.transform!(fc, strings);
-    if (drawn && id === FAULTS) faults = new FaultLabels(map, drawn);
-    map.getSource<maplibregl.GeoJSONSource>(id)!.setData(drawn as GeoJSON.GeoJSON ?? url);
+    map.getSource<maplibregl.GeoJSONSource>(id)!.setData(`${dataBase}/terrain/${o.file}.geojson`);
     return true;
   }
 
@@ -1246,7 +1195,6 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     ice = null;
     sea = null;
     labels = null;
-    faults = null;
     for (const c of [installs, installed, warmed, fades]) c.clear();
     if (state && given) state = { ...state, camera: { terrain: given } };
     given = drift = null;
@@ -1371,8 +1319,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     },
 
     setSea(next) {
-      const { level, relief, dark } = seaState;
-      if (next.level === level && next.relief === relief && next.dark === dark) return;
+      const { level, relief } = seaState;
+      if (next.level === level && next.relief === relief) return;
       const named = relief >= 0.96;
       seaState = next;
       if (!live || !map?.terrain) return;

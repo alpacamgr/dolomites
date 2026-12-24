@@ -1,23 +1,28 @@
 /**
  * The film: turns a scroll position into the picture that belongs to it. Pure and browser-safe.
  *
- *  - One camera for the whole story, from the mountains into space and back: a point on the ground in the middle of the
- *    free part of the screen, the size of a pixel there, tilt and heading. The path is a uniform cubic B-spline through
- *    the cards and a few waypoints. It is smooth everywhere, never overshoots, never rests, and does not pass exactly
- *    through a card's camera: at its reading position a card has two thirds of the weight, its neighbours one sixth each.
- *  - Where the story changes between globe and terrain the flight goes straight up or down over the Alps. Both engines
- *    draw the same camera there, and `alpha` cross-fades them while both can show the whole screen.
- *  - Time runs with every pixel of a chapter that has a clock, from its first to its last anchor. The cards are anchors
- *    of a monotone curve, not stops; the distance between two cards grows with the time between them (NarrativeSection).
- *  - Between the opening and the first globe card the globe turns back from today to 300 Ma.
+ *  - The camera is a point on the ground in the middle of the free part of the screen, the size of a pixel there, tilt and
+ *    heading. Its path is a uniform cubic B-spline through the cards and a few waypoints. It is smooth everywhere, never
+ *    overshoots, never rests, and does not pass exactly through a card's camera: at its reading position a card has two
+ *    thirds of the weight, its neighbours one sixth each.
+ *  - Between globe and terrain the flight goes straight up or down over the Alps. Both engines draw the same camera there,
+ *    and `alpha` cross-fades them while both can show the whole screen.
+ *  - The close scenes under water (lib/swimmer, acts `dying` and `sea`) lie over globe and terrain. Behind them one path
+ *    ends and another begins, and the engines change places unseen. Every join is a picture that both sides can show.
+ *  - The way down to the find in the rock of the Seceda, and back out of it, is the camera of that scene itself
+ *    (`findCamera`). The paths before and after it take over its place and its speed.
  *  - The end comes back to the opening's camera and passes exactly through it. From there the same path leads down to a
- *    bubble in the lava, one zoom level after the other. The rock of the hollow (lib/hollow) spreads over the map from
- *    the place where the way leads, while both show the same dark ground at the same scale.
+ *    bubble in the lava, one zoom level after the other. The rock of the find and of the hollow (lib/hollow) spreads over
+ *    the map from the place where the way leads, while both show the same ground at the same scale.
+ *  - Time only runs forward once the globe has turned back from today to 300 Ma. The cards are anchors of a monotone curve,
+ *    not stops. `shownMa` never grows after that, whatever the picture shows.
  *  - Light, painted rock and data layers ease along the same spline as the camera. Names, key and the card of the
  *    moment change once, in the middle of a gap.
  */
 import type { HollowCamera } from '../hollow';
 import type { GlobeCamera, SeaState, TerrainCamera, TimeUnit, ViewPadding } from '../scene-api';
+import type { Act, SwimmerFrame } from '../swimmer';
+import { FIND_AT, findCamera } from '../swimmer/findWay';
 import { seaOf, WAYS } from './sea';
 import { toMa, type ClientChapter, type Shot } from './types';
 
@@ -39,6 +44,12 @@ export interface Frame {
   sea: SeaState;
   /** the bubble in the lava; `cover`: how much of the terrain its rock covers */
   hollow: HollowCamera | null;
+  /** the animal and its sea; never together with the hollow */
+  swimmer: SwimmerFrame | null;
+  /** what a pixel measures where bones or crystals can be measured, m, and how much of the scale bar is seen */
+  bar: { metres: number; alpha: number } | null;
+  /** how much of the globe the dark of space still hides; its light point shines through */
+  night: number;
   time: { unit: TimeUnit; value: number };
   /** what the age numeral reads, Ma */
   shownMa: number;
@@ -58,7 +69,7 @@ export interface Track {
   stops: Stop[];
   /** `still`: reduced motion, the picture changes once between two cards */
   sample(y: number, still?: boolean): Frame;
-  /** scroll position in the globe chapters where the globe shows this age, or null */
+  /** scroll position where the story is at this age, or null */
   yAt(ma: number): number | null;
 }
 
@@ -82,20 +93,32 @@ const LIGHT_LEVELS = 1.7;
 /** The flights between the views, by share of the way: scale 1 = where the terrain covers the screen. */
 const DIVE = [{ at: 0.36, scale: 5.5, pad: 0.5 }, { at: 0.68, scale: 0.8, pad: 0 }];
 const RISE = [{ at: 0.27, scale: 0.62, turn: 0.72 }, { at: 0.46, scale: 3, turn: 0.32 }, { at: 0.6, scale: 13, turn: 0.1 }, { at: 0.75, scale: 0, turn: 0 }];
+/** Share of the way down to the Alps at which the globe has reached today. */
+const TODAY = 0.45;
 /** Share of the way from the opening to the first globe card in which time runs back. */
 const REWIND = [0.5, 1];
 /** The first card of the globe has the whole Earth of today before it. */
 const SPACE: GlobeCamera = { lat: 24, lon: 14, distance: 2.7 };
 /** Zoom levels over which the rock of the hollow comes in over the map, from the middle outwards. */
 const ROCK = [12.7, 15.2];
-/** The way down into the rock is even: waypoints by share of the way. */
+/** The way down into the lava is even: waypoints by share of the way. */
 const PLUNGE = [0.2, 0.4, 0.6, 0.8];
-/** The opening's view again: waypoints on both sides, by share of the shorter gap, moved by this share of the way between the neighbours. */
-const PASS = { at: 0.36, move: 0.13 };
-/** Evening light at and around that view, from dusk over the last glow to night. */
-const EVENING = { before: 0.04, at: 0.5, after: 0.66, land: 0.86 };
-/** Rates of time between two pairs of cards differ at most this much. */
-const RATE_SPREAD = 2.75;
+/** The opening's view again: waypoints on both sides, by share of the gap, moved by this share of the way between the neighbours. */
+const PASS = { at: 0.42, move: 0.13 };
+/** Evening light on the way out of the rock of the find, at and around that view, from dusk over the last glow to night. */
+const EVENING = { find: 0.04, rise: 0.16, before: 0.3, at: 0.5, after: 0.66, land: 0.86 };
+/**
+ * Where the scenes under water come over the picture and go again, by share of the way from the card before and to the card
+ * after them. `find` has only the way of its own camera: it comes and goes with the scale.
+ */
+const JOINS = {
+  dying: { in: [0.6, 0.86], out: [0.36, 0.6] },
+  sea: { in: [0.72, 0.9], out: [0.5, 0.56] },
+};
+/** Out of the dark behind the lava the light point comes first and then the globe, by share of the same way. */
+const NIGHT = [0.62, 0.9];
+/** The way of the find: share of the way from the card before where its camera begins; then place in the act by share of the way to the next card. */
+const FIND = { from: 0.26, on: [[0.1, 0.44], [0.42, 0.79], [0.86, 1]], ends: [0.75, 0.55] };
 /** The clock changes its pace over this many pixels on both sides of a card, and runs evenly in between. */
 const TURN = 220;
 
@@ -129,20 +152,6 @@ function curve(points: Point[], ends = [1, 1]): Curve {
   };
 }
 
-/** Where the cards of a layout are too close or too far for an even clock, their ages give way by a few steps. */
-function even(points: Point[]): Point[] {
-  const gaps = points.slice(1).map(([y, v], i) => ({ px: y - points[i][0], rate: (points[i][1] - v) / (y - points[i][0]) }));
-  const total = points[0][1] - points.at(-1)![1];
-  const run = (slowest: number) => gaps.map((g) => g.px * Math.min(slowest * RATE_SPREAD, Math.max(slowest, g.rate)));
-  let [lo, hi] = [0, Math.max(...gaps.map((g) => g.rate))];
-  for (let i = 0; i < 40; i++) {
-    const mid = (lo + hi) / 2;
-    if (run(mid).reduce((a, b) => a + b) < total) lo = mid; else hi = mid;
-  }
-  let value = points[0][1];
-  return [points[0], ...run(hi).map((dv, i): Point => [points[i + 1][0], (value -= dv)])];
-}
-
 /** The same broken line with its corners rounded off: next to a card the mean of both paces, so that no pace is ever higher or lower than on the line. */
 function rounded(points: Point[]): Point[] {
   return points.flatMap(([y, v], i): Point[] => {
@@ -164,6 +173,17 @@ function waysOf(tail: { scroll: number }[]): number[] {
 /** Everything that eases with the scroll, as plain numbers: the camera, and the strengths. */
 type Pose = Record<string, number>;
 interface Node { y: number; pose: Pose }
+/** One camera path, from `from` until the next one begins. */
+interface Path { from: number; at(y: number): Pose }
+/** A scene of lib/swimmer, from its first to its last card. */
+interface Scene {
+  act: Act; first: number; last: number;
+  /** where it begins to cover the picture, covers all of it, begins to go and is gone */
+  y: [number, number, number, number];
+  /** the pictures behind it change here */
+  mid: number;
+  at: Curve;
+}
 
 /** `places[c][s]`: where card `s` of chapter `c` is read. */
 export function buildTrack(chapters: ClientChapter[], places: Place[][], screen: Screen): Track {
@@ -179,6 +199,8 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     look: look === 'dusk' ? 1 : 0, reefs: highlight === 'reefs' ? 1 : 0, volcanics: highlight === 'volcanics' ? 1 : 0,
     ...Object.fromEntries(layerIds.map((id) => { const l = layers.find((x) => x.id === id); return [id, l ? l.opacity ?? 1 : 0]; })),
   });
+  /** a beat may have the name of its chapter: the title comes first */
+  const stopOf = (id: string) => stops.findLastIndex((s) => s.shot.id === id);
   const again = stops.find((s) => s.shot.opening)?.y ?? Infinity;
   const scaleOfDistance = (d: number) => Math.log2(((d - 1) * EARTH_KM) / (CAMERA_HEIGHTS * height));
   const scaleOfZoom = (zoom: number, lat: number) => Math.log2((KM_PER_PX * cosLat(lat)) / 2 ** zoom);
@@ -207,7 +229,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const c = own || s.shot.camera;
     if ('distance' in c) return { ...globePose(c, p), ...strengthsOf(s.shot), ...inside };
     const free = (width - p.left - p.right) * (height - p.top - p.bottom);
-    const zoom = c.zoom - (phone && !own ? PHONE_ZOOM : 0) + (phone && c.elevation === undefined ? Math.min(0, Math.log2(free / PHONE_FREE) / 2) : 0);
+    const zoom = c.zoom - (phone && !own && c.elevation === undefined ? PHONE_ZOOM : 0) + (phone && c.elevation === undefined ? Math.min(0, Math.log2(free / PHONE_FREE) / 2) : 0);
     const camera = hollow
       && { scale: Math.log2((hollow.width_cm * (phone ? 0.82 : 1) * 1e-5) / Math.min(width - p.left - p.right, height - p.top - p.bottom)), pitch: hollow.pitch, bearing: hollow.bearing };
     const pose = terrainPose({ ...c, zoom });
@@ -223,16 +245,79 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     (kmEast * Math.min(ALPS.lon - DATA.west, DATA.east - ALPS.lon)) / (width / 2),
     (kmPerDeg * Math.min(ALPS.lat - DATA.south, DATA.north - ALPS.lat)) / (height / 2),
   ));
+  const [rockFrom, rockTo] = ROCK.map((zoom) => scaleOfZoom(zoom, FIND_AT.lat));
+  /** how much of the map the rock covers */
+  const rockAt = (scale: number) => 1 - ramp(rockTo, rockFrom, scale);
 
-  const nodes: Node[] = [];
+  // ---- the scenes under water and at the find ---------------------------------------------------
+  const { padding } = screen;
+  const findPose = (at: number): Pose => {
+    const { scale, pitch, bearing } = findCamera(at, screen);
+    return { ...FIND_AT, scale: Math.log2(scale / 1000), pitch, bearing, aloft: 0, up: 0, ...padding };
+  };
+  const scenes: Scene[] = [];
+  stops.forEach(({ shot, y }, i) => {
+    if (!shot.swimmer) return;
+    const { act } = shot.swimmer;
+    if (scenes.at(-1)?.act === act) { scenes.at(-1)!.last = i; return; }
+    scenes.push({ act, first: i, last: i, y: [y, y, y, y], mid: y, at: () => 0 });
+  });
+  for (const s of scenes) {
+    const [before, first, last, after] = [s.first - 1, s.first, s.last, s.last + 1].map((i) => stops[i].y);
+    const cards = stops.slice(s.first, s.last + 1).map((x): Point => [x.y, x.shot.swimmer!.at]);
+    if (s.act === 'find') {
+      const on = FIND.on.map(([way, at]): Point => [lerp(last, after, way), at]);
+      s.y = [lerp(before, first, FIND.from), first, last, on.at(-1)![0]];
+      s.at = curve([[s.y[0], 0], ...cards, ...on], FIND.ends);
+      s.mid = on[0][0];
+      s.y[1] = crossing(s.y[0], first, (y) => findPose(s.at(y)).scale < rockTo);
+      s.y[2] = crossing(on[1][0], s.y[3], (y) => findPose(s.at(y)).scale > rockTo);
+    } else {
+      const { in: [a, b], out: [c, d] } = JOINS[s.act];
+      s.y = [lerp(before, first, a), lerp(before, first, b), lerp(last, after, c), lerp(last, after, d)];
+      s.at = curve([[s.y[0], 0], ...cards, [s.y[2], 1]]);
+      s.mid = (s.y[1] + s.y[2]) / 2;
+    }
+  }
+
+  // ---- the paths ---------------------------------------------------------------------------------
+  const paths: Path[] = [];
+  let nodes: Node[] = [];
+  let from = -Infinity;
+  /** Goes on to a new path at `y`. */
+  function endPath(y = Infinity) {
+    paths.push({ from, at: spline(nodes) });
+    nodes = [];
+    from = y;
+  }
   /** the stretch of scroll in which one view gives way to the other */
   const legs: { from: number; to: number; y0: number; y1: number; ready?: Record<View, Pose> }[] = [];
-  /** index in `nodes` of each card */
-  const nodeOf: number[] = [];
+  /** the short way round from the camera before */
+  const onwards = (p: Pose) => {
+    const last = nodes.at(-1)?.pose.bearing ?? p.bearing;
+    p.bearing = last + wrap180(p.bearing - last);
+    return p;
+  };
   stops.forEach((s, i) => {
-    const pose = poseOf(s);
     const before = stops[i - 1];
-    if (before && before.view !== s.view) {
+    const scene = scenes.find((x) => i >= x.first && i <= x.last);
+    if (scene && i > scene.first) return;
+    if (scene?.act === 'find') {
+      const [y0, , , y3] = scene.y;
+      const [down, up] = [{ ...strengthsOf(s.shot), evening: 0, grow: 0 }, { ...strengthsOf(stops[i + 1].shot), evening: EVENING.find, grow: 0 }];
+      // beside its end a path has the place and the speed of the find's own camera
+      const beside = (y: number, side: number, way: number, rest: Pose) => {
+        const [p, q] = [findPose(scene.at(y)), findPose(scene.at(y - side))];
+        return { y: y + side * way, pose: { ...Object.fromEntries(Object.keys(p).map((k) => [k, p[k] + (p[k] - q[k]) * way])), ...rest } };
+      };
+      nodes.push(beside(y0, -1, 0.35 * (y0 - before.y), down), { y: y0, pose: { ...findPose(0), ...down } });
+      endPath(scene.mid);
+      nodes.push({ y: y3, pose: { ...findPose(1), ...up } }, beside(y3, 1, 0.3 * (stops[i + 1].y - y3), { ...up, evening: EVENING.rise }));
+      return;
+    }
+    const pose = poseOf(s);
+    const flight = before && before.view !== s.view && !before.shot.swimmer && !s.shot.swimmer;
+    if (flight) {
       const from = nodes.at(-1)!.pose;
       const y = (t: number) => lerp(before.y, s.y, t);
       if (s.view === 'terrain') {
@@ -242,7 +327,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
         }
       } else {
         for (const w of RISE) {
-          const over = w.scale ? { ...ALPS, scale: cover + Math.log2(w.scale), ...NONE } : globePose(SPACE, screen.padding);
+          const over = w.scale ? { ...ALPS, scale: cover + Math.log2(w.scale), ...NONE } : globePose(SPACE, padding);
           nodes.push({ y: y(w.at), pose: { ...from, ...over, pitch: 0, bearing: wrap180(from.bearing) * w.turn } });
         }
       }
@@ -257,54 +342,43 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       const camera = Object.fromEntries(Object.keys(from).map((k) => [k, lerp(from[k], turned[k], t)]));
       nodes.push({ y: lerp(before.y, s.y, t), pose: { ...camera, ...strengthsOf(before.shot) } });
     }
-    // the short way round from the camera before
-    const onwards = (p: Pose) => {
-      const last = nodes.at(-1)?.pose.bearing ?? p.bearing;
-      p.bearing = last + wrap180(p.bearing - last);
-      return p;
-    };
-    const from = nodes.at(-1)?.pose;
-    for (const w of before ? WAYS.filter((x) => x.after === before.shot.id) : []) {
-      const between = Object.fromEntries(Object.keys(pose).map((k) => [k, lerp(from![k], pose[k], w.way)]));
-      nodes.push({ y: lerp(before.y, s.y, w.way), pose: onwards({ ...between, ...terrainPose(phone && w.phone ? { ...w.camera, ...w.phone } : w.camera) }) });
+    const last = nodes.at(-1)?.pose ?? pose;
+    for (const w of before ? WAYS.filter((x) => stopOf(x.after) === i - 1) : []) {
+      const between = Object.fromEntries(Object.keys(pose).map((k) => [k, lerp(last[k], pose[k], w.way)]));
+      const camera = phone && w.phone ? { ...w.camera, ...w.phone } : w.camera;
+      nodes.push({ y: lerp(before.y, s.y, w.way), pose: onwards({ ...between, ...('distance' in camera ? globePose(camera, padding) : terrainPose(camera)) }) });
     }
     onwards(pose);
     if (s.shot.hollow && before && !before.shot.hollow) {
       for (const t of PLUNGE) {
-        const mid = Object.fromEntries(Object.keys(pose).map((k) => [k, lerp(from![k], pose[k], t)]));
+        const mid = Object.fromEntries(Object.keys(pose).map((k) => [k, lerp(last[k], pose[k], t)]));
         nodes.push({ y: lerp(before.y, s.y, t), pose: { ...mid, evening: 1, grow: 0 } });
       }
     }
-    nodeOf.push(nodes.push({ y: s.y, pose }) - 1);
+    nodes.push({ y: s.y, pose });
+    if (scene) endPath(scene.mid);
   });
-  const passing = stops.findIndex((s) => s.shot.opening);
-  if (passing > 0) {
+  const at = nodes.findIndex((n) => n.y === again);
+  if (at > 0) {
     // the mean of two waypoints that lie opposite each other is the view itself: the path goes exactly through it
-    const at = nodeOf[passing];
     const [a, { y, pose }, c] = nodes.slice(at - 1, at + 2);
-    const way = PASS.at * Math.min(y - a.y, c.y - y);
-    const beside = (side: number): Node => ({ y: y + side * way, pose: {
+    const beside = (side: number): Node => ({ y: y + PASS.at * (side < 0 ? a.y - y : c.y - y), pose: {
       ...pose, ...Object.fromEntries(['lon', 'lat', 'scale', 'pitch', 'bearing'].map((k) => [k, pose[k] + side * PASS.move * (c.pose[k] - a.pose[k])])),
       evening: side < 0 ? EVENING.before : EVENING.after,
     } });
     nodes.splice(at, 1, beside(-1), nodes[at], beside(1));
-    for (let i = passing; i < nodeOf.length; i++) nodeOf[i] += i === passing ? 1 : 2;
   }
   // the page goes on after the last card, and so does the camera
   const end = nodes.at(-1)!;
   if (stops.at(-1)!.shot.hollow) nodes.push({ y: end.y + 0.7 * height, pose: { ...end.pose, scale: end.pose.scale - 0.12, bearing: end.pose.bearing - 9, grow: 1 } });
-  const keys = Object.keys(nodes[0].pose);
-  /** beyond both ends: the path starts and ends exactly in the first and the last camera */
-  const mirror = (a: Pose, b: Pose): Pose => Object.fromEntries(keys.map((k) => [k, 2 * a[k] - b[k]]));
-  const control = [mirror(nodes[0].pose, nodes[1].pose), ...nodes.map((n) => n.pose), mirror(nodes.at(-1)!.pose, nodes.at(-2)!.pose)];
-  const along = curve(nodes.map((n, i): Point => [n.y, i]));
+  endPath();
 
+  /** Behind a scene that covers everything the picture stands still, and changes once. */
   function poseAt(y: number): Pose {
-    const u = along(y);
-    const i = Math.min(nodes.length - 2, Math.floor(u));
-    const t = u - i;
-    const w = [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6];
-    return Object.fromEntries(keys.map((k) => [k, w.reduce((sum, x, j) => sum + x * control[i + j][k], 0)]));
+    const s = scenes.find((x) => y > x.y[0] && y < x.y[3]);
+    if (s && y > s.y[1] && y < s.y[2]) y = y < s.mid ? s.y[1] : s.y[2];
+    const pose = paths.findLast((p) => y >= p.from)!.at(y);
+    return s?.act === 'find' ? { ...pose, ...findPose(s.at(y)) } : pose;
   }
 
   const paddingOf = ({ top, right, bottom, left }: Pose): ViewPadding => ({ top, right, bottom, left });
@@ -331,45 +405,44 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   const eased = Object.keys(strengthsOf(stops[0].shot));
 
   // ---- time -----------------------------------------------------------------------------------
-  /** One clock for neighbouring chapters whose time runs in the same unit. */
+  /** One clock for neighbouring chapters of one view whose time runs in the same unit. */
   const runs: { first: number; last: number; unit: TimeUnit; from: number; to: number; at: Curve }[] = [];
   chapters.forEach((ch, c) => {
     if (ch.time.start === ch.time.end) return;
     const run = runs.at(-1);
-    if (run && run.last === c - 1 && run.unit === ch.time.unit) run.last = c;
+    if (run && run.last === c - 1 && run.unit === ch.time.unit && chapters[run.last].view === ch.view) run.last = c;
     else runs.push({ first: c, last: c, unit: ch.time.unit, from: 0, to: 0, at: () => 0 });
   });
   for (const run of runs) {
     const own = stops.filter((s) => s.chapter >= run.first && s.chapter <= run.last);
+    const [before, next] = [stops[stops.indexOf(own[0]) - 1], stops[stops.indexOf(own.at(-1)!) + 1]];
+    const sceneOf = (s: Stop) => scenes.find((x) => stops.indexOf(s) >= x.first && stops.indexOf(s) <= x.last);
     const end = chapters[run.last].time.end;
-    const points: Point[] = [[own[0].y, chapters[run.first].time.start]];
+    // without a title the clock starts where the scene before has ended, or half way from the card before
+    const start = own[0].shot.time === null ? own[0].y : sceneOf(before)?.y[2] ?? (before.y + own[0].y) / 2;
+    const points: Point[] = [[start, chapters[run.first].time.start]];
     for (const s of own) if (s.shot.time !== null) points.push([s.y, s.shot.time]);
-    const next = stops[stops.indexOf(own.at(-1)!) + 1];
     const { tail } = chapters[run.last].time;
-    if (points.at(-1)![1] !== end && !tail) points.push([next ? next.y : own.at(-1)!.y + 0.5 * height, end]);
-    const paced = even(points);
-    if (tail) {
-      waysOf(tail).forEach((way, i) => paced.push([lerp(own.at(-1)!.y, next.y, way), tail[i].time]));
-    }
-    run.from = paced[0][0];
-    run.to = paced.at(-1)![0];
-    const at = curve(rounded(paced), [1, 0.75]);
+    if (tail) waysOf(tail).forEach((way, i) => points.push([lerp(own.at(-1)!.y, next.y, way), tail[i].time]));
+    // a flight goes down to today's mountains
+    else if (points.at(-1)![1] !== end) points.push([sceneOf(own.at(-1)!)?.y[2] ?? (next.view === own[0].view ? next.y : lerp(own.at(-1)!.y, next.y, TODAY)), end]);
+    run.from = points[0][0];
+    run.to = points.at(-1)![0];
+    const at = curve(rounded(points), [1, 0.75]);
     run.at = (y) => Math.max(end, at(y));
   }
-  const globeRun = runs.find((r) => chapters[r.first].view === 'globe');
-  const oldest = globeRun ? globeRun.at(globeRun.from) : 0;
+  const oldest = toMa(runs[0].unit, runs[0].at(runs[0].from));
   const rise = legs.find((l) => stops[l.to].view === 'globe');
+  /** what the map shows at this place: the clock of its view that is nearest */
   function timeOf(view: View, y: number): Frame['time'] {
-    if (view === 'globe') {
-      if (rise && y < rise.y1) return { unit: 'ma', value: oldest * glide(clamp01(((y - rise.y0) / (rise.y1 - rise.y0) - REWIND[0]) / (REWIND[1] - REWIND[0]))) };
-      return { unit: 'ma', value: globeRun!.at(y) };
-    }
-    const run = runs.find((r) => chapters[r.first].view === 'terrain');
+    if (view === 'globe' && rise && y < rise.y1) return { unit: 'ma', value: oldest * glide(clamp01(((y - rise.y0) / (rise.y1 - rise.y0) - REWIND[0]) / (REWIND[1] - REWIND[0]))) };
+    const far = (r: (typeof runs)[number]) => Math.max(r.from - y, y - r.to, 0);
+    const run = runs.filter((r) => chapters[r.first].view === view).sort((a, b) => far(a) - far(b))[0];
     return run ? { unit: run.unit, value: run.at(y) } : { unit: 'ma', value: 0 };
   }
 
   const seaAt = seaOf((card, way) => {
-    const i = stops.findIndex((s) => s.shot.id === card);
+    const i = stopOf(card);
     const other = stops[way < 0 ? i - 1 : i + 1];
     return i < 0 ? null : way && other ? stops[i].y + Math.abs(way) * (other.y - stops[i].y) : stops[i].y;
   }, curve);
@@ -383,72 +456,110 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       y = stops[i].y;
     }
     const leg = still ? undefined : legs.find((l) => l.from === i);
-    const pose = still ? poseOf(stops[i]) : poseAt(y);
-    const rock = y > again && pose.scale < rockFrom ? 1 - ramp(rockTo, rockFrom, pose.scale) : 0;
-    let alpha = stops[i].view === 'terrain' ? 1 : 0;
+    const scene = scenes.find((x) => y > x.y[0] && y < x.y[3]);
+    const pose = still && !scene ? poseOf(stops[i]) : poseAt(y);
+    const rock = y > again && pose.scale < rockFrom ? rockAt(pose.scale) : 0;
+    const water = !scene ? 0 : scene.act === 'find' ? rockAt(findPose(scene.at(y)).scale) : ramp(scene.y[0], scene.y[1], y) * (1 - ramp(scene.y[2], scene.y[3], y));
+    /** where the rock of the find covers the map, the map stands still too */
+    const under = scene?.act === 'find' && water === 1 && poseAt(scene.y[y < scene.mid ? 1 : 2]);
+    let alpha = 1;
     let space = 0;
     const cameras: Frame['cameras'] = {};
     const states: Frame['stops'] = {};
-    let stop = i;
+    /** the card of the moment, and the one whose names and layers the map has */
+    let [stop, map] = [i, i];
     if (leg) {
       const depth = cover - pose.scale;
       alpha = ramp(0, FADE_LEVELS, depth);
       space = 1 - ramp(FADE_LEVELS, FADE_LEVELS + LIGHT_LEVELS, depth);
-      stop = (alpha < 0.5 ? 'globe' : 'terrain') === stops[leg.to].view ? leg.to : leg.from;
+      stop = map = (alpha < 0.5 ? 'globe' : 'terrain') === stops[leg.to].view ? leg.to : leg.from;
       for (const s of [leg.from, leg.to]) states[stops[s].view] = s;
       // the view that is not needed yet waits where the fade begins
       const ready = (leg.ready ??= { globe: poseAtDepth(leg, FADE_LEVELS), terrain: poseAtDepth(leg, 0) });
       cameras.globe = globeCamera(alpha === 1 ? ready.globe : pose);
       cameras.terrain = terrainCamera(alpha === 0 ? ready.terrain : pose, cover);
     } else {
-      const crosses = next?.shot.hollow && !stops[i].shot.hollow;
-      if (!still && next && (crosses ? rock > 0.5 : along(y) - nodeOf[i] > (nodeOf[i + 1] - nodeOf[i]) / 2)) stop++;
-      const { view } = stops[stop];
-      cameras[view] = (view === 'globe' ? globeCamera(pose) : terrainCamera(rock === 1 ? (covered ??= poseAtScale(rockTo)) : pose)) as never;
-      states[view] = stop;
+      const over = !still && next && y > (stops[i].y + next.y) / 2;
+      const own = scenes.find((x) => i >= x.first && i <= x.last);
+      if (own) map = y < own.mid ? own.first : own.last + 1;
+      else if (over) map++;
+      const [here, there] = [stops[i], next].map((s) => s?.shot.swimmer?.act ?? !!s?.shot.hollow);
+      if (still || !next) stop = i;
+      else if (here === there) stop = over ? i + 1 : i;
+      // into a close scene or out of one: with the picture
+      else if (y > again) stop = rock > 0.5 ? i + 1 : i;
+      else stop = water > 0.5 === !!here ? i : i + 1;
+      const { view } = stops[map];
+      alpha = view === 'terrain' ? 1 : 0;
+      cameras[view] = (view === 'globe' ? globeCamera(pose) : terrainCamera(rock === 1 ? (covered ??= poseAt(crossing(again, stops.at(-1)!.y, (y) => poseAt(y).scale < rockTo))) : under || pose)) as never;
+      states[view] = map;
     }
-    const { chapter, shot, view } = stops[stop];
+    const { chapter, shot } = stops[stop];
+    const { view } = stops[map];
     const time = timeOf(view, y);
-    // straight from above it is today's mountains, until the first card of a chapter about another time comes near
-    const flying = leg && y < leg.y1 - 0.55 * height;
     const { subject, time: own } = chapters[chapter];
-    const running = runs.some((r) => y > r.from && y < r.to);
+    const clock = runs.find((r) => chapter >= r.first && chapter <= r.last);
+    const rising = rise && y < rise.y1;
+    const ma = rising ? (view === 'globe' ? time.value : 0) : clock || view === 'terrain' ? toMa(own.unit, clock ? clock.at(y) : own.start) : time.value;
+    // the globe turns on to today, while the numeral already reads the time of the chapter it falls towards
+    const ahead = view === 'globe' && !rising ? chapters[chapter + 1]?.subject : undefined;
+    const interval = subject && !clock ? shot.subject ?? subject : ahead && ma <= ahead.start_ma ? ahead : null;
     return {
       stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, evening: clamp01(pose.evening), ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) },
       hollow: rock ? { scale: 2 ** pose.scale * 1000, pitch: pose.pitch, bearing: pose.bearing, padding: paddingOf(pose), grow: clamp01(pose.grow), cover: rock } : null,
+      bar: rock ? { metres: 2 ** pose.scale * 1000, alpha: rock }
+        : scene?.act === 'find' ? { metres: 2 ** findPose(scene.at(y)).scale * 1000, alpha: water * (1 - ramp(0.42, 0.5, scene.at(y)) + ramp(0.78, 0.84, scene.at(y))) } : null,
+      swimmer: scene ? { act: scene.act, at: scene.at(y), cover: water, padding } : null,
+      night: nightAt(y),
       sea: seaAt(y), time,
-      shownMa: view === 'globe' || running || own.start !== own.end ? toMa(time.unit, time.value) : 0,
-      interval: subject && own.start === own.end && !flying ? shot.subject ?? subject : null,
+      shownMa: interval ? interval.start_ma : ma,
+      interval,
     };
   }
 
-  /** Where the rock covers the map, the map stands still. */
-  const [rockFrom, rockTo] = ROCK.map((zoom) => scaleOfZoom(zoom, stops.at(-1)!.shot.camera.lat));
-  let covered: Pose | undefined;
-  function poseAtScale(scale: number): Pose {
-    let [lo, hi] = [stops.at(-1)!.y, stops.at(-1)!.y];
-    lo = again;
-    for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (poseAt(mid).scale > scale) lo = mid; else hi = mid; }
-    return poseAt(hi);
+  const dark = scenes.find((s) => stops[s.last + 1].view === 'globe');
+  function nightAt(y: number): number {
+    if (!dark || y < dark.mid) return 0;
+    const [a, b] = [stops[dark.last].y, stops[dark.last + 1].y];
+    return 1 - ramp(NIGHT[0], NIGHT[1], (y - a) / (b - a));
   }
+
+  /** Where the rock of the hollow covers the map, the map stands still. */
+  let covered: Pose | undefined;
 
   /** The camera in a flight where the terrain is `depth` zoom levels deeper than at its first possible height. */
   function poseAtDepth({ from, y0, y1 }: { from: number; y0: number; y1: number }, depth: number): Pose {
     const down = stops[from].view === 'globe';
-    let [lo, hi] = [y0, y1];
-    for (let i = 0; i < 24; i++) {
-      const mid = (lo + hi) / 2;
-      if (cover - poseAt(mid).scale > depth === down) hi = mid; else lo = mid;
-    }
-    return poseAt(lo);
+    return poseAt(crossing(y0, y1, (y) => cover - poseAt(y).scale > depth === down));
   }
 
   function yAt(ma: number): number | null {
-    if (!globeRun || ma > oldest) return null;
-    let [lo, hi] = [globeRun.from, globeRun.to];
-    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (globeRun.at(mid) > ma) lo = mid; else hi = mid; }
-    return hi;
+    const run = runs.find((r) => r.unit === 'ma' && ma <= r.at(r.from) && ma >= r.at(r.to));
+    if (run) return crossing(run.from, run.to, (y) => run.at(y) <= ma);
+    const about = chapters.findIndex((c) => c.subject && ma <= c.subject.start_ma && ma >= c.subject.end_ma);
+    return about < 0 ? null : stops.find((s) => s.chapter === about)!.y;
   }
 
   return { stops, sample, yAt };
+}
+
+/** The first place from which on `passed` holds. */
+function crossing(lo: number, hi: number, passed: (y: number) => boolean): number {
+  for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (passed(mid)) hi = mid; else lo = mid; }
+  return hi;
+}
+
+/** A uniform cubic B-spline through the nodes. It starts and ends exactly in the first and the last one. */
+function spline(nodes: Node[]): (y: number) => Pose {
+  const keys = Object.keys(nodes[0].pose);
+  const mirror = (a: Pose, b: Pose): Pose => Object.fromEntries(keys.map((k) => [k, 2 * a[k] - b[k]]));
+  const control = [mirror(nodes[0].pose, nodes[1].pose), ...nodes.map((n) => n.pose), mirror(nodes.at(-1)!.pose, nodes.at(-2)!.pose)];
+  const along = curve(nodes.map((n, i): Point => [n.y, i]));
+  return (y) => {
+    const u = along(y);
+    const i = Math.min(nodes.length - 2, Math.floor(u));
+    const t = u - i;
+    const w = [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6];
+    return Object.fromEntries(keys.map((k) => [k, w.reduce((sum, x, j) => sum + x * control[i + j][k], 0)]));
+  };
 }

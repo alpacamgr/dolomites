@@ -1,8 +1,8 @@
 id: collision-uplift
 title:
-  en: "Lifted, not crumpled"
-  de: "Gehoben, nicht zerknittert"
-  it: "Sollevate, non accartocciate"
+  en: "From sea floor to sky"
+  de: "Vom Meeresgrund in den Himmel"
+  it: "Dal fondo del mare al cielo"
 age_start_ma: 0.0
 age_end_ma: 0.0
 subject_age_start_ma: 35.0
@@ -10,50 +10,6 @@ subject_age_end_ma: 0.0
 ics_stage: Rupelian
 ics_chart_version: "ICS 2026/06"
 facts:
-  - beat: three-great-faults
-    text:
-      en: "The authors describe the Dolomites as a block squeezed upwards between these faults, with only weak deformation (p. 76). A fault is a break along which rock moves."
-      de: "Die Autoren beschreiben die Dolomiten als Block, der zwischen diesen Störungen nach oben gepresst wurde, nur schwach verformt (S. 76). Eine Störung ist ein Bruch, an dem sich Gestein bewegt."
-      it: "Gli autori descrivono le Dolomiti come un blocco spinto verso l'alto tra queste faglie, poco deformato (p. 76). Una faglia è una frattura lungo la quale la roccia si muove."
-    label: interpreted
-    source_ref: brandner-keim-2011
-    confidence: established
-  - beat: three-great-faults
-    text:
-      en: "The database lists only faults thought able to cause strong earthquakes, so it is not a full map of faults. More of its lines run along the southern foothills."
-      de: "Die Datenbank führt nur Störungen, denen starke Erdbeben zugetraut werden, und ist deshalb keine vollständige Störungskarte. Weitere Linien verlaufen am südlichen Alpenrand."
-      it: "La banca dati elenca solo le faglie ritenute capaci di forti terremoti, quindi non è una carta completa delle faglie. Altre sue linee corrono lungo le Prealpi meridionali."
-    value:
-      en: "possible sources of earthquakes above magnitude 5.5"
-      de: "mögliche Quellen von Erdbeben über Magnitude 5,5"
-      it: "possibili sorgenti di terremoti oltre magnitudo 5,5"
-    label: interpreted
-    source_ref: diss-3-3-1
-    confidence: established
-  - beat: strongest-lift
-    text:
-      en: "The phase is on p. 92, the 4 km on p. 80 (both after earlier papers by Castellarin and colleagues). Erosion has removed part of the lifted rock since. The reefs, at least 237 million years old today, were then at least 224."
-      de: "Die Phase steht auf S. 92, die 4 km auf S. 80 (beides nach älteren Arbeiten von Castellarin und Kollegen). Ein Teil des gehobenen Gesteins ist seither abgetragen. Die Riffe, heute mindestens 237 Millionen Jahre alt, waren damals mindestens 224."
-      it: "La fase è a p. 92, i 4 km a p. 80 (entrambi da lavori precedenti di Castellarin e colleghi). Da allora l'erosione ha asportato parte della roccia sollevata. Le scogliere, che oggi hanno almeno 237 milioni di anni, allora ne avevano almeno 224."
-    value:
-      en: "13 to 7 million years ago; about 4 km"
-      de: "vor 13 bis 7 Millionen Jahren; rund 4 km"
-      it: "da 13 a 7 milioni di anni fa; circa 4 km"
-    label: interpreted
-    source_ref: brandner-keim-2011
-    confidence: established
-  - beat: strongest-lift
-    text:
-      en: "A second source: most of today's height was made in this time (p. 181)."
-      de: "Eine zweite Quelle: In dieser Zeit entstand der größte Teil der heutigen Höhe (S. 181)."
-      it: "Una seconda fonte: in questo periodo si è formata gran parte dell'altezza attuale (p. 181)."
-    value:
-      en: "the last 10 million years"
-      de: "die letzten 10 Millionen Jahre"
-      it: "gli ultimi 10 milioni di anni"
-    label: interpreted
-    source_ref: bosellini-2003
-    confidence: established
   - beat: shore-in-the-sky
     text:
       en: "The authors call it a coastline of Oligocene to Miocene age (p. 80, after Keim & Stingl 2000, not opened for this site)."
@@ -78,6 +34,30 @@ facts:
     label: interpreted
     source_ref: ics-2026
     confidence: established
+  - beat: strongest-lift
+    text:
+      en: "The break is the Valsugana fault. The phase is on p. 92, the 4 km on p. 80 (both after earlier papers by Castellarin and colleagues). Erosion has removed part of the lifted rock since."
+      de: "Der Bruch ist die Valsugana-Störung. Die Phase steht auf S. 92, die 4 km auf S. 80 (beides nach älteren Arbeiten von Castellarin und Kollegen). Ein Teil des gehobenen Gesteins ist seither abgetragen."
+      it: "La frattura è la faglia della Valsugana. La fase è a p. 92, i 4 km a p. 80 (entrambi da lavori precedenti di Castellarin e colleghi). Da allora l'erosione ha asportato parte della roccia sollevata."
+    value:
+      en: "13 to 7 million years ago; about 4 km"
+      de: "vor 13 bis 7 Millionen Jahren; rund 4 km"
+      it: "da 13 a 7 milioni di anni fa; circa 4 km"
+    label: interpreted
+    source_ref: brandner-keim-2011
+    confidence: established
+  - beat: strongest-lift
+    text:
+      en: "A second source: most of today's height was made in this time (p. 181)."
+      de: "Eine zweite Quelle: In dieser Zeit entstand der größte Teil der heutigen Höhe (S. 181)."
+      it: "Una seconda fonte: in questo periodo si è formata gran parte dell'altezza attuale (p. 181)."
+    value:
+      en: "the last 10 million years"
+      de: "die letzten 10 Millionen Jahre"
+      it: "gli ultimi 10 milioni di anni"
+    label: interpreted
+    source_ref: bosellini-2003
+    confidence: established
 review:
   reviewer: ""
   date: ""
@@ -85,8 +65,6 @@ scene:
   view: terrain
   time: { unit: ma, start: 0, end: 0 }
   look: day
-  # the reef sea goes, the light turns and the land sinks on this way
-  lead: 1.5
   camera:
     terrain: { lon: 11.9, lat: 46.52, zoom: 10.4, pitch: 66, bearing: 212 }
   layers:
@@ -97,7 +75,7 @@ scene:
       lead: 1.5
       camera: { lon: 11.99, lat: 46.585, zoom: 11.3, pitch: 72, bearing: 248 }
       camera_phone: { lon: 11.98, lat: 46.58, zoom: 10.3, pitch: 66, bearing: 245 }
-      sources: [brandner-keim-2011, ics-2026]
+      sources: [ics-2026, brandner-keim-2011]
     - id: strongest-lift
       subject_age_ma: [13, 7]
       lead: 2.75
@@ -106,13 +84,3 @@ scene:
       # shown once the mountains stand
       labels: [marmolada, schlern, langkofel, rosengarten, latemar, piz-boe, furchetta]
       sources: [brandner-keim-2011, bosellini-2003]
-    - id: three-great-faults
-      lead: 2.1
-      # Periadriatic and Giudicarie, the two named faults in the database, are both in the picture
-      camera: { lon: 11.62, lat: 46.38, zoom: 7.6, pitch: 40, bearing: 0 }
-      camera_phone: { lon: 11.45, lat: 46.53, zoom: 6.2, pitch: 25, bearing: 0 }
-      labels: [marmolada, schlern, langkofel, latemar, peitlerkofel]
-      layers:
-        - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
-        - { id: diss-3-3-1, label: interpreted, source_ref: diss-3-3-1, style: fault-lines }
-      sources: [brandner-keim-2011, diss-3-3-1]

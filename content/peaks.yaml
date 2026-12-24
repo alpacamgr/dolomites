@@ -348,3 +348,18 @@ peaks:
     wikidata: Q3862091
     verified: "2026-12-24"
     note: "List: Italian \"M. Tullen\"."
+
+  # the one town: the cards about the ice name it
+  - id: bolzano
+    town: true
+    name_de: "Bozen"
+    name_it: "Bolzano"
+    name_en: "Bolzano"
+    name_lld: null
+    lat: 46.498113
+    lon: 11.35478
+    rank: 1
+    source_url: "https://www.wikidata.org/wiki/Q6526"
+    wikidata: Q6526
+    verified: "2026-12-24"
+    note: "The list of the Province has no towns. Point and names from Wikidata. English pages use the name that the texts use."

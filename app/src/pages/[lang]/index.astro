@@ -32,7 +32,7 @@ const [opening, ...story] = chapters;
 const clientLayers = (layers: LayerRef[]): ClientLayer[] => layers.map((l) => ({ ...l, cites: [l.source_ref].flat().map(shortCite) }));
 const shotOf = (b: Beat): Shot => ({
   id: b.id, camera: b.opening ? opening.chapter.scene.camera.terrain! : b.camera!, cameraPhone: b.opening ? null : b.cameraPhone, look: b.look, highlight: b.highlight, labels: b.labels, layers: clientLayers(b.layers),
-  time: b.time, subject: b.subject, opening: b.opening, hollow: b.hollow,
+  time: b.time, subject: b.subject, opening: b.opening, hollow: b.hollow, swimmer: b.swimmer,
 });
 function clientChapter({ chapter: ch, beats }: (typeof chapters)[number]): ClientChapter {
   const { scene } = ch;
@@ -43,17 +43,18 @@ function clientChapter({ chapter: ch, beats }: (typeof chapters)[number]): Clien
     time: scene.time,
     subject: ch.subject_age_start_ma !== undefined ? { start_ma: ch.subject_age_start_ma, end_ma: ch.subject_age_end_ma! } : undefined,
     shots: [
-      {
-        id: ch.id, camera: scene.camera[scene.view]!, cameraPhone: null, look: scene.look ?? null, highlight: null, labels: [],
+      ...(scene.title_card ? [{
+        id: ch.id, camera: scene.camera[scene.view]!, cameraPhone: null, look: scene.look ?? null, highlight: null, labels: scene.labels,
         layers: clientLayers(scene.layers), time: null,
-      },
+      }] : []),
       ...beats.map(shotOf),
     ],
   };
 }
 
 const { features } = JSON.parse(fs.readFileSync(path.join(PUBLIC_DATA_DIR, 'terrain/peaks.geojson'), 'utf8'));
-const peaks: PeakName[] = features.map(({ geometry, properties: p }: any) => {
+// a pressed rock names a summit near it, never the town
+const peaks: PeakName[] = features.filter((f: any) => !f.properties.town).map(({ geometry, properties: p }: any) => {
   // English pages use the German name
   const name = locale === 'it' ? p.name_it : p.name_de;
   return { at: geometry.coordinates, text: [p.name_lld && p.name_lld !== name ? `${name} / ${p.name_lld}` : name, p.ele_m && `${p.ele_m} m`].filter(Boolean).join(', ') };

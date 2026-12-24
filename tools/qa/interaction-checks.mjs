@@ -13,8 +13,9 @@
  *
  *   layout  nine screen sizes in three languages: the page is as wide as the screen all the way into the hollow, text of
  *           13 px or more, 44 px controls on touch
- *   mouse   1280x720: jumps both ways, source notes, language switch, lost context of both engines and of the hollow
- *   touch   390x844: jumps, source notes, a finger on the picture of every chapter, lost context
+ *   mouse   1280x720: the ride from the opening, jumps both ways, source notes, language switch, the close scenes, lost
+ *           context of both engines and of the hollow
+ *   touch   390x844: jumps, source notes, a finger on the picture of every chapter, the close scenes, lost context
  *   faults  a network gap, blocked files, a context lost out of view, credits after a change of view, a turned phone,
  *           time jumps. The network is switched off in the browser, not on the server
  */
@@ -86,6 +87,41 @@ async function contextLoss(b, where, chapter, view) {
   check(where, `${view}: the button brings the live map back`, back !== null, back === null ? '' : `${back} ms`);
 }
 
+/** "Start the story" takes its time and ends at the first card; a turn of the wheel stops it. */
+async function ride(b, where) {
+  const start = `document.querySelector('a[data-start]').click()`;
+  const top = 'Math.round(document.querySelectorAll("[data-chapter]")[1].querySelector("[data-shot]").getBoundingClientRect().top - parseFloat(getComputedStyle(document.querySelectorAll("[data-chapter]")[1].querySelector("[data-shot]")).scrollMarginTop))';
+  await b.ev(`scrollTo({ top: 0, behavior: 'instant' })`);
+  await settle(b);
+  await b.ev(start);
+  const ms = await b.until(`Math.abs(${top}) <= 1`, 12000);
+  check(where, 'the ride from the opening takes 7 to 9 s', ms !== null && ms > 6500 && ms < 9500, ms === null ? 'does not arrive' : `${ms} ms`);
+  await sleep(500); // the last pixel of the ride
+  await b.ev(`scrollTo({ top: 0, behavior: 'instant' })`);
+  await sleep(300);
+  await settle(b);
+  await b.ev(start);
+  await sleep(2500);
+  await b.wheel(640, 360, 60);
+  await sleep(1500);
+  const y0 = await b.ev('scrollY');
+  await sleep(1000);
+  const [y1, left] = await b.ev(`[scrollY, ${top}]`);
+  check(where, 'a turn of the wheel stops the ride', y1 === y0 && y1 > 100 && left > 300, `rests at ${Math.round(y1)}, ${left} px before the card`);
+}
+
+/** A jump to a card in each close scene shows that scene, on a single canvas. */
+async function closeScenes(b, where) {
+  const bad = [];
+  for (const [id, act] of [['found', 'find'], ['great-dying', 'dying'], ['your-turn', 'hollow'], ['ichthyosaur', 'sea']]) {
+    await b.ev(`(() => { const c = document.querySelector('[data-beat="${id}"]'); scrollTo({ top: c.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(c).scrollMarginTop), behavior: 'instant' }); })()`);
+    const ms = await b.until(`!__s.ink && (__s.frame.swimmer?.act ?? (__s.frame.hollow && 'hollow')) === '${act}' && __s.rock === 'live'`, 15000);
+    const canvases = await b.ev(`document.querySelectorAll('.slot')[2].querySelectorAll('canvas').length`);
+    if (ms === null || canvases !== 1) bad.push(`${act}: ${ms === null ? 'not there' : `${canvases} canvases`}`);
+  }
+  check(where, 'a jump into each close scene shows it, one at a time', bad.length === 0, bad.join('; '));
+}
+
 /** The hollow at the end: there after a jump to the last card, again after its context is lost, and gone above it. */
 async function hollow(b, where) {
   const shown = `!__s.ink && __s.frame.hollow?.cover === 1 && (() => { const s = document.querySelectorAll('.slot')[2], c = s.querySelector('canvas');
@@ -96,7 +132,7 @@ async function hollow(b, where) {
   await b.ev(`document.querySelectorAll('.slot')[2].querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`);
   await sleep(100);
   check(where, 'the hollow comes back after a lost context', await b.until(shown, 12000) !== null);
-  await b.ev('__story.step(-1)');
+  await b.ev('__story.goToChapter(8)');
   await settle(b);
   check(where, 'the hollow is gone after a jump out of it', await b.ev(`!__s.frame.hollow && document.querySelectorAll('.slot')[2].style.opacity === '0'`));
 }
@@ -104,11 +140,11 @@ async function hollow(b, where) {
 /** A source note opened, read on and closed: the film stands still, and the next card is read at its own time. */
 async function sourceNotes(b, where) {
   const bad = [];
-  const film = 'JSON.stringify([__s.shownMa, __s.frame.cameras, __s.frame.strengths])';
+  const film = 'JSON.stringify([__s.shownMa, __s.frame.cameras, __s.frame.strengths, __s.frame.swimmer])';
   const card = (id) => `document.querySelector('[data-beat="${id}"]')`;
   const at = (id) => b.ev(`(() => { const c = ${card(id)}; return Math.round(c.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(c).scrollMarginTop)); })()`);
   const go = async (y) => { await b.ev(`scrollTo({ top: ${y}, behavior: 'instant' })`); await sleep(100); await settle(b); };
-  for (const [id, next] of [['bolzano-volcanoes', 'last-eruption'], ['did-the-peaks-stand-free', 'ice-lets-go'], ['glaciers-then-and-now', 'nine-glaciers-left']]) {
+  for (const [id, next] of [['bolzano-volcanoes', 'sea-arrives'], ['ichthyosaur', 'it-dies'], ['ice-above-bolzano', 'ice-lets-go'], ['glaciers-then-and-now', 'found']]) {
     const time = await b.ev(`__story.sample(${await at(next)}).shownMa`);
     await go(await at(id) - 20);
     const before = await b.ev(film);
@@ -201,7 +237,7 @@ async function layout(b) {
       const where = `${size.width}x${size.height} ${lang}`;
       await open(b, lang);
       const found = { small: new Set(), tight: new Set() };
-      for (const i of [0, 1, 6]) {
+      for (const i of [0, 1, 4, 6]) {
         await b.ev(`__story.goToChapter(${i})`);
         await settle(b, 2500);
         const r = await b.ev(LAYOUT(size.touch));
@@ -235,31 +271,28 @@ async function networkFaults(b, where) {
   await b.ev('__story.goToTime(200)');
   await b.until(`!__s.loading && ${SHOWN}?.[0] === 200`, 15000);
   await b.offline(true);
-  await b.ev('__story.goToChapter(4)');
+  await b.ev('__story.goToChapter(2)');
   await sleep(4000);
   const off = await b.ev(`({ loading: __s.loading, shown: ${SHOWN} })`);
-  check(where, 'jump without a network: loading, and no relief of another period', off.loading && !(off.shown?.[0] > 106), off);
+  check(where, 'jump without a network: loading, and no relief of another period', off.loading && !(off.shown?.[0] < 240), off);
   await b.offline(false);
-  const back = await b.until(`!__s.loading && ${SHOWN}?.join() === '65,70'`, 14000);
-  check(where, 'the network is back: the relief of 66 Ma comes by itself', back !== null, back === null ? await b.ev(SHOWN) : `${back} ms`);
+  const back = await b.until(`!__s.loading && ${SHOWN}?.join() === '250,255'`, 14000);
+  check(where, 'the network is back: the relief of 252 Ma comes by itself', back !== null, back === null ? await b.ev(SHOWN) : `${back} ms`);
 
   await fresh(b);
-  await b.block(['*/rock-groups/tiles.json', '*/ice/index.json', '*/faults.geojson']);
+  await b.block(['*/rock-groups/tiles.json', '*/ice/index.json']);
   await open(b, 'en');
   await b.until('__s.live', 20000);
-  // the faults belong to the last card of chapter 6
-  const toFaults = () => b.ev(`document.querySelector('[data-beat="three-great-faults"]').scrollIntoView({ behavior: 'instant' })`);
-  for (const c of [5, 6, 7]) { await visit(b, c); if (c === 6) await toFaults(); await sleep(2500); }
+  for (const c of [3, 7]) { await visit(b, c); await sleep(2500); }
   await b.block([]);
-  for (const c of [5, 6, 7]) {
+  for (const c of [3, 7]) {
     await visit(b, c);
-    if (c === 6) { await toFaults(); await sleep(1500); }
     for (let i = 0; i < 4; i++) { await b.wheel(900, 300, 240); await sleep(120); }
     await settle(b);
   }
   await sleep(1500);
-  const missing = await b.ev(`(() => { const m = __e.terrain.getMap(), s = m.getStyle().sources;
-    return Object.entries({ reefs: m.getLayer('geology-reefs'), ice: m.getLayer('ice'), faults: s['diss-3-3-1']?.data.features }).filter((e) => !e[1]).map((e) => e[0]); })()`);
+  const missing = await b.ev(`(() => { const m = __e.terrain.getMap();
+    return Object.entries({ reefs: m.getLayer('geology-reefs'), ice: m.getLayer('ice') }).filter((e) => !e[1]).map((e) => e[0]); })()`);
   check(where, 'layers whose files failed are there at the second visit', missing.length === 0, missing.join(', '));
 
   await fresh(b);
@@ -275,7 +308,7 @@ async function networkFaults(b, where) {
   await b.until('__s.live', 20000);
   const said = await visit(b, 1, `__s.health === 'failed' && document.querySelector('.still button')`);
   check(where, 'globe without its data: the still picture and a button', said !== null);
-  await visit(b, 5);
+  await visit(b, 6);
   check(where, 'globe without its data: the terrain is not covered', await b.ev(`__s.health === 'ok' && !document.querySelector('.still')`));
   await b.block([]);
   const again = await visit(b, 1, `__s.health === 'ok' && !document.querySelector('.still') && ${SHOWN}`);
@@ -289,7 +322,7 @@ async function networkFaults(b, where) {
   const globe = await visit(b, 1, `__s.health === 'ok' && !document.querySelector('.still') && ${SHOWN}`);
   check(where, 'no elevation: the globe chapters are not covered', globe !== null);
   await b.block([]);
-  const land = await visit(b, 5, `__s.health === 'ok' && !document.querySelector('.still') && !__s.loading`);
+  const land = await visit(b, 6, `__s.health === 'ok' && !document.querySelector('.still') && !__s.loading`);
   check(where, 'no elevation: the terrain starts at the next visit', land !== null);
   await b.block(['*/terrain/elevation/tiles.json']);
   await b.goto(`${base}/en/crystals/`);
@@ -306,9 +339,9 @@ async function hiddenContextLoss(b, where) {
   const CLEAR = `__s.health === 'ok' && !document.querySelector('.still')`;
   await open(b, 'en');
   await b.until('__s.live', 20000);
-  await visit(b, 4);
   await visit(b, 5);
-  for (const [here, there, view] of [[4, 5, 'terrain'], [5, 4, 'globe']]) {
+  await visit(b, 6);
+  for (const [here, there, view] of [[5, 6, 'terrain'], [6, 5, 'globe']]) {
     await visit(b, here);
     await lose(view);
     await sleep(300);
@@ -319,11 +352,11 @@ async function hiddenContextLoss(b, where) {
   }
   await open(b, 'en');
   await b.until('__s.live', 20000);
-  await visit(b, 4);
   await visit(b, 5);
+  await visit(b, 6);
   await lose('terrain');
   await b.until(STILL, 3000);
-  await b.ev('__story.goToChapter(4)');
+  await b.ev('__story.goToChapter(5)');
   await sleep(300);
   await b.ev('window.__lost.restoreContext()');
   await settle(b);
@@ -335,13 +368,13 @@ async function credits(b, where) {
   await open(b, 'en');
   await b.until('__s.live', 20000);
   const got = [];
-  for (const c of [4, 5, 4]) { await visit(b, c); got.push(await b.ev('__s.attributions[0]?.slice(0, 7)')); }
+  for (const c of [5, 6, 5]) { await visit(b, c); got.push(await b.ev('__s.attributions[0]?.slice(0, 7)')); }
   check(where, 'the credits follow the view, there and back', got.join() === 'Scotese,TINITAL,Scotese', got.join());
 }
 
 async function timeJump(b, where) {
   const bad = [];
-  for (const ma of [280, 240, 60]) {
+  for (const ma of [280, 200, 60]) {
     await b.ev(`__story.goToTime(${ma})`);
     await sleep(600);
     await settle(b);
@@ -359,7 +392,7 @@ async function turning(b, where) {
   await b.until('__s.live', 20000);
   const cards = await b.ev(`document.querySelectorAll('[data-shot]').length`);
   const bad = [];
-  for (const card of [0, 6, 12, 19, 26, 31, cards - 1]) {
+  for (const card of [0, 5, 9, 13, 18, 22, 26, cards - 1]) {
     await b.ev(`(() => { const c = document.querySelectorAll('[data-shot]')[${card}]; scrollTo({ top: ${card} && c.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(c).scrollMarginTop), behavior: 'instant' }); })()`);
     await sleep(500);
     await settle(b);
@@ -382,7 +415,7 @@ async function turning(b, where) {
   check(where, 'turning the phone keeps the place in the sources', s0[0] === s1[0] && Math.abs(s2[2] - s0[2]) <= 3, [s0, s1, s2].map((s) => `${s[0]} ${(s[1] * 100).toFixed(1)} %`).join(' > '));
   // A browser bar that folds changes innerHeight and none of the units the page is built with. The emulation has no such
   // bar, so tell the page what a phone would tell it.
-  await b.ev(`__story.goToChapter(5)`);
+  await b.ev(`__story.goToChapter(6)`);
   await settle(b);
   const y0 = await b.ev(`scrollBy({ top: 137, behavior: 'instant' }), scrollY`);
   await settle(b);
@@ -419,6 +452,7 @@ for (const [kind, size] of [['mouse', SIZES[4]], ['touch', SIZES[1]]]) {
     await sourceNotes(b, kind);
     if (kind === 'touch') await finger(b, kind, views.length);
     if (kind === 'mouse') {
+      await ride(b, kind);
       await b.ev('__story.goToChapter(6)');
       await settle(b);
       const here = await b.ev('location.hash');
@@ -430,10 +464,11 @@ for (const [kind, size] of [['mouse', SIZES[4]], ['touch', SIZES[1]]]) {
       await open(b, 'en');
       await b.until('__s.live', 20000);
     }
+    await closeScenes(b, kind);
     await hollow(b, kind);
     quiet(b, kind);
     await contextLoss(b, kind, 1, 'globe');
-    await contextLoss(b, kind, 5, 'terrain');
+    await contextLoss(b, kind, 6, 'terrain');
   } finally {
     await b.close();
   }

@@ -157,6 +157,7 @@ Built from `content/peaks.yaml` (top level `peaks:`, a list of entries with `id`
 | `name_lld` | Ladin name, only for summits in and around Val Gardena; otherwise null |
 | `ele_m` | integer, or null when the official height and the highest 2.5 m cell within 60 m differ by more than 15 m |
 | `rank` | 1 = most important; the smaller rank wins when names collide |
+| `town`, `name_en` | only on `bolzano`, the one town, which the cards about the ice name: no height, and its own name on English pages |
 
 Four of a beat's names are shown, three on a phone, the first ones that fit. On a wide screen a name that would touch the age or the timeline stays hidden.
 
@@ -164,7 +165,7 @@ Label text: the name in the page language (English pages use the German name). O
 
 Ids that scenes may use. WP-E delivers all of them or reports the ones it cannot verify; engines ignore unknown ids:
 
-`schlern`, `santnerspitze`, `rosengarten`, `vajolettuerme`, `latemar`, `marmolada`, `langkofel`, `plattkofel`, `grohmannspitze`, `fuenffingerspitze`, `zahnkofel`, `piz-boe`, `pisciadu`, `sassongher`, `grosse-cirspitze`, `puezspitze`, `piz-duleda`, `col-dala-pieres`, `sass-rigais`, `furchetta`, `seceda`, `peitlerkofel`, `tullen`, `raschoetz`, `puflatsch`, `monte-parei`
+`schlern`, `santnerspitze`, `rosengarten`, `vajolettuerme`, `latemar`, `marmolada`, `langkofel`, `plattkofel`, `grohmannspitze`, `fuenffingerspitze`, `zahnkofel`, `piz-boe`, `pisciadu`, `sassongher`, `grosse-cirspitze`, `puezspitze`, `piz-duleda`, `col-dala-pieres`, `sass-rigais`, `furchetta`, `seceda`, `peitlerkofel`, `tullen`, `raschoetz`, `puflatsch`, `monte-parei`, `bolzano`
 
 The letters come from `/fonts/source-serif-4-600.woff2`, a Latin-1 subset: it has ë, ä, ö, ü, ß, à, è, ì, ò, ù, but not ć, ń, š or ž.
 
@@ -206,7 +207,7 @@ scene:
     - { id: "earthbyte-muller2019", label: modeled, source_ref: "muller-2019", style: "boundaries" }
 ```
 
-**v2:** `scene.look: day | dusk` sets the terrain light of the chapter. `scene.lead` is the least way to its title from the last card of the chapter before, in screens (see `lead` in 5.2). `scene.emphasis` is deprecated; beats use `highlight`.
+**v2:** `scene.look: day | dusk` sets the terrain light of the chapter. `scene.lead` is the least way to its title from the last card of the chapter before, in screens (see `lead` in 5.2). `scene.title_card: false` runs on from the chapter before without a title. `scene.labels` are names on the title's picture, as in a beat. `scene.emphasis` is deprecated; beats use `highlight`.
 
 Optional `emphasis` (added 2026-09-12): `emphasis: { age_start_ma: 247.0, age_end_ma: 237.0 }` (older bound first). The terrain view emphasises geological units whose mapped age range (`age_min_ma`..`age_max_ma`) lies entirely within the interval and dims the rest; the geology key names it "Rocks mapped as <interval>". Containment, not overlap, is deliberate: units with very wide envelopes (for example "Paleozoico (?) - Mesozoico (?)", 66-538.8 Ma) overlap almost any interval and would otherwise be painted as rocks of that age. Engines without age-coloured data ignore it.
 
@@ -236,12 +237,15 @@ scene:
       lead: 2.8                        # least way from the card before, in screens: room for a scene in between
       subject_age_ma: [13, 7]          # the past interval the card is about where the map shows today; without it the chapter's
       sources: [seguinot-2018]         # bibliography keys, at least one
+      swimmer: { act: sea, at: 0.3 }   # a close scene, below
       action: crystals                 # crystals | time-machine
 ```
 
-Only `id` and `sources` are required. **A field that is left out keeps what the previous beat showed**; the first beat starts from the chapter's scene, with no highlight and no names. `highlight: null` and `labels: []` switch off again. A new `camera` without `camera_phone` also ends the previous beat's phone camera. `time`, `subject_age_ma`, `lead`, `sources`, `action`, `opening` and `hollow` are never carried over.
+Only `id` and `sources` are required. **A field that is left out keeps what the previous beat showed**; the first beat starts from the chapter's scene, with no highlight and no names. `highlight: null` and `labels: []` switch off again. A new `camera` without `camera_phone` also ends the previous beat's phone camera. `time`, `subject_age_ma`, `lead`, `sources`, `action`, `opening`, `hollow` and `swimmer` are never carried over.
 
 **The ending** (last chapter) uses two more fields. `opening: true` gives a beat the opening's camera, exactly: the path passes through it while the light goes from dusk over the last glow to night. `hollow: { width_cm, pitch, bearing, grow }` puts a beat inside a bubble in the lava below the last `camera` (`app/src/lib/hollow`): `width_cm` is the width of the free part of the picture, `grow` (0 to 1) how far the crystals have grown when the card is read. The first such beat has the way down before it (`--plunge` in `global.css`). Its layer is `lava-hollow`, label `illustrative`: the rock on the way down, hollow, size, light and places are invented, the shapes of the crystals and their order follow `himmelbauer-1910`.
+
+**Under water and at the find.** `swimmer: { act, at }` puts a beat in a scene of `app/src/lib/swimmer`: `act` is `dying`, `sea` or `find`, `at` (0 to 1) how far it has come when the card is read. Neighbouring beats of one act are one scene, and the scroll runs through it. `track.ts` says where it covers the picture (`JOINS`, `FIND`); meanwhile the beat's `camera` is the picture behind it as it closes. The camera of `find` is `findCamera` in `lib/swimmer/findWay.ts`: the map follows it, so that both have the same scale where both are seen. Only one close scene, this or the hollow, is on the graphics card (`lib/story/closeSlot.ts`). Layers: `swimmer-scene`, label `illustrative`.
 
 **Time.** A beat with `time` is an anchor: the clock reads about that time when its card is at the reading position. Time never stands still in a chapter with a clock. Neighbouring chapters of one unit share one clock, a smooth curve through their anchors (`app/src/lib/story/track.ts`), and the page gives more scroll to a gap in which more time passes (`--ma` and `--ka` in `global.css`, pixels per million and per thousand years). Where the cards of a screen size stand too close for an even speed, their times give way by a few steps, so a text must hold for a few million years around its anchor (a few thousand in the ice ages). Give two beats different times. `tools/qa/film-check.mjs` fails when the fastest turn of the wheel passes more than three times as much time as the slowest.
 
@@ -297,9 +301,9 @@ Both engines implement `SceneEngine` from that file. The story controller only t
 
 **One motion clock.** The caller (the story shell, or the crystal page) runs the only loop that eases scroll into time and camera. On every frame in which something changes it calls `setTime` and `setCamera(camera)` with the values for that frame. Engines draw them as they are: no easing, no flight started by `setState`. `GlobeCamera.distance` is drawn as it is; the story fits the whole Earth into the free part of the screen itself. Between globe and terrain the story flies one camera and cross-fades the two pictures (`engineManager.ts`). Two things stay in the engine: the short fades of look, layers, highlight and names, which can turn round at any moment, and `setCamera(camera, durationMs)` for a single flight, for example on the crystal page.
 
-A caller that wants a layer to follow the scroll itself calls `setLayerProgress(id, 0..1)` on the terrain engine, on every frame if need be, for a dataset id, a highlight, `look`, `space` (1 = the light and colours of the globe, for the cross-fade) or `evening` (dusk goes on: 0.5 = the last glow, 1 = night). The story does so for all of them; `null` gives the layer back to the engine's own fade.
+A caller that wants a layer to follow the scroll itself calls `setLayerProgress(id, 0..1)` on the terrain engine, on every frame if need be, for a dataset id, a highlight, `look`, `space` (1 = the light and colours of the globe, for the cross-fade) or `evening` (dusk goes on: 0.5 = the last glow, 1 = night). The globe has `night`: how much of it the dark of space hides, all but the point of light. The story does so for all of them; `null` gives the layer back to the engine's own fade.
 
-**The drawn sea** (`app/src/lib/terrain/sea.ts`; when it comes and goes: `app/src/lib/story/sea.ts`) is an illustration on today's relief and carries that label in the key. `setSea({ level, relief, dark })`: `level` is the height of the shore in metres on today's mountains, at -80 and below there is no water; `relief` scales all heights (1 = today) and takes the shore with it; `dark` is the mood of the volcanoes. The reef sea stands at 2,480 m. That is a choice, not a measurement: there the high plain of the Schlern (2,350 to 2,560 m) lies up to about 130 m under water with only its top out, Rosengarten, Latemar and Marmolada are islands, and the middle of the Seiser Alm (1,860 m) lies some 620 m deep. The later shore stands at 2,600 m, the height of the shore rocks on Monte Parei. The pace of the rise follows the scroll; no source gives heights over time. Names are hidden while the relief is lowered. Like the ice, the layer uses parts of MapLibre that are public but undocumented: check it after an update.
+**The drawn sea** (`app/src/lib/terrain/sea.ts`; when it comes and goes: `app/src/lib/story/sea.ts`) is an illustration on today's relief and carries that label in the key. `setSea({ level, relief })`: `level` is the height of the shore in metres on today's mountains, at -80 and below there is no water; `relief` scales all heights (1 = today) and takes the shore with it. The reef sea stands at 2,480 m. That is a choice, not a measurement: there the high plain of the Schlern (2,350 to 2,560 m) lies up to about 130 m under water with only its top out, Rosengarten, Latemar and Marmolada are islands, and the middle of the Seiser Alm (1,860 m) lies some 620 m deep. The later shore stands at 2,600 m, the height of the shore rocks on Monte Parei. The pace of the rise follows the scroll; no source gives heights over time. Names are hidden while the relief is lowered. Like the ice, the layer uses parts of MapLibre that are public but undocumented: check it after an update.
 
 `RockPick` copies the tile attributes of section 2.2: `ageBasis` is `age_basis`; both ages are null for `withheld` and `none`. The interval is always shown as an interval, never as one year.
 

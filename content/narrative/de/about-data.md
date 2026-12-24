@@ -5,7 +5,13 @@ lang: de
 
 Jede Behauptung in dieser Geschichte hat eine Quelle. Der Knopf „Quelle“ auf jeder Karte öffnet sie, mit dem genauen Wert und seiner Unsicherheit. Vier Wörter sagen dir, was du gerade siehst.
 
-**Beobachtet** heißt gemessen: das Relief, der Umriss eines Gletschers. **Modelliert** heißt von einem veröffentlichten Modell berechnet: das Eis, der Weg eines Kontinents. **Interpretiert** heißt von Forscherinnen und Forschern aus Gestein und Landschaft erschlossen: eine geologische Karte, die Tiefe eines verschwundenen Meeres. **Illustration** heißt von uns gewählt oder gezeichnet: das Licht und die Farben, das Meer um die heutigen Berge, der Hohlraum mit seinen Kristallen.
+**Beobachtet** heißt gemessen: das Relief, der Umriss eines Gletschers. **Modelliert** heißt von einem veröffentlichten Modell berechnet: das Eis, der Weg eines Kontinents. **Interpretiert** heißt von Forscherinnen und Forschern aus Gestein und Landschaft erschlossen: eine geologische Karte, die Tiefe eines verschwundenen Meeres. **Illustration** heißt von uns gewählt oder gezeichnet: das Licht und die Farben, das Meer um die heutigen Berge, das lebende Tier, der Hohlraum mit seinen Kristallen.
+
+## Das Tier
+
+Die Knochen sind echt. Gefunden wurden zwei Dutzend Wirbel, viele Stücke von Rippen und Teile eines Hinterbeins, lose im Schutt unter der Nordwand der Seceda [@kuhn-schnyder-1980]. Einen Kopf gibt es nicht, Vorderflossen auch nicht. Alles andere, was du von dem Tier siehst, ist nach seinen Verwandten gezeichnet.
+
+Seine Art ist nicht sicher und seine Länge auch nicht: Ein Museum nennt rund fünf Meter [@museum-gherdeina-ge0007], ein anderes sechs bis zehn [@naturmuseum-2025]. Auch sein Meer, sein Tod und wie es sinkt sind gezeichnet. Die Schichten sind echt: Auf der Seceda liegt Vulkangestein über den Lagen, aus denen es stammt [@tintori-2021]. Dass die Lava genau über dieses Tier floss, ist nicht belegt.
 
 ## Die Berge
 
@@ -25,7 +31,7 @@ Das Eis ist ein Lauf eines Computermodells, in Schritten von 1000 Jahren und Kä
 
 ## Was wir selbst gerechnet haben
 
-Einige Zahlen haben wir selbst aus veröffentlichten Daten berechnet, zum Beispiel die Breitengrade für die Zeit vor 240 Millionen Jahren oder wie hoch ein Ausbruch Südtirol bedecken würde. In der Quellenangabe steht es jedes Mal dabei.
+Einige Zahlen haben wir selbst aus veröffentlichten Daten berechnet, zum Beispiel wie lange Schlamm auf den Meeresboden des Tieres sank, bevor die Lava kam, oder wie hoch ein Ausbruch Südtirol bedecken würde. In der Quellenangabe steht es jedes Mal dabei.
 
 ## Was noch fehlt
 

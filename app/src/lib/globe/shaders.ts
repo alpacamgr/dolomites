@@ -49,7 +49,6 @@ export const globeFragmentShader = /* glsl */ `
   uniform float ready;         // 0 = neutral sphere, 1 = relief
   uniform vec3 coastCode;      // highest sea code, coast, lowest land code
   uniform vec3 lightDir;       // from the ground to the light
-  uniform float equator;       // opacity of the equator line
 
   varying vec3 vPos;
   varying vec3 vA;
@@ -178,13 +177,6 @@ export const globeFragmentShader = /* glsl */ `
     float air = pow(1.0 - facing, 4.0);
     vec3 haze = mix(vec3(0.60, 0.30, 0.17), vec3(0.30, 0.40, 0.52), smoothstep(0.05, 0.7, ndl));
     color = mix(color, haze, air * 0.75 * smoothstep(-0.25, 0.45, ndl));
-
-    // reference lines
-    float lat = asin(clamp(p.y, -1.0, 1.0));
-    float px = max(length(vec2(dFdx(lat), dFdy(lat))), 1e-6);
-    float lon = atan(-p.z, p.x);
-    float dash = smoothstep(0.42, 0.5, abs(fract(lon * 90.0 / PI) - 0.5) * 2.0);
-    color = mix(color, vec3(0.90, 0.84, 0.76), equator * dash * (1.0 - smoothstep(0.4, 1.2, abs(lat) / px)));
 
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>

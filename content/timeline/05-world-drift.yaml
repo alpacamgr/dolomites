@@ -1,0 +1,84 @@
+id: world-drift
+title:
+  en: "The long dark"
+  de: "Das lange Dunkel"
+  it: "Il lungo buio"
+age_start_ma: 237.0
+age_end_ma: 0.0
+ics_stage: Jurassic-Cretaceous
+ics_chart_version: "ICS 2026/06"
+facts:
+  - beat: under-this-point
+    text:
+      en: "True reef mounds disappeared from the region in the early Carnian, in a worldwide crisis of such platforms (p. 184)."
+      de: "Echte Riffkörper verschwanden hier schon im frühen Karnium, in einer weltweiten Krise solcher Plattformen (S. 184)."
+      it: "I veri edifici di scogliera scomparvero dalla regione già nel Carnico inferiore, in una crisi mondiale di queste piattaforme (p. 184)."
+    label: interpreted
+    source_ref: bosellini-2003
+    confidence: established
+  - beat: under-this-point
+    text:
+      en: "On Piz Boè the rock pile ends with red nodular limestone (Ammonitico Rosso, Jurassic) and open-sea marl (Puez Marls, Cretaceous), pp. 101 and 112. Thrusting later stacked slices of older dolomite on top of them."
+      de: "Am Piz Boè endet die Gesteinsfolge mit rotem Knollenkalk (Ammonitico Rosso, Jura) und Mergeln des offenen Meeres (Puez-Mergel, Kreide), S. 101 und 112. Später schoben sich Späne von älterem Dolomit darüber."
+      it: "Sul Piz Boè la successione termina con calcari rossi nodulari (Ammonitico Rosso, Giurassico) e marne di mare aperto (Marne del Puez, Cretacico), pp. 101 e 112. Più tardi scaglie di dolomia più antica vi furono spinte sopra."
+    value:
+      en: "just below the summit (3,152 m)"
+      de: "knapp unter dem Gipfel (3152 m)"
+      it: "poco sotto la cima (3152 m)"
+    label: interpreted
+    source_ref: brandner-keim-2011
+    confidence: established
+  - beat: under-this-point
+    text:
+      en: "Path of the point on the globe: the place where the Dolomites stand today, carried back in time by the plate model PALEOMAP. The model gives no error margin."
+      de: "Weg des Punktes auf dem Globus: der heutige Ort der Dolomiten, vom Plattenmodell PALEOMAP in die Vergangenheit zurückgeführt. Das Modell nennt keine Fehlerspanne."
+      it: "Percorso del punto sul globo: il luogo dove oggi si trovano le Dolomiti, riportato indietro nel tempo dal modello delle placche PALEOMAP. Il modello non indica un margine d'errore."
+    label: modeled
+    source_ref: scotese-2018
+    confidence: established
+  - beat: sea-floor-rises
+    text:
+      en: "How far this piece of crust, Adria, has come towards Europe in one detailed model. The continents collide from about 35 million years ago. Whether Adria was a spur of Africa or a plate of its own is disputed."
+      de: "So weit ist dieses Stück Erdkruste, Adria, in einem detaillierten Modell auf Europa zugewandert. Die Kontinente stoßen ab etwa 35 Millionen Jahren vor heute zusammen. Ob Adria ein Sporn Afrikas oder eine eigene Platte war, ist umstritten."
+      it: "Quanto questo pezzo di crosta, Adria, si è avvicinato all'Europa in un modello dettagliato. I continenti si scontrano da circa 35 milioni di anni fa. Se Adria fosse uno sperone dell'Africa o una placca a sé è controverso."
+    value:
+      en: "680 km since 84 million years ago"
+      de: "680 km seit 84 Millionen Jahren"
+      it: "680 km da 84 milioni di anni fa"
+    label: modeled
+    source_ref: lebreton-2021
+    confidence: debated
+  - beat: sea-floor-rises
+    text:
+      en: "It has not stopped: the southern part of the Eastern Alps still rises this fast, measured with satellite receivers."
+      de: "Es hat nicht aufgehört: So schnell hebt sich der südliche Teil der Ostalpen noch heute, gemessen mit Satellitenempfängern."
+      it: "Non è finita: la parte meridionale delle Alpi Orientali si alza ancora a questa velocità, misurata con ricevitori satellitari."
+    value:
+      en: "about 1.0 to 1.5 mm a year"
+      de: "etwa 1,0 bis 1,5 mm pro Jahr"
+      it: "circa 1,0-1,5 mm all'anno"
+    label: observed
+    source_ref: sanchez-2018
+    confidence: established
+review:
+  reviewer: ""
+  date: ""
+scene:
+  view: globe
+  title_card: false
+  time: { unit: ma, start: 237, end: 0 }
+  lead: 1.8
+  camera:
+    globe: { lat: 27, lon: 17, distance: 1.9 }
+  layers:
+    - { id: scotese-wright-2018-model, label: modeled, source_ref: scotese-2018, style: "continents+boundaries+landmass" }
+    - { id: scotese-paleodem-2018-v2, label: interpreted, source_ref: scotese-2018 }
+  beats:
+    - id: under-this-point
+      time: 190
+      sources: [bosellini-2003, brandner-keim-2011, scotese-2018]
+    - id: sea-floor-rises
+      time: 45
+      lead: 1.5
+      camera: { lat: 39, lon: 12, distance: 1.75 }
+      sources: [lebreton-2021, sanchez-2018]

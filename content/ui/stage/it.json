@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "Queste montagne sono cresciute in un mare.",
-    "line": "Scorri 300 milioni di anni, dal pianeta intero fino a un cristallo nella roccia.",
+    "line": "Nel 1968 due uomini trovarono le ossa di un animale marino vicino alla cima del Seceda. Scorri indietro, fino a quando era vivo.",
     "start": "Inizia la storia",
     "crystals": "Cristalli della Val Gardena"
   },
@@ -33,10 +33,6 @@
     "open": "Fonte",
     "method": "Come è stato ottenuto il valore"
   },
-  "globe": {
-    "marker": "Dolomiti",
-    "equator": "Equatore"
-  },
   "says": {
     "relief": "Rilievo misurato",
     "sea": "Montagne di oggi, mare disegnato",
@@ -46,11 +42,19 @@
     "ice": "Ghiaccio da un modello al computer",
     "glaciers_today": "Ghiacciai nel 2003, misurati",
     "glaciers_1850": "Intorno al 1850, ricostruiti",
-    "faults": "Faglie secondo i ricercatori",
     "globe": "Globo ricostruito",
-    "hollow": "Cavità inventata, cristalli secondo uno studio del 1910"
+    "hollow": "Cavità inventata, cristalli secondo uno studio del 1910",
+    "dying": "Fondale inventato, strato vero",
+    "animal": "Scena inventata, ritrovamento vero",
+    "find": "Disegnato dalle ossa vere"
   },
   "key": {
+    "dying": "Il fondale di circa 252 milioni di anni fa",
+    "dying_note": "Veri sono lo strato lungo la vecchia strada per Bulla, le grandi conchiglie che contiene e la perdita: circa due terzi dei generi delle Dolomiti. Questo fondale, il posto di ogni conchiglia e l'ordine in cui spariscono sono disegnati. Alcune forme piccole sopravvissero; l'immagine ne tiene una.",
+    "animal": "L'animale e il suo mare",
+    "animal_note": "Vere sono le ossa, le squame dei pesci e gli strati di fango e di lava. L'acqua, la luce, la testa, le pinne e la coda dell'animale e il modo in cui nuota e affonda sono disegnati sul modello dei suoi parenti. Che la lava sia passata proprio su questo animale non è dimostrato.",
+    "find": "Le ossa del Seceda",
+    "find_note": "Le ossa seguono il primo studio sul ritrovamento, del 1980: file di vertebre, pezzi di costole, parti di un arto posteriore. La pietra, la sua luce e il posto di ogni osso sono disegnati. Quello che completa il corpo è luce, non osso.",
     "hollow": "Cavità nella lava",
     "hollow_note": "Il terreno e la roccia lungo la discesa, questa cavità, la sua grandezza, la luce e il posto di ogni cristallo sono inventati. Le forme dei cristalli e l'ordine in cui crescono seguono la fonte.",
     "open": "Su questa immagine",
@@ -58,7 +62,7 @@
     "relief": "Rilievo: osservato. Luce e colore: illustrativi.",
     "relief_note": "Quote: un modello a 2,5 m intorno alla Val Gardena e all'Alpe di Siusi, uno a 10 m sul lato trentino e nel resto d'Italia.",
     "sea": "Il mare di circa 240 milioni di anni fa",
-    "sea_note": "Le montagne di oggi, con il mare di allora disegnato intorno. Al massimo la riva arriva a 2480 m sulle montagne attuali: una quota scelta perché le scogliere citate vi stiano come isole e banchi. Per la lava il mare si ritira.",
+    "sea_note": "Le montagne di oggi, con il mare di allora disegnato intorno. Al massimo la riva arriva a 2480 m sulle montagne attuali: una quota scelta perché le scogliere citate vi stiano come isole e banchi.",
     "rise": "Terra che sale dal mare",
     "rise_note": "Illustrazione sul rilievo di oggi. Le cime furono scolpite mentre la terra saliva e non furono mai così basse con la forma attuale. Mare, riva e ritmo del sollevamento sono disegnati, non misurati.",
     "reefs": "Roccia di scogliera del Triassico medio",
@@ -69,14 +73,12 @@
     "ice_note": "Altezza del ghiaccio da un modello al computer in quadrati di 1 km. Il ghiaccio sottile è distribuito sul rilievo più fine della mappa. Le cime spuntano per via di quel rilievo. Le strisce seguono il flusso del modello; le singole strisce sono disegnate, non osservate.",
     "glaciers_today": "Ghiacciai nel 2003",
     "glaciers_1850": "Ghiacciai intorno al 1850",
-    "faults": "Faglie capaci di forti terremoti",
-    "faults_note": "Da una banca dati di possibili sorgenti sismiche, non una carta di tutte le faglie.",
     "globe": "Terre e mari del passato",
     "globe_note": "Rilievo: PaleoDEM. Carte ogni 5 milioni di anni; il movimento tra una e l'altra è calcolato, coste comprese.",
     "plates": "Continenti e margini di placca",
     "plates_note": "Il modello contiene i margini di placca solo a partire da 100 milioni di anni fa.",
     "marker": "Le Dolomiti",
-    "marker_note": "Il punto: il luogo dove si trovano oggi, riportato indietro nel tempo dal modello delle placche.",
+    "marker_note": "Il punto di luce: il luogo dove si trovano oggi, riportato indietro nel tempo dal modello delle placche.",
     "age_map_on": "Mostra tutte le rocce per età",
     "age_map_off": "Nascondi le età delle rocce",
     "age_map": "Rocce per età, secondo le carte",
@@ -131,10 +133,6 @@
       "ispra-geologia-100k-inspire": "Carta geologica d'Italia 1:100.000 (ISPRA)",
       "geosphere-geologicunits-500k": "Unità geologiche dell'Austria, 1:500.000 (GeoSphere Austria)"
     }
-  },
-  "fault": {
-    "ATCS010": "Periadriatica occidentale",
-    "ITCS048": "Giudicarie"
   },
   "still": {
     "lost": "La vista 3D si è fermata.",

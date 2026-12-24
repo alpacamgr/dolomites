@@ -75,6 +75,8 @@ const beatSchema = z.strictObject({
   opening: z.literal(true).optional(),
   /** inside a bubble in the lava below `camera` (lib/hollow): width of the picture in cm, and how far the crystals have grown, 0 to 1 */
   hollow: z.strictObject({ width_cm: z.number().positive(), pitch: z.number(), bearing: z.number(), grow: z.number().min(0).max(1) }).optional(),
+  /** a close scene under water or at the find (lib/swimmer): the act, and how far it has come at this card, 0 to 1. `camera` is then the picture behind it as it closes */
+  swimmer: z.strictObject({ act: z.enum(['dying', 'sea', 'find']), at: z.number().min(0).max(1) }).optional(),
   action: z.enum(['crystals', 'time-machine']).optional(),
 });
 
@@ -94,8 +96,12 @@ const sceneSchema = z.object({
   layers: z.array(layerRefSchema).min(1),
   /** terrain light for the chapter; a beat can change it */
   look: z.enum(['day', 'dusk']).optional(),
-  /** as in a beat: least way from the last card of the chapter before to this chapter's title */
+  /** as in a beat: least way from the last card of the chapter before to this chapter's title, or to its first beat */
   lead: z.number().positive().optional(),
+  /** false: the film runs on from the chapter before without a card for the title */
+  title_card: z.boolean().default(true),
+  /** names on the title's picture, as in a beat */
+  labels: z.array(z.string().min(1)).max(8).default([]),
   beats: z.array(beatSchema).min(1).optional(),
   /** deprecated, replaced by a beat's `highlight`. Optional: emphasise geological units whose mapped age range lies within this interval */
   emphasis: z

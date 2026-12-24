@@ -1,6 +1,6 @@
 {
   "site_title": "Dolomiti, tempo profondo",
-  "site_tagline": "Queste montagne sono cresciute in un mare. 300 milioni di anni di Dolomiti in un solo viaggio, dal pianeta intero fino a un cristallo. Raccontati con i dati.",
+  "site_tagline": "Nel 1968 due uomini trovarono un animale del mare vicino alla cima del Seceda. Scorri 300 milioni di anni di Dolomiti: come viveva, e come è finito su una montagna?",
   "language": {
     "en": "Inglese",
     "de": "Tedesco",
@@ -52,7 +52,6 @@
     "rgi7-region11": "Ghiacciai nel 2003 (RGI 7.0)",
     "reinthaler-paul-2025-lia": "Ghiacciai intorno al 1850",
     "glacimontis-lgm": "Ghiaccio nell'ultimo massimo",
-    "diss-3-3-1": "Faglie capaci di forti terremoti (DISS)",
     "localities": "Località"
   },
   "ics_names": {
@@ -97,8 +96,11 @@
     "chart": "https://stratigraphy.org/ICSchart/ChronostratChart2022-02Italian.pdf",
     "note": "Scala Cronostratigrafica Internazionale v2022/02, traduzione a cura della Commissione Italiana di Stratigrafia. Names copied as printed; series of Triassico, Giurassico and Cretacico are printed as Inferiore/Medio/Superiore inside the system column and are written here in the chart caption form (e.g. Paleogene superiore). Upper Pennsylvanian is left in English."
   },
-  "alt_globe": "Globo con terre, mari e placche dell'epoca scelta. Un punto segna le Dolomiti.",
+  "alt_globe": "Globo con terre, mari e placche dell'epoca scelta. Un punto di luce segna le Dolomiti.",
   "alt_terrain": "Rilievo tridimensionale delle Dolomiti con i nomi delle cime e i livelli di questo capitolo.",
+  "alt_dying": "Disegno di un fondale basso pieno di conchiglie. Una dopo l'altra si spengono, finché restano solo fango nudo e un tipo di piccole conchiglie.",
+  "alt_animal": "Disegno visto dal basso, nel mare tra le scogliere: piccoli pesci, poi la sagoma scura di un ittiosauro contro la luce. Muore e affonda, il fango ne copre le ossa e la lava si stende sul fondale.",
+  "alt_find": "Disegno di un blocco di pietra grigia con file di vertebre e pezzi di costole. Per un attimo la luce completa il corpo dell'animale, poi resta solo la pietra.",
   "alt_hollow": "Disegno di una cavità nella lava scura. Si stende uno strato verde, poi crescono cristalli bianchi, aghi e lamine sottili.",
   "credits_title": "Dati e crediti",
   "rail": {
@@ -113,8 +115,7 @@
       "seguinot2018-alps-1km": "ghiaccio modellato in quest'epoca",
       "geology-suedtirol": "rocce colorate per età cartografata",
       "geology-dolomites": "rocce colorate per età cartografata",
-      "rgi7-region11": "ghiacciai nel 2003",
-      "diss-3-3-1": "faglie"
+      "rgi7-region11": "ghiacciai nel 2003"
     },
     "prev": "Capitolo precedente",
     "next": "Capitolo successivo"

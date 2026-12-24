@@ -6,10 +6,11 @@
  *
  *   node tools/qa/serve.mjs --dist app/dist --port 4343 &
  *   node tools/qa/make-posters.mjs --url http://localhost:4343 --port 9343 [--out app/public/posters]
- *        [--only <chapter id, hollow or hollow-empty>,…] [--profile <folder for the Chrome profile>]
+ *        [--only <chapter id or picture of a close scene>,…] [--profile <folder for the Chrome profile>]
  *
- * `hollow` is the bubble in the lava at the end of the last chapter, full of crystals; `hollow-empty` the
- * same bubble at its first card, when hardly anything grows in it. Both are what the scroll shows there, to the pixel.
+ * The close scenes have pictures of their own (`closeStill` in lib/story/closeSlot.ts), each at one of its cards:
+ * `hollow` is the bubble in the lava full of crystals, `hollow-empty` the same bubble when hardly anything grows in it.
+ * They are what the scroll shows there, to the pixel.
  * The camera is the chapter's first one, free of cards, names and controls: names are drawn by the live map in the
  * reader's language, and a picture that carried them would show them twice while the map fades in.
  */
@@ -23,6 +24,12 @@ const app = resolve(dirname(fileURLToPath(import.meta.url)), '../../app');
 const sharp = createRequire(join(app, 'package.json'))('sharp');
 const base = (args.url ?? 'http://localhost:4343').replace(/\/+$/, '');
 const out = args.out ?? join(app, 'public/posters');
+/** The pictures of the close scenes and their cards. Chapters that begin in one of them or in the opening's view need none. */
+const INSIDE = {
+  dying: 'sea-arrives', sea: 'sea-beside-the-reefs', animal: 'ichthyosaur', grave: 'mud-settles', lava: 'lava-closes', find: 'found',
+  hollow: 'your-turn', 'hollow-empty': 'lining-and-analcime',
+};
+const NONE = ['swimmer', 'find', 'evening'];
 /** Brief section 5: at most 180 KB on desktop, 90 KB on a phone. */
 const KINDS = {
   desktop: { view: { width: 1440, height: 900, dpr: 4 / 3 }, max: 180e3 },
@@ -48,18 +55,18 @@ for (const [kind, { view, max }] of Object.entries(KINDS)) {
     await b.until('__s.live', 30000);
     await b.ev(ONLY_THE_PICTURE);
     const chapters = await b.ev(`[...document.querySelectorAll('[data-chapter]')].map((c) => c.dataset.chapter)`);
-    for (const [n, id] of [...chapters, 'hollow', 'hollow-empty'].entries()) {
+    for (const id of [...chapters.filter((c) => !NONE.includes(c)), ...Object.keys(INSIDE)]) {
       if (args.only && !args.only.split(',').includes(id)) continue;
-      const i = Math.min(n, chapters.length - 1);
-      const inside = { hollow: 'your-turn', 'hollow-empty': 'lining-and-analcime' }[id];
+      const inside = INSIDE[id];
+      const i = inside ? await b.ev(`+[...document.querySelectorAll('[data-chapter]')].findIndex((c) => c.querySelector('[data-beat="${inside}"]'))`) : chapters.indexOf(id);
       if (inside) await b.ev(`(() => { const c = document.querySelector('[data-beat="${inside}"]'); scrollTo(0, c.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(c).scrollMarginTop)); })()`);
       else await b.ev(`__story.goToChapter(${i})`);
       await sleep(600);
-      const ready = await b.until(`__s.chapter === ${i} && !__s.ink && !__s.loading && __s.health === 'ok' && (__s.frame.view === 'globe' || __e.terrain.getMap().areTilesLoaded())`, 30000);
+      const ready = await b.until(`__s.chapter === ${i} && !__s.ink && !__s.loading && __s.health === 'ok' && ${inside ? "__s.rock === 'live'" : 'true'} && (__s.frame.view === 'globe' || __e.terrain.getMap().areTilesLoaded())`, 30000);
       await b.ev(NO_NAMES);
       await sleep(1800); // fades of look and tiles
       // reduced motion stands in the card's own camera, the scroll passes beside it
-      if (inside) { await b.ev('__story.hollow.frame(__story.sample(scrollY).hollow, false)'); await sleep(300); }
+      if (inside) { await b.ev('__story.close.frame(__story.sample(scrollY), false)'); await sleep(300); }
       const { data } = await b.send('Page.captureScreenshot', { format: 'png' });
       let quality = 64, file;
       do { quality -= 4; file = await sharp(Buffer.from(data, 'base64')).avif({ quality, effort: 6 }).toBuffer(); } while (file.length > max && quality > 24);

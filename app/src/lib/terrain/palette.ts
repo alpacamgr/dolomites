@@ -191,11 +191,6 @@ export function isDatedColor(color: unknown): color is string {
   return typeof color === 'string' && /^#[0-9a-f]{3,8}$/i.test(color);
 }
 
-/** DISS 3.3.1 source types: individual (polygon), composite_top / debated (lines). */
-export function faultColorExpression(): unknown[] {
-  return ['match', ['get', 'type'], 'debated', '#6f5a4c', '#b8321a'];
-}
-
 /**
  * Modelled ice in the light of `day` (the ice is not drawn at dusk): snow in the sun, snow in the shade of the
  * sky, level snow between the two, and the colour of the stripes. Illustrative, like the light itself.

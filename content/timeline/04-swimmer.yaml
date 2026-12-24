@@ -1,0 +1,185 @@
+id: swimmer
+title:
+  en: "The animal of the Seceda"
+  de: "Das Tier von der Seceda"
+  it: "L'animale del Seceda"
+age_start_ma: 0.0
+age_end_ma: 0.0
+subject_age_start_ma: 241.0
+subject_age_end_ma: 238.0
+ics_stage: Ladinian
+ics_chart_version: "ICS 2026/06"
+facts:
+  - beat: sea-beside-the-reefs
+    text:
+      en: "Scales of the small fishes Placopleurus and Peltopleurus have been collected on the Seceda. How they swim here is drawn."
+      de: "Auf der Seceda wurden Schuppen der kleinen Fische Placopleurus und Peltopleurus gesammelt. Wie sie hier schwimmen, ist gezeichnet."
+      it: "Sul Seceda sono state raccolte squame dei piccoli pesci Placopleurus e Peltopleurus. Il modo in cui nuotano qui è disegnato."
+    label: interpreted
+    source_ref: tintori-2021
+    confidence: established
+  - beat: sea-beside-the-reefs
+    text:
+      en: "Age of the beds the animal comes from: the lower part of the Ladinian. That age begins about 241.5 million years ago; the first study places the animal, by the look of the rock, near its beginning (Kuhn-Schnyder 1980, p. 232)."
+      de: "Alter der Schichten, aus denen das Tier stammt: der untere Teil des Ladiniums. Es beginnt vor rund 241,5 Millionen Jahren; die erste Studie stellt das Tier nach dem Aussehen des Gesteins nahe an seinen Anfang (Kuhn-Schnyder 1980, S. 232)."
+      it: "Età degli strati da cui viene l'animale: la parte inferiore del Ladinico. Questo inizia circa 241,5 milioni di anni fa; il primo studio colloca l'animale, dall'aspetto della roccia, vicino al suo inizio (Kuhn-Schnyder 1980, p. 232)."
+    value:
+      en: "about 241 million years"
+      de: "rund 241 Millionen Jahre"
+      it: "circa 241 milioni di anni"
+    label: interpreted
+    source_ref: brack-2005
+    confidence: established
+  - beat: sea-beside-the-reefs
+    text:
+      en: "Depth of the sea beside the Schlern at the end of reef growth, before the volcanoes: about 50 m of beds there are as old as about 800 m of reef (p. 94). The museum speaks of a few hundred metres at the Seceda."
+      de: "Tiefe des Meeres neben dem Schlern am Ende des Riffwachstums, vor den Vulkanen: Rund 50 m Schichten sind dort gleich alt wie rund 800 m Riff (S. 94). Das Museum spricht bei der Seceda von einigen Hundert Metern."
+      it: "Profondità del mare accanto allo Sciliar alla fine della crescita della scogliera, prima dei vulcani: lì circa 50 m di strati hanno la stessa età di circa 800 m di scogliera (p. 94). Per il Seceda il museo parla di alcune centinaia di metri."
+    value:
+      en: "about 800 m"
+      de: "rund 800 m"
+      it: "circa 800 m"
+    label: interpreted
+    source_ref: brandner-keim-2011
+    confidence: established
+  - beat: ichthyosaur
+    text:
+      en: "Two museums, two lengths. Much of the skeleton is missing, so nobody can measure it."
+      de: "Zwei Museen, zwei Längen. Vom Skelett fehlt viel, deshalb kann es niemand messen."
+      it: "Due musei, due lunghezze. Dello scheletro manca molto, perciò nessuno può misurarlo."
+    value:
+      en: "6 to 10 m; Museum Gherdëina: about 5 m"
+      de: "6 bis 10 m; Museum Gherdëina: rund 5 m"
+      it: "da 6 a 10 m; Museum Gherdëina: circa 5 m"
+    label: interpreted
+    source_ref: naturmuseum-2025
+    confidence: debated
+  - beat: ichthyosaur
+    text:
+      en: "The study assigns the bones to Shastasaurus with a question mark; other sources name other relatives. Head, flippers, tail and the way it swims are drawn after relatives: none of that was found."
+      de: "Die Studie ordnet die Knochen mit Fragezeichen Shastasaurus zu, andere Quellen nennen andere Verwandte. Kopf, Vorderflossen, Schwanz und die Art zu schwimmen sind nach Verwandten gezeichnet: Davon wurde nichts gefunden."
+      it: "Lo studio attribuisce le ossa a Shastasaurus con un punto interrogativo; altre fonti indicano altri parenti. Testa, pinne anteriori, coda e modo di nuotare sono disegnati sul modello dei parenti: di tutto questo non si è trovato nulla."
+    value:
+      en: "Shastasaurus (?) sp."
+      de: "Shastasaurus (?) sp."
+      it: "Shastasaurus (?) sp."
+    label: interpreted
+    source_ref: kuhn-schnyder-1980
+    confidence: debated
+  - beat: ichthyosaur
+    text:
+      en: "So soon after the great dying, reptiles from the land had taken to the sea. Which land animals they came from is not known. Ichthyosaurs breathed air (Fell 2016)."
+      de: "So bald nach dem großen Sterben waren Reptilien vom Land ins Meer gegangen. Von welchen Landtieren sie abstammen, ist nicht bekannt. Fischsaurier atmeten Luft (Fell 2016)."
+      it: "Così presto, dopo la grande moria, rettili della terraferma erano passati al mare. Da quali animali terrestri discendano non si sa. Gli ittiosauri respiravano aria (Fell 2016)."
+    value:
+      en: "within 3.35 million years"
+      de: "innerhalb von 3,35 Millionen Jahren"
+      it: "entro 3,35 milioni di anni"
+    label: interpreted
+    source_ref: oskin-2016
+    confidence: established
+  - beat: it-dies
+    text:
+      en: "Read from the way the bones lie: the carcass reached the sea floor in one piece, head and trunk first, and came apart before it was buried. There is no trace of a current (p. 242). The scene is drawn."
+      de: "Aus der Lage der Knochen gelesen: Der Kadaver kam als Ganzes am Meeresboden an, Kopf und Rumpf zuerst, und zerfiel, bevor er bedeckt wurde. Von einer Strömung gibt es keine Spur (S. 242). Die Szene ist gezeichnet."
+      it: "Letto dalla posizione delle ossa: la carcassa arrivò intera sul fondo, prima testa e tronco, e si disgregò prima di essere sepolta. Non c'è traccia di corrente (p. 242). La scena è disegnata."
+    label: interpreted
+    source_ref: kuhn-schnyder-1980
+    confidence: established
+  - beat: mud-settles
+    text:
+      en: "Average for these beds in the western and central Dolomites, measured on the rock of today. The mud was thicker before the weight above pressed it together."
+      de: "Mittelwert für diese Schichten in den westlichen und mittleren Dolomiten, am heutigen Gestein gemessen. Der Schlamm war dicker, bevor ihn die Last darüber zusammendrückte."
+      it: "Media per questi strati nelle Dolomiti occidentali e centrali, misurata sulla roccia di oggi. Il fango era più spesso, prima che il peso sovrastante lo comprimesse."
+    value:
+      en: "about 10 m in a million years"
+      de: "rund 10 m in einer Million Jahre"
+      it: "circa 10 m per milione di anni"
+    label: interpreted
+    source_ref: brack-2005
+    confidence: established
+  - beat: mud-settles
+    text:
+      en: "Our sum, from ash layers in these beds (241 to 238 million years) and the date of the lava, about 238 (pp. 31-32). At the Seiser Alm the beds are 30 to 50 m thick."
+      de: "Unsere Rechnung, aus Aschelagen in diesen Schichten (241 bis 238 Millionen Jahre) und dem Alter der Lava, rund 238 (S. 31-32). An der Seiser Alm sind die Schichten 30 bis 50 m mächtig."
+      it: "Un nostro conto, dai livelli di cenere in questi strati (da 241 a 238 milioni di anni) e dall'età della lava, circa 238 (pp. 31-32). All'Alpe di Siusi gli strati sono spessi da 30 a 50 m."
+    value:
+      en: "241 − 238 = 3 million years"
+      de: "241 − 238 = 3 Millionen Jahre"
+      it: "241 − 238 = 3 milioni di anni"
+    label: interpreted
+    source_ref: keim-2008
+    confidence: established
+  - beat: lava-closes
+    text:
+      en: "Greatest thickness of the volcanic rock in the area of the Schlern and the Seiser Alm (pp. 31-32)."
+      de: "Größte Mächtigkeit des Vulkangesteins im Gebiet Schlern und Seiser Alm (S. 31-32)."
+      it: "Spessore massimo delle rocce vulcaniche nell'area dello Sciliar e dell'Alpe di Siusi (pp. 31-32)."
+    value:
+      en: "up to 500 m"
+      de: "bis zu 500 m"
+      it: "fino a 500 m"
+    label: interpreted
+    source_ref: keim-2008
+    confidence: established
+  - beat: lava-closes
+    text:
+      en: "Volcanic rock lies on top of the animal's beds on the Seceda too. That lava ran over this very spot is not shown: the bones lay loose in the scree."
+      de: "Auch auf der Seceda liegt Vulkangestein über den Schichten des Tieres. Dass Lava genau über diese Stelle floss, ist nicht belegt: Die Knochen lagen lose im Schutt."
+      it: "Anche sul Seceda sopra gli strati dell'animale ci sono rocce vulcaniche. Che la lava sia passata proprio su questo punto non è dimostrato: le ossa erano sciolte nel ghiaione."
+    label: interpreted
+    source_ref: tintori-2021
+    confidence: established
+  - beat: lava-closes
+    text:
+      en: "Dates of ash beds just below and just above the volcanic rocks (p. 45). The lavas are about 250 m thick at the Frötschbach and over 400 m towards the Molignon. Only the ash is dated, not the crystals (cavities: p. 46)."
+      de: "Alter von Aschelagen knapp unter und knapp über den Vulkaniten (S. 45). Die Laven sind am Frötschbach rund 250 m, zum Molignon hin über 400 m mächtig. Datiert ist nur die Asche, nicht die Kristalle (Hohlräume: S. 46)."
+      it: "Età di livelli di cenere appena sotto e appena sopra le vulcaniti (p. 45). Le lave sono spesse circa 250 m al Rio Freddo e oltre 400 m verso il Molignon. È datata solo la cenere, non i cristalli (cavità: p. 46)."
+    value:
+      en: "between 238.0 and 237.773 ± 0.052 million years ago"
+      de: "zwischen 238,0 und 237,773 ± 0,052 Millionen Jahren vor heute"
+      it: "tra 238,0 e 237,773 ± 0,052 milioni di anni fa"
+    label: interpreted
+    source_ref: brandner-2016
+    confidence: established
+review:
+  reviewer: ""
+  date: ""
+scene:
+  view: terrain
+  title_card: false
+  time: { unit: ma, start: 241, end: 237 }
+  look: dusk
+  # the dive: app/src/lib/story/sea.ts
+  lead: 2.5
+  # open water beside the Schlern: no wall, no floor
+  camera:
+    terrain: { lon: 11.54, lat: 46.545, zoom: 14.5, pitch: 85, bearing: 262, elevation: 1900 }
+  layers:
+    - { id: swimmer-scene, label: illustrative, source_ref: kuhn-schnyder-1980 }
+  beats:
+    # lib/swimmer, act sea
+    - id: sea-beside-the-reefs
+      time: 241
+      swimmer: { act: sea, at: 0.07 }
+      sources: [tintori-2021, brack-2005, brandner-keim-2011]
+    - id: ichthyosaur
+      time: 241
+      lead: 1.5
+      swimmer: { act: sea, at: 0.27 }
+      sources: [museum-gherdeina-ge0007, naturmuseum-2025, oskin-2016, fell-2016, kuhn-schnyder-1980]
+    - id: it-dies
+      time: 241
+      lead: 1.1
+      swimmer: { act: sea, at: 0.42 }
+      sources: [kuhn-schnyder-1980]
+    - id: mud-settles
+      time: 239
+      lead: 1.3
+      swimmer: { act: sea, at: 0.62 }
+      sources: [brack-2005, keim-2008]
+    - id: lava-closes
+      time: 238
+      lead: 1.2
+      swimmer: { act: sea, at: 0.82 }
+      sources: [keim-2008, tintori-2021, brandner-2016]

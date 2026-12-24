@@ -9,7 +9,7 @@
   import { untrack } from 'svelte';
   import type { IcsChart } from '@/lib/content/ics';
   import { createAgeReader, type AgeInterval } from '@/lib/story/age';
-  import { axisSpec, chapterInterval, relax, xPct, GAP_PCT } from '@/lib/story/timeAxis';
+  import { axisSpec, landingMa, relax, xPct, GAP_PCT } from '@/lib/story/timeAxis';
   import type { ClientChapter } from '@/lib/story/types';
 
   let { chapters, chapter, shownMa, interval, undated, ics, locale, uiStrings, onjump, onstep }: {
@@ -32,10 +32,7 @@
   const { readAge, spec, line, periods, stops } = untrack(() => {
     const spec = axisSpec(chapters);
     const periods = (ics?.intervals ?? []).filter((i) => i.type === 'period' && i.end_ma < spec.windowMa);
-    const stops = chapters.map((c, i) => {
-      const iv = chapterInterval(c);
-      return { i, x: xPct((iv.start_ma + iv.end_ma) / 2, spec) };
-    }).slice(1);
+    const stops = chapters.map((c, i) => ({ i, x: xPct(landingMa(c), spec) })).slice(1);
     // xPct puts the start of the inset itself on the left side of the break
     const gap = spec.insetMa ? xPct(spec.insetMa, spec) : 100;
     const line = spec.insetMa ? [[0, gap], [gap + GAP_PCT, 100]] : [[0, 100]];
