@@ -218,10 +218,13 @@ async function networkFaults(b, where) {
   await b.block(['*/rock-groups/tiles.json', '*/ice/index.json', '*/faults.geojson']);
   await open(b, 'en');
   await b.until('__s.live', 20000);
-  for (const c of [5, 6, 7]) { await visit(b, c); await sleep(2500); }
+  // the faults belong to the last card of chapter 6
+  const toFaults = () => b.ev(`document.querySelector('[data-beat="three-great-faults"]').scrollIntoView({ behavior: 'instant' })`);
+  for (const c of [5, 6, 7]) { await visit(b, c); if (c === 6) await toFaults(); await sleep(2500); }
   await b.block([]);
   for (const c of [5, 6, 7]) {
     await visit(b, c);
+    if (c === 6) { await toFaults(); await sleep(1500); }
     for (let i = 0; i < 4; i++) { await b.wheel(900, 300, 240); await sleep(120); }
     await settle(b);
   }
