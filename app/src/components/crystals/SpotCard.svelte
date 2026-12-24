@@ -12,7 +12,7 @@
   const unit = $derived(cell.unit);
   /** the photo shows bare ground; good ground without it is steep (build_finder.py, `see`) */
   const bare = $derived(!cell.has('photo_blind') && cell.bare >= 10);
-  const text = $derived(!unit ? 'none' : spot.level === 2 && !bare ? 'steep' : String(spot.level));
+  const text = $derived(!unit ? 'none' : spot.site && !spot.level ? 'site' : spot.level === 2 && !bare ? 'steep' : String(spot.level));
   const steep = $derived(text === 'steep' || ['over_30_deg', 'step', 'blocks'].some(cell.has));
   const kinds = $derived(new Intl.ListFormat(lang, { type: 'disjunction' }).format(finder.kinds.filter((k) => spot.kinds.includes(k.id)).map((k) => (lang === 'de' ? t(`chip.${k.id}`) : t(`chip.${k.id}`).toLowerCase()))));
 </script>

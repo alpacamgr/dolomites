@@ -133,6 +133,7 @@
       "steep": "Passendes Gestein für {kinds}. Hier ist es steil, darum kann etwas davon zu sehen sein.",
       "1": "Das Gestein könnte {kinds} enthalten, ist aber meist bedeckt oder nur ein schwacher Kandidat.",
       "0": "Nichts auf der Gesteinskarte spricht hier für Kristalle. Das beweist nicht, dass es keine gibt.",
+      "site": "Die Gesteinskarte allein hätte nicht hierher geführt.",
       "none": "Für diese Stelle gibt es keine detaillierte offene geologische Karte. Wir können nichts sagen."
     },
     "rock": "Das Gestein",

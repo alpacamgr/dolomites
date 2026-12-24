@@ -133,6 +133,7 @@
       "steep": "La roccia giusta per {kinds}. Qui è ripido, quindi una parte può essere in vista.",
       "1": "La roccia potrebbe contenere {kinds}, ma è per lo più coperta o è solo un candidato debole.",
       "0": "Nella carta delle rocce nulla indica cristalli in questo punto. Non prova che non ce ne siano.",
+      "site": "La carta delle rocce da sola non avrebbe portato qui.",
       "none": "Nessuna carta geologica aperta e dettagliata copre questo punto. Non possiamo dire nulla."
     },
     "rock": "La roccia",

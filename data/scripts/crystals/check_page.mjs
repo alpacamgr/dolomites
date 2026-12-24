@@ -159,7 +159,7 @@ await step('spot', async () => {
     await open(`/${lang}/crystals/#p=${f.lat},${f.lon}`, `document.querySelector('.panel .law')`);
     const text = await ev(`document.querySelector('.panel').textContent`);
     const place = places.find((p) => p.id === f.places[0]);
-    check(`${lang} ${f.id}: a known site, its find, rule, nearest place`, [finder.law.monument[lang], ui[lang].spot.title.site, f.statement[lang], ui[lang].place.paths, place.names[lang]].every((x) => text.includes(x)) && !/\{|undefined|NaN/.test(text));
+    check(`${lang} ${f.id}: a known site, its find, rule, nearest place`, [finder.law.monument[lang], ui[lang].spot.title.site, f.statement[lang], ui[lang].place.paths, place.names[lang]].every((x) => text.includes(x)) && !text.includes(ui[lang].spot.text[0]) && !/\{|undefined|NaN/.test(text));
   }
   // one square of every sort: good, weak or no ground, bare, covered or in shadow, flat or steep, in a monument or not
   const { cols, rows, laws, reason_bits: bits, corners: [nw, ne, se, sw] } = finder.grid, n = cols * rows;

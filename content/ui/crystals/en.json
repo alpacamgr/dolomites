@@ -133,6 +133,7 @@
       "steep": "The right rock for {kinds}. The ground is steep here, so some of it may show.",
       "1": "The rock could hold {kinds}, but it is mostly covered, or only a weak candidate.",
       "0": "Nothing on the rock map points to crystals in this square. That is not proof that there are none.",
+      "site": "The rock map alone would not have pointed here.",
       "none": "No detailed open geological map covers this spot, so we cannot say."
     },
     "rock": "The rock",
