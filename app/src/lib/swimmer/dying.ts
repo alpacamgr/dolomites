@@ -157,7 +157,7 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
   function look(t: number, view: View) {
     const phone = view.tall;
     const down = 1 - smoothstep(t, 0, 0.155);
-    const up = smoothstep(t, 0.87, 1);
+    const up = smoothstep(t, 0.88, 1.02);
     const near = smoothstep(t, 0.24, 0.54) * (1 - smoothstep(t, 0.62, 0.78));
     const slow = smoothstep(t, 0.1, 0.9);
     const to = (floor: number, last: number) => floor + (last - floor) * near;
@@ -235,7 +235,7 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
       u.level.value = MUD[0] * smoothstep(t, 0.2, 0.54) + (MUD[1] - MUD[0]) * smoothstep(t, 0.615, 0.67);
       u.blow.value = smoothstep(t, 0.575, 0.62) * (1 - smoothstep(t, 0.65, 0.72));
       const way = FRONT.pace * THREE.MathUtils.clamp(t - FRONT.at, 0, 0.18);
-      u.storm.value.set(FRONT.x - way, 90 * t + 0.8 * way + clock * 3, t < FRONT.at - 0.02 ? 0 : 1 - smoothstep(t, 0.63, 0.715));
+      u.storm.value.set(FRONT.x - way, 90 * t + 0.8 * way + clock * 3, t < FRONT.at - 0.02 ? 0 : 1 - smoothstep(t, 0.625, 0.71));
       u.dead.value = 0.55 * gone + 0.45 * storm;
       u.day.value = 1 - 0.12 * gone - 0.3 * storm - 0.2 * smoothstep(t, 0.76, 0.95);
       u.haze.value = 1 + 1.6 * (1 - smoothstep(t, 0.02, 0.16)) + 0.7 * u.dead.value;
@@ -245,7 +245,7 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
       const target = gl.getRenderTarget();
       if (target) u.screen.value.set(target.width, target.height); else gl.getDrawingBufferSize(u.screen.value);
       const end = t > 0.5;
-      u.join.value = end ? smoothstep(t, 0.93, 0.995) : 1 - smoothstep(t, 0.05, 0.1);
+      u.join.value = end ? smoothstep(t, 0.95, 0.995) : 1 - smoothstep(t, 0.05, 0.1);
       u.joinLow.value.copy(srgb(end ? DARK : BLUE));
       u.joinHigh.value.copy(srgb(end ? DARK.map((c) => c * 1.3) : BLUE));
       // on a wide screen the bar at the bottom is no card

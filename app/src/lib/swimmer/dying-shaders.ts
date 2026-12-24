@@ -53,8 +53,8 @@ vec3 water(vec3 d) {
   c = mix(c, vec3(0.060, 0.256, 0.369), arrive);
   return mix(c, mix(vec3(0.0030, 0.024, 0.040), vec3(0.0058, 0.052, 0.086), smoothstep(-0.6, 0.25, d.y)), dead * dead);
 }
-/** The mud in the water at a place, and how deep that lies in it: a bank of cloud that rolls in from the right, in the end it sinks. */
-vec2 mudAt(vec3 p) {
+/** The mud in the water at a place, how deep that lies in it, and the sunbeams there: a bank of cloud that rolls in from the right, in the end it sinks. */
+vec3 mudAt(vec3 p) {
   float high = p.y - level;
   vec2 q = p.xz + vec2(storm.y, 0.12 * storm.y);
   float a = textureLod(noise, (q + high * vec2(0.5, 0.8)) / 160.0, 1.5).r - 0.5;
@@ -62,8 +62,8 @@ vec2 mudAt(vec3 p) {
   float from = p.x - storm.x - 0.45 * p.z, billow = 26.0 * a + 17.0 * b;
   float top = storm.z * (15.0 + 8.0 * smoothstep(0.0, 90.0, from)) + billow * min(1.0, 2.0 * storm.z);
   // thinner near the reader, so that what it takes stays in the picture as a dark shape
-  float body = smoothstep(-2.0, 13.0, min(0.6 * from + billow, top - high)) * smoothstep(40.0, -16.0, p.z) * smoothstep(0.0, 0.4, storm.z);
-  return vec2(body, max(top - high, 0.0));
+  float body = smoothstep(-2.0, 13.0, min(0.6 * from + billow, top - high)) * smoothstep(30.0, -28.0, p.z) * smoothstep(0.0, 0.4, storm.z);
+  return vec3(body, max(top - high, 0.0), clamp(0.9 + 4.5 * a, 0.25, 2.2));
 }
 /** What the water between the reader and a place leaves of its colour. */
 vec3 throughWater(vec3 c, vec3 p) {
@@ -81,9 +81,9 @@ vec3 throughWater(vec3 c, vec3 p) {
     for (int i = 0; i < STEPS; i++) {
       float s = from + (end - from) * pow((float(i) + g) / float(STEPS), 1.4);
       vec3 at = eye + d * s;
-      vec2 mud = mudAt(at);
+      vec3 mud = mudAt(at);
       if (mud.x > 0.004) {
-        float lit = exp(-1.1 * mudAt(at + sun * 6.0).x - mud.y / 9.0), a = 1.0 - exp(-mud.x * (s - last) * 0.085);
+        float lit = mud.z * exp(-1.1 * mudAt(at + sun * 6.0).x - mud.y / 9.0), a = 1.0 - exp(-mud.x * (s - last) * 0.085);
         sum += clear * a * mix(water(d), mix(vec3(0.034, 0.044, 0.041), vec3(0.95, 0.86, 0.62), lit) * day, exp(-0.0065 * s));
         clear *= 1.0 - a;
       }
@@ -137,7 +137,7 @@ float pool(vec3 p) {
   float free = smoothstep(0.55 * card.x, 1.35 * card.x + 0.001, s.x) * smoothstep(0.75 * card.y, 1.45 * card.y + 0.001, s.y);
   return (0.07 + 0.93 * exp(-dot(q, q))) * mix(0.42, 1.0, free);
 }
-vec3 sunAt(vec3 p, vec3 n) { return WARM * shadow(p, n) * (0.55 + 1.9 * net(p) * mix(1.0, 0.2, dead)) * pool(p) * 4.2 * day * (1.0 - 0.7 * blow); }
+vec3 sunAt(vec3 p, vec3 n) { return WARM * shadow(p, n) * (0.55 + 1.9 * net(p) * mix(1.0, 0.2, dead)) * pool(p) * 4.2 * day * (1.0 - 0.55 * blow); }
 /** Height of what stands on the mud, seen from above and blurred. */
 float over(vec2 p, float lod) { return textureLod(above, (p - aboveBox.xy) * aboveBox.zw + 0.5, lod).r; }
 /** Weak light from all sides: water above, pale mud below. */
