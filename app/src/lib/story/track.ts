@@ -69,8 +69,6 @@ const CAMERA_HEIGHTS = 1.5;
 const KM_PER_PX = 40075.017 / 512;
 /** Extent of the elevation tiles: the terrain can be shown while the whole screen lies inside. */
 const DATA = { west: 9, south: 45, east: 14, north: 48 };
-/** The left edge of the screen may lie this much further away than the data reach: the cards before and after draw the camera in. */
-const WEST = 1.05;
 const ALPS = { lon: 11.62, lat: 46.5 };
 const NONE: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 /** From this distance on a chapter means "the whole Earth": it is then fitted into the free part of the screen. */
@@ -214,7 +212,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       && { scale: Math.log2((hollow.width_cm * (phone ? 0.82 : 1) * 1e-5) / Math.min(width - p.left - p.right, height - p.top - p.bottom)), pitch: hollow.pitch, bearing: hollow.bearing };
     const pose = terrainPose({ ...c, zoom });
     // the wider the screen, the closer: beyond its western end the elevation data have nothing to show
-    pose.scale = Math.min(pose.scale, Math.log2((WEST * kmEast * (c.lon - DATA.west)) / ((width + p.left - p.right) / 2)));
+    pose.scale = Math.min(pose.scale, Math.log2((kmEast * (c.lon - DATA.west)) / ((width + p.left - p.right) / 2)));
     return { ...pose, ...camera, ...p, ...strengthsOf(s.shot), ...inside };
   }
 

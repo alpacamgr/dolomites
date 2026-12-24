@@ -226,7 +226,7 @@ scene:
   beats:
     - id: ice-at-24-ka                 # lower-case words with hyphens, unique in the chapter
       camera: { lon: 11.35, lat: 46.5, zoom: 10, pitch: 60, bearing: 20 }   # flat; globe: { lat, lon, distance }
-      camera_phone: { ... }            # optional; without it terrain zoom is 0.7 lower
+      camera_phone: { ... }            # optional; without it terrain zoom is 0.7 lower, on screens with less free room lower still
                                        # terrain cameras may add `elevation` (m): the middle of the view, for views of the sea
       look: dusk                       # day | dusk
       highlight: null                  # reefs | volcanics | null
