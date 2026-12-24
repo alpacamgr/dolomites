@@ -53,18 +53,17 @@ vec3 water(vec3 d) {
   c = mix(c, vec3(0.060, 0.256, 0.369), arrive);
   return mix(c, mix(vec3(0.0030, 0.024, 0.040), vec3(0.0058, 0.052, 0.086), smoothstep(-0.6, 0.25, d.y)), dead * dead);
 }
-/** The mud in the water at a place, and how deep that lies in it: a wall of cloud with a ragged top that rolls along the floor. */
+/** The mud in the water at a place, and how deep that lies in it: a bank of cloud that rolls in from the right, in the end it sinks. */
 vec2 mudAt(vec3 p) {
   float high = p.y - level;
-  vec2 q = p.xz + vec2(storm.y + 0.5 * high, 0.12 * storm.y);
-  float a = textureLod(noise, q / 210.0 + high * vec2(0.0021, 0.0034), 2.0).r - 0.5;
-  float b = textureLod(noise, q / 71.0 + 0.3 - high * vec2(0.0090, 0.0051), 1.0).g - 0.5;
-  float from = p.x - storm.x - 0.45 * p.z + 110.0 * a + 60.0 * b;
-  // thinner near the reader, so that what it takes stays in the picture as a dark shape; at the end it sinks
-  float body = smoothstep(0.0, 22.0, from) * smoothstep(44.0, 2.0, p.z) * smoothstep(0.0, 0.5, storm.z);
-  float top = ((24.0 + 80.0 * a + 62.0 * b) * (0.6 + 0.4 * smoothstep(0.0, 60.0, from)) + 4.0) * storm.z;
-  float much = 0.10 * exp(-max(high, 0.0) / 30.0) + 0.90 * smoothstep(top, top - 9.0, high);
-  return vec2(body * much * clamp(0.8 + 2.2 * b, 0.1, 1.5), max(top - high, 0.0));
+  vec2 q = p.xz + vec2(storm.y, 0.12 * storm.y);
+  float a = textureLod(noise, (q + high * vec2(0.5, 0.8)) / 160.0, 1.5).r - 0.5;
+  float b = textureLod(noise, vec2(q.x - 0.5 * q.y, 1.5 * high + 0.4 * q.y) / 62.0, 1.5).g - 0.5;
+  float from = p.x - storm.x - 0.45 * p.z, billow = 26.0 * a + 17.0 * b;
+  float top = storm.z * (15.0 + 8.0 * smoothstep(0.0, 90.0, from)) + billow * min(1.0, 2.0 * storm.z);
+  // thinner near the reader, so that what it takes stays in the picture as a dark shape
+  float body = smoothstep(-2.0, 13.0, min(0.6 * from + billow, top - high)) * smoothstep(40.0, -16.0, p.z) * smoothstep(0.0, 0.4, storm.z);
+  return vec2(body, max(top - high, 0.0));
 }
 /** What the water between the reader and a place leaves of its colour. */
 vec3 throughWater(vec3 c, vec3 p) {
@@ -73,17 +72,19 @@ vec3 throughWater(vec3 c, vec3 p) {
   d /= t;
   vec3 left = exp(-vec3(0.0072, 0.0048, 0.0046) * haze * max(t - 30.0, 0.0));
   c = c * left + water(d) * (1.0 - left);
-  if (storm.z > 0.0 && storm.x < 100.0) {
-    // the cloud is lit by the sun from above and dark inside
-    float clear = 1.0, end = min(t, 230.0), last = 0.0, g = 0.2 + 0.6 * grit();
+  // steps only where the cloud can be: under its highest top
+  float roof = (level + 34.0 - eye.y) / d.y, from = eye.y > level + 34.0 ? (d.y < 0.0 ? roof : 1e4) : 0.0, end = min(t, d.y > 0.0 ? min(roof, 150.0) : 150.0);
+  if (storm.z > 0.0 && storm.x < 100.0 && from < end) {
+    // lit by the sun from above and behind, dark inside
+    float clear = 1.0, last = from, g = 0.46 + 0.08 * grit();
     vec3 sum = vec3(0.0);
     for (int i = 0; i < STEPS; i++) {
-      float s = end * pow((float(i) + 0.5 + g) / (float(STEPS) + 0.5), 1.4);
+      float s = from + (end - from) * pow((float(i) + g) / float(STEPS), 1.4);
       vec3 at = eye + d * s;
       vec2 mud = mudAt(at);
       if (mud.x > 0.004) {
-        float lit = exp(-mud.y / 6.0), a = 1.0 - exp(-mud.x * (s - last) * 0.034);
-        sum += clear * a * mix(water(d), mix(vec3(0.036, 0.052, 0.050), vec3(0.36, 0.335, 0.245), lit) * day, exp(-0.0065 * s));
+        float lit = exp(-1.1 * mudAt(at + sun * 6.0).x - mud.y / 9.0), a = 1.0 - exp(-mud.x * (s - last) * 0.085);
+        sum += clear * a * mix(water(d), mix(vec3(0.034, 0.044, 0.041), vec3(0.95, 0.86, 0.62), lit) * day, exp(-0.0065 * s));
         clear *= 1.0 - a;
       }
       last = s;
@@ -383,15 +384,15 @@ void main() {
 #elif KIND == 1 // Orthothetina: many fine ribs
   vec3 a = mix(vec3(0.50, 0.47, 0.37), vec3(0.42, 0.29, 0.20), own(3.1));
   float ribs = 0.5 + 0.5 * cos(side * 84.0), keep = clamp(1.6 - fwidth(side) * 60.0, 0.0, 1.0);
-  c = a * mix(1.0, 0.70 + 0.5 * ribs, keep) * mix(0.75, 1.2, smoothstep(0.35, 0.65, lines));
-  slope = vec2(0.02 * step2, -0.016 * 84.0 * sin(side * 84.0) * 0.5 * keep * age);
+  c = a * mix(1.0, 0.76 + 0.4 * ribs, keep) * mix(0.86, 1.1, smoothstep(0.35, 0.65, lines));
+  slope = vec2(0.008 * step2, -0.012 * 84.0 * sin(side * 84.0) * 0.5 * keep * age);
   thin = smoothstep(0.6, 1.0, age) * 0.7; gloss = 0.3;
 #elif KIND == 2 // Aviculopecten: strong ribs, rays of colour
   float w = side * 1.05, ribs = 0.5 + 0.5 * cos(w * 46.0), keep = clamp(1.5 - fwidth(w) * 30.0, 0.0, 1.0);
   float rays = smoothstep(0.42, 0.62, texture(noise, vec2(w * 1.3 + vSeed * 4.0, 0.2 + age * 0.05)).r);
   vec3 a = mix(vec3(0.70, 0.55, 0.40), vec3(0.62, 0.42, 0.34), own(3.1)), b = mix(vec3(0.47, 0.17, 0.08), vec3(0.36, 0.14, 0.13), own(4.7));
-  c = mix(a, b, rays * smoothstep(0.15, 0.6, age) * 0.85) * mix(1.0, 0.68 + 0.5 * ribs, keep) * mix(0.8, 1.12, smoothstep(0.35, 0.65, lines));
-  slope = vec2(0.02 * step2, -0.040 * 46.0 * 1.05 * sin(w * 46.0) * 0.5 * keep * age);
+  c = mix(a, b, rays * smoothstep(0.15, 0.6, age) * 0.85) * mix(1.0, 0.80 + 0.3 * ribs, keep) * mix(0.88, 1.08, smoothstep(0.35, 0.65, lines));
+  slope = vec2(0.008 * step2, -0.030 * 46.0 * 1.05 * sin(w * 46.0) * 0.5 * keep * age);
   thin = smoothstep(0.35, 1.0, age); gloss = 0.6;
 #elif KIND == 3 // Bellerophon: a pale band over the back
   float w = abs(side), band = smoothstep(0.15, 0.09, w);
@@ -427,7 +428,7 @@ void main() {
   float way = (ring + 0.035 * sin(side * 5.0 + vSeed * 20.0) + 0.16 * lines + 0.03 * stain.r) * 44.0, wave = sin(way), keep = clamp(1.7 - fwidth(ring) * 26.0, 0.0, 1.0);
   vec3 a = mix(vec3(0.62, 0.56, 0.45), vec3(0.46, 0.40, 0.33), own(3.1));
   c = a * mix(1.0, 0.93 + 0.11 * wave * stain.g * 2.0, keep) * mix(0.8, 1.25, smoothstep(0.3, 0.7, lines));
-  slope.x = 0.0050 * 44.0 * cos(way) * keep * (1.6 * stain.g - 0.2) + 0.012 * step2; gloss = 0.35; thin = 0.5;
+  slope.x = 0.0030 * 44.0 * cos(way) * keep * (1.6 * stain.g - 0.2) + 0.005 * step2; gloss = 0.35; thin = 0.5;
 #endif
   // the inside of a shell is smooth and pale
 #if KIND < 3

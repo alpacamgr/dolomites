@@ -18,9 +18,9 @@ const FOV_DEG = 36.86989764584402;
 const BLUE = [0x4f, 0x93, 0xa8];
 const DARK = [0x0f, 0x3a, 0x4e];
 /** Height of the mud when the last one is alone, and after the storm, cm. */
-const MUD = [1.6, 8.6];
+const MUD = [1.1, 8.6];
 /** The storm: when its front comes into the picture (as far to the right as this, cm) and how fast it crosses, cm per act. */
-const FRONT = { at: 0.565, x: 62, pace: 1500 };
+const FRONT = { at: 0.55, x: 70, pace: 1250 };
 /** Nothing of the old life can be seen from here on. */
 const BURIED = 0.68;
 const SUN = new THREE.Vector3(0.66, 0.68, -0.32).normalize();
@@ -54,7 +54,7 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
     shadowMap: { value: depth }, shadowMatrix: { value: new THREE.Matrix4() }, above: { value: above.texture }, aboveBox: { value: aboveBox }, unproject: { value: new THREE.Matrix4() }, pixels: { value: 900 }, card: { value: new THREE.Vector2() },
   };
   function material(vertexShader: string, fragmentShader: string, own: Record<string, THREE.IUniform> = {}, defines: Record<string, number> = {}, options: THREE.ShaderMaterialParameters = {}) {
-    const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms: { ...u, ...own }, defines: { STEPS: light ? 7 : 11, TAPS: light ? 4 : 8, ...defines }, ...options });
+    const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms: { ...u, ...own }, defines: { STEPS: light ? 22 : 30, TAPS: light ? 6 : 12, ...defines }, ...options });
     disposables.push(m);
     return m;
   }
@@ -157,13 +157,13 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
   function look(t: number, view: View) {
     const phone = view.tall;
     const down = 1 - smoothstep(t, 0, 0.155);
-    const up = smoothstep(t, 0.86, 1);
+    const up = smoothstep(t, 0.87, 1);
     const near = smoothstep(t, 0.24, 0.54) * (1 - smoothstep(t, 0.62, 0.78));
     const slow = smoothstep(t, 0.1, 0.9);
     const to = (floor: number, last: number) => floor + (last - floor) * near;
-    const far = to((phone ? 92 : 68) - 5 * slow, phone ? 72 : 46) + 260 * down * down + 25 * down;
+    const far = to((phone ? 96 : 68) - 5 * slow, phone ? 72 : 46) + 260 * down * down + 25 * down;
     const pitch = (to((phone ? 38 : 28) - 3 * slow, phone ? 20 : 15) + 38 * down - 46 * up * up) * Math.PI / 180;
-    const aim = new THREE.Vector3(to(phone ? 5 : 4, LAST.x - 2), u.level.value + to(3, 7.5) + 70 * up, to(phone ? -8 : -4, LAST.z));
+    const aim = new THREE.Vector3(to(phone ? 5 : 4, LAST.x - 2), u.level.value + to(3, phone ? 8.5 : 7.5) + 70 * up, to(phone ? -15 : -4, LAST.z));
     camera.position.set(aim.x - 3 + 3 * slow, aim.y + Math.sin(pitch) * far, aim.z + Math.cos(pitch) * far);
     camera.lookAt(aim);
     camera.aspect = view.width / view.height;
@@ -245,7 +245,7 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
       const target = gl.getRenderTarget();
       if (target) u.screen.value.set(target.width, target.height); else gl.getDrawingBufferSize(u.screen.value);
       const end = t > 0.5;
-      u.join.value = end ? smoothstep(t, 0.9, 0.995) : 1 - smoothstep(t, 0.05, 0.1);
+      u.join.value = end ? smoothstep(t, 0.93, 0.995) : 1 - smoothstep(t, 0.05, 0.1);
       u.joinLow.value.copy(srgb(end ? DARK : BLUE));
       u.joinHigh.value.copy(srgb(end ? DARK.map((c) => c * 1.3) : BLUE));
       // on a wide screen the bar at the bottom is no card
@@ -257,6 +257,13 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
       for (const b of bodies) b.mesh.visible = shown(b, t);
       drawMaps(t);
       gl.render(scene, camera);
+      // the thin arms of the sea lilies leave their alpha behind, and the globe would shine through them
+      const c = gl.getContext();
+      c.colorMask(false, false, false, true);
+      c.clearColor(0, 0, 0, 1);
+      c.clear(c.COLOR_BUFFER_BIT);
+      c.clearColor(0, 0, 0, 0);
+      c.colorMask(true, true, true, true);
     },
     dispose() {
       disposed = true;

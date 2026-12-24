@@ -210,12 +210,15 @@ const HAND: [Kind, number, number, number, number, number][] = [
   ['comelicania', 4, 2, 7.4, -14, 0.445],
   ['comelicania', -17, -9, 6.6, 38, 0.37], ['comelicania', 25, -16, 6.9, -52, 0.31], ['comelicania', 21, 14, 6, 24, 0.4], ['comelicania', -5, -30, 6.4, 8, 0.34],
   ['comelicania', -12, 21, 5.6, -30, 0.28], ['comelicania', 44, 2, 6.2, 70, 0.35], ['comelicania', 52, -34, 6.6, -20, 0.25],
-  ['crinoid', LAST.x, LAST.z, LAST.size, 0, LAST.when], ['crinoid', 19, -12, 11.2, 60, 0.43], ['crinoid', 11.5, -14, 12, 150, 0.355], ['crinoid', 23, -7, 9.2, 200, 0.3], ['crinoid', 14, -19, 14.4, 280, 0.395],
+  ['crinoid', LAST.x, LAST.z, LAST.size, 0, LAST.when], ['crinoid', 21.5, -13, 11.2, 60, 0.43], ['crinoid', 8.5, -15, 12, 150, 0.355], ['crinoid', 26, -6, 9.2, 200, 0.3], ['crinoid', 16, -24, 14.4, 280, 0.395],
   ['crinoid', 40, -21, 12.8, 30, 0.27], ['crinoid', 45, -25, 11.2, 90, 0.38], ['crinoid', 37, -28, 14, 170, 0.325], ['crinoid', 49, -19, 9.6, 250, 0.23],
   ['crinoid', -22, -36, 13.2, 20, 0.29], ['crinoid', -27, -40, 11.2, 100, 0.385], ['crinoid', -18, -42, 13.6, 230, 0.25], ['crinoid', -31, -34, 9.6, 310, 0.34],
   ['bellerophon', -3, 13, 2.5, 60, 0.35], ['bellerophon', 13, 9.5, 2.1, 200, 0.29], ['bellerophon', 30, 3, 2.6, 130, 0.42],
   ['aviculopecten', 10, 17, 3, 20, 0.27], ['aviculopecten', -9, 3, 2.8, 160, 0.41], ['aviculopecten', 15, 1, 2.5, 80, 0.37],
   ['mizzia', -1, -8, 6.5, 0, 0.32], ['mizzia', 29, -3, 6, 50, 0.24], ['mizzia', 6, 24, 5.5, 90, 0.21], ['mizzia', -23, 6, 6, 10, 0.26],
+  // the first of those that come afterwards
+  ['claraia', 13, 2, 2.7, 20, 0.72], ['claraia', 3, -12, 2.4, 140, 0.735], ['claraia', 21, -13, 2.5, 250, 0.75], ['claraia', -5, -3, 2.2, 80, 0.765], ['claraia', 14, -27, 2.6, 330, 0.745],
+  ['claraia', -3, -30, 2.4, 200, 0.78], ['claraia', 27, 3, 2.3, 100, 0.77], ['claraia', 7, 10, 2.1, 300, 0.79], ['claraia', 32, -24, 2.7, 30, 0.76],
 ];
 const REACH: Record<Kind, number> = { comelicania: 0.62, orthothetina: 0.8, aviculopecten: 0.8, bellerophon: 0.85, mizzia: 0.42, crinoid: 0.16, grain: 0.5, chip: 0.4, claraia: 1 };
 
@@ -267,7 +270,7 @@ export async function beings(light: boolean, rest: Rest): Promise<Record<Kind, B
   await scatter('chip', many(700), () => 0.3 + 0.5 * r() ** 2, 0.6, 60, 0.4, 0.16, 0.36);
   await scatter('grain', many(1900), () => 0.24 + 0.3 * r(), 0.25, 45, 0.9, 0.16, 0.36);
   // afterwards the floor is free
-  taken.length = 0;
-  await scatter('claraia', many(230), () => 1.1 + 1.6 * r() ** 1.5, 0.14, 90, 1.2, 0.72, 0.84, 1.1);
+  taken.splice(0, Infinity, ...all.claraia.map((b): [number, number, number] => [b.x, b.z, b.size]));
+  await scatter('claraia', many(120), () => 1.1 + 1.6 * r() ** 1.5, 0.14, 90, 1.2, 0.74, 0.85, 1.1);
   return all;
 }
