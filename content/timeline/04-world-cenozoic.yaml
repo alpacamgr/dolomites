@@ -58,6 +58,7 @@ scene:
   beats:
     - id: ocean-swallowed
       time: 40
+      camera: { lat: 38, lon: 14, distance: 1.85 }
       sources: [lebreton-2021]
     - id: spur-or-plate
       time: 20
