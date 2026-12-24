@@ -147,7 +147,8 @@ float shafts(vec3 d, float far) {
     vec3 p = vec3(0., 0., u_camera.x) + d * t;
     vec2 at = (p.xy + u_origin + lean * p.z) / 2400.;
     float v = textureLod(u_waves, at + u_drift.xy * .05, 1.).b + textureLod(u_waves, at.yx * 1.3 - u_drift.zw * .05, 1.).b - 1.;
-    sum += smoothstep(.12, .6, v) * exp(-t / 2200.) * exp(min(p.z, 0.) / 300.);
+    // none close by: one that the camera swims through would make the whole screen brighter for a moment
+    sum += smoothstep(.05, .75, v) * smoothstep(200., 1500., t) * exp(-t / 2600.) * exp(min(p.z, 0.) / 300.);
   }
   return sum / float(SHAFTS);
 }
