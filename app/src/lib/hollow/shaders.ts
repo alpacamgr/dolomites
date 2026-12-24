@@ -238,8 +238,6 @@ uniform sampler2D pillows;
 uniform sampler2D pits;
 /** how far the rock has come over the map: 0 not at all, 1 everywhere. It starts where the way leads. */
 uniform float cover;
-/** height of the picture on the ground, cm */
-uniform float field;
 /** cm per pixel of the picture, as log4 */
 uniform float zoom;
 /** 1 while the mountain is seen by night, 0 at the stone */
@@ -260,8 +258,8 @@ vec4 layers(vec2 p) {
     float a = n * 2.4 + 0.7;
     mat2 r = mat2(cos(a), sin(a), -sin(a), cos(a));
     float soft = smoothstep(1.5, 3.5, n);
-    vec4 t = texture(rock, r * p / size + fract(vec2(n * 0.379 + 0.13, n * 0.713 + 0.41)), 2.5 * soft);
-    sum += vec4((t.xy * 2.0 - 1.0) * r, t.b - 0.5, t.a - 0.5) * w * mix(1.0, 0.62, soft);
+    vec4 t = texture(rock, r * p / size + fract(vec2(n * 0.379 + 0.13, n * 0.713 + 0.41)), 1.3 * soft);
+    sum += vec4((t.xy * 2.0 - 1.0) * r, t.b - 0.5, t.a - 0.5) * w * mix(1.0, 0.75, soft);
   }
   return sum;
 }
@@ -315,7 +313,7 @@ void main() {
   float far = 1.0 + 11.0 * pow(4.0, zoom) * mix(3.2, 1.0, smoothstep(-0.6, 3.6, zoom));
   vec3 L = normalize(lamp * far - vPos);
   vec3 V = normalize(eye - vPos);
-  float lit = lampAt(vec3(vPos.xy / far, vPos.z)) * mix(1.0, throughLip(vPos), vInside) * (1.0 - smoothstep(2.6, 4.0, zoom)) * (1.0 + 1.3 * smoothstep(-2.6, 0.5, zoom));
+  float lit = lampAt(vec3(vPos.xy / far, vPos.z)) * mix(1.0, throughLip(vPos), vInside) * (1.0 - smoothstep(3.4, 4.8, zoom)) * (1.0 + 1.3 * smoothstep(-2.6, 0.5, zoom));
   if (vInside > 0.0 && lit > 0.01) lit *= crystalShadow(vPos, N);
   float diffuse = max(0.0, dot(n, L));
   float sky = mix(1.0, openness(vPos, n), vInside);
@@ -328,11 +326,12 @@ void main() {
   c += albedo * vec3(1.0, 0.84, 0.66) * vInside * cavity * (0.12 + 1.5 * bounce(vPos, n) * (0.4 + 0.6 * smoothstep(0.2, 0.7, grow)));
   // the mountain by night: a low cool light over the slopes
   vec3 M = normalize(vec3(-0.75, 0.35, 0.62));
-  c += night * mix(vec3(0.0072, 0.0122, 0.0245), vec3(0.0165, 0.0248, 0.0445), clamp(0.5 + hv.y * 0.6, 0.0, 1.0)) * (0.35 + 1.5 * max(0.0, dot(n, M))) * cavity;
+  c += night * mix(vec3(0.0072, 0.0122, 0.0245), vec3(0.0168, 0.0238, 0.0445), clamp(0.5 + hv.y * 0.6, 0.0, 1.0)) * (0.35 + 1.5 * max(0.0, dot(n, M))) * cavity;
   result = film(c);
   if (cover < 1.0) {
-    float d = log2(1.0 + 2.0 * length(vPos.xy) / field), reach = cover * 4.0;
-    result *= 1.0 - smoothstep(reach - 1.1, reach, d - 0.5 * hv.x);
+    // a patch of ground that keeps its size: it grows in the picture because the camera comes closer
+    float reach = mix(9e4, 2.4e5, cover) / max(1e-4, 1.0 - smoothstep(0.55, 1.0, cover));
+    result *= smoothstep(0.0, 0.3, cover) * (1.0 - smoothstep(0.35, 1.0, length(vPos.xy) / reach - 0.9 * hv.x));
   }
 }`;
 

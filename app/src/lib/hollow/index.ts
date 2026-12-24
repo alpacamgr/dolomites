@@ -85,7 +85,7 @@ export function createHollow({ light }: { light: boolean }): Hollow {
   const shared = {
     lamp: { value: LAMP }, grow: { value: 0 }, eye: { value: new THREE.Vector3() }, rock: { value: null as THREE.Texture | null }, pillows: { value: null as THREE.Texture | null }, pits: { value: null as THREE.Texture | null },
     shadowMap: { value: depth }, shadowMatrix: { value: new THREE.Matrix4() }, shadowTexel: { value: 0.0075 },
-    zoom: { value: 0 }, cover: { value: 1 }, field: { value: 1 }, night: { value: 1 }, finest: { value: 0.004 },
+    zoom: { value: 0 }, cover: { value: 1 }, night: { value: 1 }, finest: { value: 0.004 },
     behind: { value: null as THREE.Texture | null }, toScreen: { value: new THREE.Matrix4() },
   };
   function material(vertexShader: string, fragmentShader: string, own: Record<string, THREE.IUniform> = {}) {
@@ -209,7 +209,6 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     shared.eye.value.copy(camera.position);
     shared.grow.value = grow;
     shared.cover.value = cover;
-    shared.field.value = pixel * height;
     shared.zoom.value = Math.log(pixel) / Math.log(4);
     shared.night.value = 0.3 + 0.7 * THREE.MathUtils.smoothstep(shared.zoom.value, -1, 3);
     shared.finest.value = (pixel * 0.6) / renderer.getPixelRatio();

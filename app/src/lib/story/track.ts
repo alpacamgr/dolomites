@@ -82,7 +82,7 @@ const REWIND = [0.5, 1];
 /** The first card of the globe has the whole Earth of today before it. */
 const SPACE: GlobeCamera = { lat: 24, lon: 14, distance: 2.7 };
 /** Zoom levels over which the rock of the hollow comes in over the map, from the middle outwards. */
-const ROCK = [12.9, 15];
+const ROCK = [12.7, 15.2];
 /** The way down into the rock is even: waypoints by share of the way. */
 const PLUNGE = [0.2, 0.4, 0.6, 0.8];
 /** The opening's view again: waypoints on both sides, by share of the shorter gap, moved by this share of the way between the neighbours. */
@@ -166,15 +166,16 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   const globePose = (c: GlobeCamera, p: ViewPadding): Pose => ({ lon: c.lon, lat: c.lat, scale: scaleOfDistance(fitted(c.distance, p)), pitch: 0, bearing: 0, ...p });
 
   function poseOf(s: Stop): Pose {
-    const p = s.chapter === 0 || s.shot.opening ? NONE : screen.padding;
     const { hollow } = s.shot;
+    // on a phone the hollow is larger and reaches down behind the card
+    const p = s.chapter === 0 || s.shot.opening ? NONE : hollow && phone ? { ...screen.padding, bottom: 0.55 * screen.padding.bottom } : screen.padding;
     const inside = { evening: hollow ? 1 : s.shot.opening ? EVENING.at : s.y > again ? EVENING.land : 0, grow: hollow?.grow ?? 0 };
     const own = phone && s.shot.cameraPhone;
     const c = own || s.shot.camera;
     if ('distance' in c) return { ...globePose(c, p), ...strengthsOf(s.shot), ...inside };
     const zoom = c.zoom - (phone && !own ? PHONE_ZOOM : 0);
     const camera = hollow
-      ? { scale: Math.log2((hollow.width_cm * 1e-5) / Math.min(width - p.left - p.right, height - p.top - p.bottom)), pitch: hollow.pitch, bearing: hollow.bearing }
+      ? { scale: Math.log2((hollow.width_cm * (phone ? 0.82 : 1) * 1e-5) / Math.min(width - p.left - p.right, height - p.top - p.bottom)), pitch: hollow.pitch, bearing: hollow.bearing }
       : { scale: scaleOfZoom(zoom, c.lat), pitch: c.pitch, bearing: c.bearing };
     return { lon: c.lon, lat: c.lat, ...camera, ...p, ...strengthsOf(s.shot), ...inside };
   }

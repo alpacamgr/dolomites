@@ -1053,7 +1053,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       zoom: 8,
       minZoom: 7,
       // the story goes on down to where the rock of its last scene covers the map (story/track.ts)
-      maxZoom: options.maxTileZoom ? maxTileZoom + 1 : 15.1,
+      maxZoom: options.maxTileZoom ? maxTileZoom + 1 : 15.3,
       maxPitch: MAX_PITCH,
       // at pitch 0 the view never leaves the elevation data; pitched views end in fog
       maxBounds: [[w, s], [e, n]],
