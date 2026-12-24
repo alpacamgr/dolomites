@@ -168,55 +168,55 @@ void main() {
   vec2 w = p + 0.0030 * vec2(perlin(p * 17.0), perlin(p * 17.0 + 5.0)) + 0.0013 * vec2(perlin(p * 70.0), perlin(p * 70.0 + 5.0));
   float grain = perlin(p * 150.0), pits = perlin(p * 340.0), hills = perlin(p * 23.0 + 2.0);
   float stone = 0.0024 * perlin(p * 9.0) + 0.0022 * hills + 0.0010 * perlin(p * 61.0) + 0.0005 * grain;
-  float bone = -1.0, tone = 0.5, near = 9.0;
+  float bone = -1.0, tone = 0.5, near = 9.0, dent = 0.0;
   for (int i = 0; i < ${count}; i++) {
     vec4 a = bones[2 * i], b = bones[2 * i + 1];
     vec2 q = w - a.xy;
     if (dot(q, q) > 0.016) continue;
     float c = cos(a.z), s = sin(a.z), one = fract(b.w * 7.13), two = fract(b.w * 31.7), three = fract(b.w * 91.3);
     q = mat2(c, -s, s, c) * q;
-    float d, top, own, soft = 0.006;
+    float d, top, own, soft = 0.006, deep = 0.0;
     if (a.w < 0.5) {
       // a drum from the side, pressed: two raised rims, a waist between them, and low on it the knob where a rib sat
       q.x += q.y * 0.16 * (one - 0.5) + 0.003 * sin(q.y * 38.0 + two * 6.0);
       vec2 k = q / b.xy;
       d = box(vec2(q.x, q.y + 0.10 * q.x * (three - 0.5)), b.xy * vec2(1.0, 1.0 - 0.05 * (1.0 - k.x * k.x)), 0.007);
       float rim = smoothstep(0.42, 0.82, abs(k.x));
-      top = 0.0058 + 0.0030 * rim - 0.0022 * k.y * k.y - 0.0016 * (1.0 - abs(k.x));
+      top = 0.0050 + 0.0014 * rim - 0.0018 * k.y * k.y - 0.0010 * (1.0 - abs(k.x));
       vec2 knob = (k - vec2(-0.42, -0.42 - 0.2 * two)) * vec2(2.2, 4.2);
-      top += 0.0034 * exp(-dot(knob, knob));
-      own = 0.44 + 0.20 * rim + 0.18 * exp(-dot(knob, knob));
+      top += 0.0028 * exp(-dot(knob, knob));
+      own = 0.42 + 0.22 * rim + 0.18 * exp(-dot(knob, knob));
       soft = 0.004;
     } else if (a.w < 1.5) {
       // from the end: a deep hollow, and a rim that is pressed flat on one side
       vec2 k = q / b.xy;
       float r = length(k), turn_ = atan(k.y, k.x);
       d = (r - 1.0 - 0.06 * sin(turn_ * 2.0 + one * 6.0) - 0.04 * sin(turn_ * 5.0 + two * 6.0)) * b.y;
-      top = 0.0068 * smoothstep(0.35, 0.8, r) - 0.0095 * (1.0 - smoothstep(0.0, 0.62, r)) + 0.0010 * sin(r * 17.0) * smoothstep(0.2, 0.5, r);
-      top = mix(top, 0.0052, smoothstep(-0.1, 0.7, dot(k, vec2(cos(two * 6.3), sin(two * 6.3)))) * 0.7);
-      own = 0.34 + 0.28 * smoothstep(0.3, 0.9, r);
+      top = 0.0056 + 0.0010 * sin(r * 17.0) * smoothstep(0.2, 0.5, r);
+      deep = 0.0048 * (1.0 - smoothstep(0.0, 0.86, r)) * (1.0 - 0.6 * smoothstep(0.0, 0.7, dot(k, vec2(cos(two * 6.3), sin(two * 6.3)))));
+      own = 0.36 + 0.26 * smoothstep(0.1, 0.9, r);
     } else if (a.w < 2.5) {
       // a piece of a rib: a groove along it, one end thick, both broken
       q.y -= 0.16 * b.x * (q.x * q.x / (b.x * b.x) - 0.4) * (one - 0.3);
       float along = q.x / b.x, thick = b.y * (0.86 + 0.75 * smoothstep(0.62, 1.0, along) * step(0.45, two) - 0.12 * along);
       d = max(abs(q.y) - thick, abs(q.x + (one - 0.5) * 2.2 * q.y) - b.x);
       float k = q.y / thick;
-      top = 0.0062 * sqrt(max(0.0, 1.0 - 0.8 * k * k)) - 0.0026 * exp(-k * k * 9.0);
-      own = 0.50 - 0.22 * exp(-k * k * 7.0) + 0.1 * smoothstep(0.7, 1.0, abs(along));
+      top = 0.0056 * sqrt(max(0.0, 1.0 - 0.8 * k * k)) - 0.0010 * exp(-k * k * 14.0);
+      own = 0.50 - 0.14 * exp(-k * k * 14.0) + 0.1 * smoothstep(0.7, 1.0, abs(along));
       soft = 0.003;
     } else if (a.w < 3.5) {
       // an arch from the side: a broad blade, a narrow neck, a foot with a hook behind it
       float k = q.x / b.x, half_ = b.y * (k < -0.35 ? mix(0.62, 1.0, smoothstep(-0.35, -0.8, k)) : mix(0.62, 0.96, smoothstep(-0.35, 0.9, k)));
-      float hook = length((q - vec2(-0.52 * b.x, b.y * 1.0)) * vec2(1.0, 1.35)) - 0.0085;
+      float hook = length((q - vec2(-0.55 * b.x, b.y * 0.78)) * vec2(0.8, 1.3)) - 0.0085;
       d = min(max(abs(q.y - 0.10 * b.y * sin(k * 3.0)) - half_, abs(q.x) - b.x + 0.004 * one), hook);
       top = 0.0050 + 0.0024 * smoothstep(0.55, 0.95, k) + 0.0022 * smoothstep(-0.3, -0.8, k) - 0.0020 * exp(-pow((k + 0.75) * 7.0, 2.0)) * step(0.5, two);
       own = 0.46 + 0.16 * smoothstep(0.5, 1.0, abs(k));
       soft = 0.004;
     } else if (a.w < 4.5) {
       // the thick upper end of a thigh bone, broken off below its waist
-      float k = q.x / b.x, half_ = b.y * mix(0.72, 1.0, smoothstep(0.1, -0.75, k));
-      d = max(length(max(abs(vec2(q.x - 0.012, q.y)) - vec2(b.x - 0.030, half_ - 0.024), 0.0)) - 0.024, q.x + 0.25 * q.y - b.x * 0.86);
-      top = 0.0098 * sqrt(max(0.0, 1.0 - 0.75 * pow(q.y / half_, 2.0))) - 0.0014;
+      float k = q.x / b.x, half_ = b.y * (0.70 + 0.30 * smoothstep(0.0, -0.7, k) + 0.10 * smoothstep(0.3, 1.0, k));
+      d = max(length(max(abs(vec2(q.x - 0.012, q.y)) - vec2(b.x - 0.034, half_ - 0.030), 0.0)) - 0.030, q.x + 0.25 * q.y - b.x * 0.86);
+      top = 0.0088 * sqrt(max(0.0, 1.0 - 0.75 * pow(q.y / half_, 2.0))) - 0.0014;
       own = 0.50 + 0.14 * smoothstep(-0.4, -0.9, k);
     } else {
       // a broken plate with a notch
@@ -233,7 +233,7 @@ void main() {
     near = min(near, d);
     // it lies tilted in the stone, so that one side goes under
     float z = top * sqrt(clamp(-d / soft, 0.0, 1.0)) - 0.0016 - 0.0050 * b.z + dot(q, vec2(cos(way * 1.7), sin(way * 1.7))) * 0.07 * (0.4 + b.z) - step(0.0, d);
-    if (z > bone) { bone = z; tone = own + 0.34 * (three - 0.5); }
+    if (z > bone) { bone = z; dent = deep; tone = own + 0.42 * (three - 0.5); }
   }
   // cracks run through the bones, and where they are worn their fine pores are open
   float open_ = smoothstep(0.05, 0.4, perlin(p * 27.0 + 7.0));
@@ -243,7 +243,8 @@ void main() {
   // here and there the weather has taken the stone from beside them
   stone -= 0.0016 * exp(-max(near, 0.0) * 160.0) * smoothstep(-0.1, 0.5, perlin(p * 12.0 + 4.0));
   vec2 edge = smoothstep(vec2(0.0), vec2(0.10, 0.14), 0.5 - abs(vUv - 0.5));
-  result = vec4(max(stone, bone) * edge.x * edge.y, smoothstep(0.0, 0.0009, bone - stone), clamp(tone, 0.0, 1.0), 1.0);
+  float seen = smoothstep(0.0, 0.0009, bone - stone);
+  result = vec4((max(stone, bone) - dent * seen) * edge.x * edge.y, seen, clamp(tone, 0.0, 1.0), 1.0);
 }`;
 
 /** The same, lit: slope (r, g), bone (b), and its own light and dark times the low sun (a). */
@@ -419,8 +420,8 @@ void main() {
     bone = t.b * inside;
     own = t.a;
     slope = slope * (1.0 - 0.55 * bone) + (t.xy * 2.0 - 1.0) * inside * (1.0 - 0.4 * sea);
-    float brown = smoothstep(0.35, 0.65, texture(rock, p / 0.83 + 0.2).a + 0.5 * (texture(rock, p / 0.31).b - 0.5));
-    vec3 stuff = mix(vec3(0.030, 0.029, 0.028), mix(vec3(0.128, 0.126, 0.116), vec3(0.150, 0.118, 0.082), brown), smoothstep(0.05, 0.95, t.a));
+    float brown = smoothstep(0.38, 0.78, texture(rock, p / 0.83 + 0.2).a + 0.8 * (texture(rock, p / 0.31).b - 0.5));
+    vec3 stuff = mix(vec3(0.030, 0.029, 0.028), mix(vec3(0.118, 0.120, 0.116), vec3(0.142, 0.112, 0.080), brown), smoothstep(0.05, 0.95, t.a));
     // under water they are no more than a trace: the shadow needs the picture
     albedo = mix(albedo, mix(stuff, albedo * 0.8, 0.5 * sea), bone);
     lit *= mix(mix(1.0, t.a, inside), smoothstep(0.12, 0.42, t.a), bone);
@@ -430,7 +431,7 @@ void main() {
   float afar = smoothstep(0.2, 3.6, zoom);
   vec3 n = normalize(vec3(-slope, 1.0));
   float day = max(0.0, dot(n, sun)) / sun.z;
-  vec3 warm = mix(vec3(1.50, 1.23, 0.93), vec3(3.3, 1.72, 1.08), afar), cool = mix(vec3(0.122, 0.151, 0.238), vec3(0.24, 0.30, 0.62), afar);
+  vec3 warm = mix(vec3(1.50, 1.23, 0.93), vec3(3.0, 1.45, 0.80), afar), cool = mix(vec3(0.122, 0.151, 0.238), vec3(0.24, 0.30, 0.62), afar);
   albedo = mix(albedo, vec3(0.225, 0.160, 0.150) * (1.0 + 0.6 * tint), 0.85 * afar);
   lit = mix(lit, smoothstep(0.25, 0.95, lit), 0.8 * afar);
   vec3 V = normalize(eye - vPos);
@@ -443,11 +444,13 @@ void main() {
   if (reach > 0.0) {
     // it wells up in the joints and hollows first, and there it stays longest: what is high is an island for a while
     vec2 a = p - vec2(-0.55, 0.16), along = vec2(1.0, -0.02);
-    float away = length(a - along * clamp(a.x / along.x, 0.0, 1.0));
+    float away = length(a - along * clamp(a.x / along.x, 0.0, 1.0)) * (1.0 + 1.5 * (texture(rock, p / 19.0 + 0.3).b - 0.5) + 0.9 * (texture(rock, p.yx / 7.3).b - 0.5));
     float web = caustic(p + height * 1.5);
     float relief = 7.0 * (height - 0.045) + 0.75 * far.z + 0.9 * (texture(rock, p / 5.1).b - 0.5) + 0.8 * (texture(rock, p.yx / 1.9 + 0.4).b - 0.5);
-    float here = reach - away - relief * mix(min(1.0, reach), 0.9 + 0.5 * smoothstep(0.0, 3.0, away), drain) + 0.3 * (web - 0.4) * min(1.0, reach);
-    float wet = smoothstep(0.0, 0.22 + 0.10 * reach, here);
+    float seams = texture(rock, p / 0.37 + 0.1).b + 0.8 * texture(rock, p.yx / 0.9).b - 0.9;
+    float here = reach - away - relief * mix(smoothstep(0.0, 0.35, reach), 1.9, drain) - 0.75 * seams * smoothstep(0.0, 0.12, reach) * (1.0 - smoothstep(0.6, 2.5, reach)) + 0.3 * (web - 0.4) * min(1.0, reach);
+    if (drain > 0.0 && reach < 8.0) here += drain * 1.5 * exp(-abs(long_(p)) * 5.0) * smoothstep(8.0, 4.0, reach) * smoothstep(0.0, 0.6, reach);
+    float wet = smoothstep(0.0, 0.10 + 0.12 * min(reach, 5.0), here);
     float depth = smoothstep(0.0, 1.4, here);
     vec2 s1 = (p - shadeAt.xy) / shadeAt.zw + 0.5;
     vec2 rim1 = smoothstep(vec2(0.5), vec2(0.42), abs(s1 - 0.5));
@@ -462,7 +465,7 @@ void main() {
     under *= mix(1.25, 0.22, smoothstep(0.2, 2.1, out_));
     // where it begins, the light stands in the seams
     float rim = wet * (1.0 - smoothstep(0.1, 0.6 + 0.12 * reach, here));
-    c = mix(c, under, wet) + vec3(0.26, 0.62, 0.60) * rim * (0.16 + 0.9 * web) * 0.8 * (1.0 - 0.9 * smoothstep(0.5, 1.8, out_));
+    c = mix(c, under, wet * mix(0.62, 1.0, depth)) + vec3(0.26, 0.62, 0.60) * rim * (0.16 + 0.9 * web) * 0.8 * (1.0 - 0.9 * smoothstep(0.5, 1.8, out_));
   }
   result = film(c);
   if (cover < 1.0) {
