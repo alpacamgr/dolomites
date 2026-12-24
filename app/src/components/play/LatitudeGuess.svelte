@@ -67,7 +67,7 @@
         {#each ANSWERS as a (a.source)}
           <li>
             <strong style:color={`var(--badge-${a.label})`}>{exact(a)}</strong>
-            <span>{t(a.err ? 'rock' : 'model')}: <a href={`#src-${a.source}`}>{a.short}</a></span>
+            <span><span class="kind">{t(a.err ? 'rock' : 'model')}:</span> <a href={`#src-${a.source}`}>{a.short}</a></span>
             <LabelBadge label={a.label} {uiStrings} />
           </li>
         {/each}
@@ -101,4 +101,10 @@
   li strong { font: 600 16px/1.3 var(--font-serif); font-variant-numeric: tabular-nums; }
   a { color: var(--glow); display: inline-block; padding: 3px 0; }
   .btn { justify-self: start; }
+  @media (max-width: 900px) {
+    li { gap: 8px; padding: 3px 0; }
+    summary { padding: 13px 0; }
+  }
+  /* the badge says model or measurement; without the word every answer stays on one line */
+  @media (max-width: 380px) { .kind { display: none; } }
 </style>

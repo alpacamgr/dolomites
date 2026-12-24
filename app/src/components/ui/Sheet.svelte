@@ -23,13 +23,15 @@
 <script lang="ts">
   import { onMount, untrack, type Snippet } from 'svelte';
 
-  let { height = $bindable('closed'), title, uiStrings, grabFocus = true, oncover, children }: {
+  let { height = $bindable('closed'), title, uiStrings, grabFocus = true, side = 'right', oncover, children }: {
     /** bind it: the sheet changes it on drag, step, close and Escape */
     height?: SheetHeight;
     title: string;
     uiStrings: Record<string, string>;
     /** move the keyboard focus into the sheet when it opens; false when a press on the map opens it */
     grabFocus?: boolean;
+    /** landscape phones only: left covers a text column there and keeps the picture free */
+    side?: 'left' | 'right';
     /** pixels the sheet covers, for the camera padding; at full it stays at the half value */
     oncover?: (cover: { right: number; bottom: number }) => void;
     children: Snippet;
@@ -91,6 +93,10 @@
   });
   $effect(() => {
     if (open && untrack(() => grabFocus)) sheet.focus({ preventScroll: true });
+  });
+  // new content starts at its first line, and peek shows only that
+  $effect(() => {
+    if (!open || height === 'peek') body.scrollTop = 0;
   });
   $effect(() => setPageInert(modal));
   $effect(() => {
@@ -169,7 +175,7 @@
     {/if}
     <div
       bind:this={sheet}
-      class={['sheet', height, `room-${room}`]}
+      class={['sheet', height, side, `room-${room}`]}
       class:dragging={dragged !== null}
       style:--shown={dragged === null ? null : `${dragged}px`}
       role="dialog"
@@ -265,9 +271,11 @@
   @media (orientation: landscape) and (max-height: 500px) {
     .sheet {
       inset: 0 0 0 auto; width: calc(340px + env(safe-area-inset-right));
-      padding-right: env(safe-area-inset-right);
+      padding-right: env(safe-area-inset-right); background: var(--ink);
       border-width: 0 0 0 1px; border-radius: 0;
     }
+    .left { inset: 0 auto 0 0; width: calc(44vw + 4px); padding: 0 0 0 env(safe-area-inset-left); border-width: 0 1px 0 0; }
+    .left.closed { transform: translateX(-100%); }
   }
   @media (prefers-reduced-motion: reduce) { .sheet { transition: none; } }
 </style>

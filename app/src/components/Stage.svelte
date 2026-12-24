@@ -183,6 +183,7 @@
   bind:height
   title={pick ? (pick.unitName ?? t(pick.source ? 'stage.rock.unnamed' : 'stage.rock.no_map')) : t('stage.key.title')}
   grabFocus={!pick}
+  side="left"
   {uiStrings}
 >
   {#if pick}
