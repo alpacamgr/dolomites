@@ -8,7 +8,7 @@
  *        [--joins <folder>]
  *
  * `--joins` takes pictures instead, every 40 px over each place where a close scene comes or goes, there and back, and
- * compares neighbours: a jump of colour is a step much larger than the steps beside it.
+ * compares neighbours. It takes about three minutes a size.
  */
 import { createRequire } from 'node:module';
 import { mkdirSync } from 'node:fs';
@@ -38,8 +38,8 @@ const LIMIT = {
   act: 0.004,
   /** difference in scale between the find and the map while both are seen */
   scale: 0.01,
-  /** `--joins`: most change of the mean colour of a tile of the picture from one picture to the next, of 255 */
-  tile: 70, mean: 26,
+  /** `--joins`: most change of the colour from one picture to the next, mean of its tiles, of 255. A single tile says nothing: the waterline and the rim of the rock run across it */
+  mean: 26,
 };
 
 /** Pictures over every place where a close scene comes or goes, without the cards. */
@@ -81,7 +81,7 @@ async function pictures(b, size, folder, samples, height) {
         }
         before = now;
       }
-      row(`${name} at ${from} to ${to}, ${way}`, `mean ${worst.mean.toFixed(1)}, tile ${worst.tile}`, worst.mean <= LIMIT.mean && worst.tile <= LIMIT.tile, `at ${worst.y}`);
+      row(`${name} at ${from} to ${to}, ${way}`, `mean ${worst.mean.toFixed(1)}, tile ${worst.tile}`, worst.mean <= LIMIT.mean, `at ${worst.y}`);
     }
   }
 }

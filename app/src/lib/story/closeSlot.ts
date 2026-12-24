@@ -189,6 +189,9 @@ export function createCloseSlot(el: HTMLElement, { light, reduced, onState }: { 
     update();
   }
 
+  // what did not start for want of a network may try again
+  window.addEventListener('online', () => { broken.clear(); update(); });
+
   show();
   return {
     frame(f, jump) {
