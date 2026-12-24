@@ -1,0 +1,567 @@
+/**
+ * Shaders of the hollow. Everything is computed: no picture is loaded.
+ *
+ * Lengths are centimetres, z points out of the rock, the face of the rock is z = 0. One warm lamp stands to the upper
+ * left in front of the opening; the rest is a weak cool light from outside.
+ */
+
+/** Constants and light, shared by rock and crystals. */
+const COMMON = /* glsl */`
+precision highp float;
+precision highp sampler2DShadow;
+uniform vec3 lamp;
+uniform float grow;
+uniform sampler2DShadow shadowMap;
+uniform mat4 shadowMatrix;
+uniform float shadowTexel;
+const vec3 WARM = vec3(1.0, 0.82, 0.62);
+const vec3 COOL = vec3(0.42, 0.56, 0.86);
+/** where the lamp points */
+const vec3 AIM = vec3(0.533, -0.523, -0.665);
+
+/** Edge of the opening in the direction of q, cm. The same line as lipRadius() in shape.ts. */
+float lipRadius(vec2 q) {
+  float a = atan(q.y, q.x);
+  return 3.3 * (1.0 + 0.13 * cos(2.0 * a - 0.5) + 0.07 * sin(3.0 * a + 2.0) + 0.045 * sin(5.0 * a + 1.0) + 0.02 * sin(11.0 * a));
+}
+/** How much of the lamp comes in through the opening. */
+float throughLip(vec3 p) {
+  if (p.z > -0.02) return 1.0;
+  vec2 q = p.xy + (lamp.xy - p.xy) * (-p.z / (lamp.z - p.z));
+  return 1.0 - smoothstep(0.78, 1.12, length(q) / lipRadius(q));
+}
+/** Soft shadow of the crystals. */
+float crystalShadow(vec3 p, vec3 n) {
+  vec4 s = shadowMatrix * vec4(p + n * 0.035, 1.0);
+  s.xyz = s.xyz / s.w * 0.5 + 0.5;
+  if (any(greaterThan(abs(s.xy - 0.5), vec2(0.5)))) return 1.0;
+  float turn = 6.2832 * fract(52.9829 * fract(dot(gl_FragCoord.xy, vec2(0.06711, 0.00584))));
+  float sum = 0.0;
+  for (int i = 0; i < TAPS; i++) {
+    float a = turn + float(i) * 2.39996;
+    sum += texture(shadowMap, vec3(s.xy + vec2(cos(a), sin(a)) * sqrt((float(i) + 0.5) / float(TAPS)) * shadowTexel, s.z - 0.0012));
+  }
+  return sum / float(TAPS);
+}
+/** Share of the outside that a place sees through the opening. */
+float openness(vec3 p, vec3 n) {
+  if (p.z > 0.0) return 1.0;
+  vec3 d = vec3(0.0, 0.0, 0.6) - p;
+  float r = dot(d, d);
+  d /= sqrt(r);
+  return 20.0 * d.z * max(0.0, 0.25 + 0.75 * dot(n, d)) / (3.14 * r + 20.0);
+}
+/** The lamp: a soft cone on the hollow with a wide faint edge. */
+float lampAt(vec3 p) {
+  vec3 d = p - lamp;
+  float r = dot(d, d);
+  vec3 side = d - AIM * dot(d, AIM);
+  float off = dot(side, side) / r;
+  return (0.86 * exp(-off * 26.0) + 0.14 * exp(-off * 2.5)) * 640.0 / (260.0 + r);
+}
+/** Film: soft shoulder, sRGB, and a grain of half a step so that the dark parts do not band. */
+vec4 film(vec3 c) {
+  c = 1.0 - exp(-max(c, 0.0) * 1.35);
+  c = mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
+  float g = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+  return vec4(c + (g - 0.5) / 170.0, 1.0);
+}
+`;
+
+// ---------------------------------------------------------------------------------- textures, made once
+
+export const bakeVertex = /* glsl */`
+out vec2 vUv;
+void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
+
+const NOISE = /* glsl */`
+precision highp float;
+vec2 hash2(vec2 p) {
+  uvec2 q = uvec2(ivec2(p)) * uvec2(1597334677u, 3812015801u);
+  uint n = (q.x ^ q.y) * 1597334677u;
+  n ^= n >> 15; n *= 2246822519u; n ^= n >> 13;
+  uint m = n * 3266489917u; m ^= m >> 16;
+  return vec2(float(n >> 8), float(m >> 8)) / 16777216.0;
+}
+/** Perlin noise that repeats after \`per\` cells */
+float perlin(vec2 p, float per) {
+  vec2 i = floor(p), f = p - i, u = f * f * f * (f * (f * 6.0 - 15.0) + 10.0);
+  float v[4];
+  for (int k = 0; k < 4; k++) {
+    vec2 o = vec2(float(k & 1), float(k >> 1));
+    float a = 6.2832 * hash2(mod(i + o, per) + per * 17.0).x;
+    v[k] = dot(vec2(cos(a), sin(a)), f - o);
+  }
+  return mix(mix(v[0], v[1], u.x), mix(v[2], v[3], u.x), u.y) * 1.4;
+}
+/** Distance to the nearest and the second nearest point, and the number of the nearest */
+vec3 cells(vec2 p, float per, float seed) {
+  vec2 i = floor(p), f = p - i;
+  vec3 r = vec3(9.0);
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 o = vec2(float(x), float(y));
+    vec2 h = hash2(mod(i + o, per) + seed);
+    float d = length(o + 0.1 + 0.8 * h - f);
+    if (d < r.x) r = vec3(d, r.x, h.x); else if (d < r.y) r.y = d;
+  }
+  return r;
+}`;
+
+/** Broken lava, height in two bytes and a tint. It repeats, and is used at all scales from a mountainside to a hand. */
+export const rockHeight = NOISE + /* glsl */`
+in vec2 vUv;
+out vec4 result;
+/** Broken faces: every cell is a plane with its own tilt, and the planes meet in soft edges. */
+float chips(vec2 p, float per, float seed) {
+  vec2 i = floor(p), f = p - i;
+  float sum = 0.0, all = 0.0;
+  for (int y = -1; y <= 2; y++) for (int x = -1; x <= 2; x++) {
+    vec2 o = vec2(float(x), float(y)) - 0.5;
+    vec2 at = floor(o + 0.5);
+    vec2 h = hash2(mod(i + at, per) + seed), g = hash2(mod(i + at, per) + seed + 57.0);
+    vec2 d = at + h - f;
+    float w = exp(-17.0 * dot(d, d));
+    sum += w * (dot(d, (g - 0.5) * 2.6) + (g.x + h.y - 1.0) * 0.45);
+    all += w;
+  }
+  return sum / all;
+}
+void main() {
+  vec2 p = vUv;
+  vec2 w = p + 0.02 * vec2(perlin(p * 6.0, 6.0), perlin(p * 6.0 + 2.5, 6.0)) + 0.004 * vec2(perlin(p * 40.0, 40.0), perlin(p * 40.0 + 9.5, 40.0));
+  float h = 0.5 * perlin(p * 3.0, 3.0) + 0.42 * chips(w * 5.0, 5.0, 11.0) + 0.24 * chips(w * 11.0, 11.0, 23.0) + 0.13 * chips(w * 26.0, 26.0, 37.0) + 0.06 * chips(w * 61.0, 61.0, 51.0);
+  float a = 0.05, f = 48.0;
+  for (int i = 0; i < 4; i++) { h += a * perlin(p * f + 3.7, f); a *= 0.6; f *= 2.0; }
+  h = clamp(0.5 + 0.55 * h, 0.0, 1.0) * 65535.0;
+  // the grain of the stone: dark and pale specks of its own small crystals
+  vec3 c = cells(p * 90.0, 90.0, 71.0);
+  float speck = smoothstep(0.42, 0.2, c.x) * (c.z > 0.86 ? 0.75 : c.z < 0.2 ? -0.5 : 0.0);
+  float tint = 0.5 + 0.22 * perlin(p * 9.0 + 3.0, 9.0) + 0.16 * perlin(p * 70.0, 70.0) + 0.5 * speck;
+  result = vec4(floor(h / 256.0) / 255.0, mod(h, 256.0) / 255.0, clamp(tint, 0.0, 1.0), 1.0);
+}`;
+
+/** The small bubbles in the lava around the hollow: empty ones, and some filled with pale or green mineral. */
+export const pitHeight = NOISE + /* glsl */`
+in vec2 vUv;
+out vec4 result;
+void main() {
+  float h = 1.0, fill = 0.5;
+  float per[3] = float[3](9.0, 17.0, 31.0);
+  for (int i = 0; i < 3; i++) {
+    vec2 w = vUv + 0.006 * vec2(perlin(vUv * 24.0, 24.0), perlin(vUv * 24.0 + 7.3, 24.0));
+    vec3 c = cells(w * per[i] * vec2(1.0, 1.0), per[i], 7.0 + float(i) * 13.0);
+    float r = 0.1 + 0.3 * c.z * c.z;
+    float bowl = 1.0 - sqrt(max(0.0, 1.0 - pow(min(1.0, c.x / r), 2.0)));
+    float here = smoothstep(r, r * 0.86, c.x);
+    float kind = fract(c.z * 37.0);
+    bool filled = kind > 0.52;
+    if (fract(c.z * 91.0) < 0.62) {
+      h = min(h, filled ? 1.0 - 0.13 * here : 1.0 - 0.9 * (1.0 - bowl) * (0.5 + r));
+      if (filled) fill = mix(fill, kind > 0.8 ? 0.0 : 1.0, here);
+    }
+  }
+  float v = clamp(h, 0.0, 1.0) * 65535.0;
+  result = vec4(floor(v / 256.0) / 255.0, mod(v, 256.0) / 255.0, fill, 1.0);
+}`;
+
+/** Slope (r, g), height (b) and tint (a) from a height map */
+export const slopes = /* glsl */`
+precision highp float;
+in vec2 vUv;
+out vec4 result;
+uniform sampler2D source;
+uniform float texel;
+uniform float steep;
+float at(vec2 o) { vec4 t = texture(source, vUv + o * texel); return (t.r * 256.0 + t.g) / 257.0; }
+void main() {
+  vec2 g = vec2(at(vec2(1.0, 0.0)) - at(vec2(-1.0, 0.0)), at(vec2(0.0, 1.0)) - at(vec2(0.0, -1.0))) * steep;
+  result = vec4(0.5 + 0.5 * g / sqrt(1.0 + dot(g, g)), at(vec2(0.0)), texture(source, vUv).b);
+}`;
+
+// ---------------------------------------------------------------------------------- rock
+
+export const rockVertex = /* glsl */`
+in float inside;
+out vec3 vPos;
+out vec3 vNormal;
+out float vInside;
+void main() {
+  vPos = position; vNormal = normal; vInside = inside;
+  gl_Position = projectionMatrix * viewMatrix * vec4(position, 1.0);
+}`;
+
+export const rockFragment = COMMON + /* glsl */`
+in vec3 vPos;
+in vec3 vNormal;
+in float vInside;
+out vec4 result;
+uniform sampler2D rock;
+uniform sampler2D pits;
+/** cm per pixel of the picture, as log4 */
+uniform float zoom;
+/** 1 while the mountain is seen by night, 0 at the stone */
+uniform float night;
+uniform vec3 eye;
+
+/** The rock texture at three neighbouring scales: while the camera comes closer the finest comes in and the coarsest leaves. */
+vec4 layers(vec2 p) {
+  float k = floor(zoom), f = zoom - k;
+  vec4 sum = vec4(0.0);
+  for (int i = 0; i < 3; i++) {
+    float n = k + float(i);
+    float w = i == 0 ? 1.0 - smoothstep(0.0, 1.0, f) : i == 1 ? 1.0 : smoothstep(0.0, 1.0, f);
+    float size = 1000.0 * pow(4.0, n - 1.0);
+    float a = n * 2.4 + 0.7;
+    mat2 r = mat2(cos(a), sin(a), -sin(a), cos(a));
+    vec4 t = texture(rock, r * p / size + fract(vec2(n * 0.379 + 0.13, n * 0.713 + 0.41)));
+    vec2 g = (t.xy * 2.0 - 1.0) * r;
+    sum += vec4(g, t.b - 0.5, t.a - 0.5) * w;
+  }
+  return sum;
+}
+
+void main() {
+  vec3 N = normalize(vNormal);
+  // three projections inside, one on the face
+  vec3 b = pow(abs(N), vec3(5.0));
+  b /= b.x + b.y + b.z;
+  vec3 slope = vec3(0.0);
+  vec2 hv = vec2(0.0);
+  if (b.z > 0.02) { vec4 t = layers(vPos.xy); slope += vec3(t.xy, 0.0) * b.z; hv += t.zw * b.z; }
+  if (b.x > 0.02) { vec4 t = layers(vPos.yz + 3.1); slope += vec3(0.0, t.xy) * b.x; hv += t.zw * b.x; }
+  if (b.y > 0.02) { vec4 t = layers(vPos.zx + 7.7); slope += vec3(t.y, 0.0, t.x) * b.y; hv += t.zw * b.y; }
+
+  // a bubble has smoother walls than broken rock
+  hv.x *= 1.0 - 0.55 * vInside;
+  float rough = mix(1.0, 0.5, vInside);
+  float fill = 0.5, pit = 0.0;
+  if (vInside < 1.0) {
+    vec4 t = texture(pits, vPos.xy / 15.0 + 0.21);
+    float w = (1.0 - vInside) * smoothstep(0.0, 0.25, length(vPos.xy) - lipRadius(vPos.xy)) * (1.0 - smoothstep(-2.6, -0.4, zoom));
+    slope.xy += (t.xy * 2.0 - 1.0) * w * 1.1;
+    pit = (1.0 - t.b) * w;
+    fill = mix(0.5, t.a, w);
+  }
+
+  // the green lining comes in patches and closes
+  float patchy = hv.x * 1.2 + hv.y * 0.3 + 0.5 * sin(vPos.x * 1.3 + 1.0) * sin(vPos.y * 1.7 + 0.4) * 0.5;
+  float green = vInside * smoothstep(-0.12, 0.12, patchy + mix(-1.05, 0.95, smoothstep(0.02, 0.3, grow)));
+
+  vec3 n = normalize(N - (slope - N * dot(slope, N)) * rough * mix(1.0, 0.8, green));
+  float cavity = clamp(1.0 + hv.x * 2.2, 0.25, 1.35) * (1.0 - 0.75 * pit);
+
+  vec3 albedo = vec3(0.047, 0.044, 0.045) * (1.0 + 1.5 * hv.y);
+  albedo = mix(albedo, vec3(0.3, 0.285, 0.25), smoothstep(0.62, 0.95, fill));
+  albedo = mix(albedo, vec3(0.05, 0.085, 0.066), smoothstep(0.38, 0.05, fill));
+  albedo = mix(albedo, vec3(0.034, 0.062, 0.048) * (1.0 + 1.3 * hv.y), green);
+
+  vec3 L = lamp - vPos;
+  float reach = length(L);
+  L /= reach;
+  vec3 V = normalize(eye - vPos);
+  float lit = lampAt(vPos) * mix(1.0, throughLip(vPos), vInside);
+  if (vInside > 0.0 && lit > 0.01) lit *= crystalShadow(vPos, N);
+  float diffuse = max(0.0, dot(n, L));
+  float sky = mix(1.0, openness(vPos, n), vInside);
+  vec3 H = normalize(L + V);
+  float gloss = pow(max(0.0, dot(n, H)), 38.0) * 0.05 * (1.0 - green) * cavity;
+
+  vec3 c = albedo * WARM * diffuse * lit * 3.6 * cavity + WARM * gloss * lit * 2.0;
+  c += albedo * COOL * sky * cavity * 0.42;
+  // light thrown about inside the hollow
+  c += albedo * vec3(0.95, 0.8, 0.62) * vInside * cavity * 0.2;
+  // the mountain by night: a low cool light over the slopes
+  vec3 M = normalize(vec3(-0.75, 0.35, 0.62));
+  c += night * mix(vec3(0.0135, 0.0185, 0.031), vec3(0.03, 0.039, 0.06), clamp(0.5 + hv.y * 0.6, 0.0, 1.0)) * (0.35 + 1.5 * max(0.0, dot(n, M))) * cavity;
+  result = film(c);
+}`;
+
+// ---------------------------------------------------------------------------------- crystals
+
+/** Growth of one crystal: from nothing, fast at first and slower later, like the radius of a real one. */
+const GROWTH = /* glsl */`
+uniform float grow;
+float grown(vec2 span) { float t = clamp((grow - span.x) / span.y, 0.0, 1.0); return t * (2.0 - t) * smoothstep(0.0, 0.12, t); }
+vec3 turn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+`;
+
+/** Bodies with flat faces: analcime and apophyllite. \`span\`: start and length of the growth. */
+export const bodyVertex = GROWTH + /* glsl */`
+in vec3 root;
+in vec3 out_;
+in vec4 spin;
+in float size;
+in vec2 span;
+in float lift;
+in float seed;
+out vec3 vBody;
+out vec3 vWorld;
+flat out vec3 vFace;
+flat out vec4 vSpin;
+flat out float vSize;
+flat out float vSeed;
+out float vHeight;
+void main() {
+  float k = grown(span);
+  float s = max(size * k, 1e-5);
+  vec3 p = root + out_ * (lift * k) + turn(spin, position * s);
+  vBody = position * s;
+  vWorld = p;
+  vFace = normal;
+  vSpin = spin;
+  vSize = s;
+  vSeed = seed;
+  vHeight = dot(p - root, out_);
+  gl_Position = k > 0.0 ? projectionMatrix * viewMatrix * vec4(p, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
+}`;
+
+const BODY = COMMON + /* glsl */`
+in vec3 vBody;
+in vec3 vWorld;
+flat in vec3 vFace;
+flat in vec4 vSpin;
+flat in float vSize;
+flat in float vSeed;
+in float vHeight;
+out vec4 result;
+uniform vec3 eye;
+uniform sampler2D rock;
+vec3 turn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+vec3 back(vec4 q, vec3 v) { return turn(vec4(-q.xyz, q.w), v); }
+
+/** What a ray that leaves the crystal meets: the lamp as a soft disc, the opening, the walls. */
+vec3 around(vec3 d) {
+  vec3 L = normalize(lamp - vWorld);
+  float s = dot(d, L);
+  vec3 c = mix(vec3(0.012, 0.0145, 0.012), vec3(0.075, 0.066, 0.05), 0.5 + 0.5 * dot(d, normalize(vec3(-L.xy, -0.6))));
+  c += COOL * 0.085 * smoothstep(0.15, 0.9, d.z);
+  c += WARM * (2.2 * smoothstep(0.88, 0.98, s) + 0.16 * smoothstep(0.35, 0.95, s));
+  return c;
+}
+float mirror(float c, float n) { float r = (n - 1.0) / (n + 1.0); r *= r; return r + (1.0 - r) * pow(1.0 - clamp(c, 0.0, 1.0), 5.0); }
+`;
+
+/** Analcime: 24 faces {211}, white and cloudy, clearer towards the outside. */
+export const analcimeFragment = BODY + /* glsl */`
+const float A = 0.408248, B = 0.816497;
+/** The way out along r from p: distance and face, for corners at a radius of 1. The faces come in pairs: 12 are enough. */
+float leave(vec3 p, vec3 r, out vec3 n) {
+  float t = 1e9;
+  n = vec3(0.0);
+  for (int i = 0; i < 12; i++) {
+    vec3 m = i < 4 ? vec3(B, A, A) : i < 8 ? vec3(A, B, A) : vec3(A, A, B);
+    int k = i & 3;
+    if ((k & 1) == 1) m.y = -m.y;
+    if ((k & 2) == 2) m.z = -m.z;
+    float e = dot(r, m);
+    if (e < 0.0) { m = -m; e = -e; }
+    float x = (B - dot(p, m)) / max(e, 1e-5);
+    if (x < t) { t = x; n = m; }
+  }
+  return max(t, 0.0);
+}
+/** The nearest other face of a place on the surface, and how far it is. */
+float beside(vec3 p, out vec3 n) {
+  float t = 1e9;
+  n = vec3(0.0);
+  for (int i = 0; i < 12; i++) {
+    vec3 m = i < 4 ? vec3(B, A, A) : i < 8 ? vec3(A, B, A) : vec3(A, A, B);
+    int k = i & 3;
+    if ((k & 1) == 1) m.y = -m.y;
+    if ((k & 2) == 2) m.z = -m.z;
+    float e = dot(p, m);
+    if (e < 0.0) { m = -m; e = -e; }
+    if (dot(m, vFace) > 0.99) continue;
+    if (B - e < t) { t = B - e; n = m; }
+  }
+  return t;
+}
+void main() {
+  float R = vSize;
+  vec3 at = vBody / R;
+  // faint steps of growth on the faces
+  vec3 up = abs(vFace.z) > 0.7 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0);
+  vec3 tx = normalize(cross(up, vFace)), ty = cross(vFace, tx);
+  vec4 skin = texture(rock, vec2(dot(vBody, tx), dot(vBody, ty)) * 0.42 + vSeed);
+  vec3 n = vFace + (tx * (skin.x - 0.5) + ty * (skin.y - 0.5)) * 0.16;
+  vec3 next;
+  float gap = beside(at, next);
+  float edge = smoothstep(0.035, 0.0, gap);
+  n = normalize(n + next * edge * 0.7);
+  vec3 N = turn(vSpin, n);
+  vec3 V = normalize(eye - vWorld);
+  vec3 L = normalize(lamp - vWorld);
+  float nv = max(0.02, dot(N, V));
+
+  float sun = lampAt(vWorld) * throughLip(vWorld);
+  float shade = crystalShadow(vWorld, turn(vSpin, vFace));
+  float lit = sun * shade;
+  float sky = openness(vWorld, N);
+  float foot = smoothstep(-0.15, 0.7, vHeight / R);
+
+  // into the crystal and through it
+  vec3 ray = refract(-back(vSpin, V), n, 1.0 / 1.487);
+  vec3 p = at, clear = vec3(0.0);
+  float far = 0.0, left = 1.0;
+  for (int i = 0; i < BOUNCES; i++) {
+    vec3 m;
+    float t = leave(p, ray, m);
+    p += ray * t;
+    far += t;
+    vec3 o = refract(ray, -m, 1.487);
+    float f = dot(o, o) < 0.5 ? 1.0 : mirror(dot(o, m), 1.487);
+    clear += left * (1.0 - f) * around(turn(vSpin, o)) * exp(-far * 0.35);
+    left *= f;
+    ray = reflect(ray, m);
+  }
+  clear += left * vec3(0.05, 0.047, 0.04);
+
+  // cloudy inside: light that wanders through the body and comes out softly
+  float cloud = texture(rock, (at.xy + 0.35 * at.z) * 0.33 + vSeed * 3.0).b - 0.5;
+  float milk = mix(0.25, 1.05, fract(vSeed * 7.31)) * clamp(1.0 + 2.6 * cloud, 0.3, 2.0);
+  float white = 1.0 - exp(-milk * (0.45 + 0.95 * far));
+  float body = 0.5 + 0.5 * dot(normalize(turn(vSpin, at)), L);
+  float face = max(0.0, dot(N, L));
+  vec3 tone = mix(vec3(0.94, 0.93, 0.9), vec3(0.95, 0.8, 0.71), 0.6 * smoothstep(0.45, 1.0, fract(vSeed * 3.7)));
+  vec3 inner = tone * (WARM * (0.5 * face * lit + sun * mix(0.35, 1.0, shade) * 0.2 * body * body * body) + COOL * (0.1 * sky + 0.05 * max(0.0, dot(N, normalize(vec3(0.75, -0.35, 0.55))))) + vec3(0.012, 0.012, 0.01));
+  // the dark wall takes the light from the foot
+  inner = mix(inner * vec3(0.22, 0.3, 0.25), inner, foot);
+
+  float f = mirror(nv, 1.487);
+  float h = max(0.0, dot(N, normalize(L + V)));
+  vec3 c = mix(clear * (0.3 + 0.7 * foot), inner, white) * (1.0 - f) + around(reflect(-V, N)) * f * foot;
+  c += WARM * lit * (pow(h, 300.0) * 3.5 + pow(h, 24.0) * 0.05);
+  // the edges are a little worn and catch the light
+  c += tone * WARM * edge * (0.13 * lit + 0.012);
+  result = film(c);
+}`;
+
+/** Apophyllite: thin square plates with cut corners, clear, with a pearly base. Shows what lies behind it, bent. */
+export const apophylliteFragment = BODY + /* glsl */`
+uniform sampler2D behind;
+uniform vec2 screen;
+uniform mat4 toScreen;
+/** half the thickness of the plate, as a share of half its width */
+uniform float flatness;
+float leave(vec3 p, vec3 r, out vec3 n) {
+  float t = 1e9;
+  n = vec3(0.0, 0.0, 1.0);
+  for (int i = 0; i < 7; i++) {
+    vec3 m; float d;
+    if (i == 0) { m = vec3(0.0, 0.0, 1.0); d = flatness; }
+    else if (i == 1) { m = vec3(1.0, 0.0, 0.0); d = 1.0; }
+    else if (i == 2) { m = vec3(0.0, 1.0, 0.0); d = 1.0; }
+    else {
+      m = vec3(float((i & 1) * 2 - 1), 1.0, i < 5 ? 1.0 : -1.0) * vec3(0.5, 0.5, 0.7071);
+      d = CUT + 0.7071 * flatness;
+    }
+    float e = dot(r, m);
+    if (e < 0.0) { m = -m; e = -e; }
+    float x = (d - dot(p, m)) / max(e, 1e-5);
+    if (x < t) { t = x; n = m; }
+  }
+  return max(t, 0.0);
+}
+vec3 seen(vec3 from, vec3 d) {
+  vec4 s = toScreen * vec4(from + d * 0.5, 1.0);
+  vec2 uv = s.xy / s.w * 0.5 + 0.5;
+  vec3 c = texture(behind, clamp(uv, 0.002, 0.998)).rgb;
+  // back to light
+  c = mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c));
+  return -log(max(vec3(0.003), 1.0 - c)) / 1.35;
+}
+void main() {
+  bool base = abs(vFace.z) > 0.9;
+  // the prism is striped along its height, the base has flat steps
+  vec4 skin = base ? texture(rock, vBody.xy * 0.5 + vSeed) : texture(rock, vec2(dot(vBody.xy, vec2(-vFace.y, vFace.x)) * 2.4, vBody.z * 0.12 + vSeed));
+  vec3 tx = base ? vec3(1.0, 0.0, 0.0) : vec3(-vFace.y, vFace.x, 0.0);
+  vec3 n = normalize(vFace + (tx * (skin.x - 0.5) + (base ? vec3(0.0, skin.y - 0.5, 0.0) : vec3(0.0))) * (base ? 0.07 : 0.16));
+  vec3 N = turn(vSpin, n);
+  vec3 V = normalize(eye - vWorld);
+  vec3 L = normalize(lamp - vWorld);
+  float nv = max(0.02, dot(N, V));
+  float lit = lampAt(vWorld) * throughLip(vWorld) * crystalShadow(vWorld, turn(vSpin, vFace));
+
+  vec3 ray = refract(-back(vSpin, V), n, 1.0 / 1.535);
+  vec3 p = vBody / vSize, c = vec3(0.0);
+  float far = 0.0, left = 1.0;
+  for (int i = 0; i < BOUNCES; i++) {
+    vec3 m;
+    float t = leave(p, ray, m);
+    p += ray * t;
+    far += t;
+    vec3 o = refract(ray, -m, 1.535);
+    float f = dot(o, o) < 0.5 ? 1.0 : mirror(dot(o, m), 1.535);
+    if (f < 1.0) {
+      vec3 w = turn(vSpin, o);
+      vec3 seenThere = i == 0 ? seen(vWorld + turn(vSpin, p * vSize - vBody), w) : around(w);
+      c += left * (1.0 - f) * mix(seenThere, around(w), 0.25);
+    }
+    left *= f;
+    ray = reflect(ray, m);
+  }
+  c += left * vec3(0.06, 0.055, 0.05);
+  float haze = 1.0 - exp(-far * mix(0.12, 0.6, fract(vSeed * 5.3)));
+  vec3 tone = mix(vec3(0.95, 0.95, 0.93), vec3(0.98, 0.84, 0.78), fract(vSeed * 2.9));
+  float through = 0.5 + 0.5 * abs(dot(N, L));
+  vec3 inner = tone * (WARM * lit * 0.5 * through + COOL * 0.12 * openness(vWorld, N) + 0.015);
+  c = mix(c * mix(vec3(1.0), tone, 0.3), inner, 0.05 + 0.7 * haze);
+
+  float f = mirror(nv, 1.535);
+  vec3 H = normalize(L + V);
+  float h = max(0.0, dot(N, H));
+  vec3 pearl = base ? vec3(0.9, 0.95, 1.0) * pow(h, 26.0) * 0.34 * lit : vec3(0.0);
+  c = c * (1.0 - f) + around(reflect(-V, N)) * f * 1.15 + pearl + WARM * pow(h, 520.0) * 9.0 * lit;
+  result = film(c * smoothstep(-0.25, 0.35, vHeight / vSize));
+}`;
+
+/** Natrolite: needles that stand out from one place. */
+export const needleVertex = GROWTH + /* glsl */`
+in vec3 root;
+in vec3 way;
+in vec2 size;
+in vec2 span;
+in float seed;
+out vec3 vWorld;
+out vec3 vAcross;
+out float vAlong;
+out float vSeed;
+uniform float finest;
+void main() {
+  float k = grown(span);
+  vec3 a = normalize(cross(way, abs(way.z) > 0.8 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0)));
+  vec3 b = cross(way, a);
+  float c = cos(seed * 6.28), s = sin(seed * 6.28);
+  vec3 across = (a * c + b * s) * position.x + (b * c - a * s) * position.y;
+  // never thinner than the picture can show without flicker
+  float w = max(size.y * (0.35 + 0.65 * k), finest);
+  // the point is as long as the needle is wide: the faces are flat
+  float z = size.x * k * position.z - (1.0 - step(0.999, position.z)) * w * 0.6 * step(0.5, position.z);
+  vec3 p = root + way * z + across * w;
+  vWorld = p; vAlong = position.z; vSeed = seed;
+  vAcross = (a * c + b * s) * normal.x + (b * c - a * s) * normal.y + way * normal.z;
+  gl_Position = k > 0.0 ? projectionMatrix * viewMatrix * vec4(p, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
+}`;
+
+export const needleFragment = COMMON + /* glsl */`
+in vec3 vWorld;
+in vec3 vAcross;
+in float vAlong;
+in float vSeed;
+out vec4 result;
+uniform vec3 eye;
+void main() {
+  vec3 N = normalize(vAcross), V = normalize(eye - vWorld), L = normalize(lamp - vWorld);
+  float lit = lampAt(vWorld) * throughLip(vWorld) * crystalShadow(vWorld, N * 0.4);
+  float d = dot(N, L);
+  float root = smoothstep(0.0, 0.62, vAlong);
+  vec3 c = vec3(0.93, 0.91, 0.87) * (WARM * lit * (0.26 + 0.34 * max(0.0, d) + 0.12 * max(0.0, -d)) + COOL * 0.1 * openness(vWorld, N) + 0.012);
+  c *= mix(0.4, 1.0, root) * (0.75 + 0.4 * fract(vSeed * 13.7));
+  c += WARM * lit * pow(max(0.0, dot(N, normalize(L + V))), 90.0) * 1.1 * root;
+  result = film(c);
+}`;
+
+/** Only the depth, seen from the lamp. */
+export const depthFragment = /* glsl */`
+precision mediump float;
+void main() {}`;
