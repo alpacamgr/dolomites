@@ -28,7 +28,7 @@ from rasterio.merge import merge
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject
 from scipy import ndimage as ndi
-from shapely.geometry import box, mapping, shape
+from shapely.geometry import Polygon, box, mapping, shape
 from shapely.ops import transform as project, unary_union
 
 ROOT = Path(__file__).resolve().parents[3]
@@ -125,6 +125,19 @@ def lonlat(geom, digits=6):
         return [coords(x) for x in c] if isinstance(c[0], (tuple, list)) else [round(v, digits) for v in c]
     g = mapping(project(to_lonlat, geom))
     return {"type": g["type"], "coordinates": coords(g["coordinates"])}
+
+
+def soften(geom):
+    """Cut every corner of the 20 m cells half a cell in, so a slope edge draws as a diagonal and not as stairs.
+    Neighbouring classes share the cut. Areas and answers come from the grid, never from these outlines."""
+    def ring(r):
+        p, out = np.array(r.coords)[:-1], []
+        for a, v, b in zip(np.roll(p, 1, 0), p, np.roll(p, -1, 0)):
+            for q in (a, b):
+                d = np.hypot(*(q - v))
+                out.append(tuple(v + (q - v) * min(0.5, CELL / 2 / d)))
+        return out
+    return Polygon(ring(geom.exterior), [ring(i) for i in geom.interiors]).simplify(0.01)
 
 
 def fit():
@@ -267,7 +280,7 @@ def main():
     planes = np.concatenate([a.ravel() for a in (unit, slope2, share200, flags)]).astype("u1")
     (OUT / "grid.bin").write_bytes(gzip.compress(planes.tobytes(), 9, mtime=0))
     write(OUT / "units.json", units)
-    parts = [{"type": "Feature", "properties": {"class": int(v)}, "geometry": lonlat(shape(g))}
+    parts = [{"type": "Feature", "properties": {"class": int(v)}, "geometry": lonlat(soften(shape(g)))}
              for g, v in shapes(cls, mask=cls > 0, transform=T)]
     write(OUT / "classes.geojson", {"type": "FeatureCollection", "features": parts})
     k, err = fit()

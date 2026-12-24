@@ -10,9 +10,9 @@
   place: cipit
   en: Lafreider Höhl, Frötschbach gorge
   statement:
-    en: "Official natural monument. The register names analcime, apophyllite and natrolite."
-    de: "Offizielles Naturdenkmal. Das Verzeichnis nennt Analcim, Apophyllit und Natrolith."
-    it: "Monumento naturale ufficiale. Il registro indica analcime, apofillite e natrolite."
+    en: "The register names analcime, apophyllite and natrolite."
+    de: "Das Verzeichnis nennt Analcim, Apophyllit und Natrolith."
+    it: "Il registro indica analcime, apofillite e natrolite."
 - id: monument-tschapit-p14
   display: ring
   place: cipit
@@ -20,9 +20,9 @@
   note_de: nördlicher Punkt
   note_it: punto nord
   statement:
-    en: "Official natural monument. The register names calcite, natrolite, analcime, apophyllite, quartz and celadonite."
-    de: "Offizielles Naturdenkmal. Das Verzeichnis nennt Kalzit, Natrolith, Analcim, Apophyllit, Quarz und Seladonit."
-    it: "Monumento naturale ufficiale. Il registro indica calcite, natrolite, analcime, apofillite, quarzo e celadonite."
+    en: "The register names calcite, natrolite, analcime, apophyllite, quartz and celadonite."
+    de: "Das Verzeichnis nennt Kalzit, Natrolith, Analcim, Apophyllit, Quarz und Seladonit."
+    it: "Il registro indica calcite, natrolite, analcime, apofillite, quarzo e celadonite."
 - id: monument-tschapit-p15
   display: ring
   place: cipit
@@ -30,18 +30,18 @@
   note_de: südlicher Punkt
   note_it: punto sud
   statement:
-    en: "Official natural monument. The register names calcite, natrolite, analcime, apophyllite, quartz and celadonite."
-    de: "Offizielles Naturdenkmal. Das Verzeichnis nennt Kalzit, Natrolith, Analcim, Apophyllit, Quarz und Seladonit."
-    it: "Monumento naturale ufficiale. Il registro indica calcite, natrolite, analcime, apofillite, quarzo e celadonite."
+    en: "The register names calcite, natrolite, analcime, apophyllite, quartz and celadonite."
+    de: "Das Verzeichnis nennt Kalzit, Natrolith, Analcim, Apophyllit, Quarz und Seladonit."
+    it: "Il registro indica calcite, natrolite, analcime, apofillite, quarzo e celadonite."
 - id: monument-schwarze-haenge
   display: ring
   place: molignon
   en: Schwarze Hänge (Black Slopes)
   note_it: Schwarze Hänge
   statement:
-    en: "Official natural monument. Mostly quartz: the register speaks of druses and geodes with things trapped inside the crystals."
-    de: "Offizielles Naturdenkmal. Vor allem Quarz: Das Verzeichnis nennt Drusen und Geoden mit Einschlüssen."
-    it: "Monumento naturale ufficiale. Soprattutto quarzo: il registro parla di druse e geodi con inclusioni."
+    en: "Mostly quartz: the register speaks of druses and geodes with things trapped inside the crystals."
+    de: "Vor allem Quarz: Das Verzeichnis nennt Drusen und Geoden mit Einschlüssen."
+    it: "Soprattutto quarzo: il registro parla di druse e geodi con inclusioni."
 - id: frommer-lahn
   display: area
   place: frommer
