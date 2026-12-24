@@ -13,7 +13,7 @@ import type { Find, Lang } from './types';
 const CRYSTAL = '#5fd0c5';
 const PAPER = '#f4ede2';
 const EDGE = 'rgba(18,22,34,0.75)';
-export const START: TerrainCamera = { lon: 11.665, lat: 46.545, zoom: 11.7, pitch: 58, bearing: 160 };
+const START: TerrainCamera = { lon: 11.665, lat: 46.545, zoom: 11.7, pitch: 58, bearing: 160 };
 /** the ground around the area, so nobody gets lost */
 const BOUNDS: [LngLat, LngLat] = [[11.36, 46.36], [12.06, 46.74]];
 const PEAKS = ['langkofel', 'schlern', 'plattkofel', 'puflatsch', 'seceda', 'santnerspitze', 'sass-rigais', 'marmolada'];
@@ -27,11 +27,15 @@ export interface CrystalMapOptions {
   touch: boolean;
   reduceMotion: boolean;
   padding: ViewPadding;
+  /** a phone starts further out, so the alm still shows from edge to edge */
+  startZoom: number;
   onPress: (p: LngLat) => void;
   /** the reader moved the map by hand */
   onGesture: () => void;
   onTurn: (bearing: number, pitch: number) => void;
   onLost: () => void;
+  /** credits of what the engine shows */
+  onCredits: (lines: string[]) => void;
 }
 
 const line = (coordinates: LngLat[][]) => ({ type: 'Feature' as const, properties: {}, geometry: { type: 'MultiLineString' as const, coordinates } });
@@ -73,11 +77,12 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
   const engine = createTerrainEngine({ gestures: 'map', maxTileZoom: o.touch ? 13 : 14, lock: true, reduceMotion: o.reduceMotion, locale: o.lang, background: '#4a4552' } as Parameters<typeof createTerrainEngine>[0]);
   let padding = o.padding;
   const state: SceneState = {
-    view: 'terrain', time: { unit: 'ma', value: 0 }, camera: { terrain: START },
+    view: 'terrain', time: { unit: 'ma', value: 0 }, camera: { terrain: { ...START, zoom: o.startZoom } },
     layers: [{ id: 'dolomites-terrain', label: 'observed', source_ref: 'tarquini-2023' }],
     look: 'dusk', highlight: null, labels: PEAKS, padding,
   };
   engine.onContext?.((s) => { if (s === 'lost') o.onLost(); });
+  engine.onStatus((s) => o.onCredits(s.attributions));
   void engine.setState(state); // so the engine can start at this camera
   await engine.mount(container);
   const map = engine.getMap()!;

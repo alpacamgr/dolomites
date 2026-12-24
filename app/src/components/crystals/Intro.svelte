@@ -6,8 +6,8 @@
   import { LINKS, type Strings, type T } from '@/lib/crystals/text';
   import type { Lang, Mineral } from '@/lib/crystals/types';
 
-  let { t, lang, uiStrings, minerals, phone, onplay, onmineral, onlist }: {
-    t: T; lang: Lang; uiStrings: Strings; minerals: Mineral[]; phone: boolean;
+  let { t, lang, uiStrings, minerals, phone, credits, onplay, onmineral, onlist }: {
+    t: T; lang: Lang; uiStrings: Strings; minerals: Mineral[]; phone: boolean; credits: string[];
     onplay: () => void; onmineral: (m: Mineral) => void; onlist: () => void;
   } = $props();
 </script>
@@ -48,6 +48,7 @@
 <p class="note">{t('key.relief')}</p>
 <h2>{t('credits.title')}</h2>
 <p class="note">{t('credits.text')} <a href={`${DATA}/README.txt`}>{t('credits.download')}</a>.</p>
+{#each credits as c}<p class="note">{c}</p>{/each}
 
 <style>
   p { margin: 0 0 14px; font: 400 15px/1.5 var(--font-sans); color: var(--paper); }

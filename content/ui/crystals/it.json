@@ -230,6 +230,7 @@
   "credits": {
     "title": "Dati e licenze",
     "text": "Rocce: carta geologica CARG, Ufficio Geologia e prove materiali, Provincia autonoma di Bolzano (CC BY-SA 3.0, modificata). Rilievo per la valutazione: TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0). Zone e monumenti: Provincia autonoma di Bolzano (CC0). Confine del Trentino: carta geologica, Provincia autonoma di Trento (CC BY 4.0). I nostri file dei cristalli: CC BY-SA 4.0.",
-    "download": "Scarica i dati dei cristalli"
+    "download": "Scarica i dati dei cristalli",
+    "photo": "Foto aerea 2023: Provincia autonoma di Bolzano, CC BY 4.0 (modificata)"
   }
 }

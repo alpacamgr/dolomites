@@ -12,6 +12,7 @@
 <script lang="ts">
   import { onMount, tick, untrack } from 'svelte';
   import Sheet, { type SheetHeight } from '../ui/Sheet.svelte';
+  import LabelBadge from '../ui/LabelBadge.svelte';
   import GameResult from './GameResult.svelte';
   import Intro from './Intro.svelte';
   import MineralCard from './MineralCard.svelte';
@@ -44,6 +45,7 @@
   let bearing = $state(160);
   let hasPhoto = $state(false);
   let photo = $state(false);
+  let credits = $state.raw<string[]>([]);
 
   let el: HTMLDivElement;
   let panelEl = $state<HTMLElement>();
@@ -239,6 +241,8 @@
         touch: window.matchMedia('(pointer: coarse)').matches,
         reduceMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         padding: frame(),
+        startZoom: wide || window.innerWidth > window.innerHeight ? 11.7 : 11.25,
+        onCredits: (lines) => { if (lines.join() !== credits.join()) credits = lines; },
         onPress: (p) => void press(p),
         onGesture: () => { if (!wide) rulesOpen = false; },
         onTurn: (b, pitch) => { bearing = b; flat = pitch < 20; },
@@ -273,7 +277,7 @@
 
 {#snippet content()}
   {#if view === 'intro'}
-    <Intro {t} {lang} {uiStrings} {minerals} phone={!wide} onplay={play} onmineral={openMineral} onlist={() => list(true)} />
+    <Intro {t} {lang} {uiStrings} {minerals} phone={!wide} {credits} onplay={play} onmineral={openMineral} onlist={() => list(true)} />
   {:else if view === 'mineral'}
     <MineralCard {t} {lang} mineral={mineral!} {finds} onfind={goToFind} />
     {#if !wide}<button type="button" class="btn" onclick={home}>{t('place.back')}</button>{/if}
@@ -329,6 +333,8 @@
     <div class="note" bind:clientHeight={rulesH}><RulesNote {t} {lang} bind:open={rulesOpen} foldable /></div>
     <Sheet bind:height {title} {uiStrings} grabFocus={false} oncover={(c) => (cover = c)}>{@render content()}</Sheet>
   {/if}
+
+  {#if photo}<p class="photo-credit"><LabelBadge label="observed" {uiStrings} /> {t('credits.photo')}</p>{/if}
 
   {#if view === 'game' && (missed || !flags.length)}
     <p class="banner" role="status">{missed ? `${t('place.outside')}. ${t('place.outside_text')}` : t('game.intro')}</p>
@@ -398,6 +404,9 @@
 
   .banner { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 56px); left: 12px; right: calc(12px + var(--side)); max-width: 460px; margin: 0 auto; padding: 12px 16px; border-radius: 12px; background: var(--card); font: 400 15px/1.45 var(--font-sans); text-align: center; pointer-events: none; }
   .wide .banner { left: 412px; right: 76px; top: 64px; }
+
+  .photo-credit { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 54px); left: 12px; right: calc(72px + var(--side)); margin: 0 auto; width: fit-content; padding: 5px 10px; border-radius: 10px; background: var(--card); font: 400 12px/1.5 var(--font-sans); color: var(--paper-2); }
+  .wide .photo-credit { top: auto; bottom: 16px; left: 412px; right: 16px; margin-left: auto; }
 
   .controls { position: absolute; right: calc(12px + var(--side)); bottom: 8px; display: grid; gap: 8px; transform: translateY(calc(-1 * (max(var(--cover), env(safe-area-inset-bottom)) + var(--above)))); transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1); }
   .wide .controls { top: 64px; right: 16px; bottom: auto; transform: none; }

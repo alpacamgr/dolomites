@@ -137,7 +137,8 @@ export class CrystalGrid {
   }
 
   /**
-   * Closed outlines of a mask, in lon/lat, with the 20 m corners cut twice so they do not look like stairs.
+   * Closed outlines of a mask, in lon/lat. Corners are cut half a cell in, as in classes.geojson, so slopes do not look
+   * like stairs and the outline meets the edge of the colour.
    * Outer rings and holes come in one list, ready for a line layer or an even-odd fill.
    */
   private rings(mask: Uint8Array): LngLat[][] {
@@ -173,14 +174,11 @@ export class CrystalGrid {
         step = q - p;
         p = q;
       } while (p !== start);
-      for (let k = 0; k < 2; k++) {
-        ring = ring.flatMap(([x, y], i) => {
-          const [u, v] = ring[(i + 1) % ring.length];
-          const len = Math.hypot(u - x, v - y);
-          const t = Math.min(0.25, 0.5 / len); // cut at most half a cell, so long edges keep their place
-          return [[x + (u - x) * t, y + (v - y) * t], [u - (u - x) * t, v - (v - y) * t]] as [number, number][];
-        });
-      }
+      ring = ring.flatMap(([x, y], i) => {
+        const [u, v] = ring[(i + 1) % ring.length];
+        const t = Math.min(0.5, 0.5 / Math.hypot(u - x, v - y));
+        return [[x + (u - x) * t, y + (v - y) * t], [u - (u - x) * t, v - (v - y) * t]] as [number, number][];
+      });
       const ll = ring.map(([x, y]) => this.lngLat(x, y));
       out.push([...ll, ll[0]]);
     }

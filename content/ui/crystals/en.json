@@ -230,6 +230,7 @@
   "credits": {
     "title": "Data and licences",
     "text": "Rock: geological map CARG, Ufficio Geologia e prove materiali, Autonomous Province of Bolzano (CC BY-SA 3.0, modified). Relief for the score: TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0). Zones and monuments: Autonomous Province of Bolzano (CC0). Trentino border: geological map, Autonomous Province of Trento (CC BY 4.0). Our crystal files are CC BY-SA 4.0.",
-    "download": "Download the crystal data"
+    "download": "Download the crystal data",
+    "photo": "Aerial photo 2023: Autonomous Province of Bolzano, CC BY 4.0 (modified)"
   }
 }
