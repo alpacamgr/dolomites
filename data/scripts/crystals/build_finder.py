@@ -1,4 +1,4 @@
-"""The crystal finder: a score per kind of crystal and cell, about 25 named and ranked places, the documented finds, and the
+"""The crystal finder: a score per kind of crystal and cell, 28 named and ranked places, the documented finds, and the
 check that leaves one area out (docs/04 section 7, ADR 0010).
 
     rock  = host level x (0.3 + 0.7 x see)          on bedrock
@@ -52,7 +52,7 @@ SOURCES = {  # short names of sources that the first page does not know yet
     "reithofer-1928-sella": "Reithofer 1928", "oegg-1982": "Österreichische Geologische Gesellschaft 1982", "museum-mineralogia-munich": "Museum Mineralogia München",
     "richthofen-1857": "Richthofen 1857", "zepharovich-1859": "Zepharovich 1859", "bz-natural-monuments": "Provincia autonoma di Bolzano",
     "museum-gherdeina": "Museum Gherdëina", "vezzalini-alberti-1975": "Vezzalini & Alberti 1975", "webmineral-dachiardite-na": "Webmineral",
-    "brandner-2016": "Brandner et al. 2016", "coro-2010-thesis": "Corò 2010",
+    "brandner-2016": "Brandner et al. 2016", "coro-2010-thesis": "Corò 2010", "gredler-1895": "Gredler 1895", "mutschlechner-1933": "Mutschlechner 1933",
 }
 
 
@@ -149,10 +149,13 @@ def main():
 
     cls = {k["id"]: score(k) for k in kinds}
     volcanic = np.maximum(cls["zeolite"], cls["geode"])
+    strong, weak = kinds[:4], kinds[4:]  # four kinds fill the first byte; pyrite stands apart, so it changes nothing of theirs
+    ids = lambda ks: [k["id"] for k in ks]
 
     # ---- what is allowed: the strictest rule wins
     feats = lambda rel: json.loads(raw(rel).read_text("utf-8"))["features"]
-    records = {o["id"]: o for o in json.loads((ROOT / "research/geology/val-gardena-crystal-occurrences.json").read_text("utf-8"))}
+    research = lambda name: json.loads((ROOT / "research/geology" / name).read_text("utf-8"))
+    records = {o["id"]: o for o in research("val-gardena-crystal-occurrences.json") + research("val-gardena-pyrite.json")["records"]}
     lab, n = ndi.label(zone == 0)  # slivers between two border lines are no free ground: they take the rule next to them
     sliver = (np.bincount(lab.ravel()) * HA < 25)[lab] & (zone == 0)
     law = zone[tuple(ndi.distance_transform_edt(zone == 0, return_distances=False, return_indices=True))]
@@ -166,14 +169,14 @@ def main():
     # ---- planes for the map and the tap card
     lit = (g["shadow"] < 0.5) & (g["photo"] > 0.5)
     gully = (g["gully"] >= 0.5) & ~coarse
-    fallen = loose & np.any(list(fall.values()), 0)
-    source = np.argmax(np.stack([share[c] * max(r["level"] for k in kinds for r in k["host"].get(c, [{"level": 0}])) for c in hosts]), 0)
-    known = np.maximum(volcanic, np.maximum(cls["reef"], cls["cipit"])) > 0
-    origin = np.where(loose & known, np.array([index[c] for c in hosts])[source], 0)
-    bits = [g["bare"] >= 0.25, (g["cliff"] >= 0.25) & ~coarse, gully, fallen & known, loose & stream & known, ~lit, coarse, g["slope"] >= 30]
-    planes = [sum(cls[k["id"]] << 2 * i for i, k in enumerate(kinds)), sum(b.astype("u1") << i for i, b in enumerate(bits)),
-              np.round(g["bare"] * 100), origin, law]
-    (OUT / "finder.bin").write_bytes(gzip.compress(np.concatenate([p.astype("u1").ravel() for p in planes]).tobytes(), 9, mtime=0))
+    known = np.any([cls[k] for k in ids(strong)], 0)
+    only_weak = np.any([cls[k] for k in ids(weak)], 0) & ~known
+    fallen, origin = np.zeros((H, W), bool), np.zeros((H, W), "u1")
+    for ks, here in ((strong, known), (weak, only_weak)):
+        fallen |= here & loose & np.any([fall[k] for k in ids(ks)], 0)
+        source = np.argmax(np.stack([share[c] * max(r["level"] for k in ks for r in k["host"].get(c, [{"level": 0}])) for c in hosts]), 0)
+        origin = np.where(loose & here, np.array([index[c] for c in hosts])[source], origin)
+    bits = [g["bare"] >= 0.25, (g["cliff"] >= 0.25) & ~coarse, gully, fallen, loose & stream & (known | only_weak), ~lit, coarse, g["slope"] >= 30]
 
     # ---- places: ground near a seed, smoothed, cut where the next place begins
     names = {n for f in feats("bz-geographical-names/GeographicalNames-Points.geojson") + feats("bz-crystal-layers/names.geojson") + feats("bz-crystal-layers/streams.geojson")
@@ -196,12 +199,13 @@ def main():
     owner = nearest_place({i for i, p in enumerate(places) if "kinds" not in p})
     outline = {}
     for i, p in enumerate(places):
-        ids = p.get("kinds") or [k["id"] for k in kinds if k["id"] in VOLCANIC]
-        best = np.max([cls[k] for k in ids], 0)
+        best = np.max([cls[k] for k in p.get("kinds") or VOLCANIC], 0)
         own = nearest_place({i}) == i if "kinds" in p else owner == i
         area = np.zeros((H, W), bool)
         for need in (2, 1) if p.get("cells") == "possible" else (2,):
             area |= own & (ndi.gaussian_filter((best >= need).astype("f4"), 3 if need == 2 else 2) > p.get("density", RECIPE["place_density"] if need == 2 else 0.5))
+        if p.get("cells") == "rock":
+            area = own & np.isin(unit, [index[c] for k in kinds if k["id"] in p["kinds"] for c in k["host"]])
         lab, n = ndi.label(area, np.ones((3, 3)))
         size = np.bincount(lab.ravel()) * HA
         size[0] = 0
@@ -214,6 +218,11 @@ def main():
     left = [(round(float(h), 1), [round(v, 4) for v in to_lonlat(X0 + c[1] * CELL, Y1 - c[0] * CELL)]) for c, h in
             zip(ndi.center_of_mass(lab > 0, lab, range(1, n + 1)), ndi.sum(good_volcanic, lab, range(1, n + 1)) * HA) if h >= 1.5]
     print("good ground without a place, 1.5 ha or more:", left)
+
+    listed = np.any(list(outline.values()), 0)
+    planes = [sum(cls[k] << 2 * i for i, k in enumerate(ids(strong))), sum(b.astype("u1") << i for i, b in enumerate(bits)),
+              np.round(g["bare"] * 100), origin, law, cls[weak[0]["id"]] | listed.astype("u1") << 2]
+    (OUT / "finder.bin").write_bytes(gzip.compress(np.concatenate([p.astype("u1").ravel() for p in planes]).tobytes(), 9, mtime=0))
 
     # ---- finds
     statements = {t["id"]: (t["statement"], t["display"]) for t in load("finds.yaml")}
@@ -268,9 +277,10 @@ def main():
                 marks[k["id"]] = {"rock": rock, "finds": found, "sum": rock + found, "good_ha": round(ha, 1), "possible_ha": round(maybe, 1)}
         best = max(marks, key=lambda k: (marks[k]["sum"], marks[k]["good_ha"]))
         top = np.max([cls[k] for k in marks], 0)
-        good = area & (top == 2) if (area & (top == 2)).sum() >= 10 else area & (top > 0)
+        rock_only = p.get("cells") == "rock"  # the text below then describes all of that rock
+        good = area if rock_only else area & (top == 2) if (area & (top == 2)).sum() >= 10 else area & (top > 0)
         rocks = {c: float((good & (unit == index[c])).sum() / good.sum()) for c in hosts}
-        blocks = float((area & loose & (top > 0) & fallen).sum() * HA)
+        blocks = float((area & (top > 0) & fallen).sum() * HA)
         a = np.radians(g["aspect"][good])
         w = np.sin(np.radians(g["slope"][good]))
         sectors = np.bincount(((g["aspect"][good] + 22.5) // 45 % 8).astype(int), w, 8)
@@ -313,6 +323,8 @@ def main():
         zs, sl = z[good], g["slope"][good]
         outside = {k: {"rock": rock_mark(ha), "finds": m["finds"], "sum": rock_mark(ha) + m["finds"], "good_ha": round(ha, 1)}
                    for k, m in marks.items() if (ha := float((area & (law == 0) & (cls[k] == 2)).sum() * HA)) >= 1}
+        if rock_only and (area & (law == 0)).sum() * HA >= 1:
+            outside = {k: {n: v for n, v in m.items() if n != "possible_ha"} for k, m in marks.items()}
         return {
             "id": p["id"], "names": p["names"], "point": [round(v, 5) for v in to_lonlat(mx, my)],
             "size_ha": round(float(area.sum() * HA), 1), "good_ha": marks[best]["good_ha"],
@@ -383,6 +395,13 @@ def main():
         "volcanic_good_outside_ha": round(float((st & (law == 0)).sum() * HA), 1),
     }
     print(result)
+
+    def elsewhere(e):
+        """A recorded find outside the map: distance and source come from the research record, the words from finder.yaml."""
+        o = records[e["id"]]
+        assert o["verified"] and o["cubes"] == "yes", e["id"]
+        return {**e, "km": round(o["distance_to_ortisei_km"]), "source": SOURCES[bib_key(o["source_key"])], "source_ref": bib_key(o["source_key"]), "source_url": o["source_url"]}
+
     corners = [[round(v, 6) for v in to_lonlat(X0 + c * W * CELL, Y1 - r * H * CELL)] for c, r in ((0, 0), (1, 0), (1, 1), (0, 1))]
     print("largest error of a picture stretched to the four corners, m:", round(corner_error(corners), 1))
     write(OUT / "finder.json", {
@@ -392,9 +411,10 @@ def main():
                        "Provincia autonoma di Bolzano (CC0); TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0).",
         "license": "CC BY-SA 4.0", "generated": datetime.date.today().isoformat(), "script": "data/scripts/crystals/build_finder.py",
         "recipe": {**RECIPE, "host": {k["id"]: {c: max(r["level"] for r in rows) for c, rows in k["host"].items()} for k in kinds}},
-        "grid": {"cols": W, "rows": H, "cell_m": CELL, "planes": ["kinds", "reasons", "bare", "origin", "law"], "laws": LAWS, "corners": corners,
+        "grid": {"cols": W, "rows": H, "cell_m": CELL, "planes": ["kinds", "reasons", "bare", "origin", "law", "more"], "laws": LAWS, "corners": corners,
                  "reason_bits": ["bare", "step", "gully", "blocks", "stream", "photo_blind", "coarse", "over_30_deg"]},
         "kinds": [{"id": k["id"], "name": k["name"], "look": k["look"], "look_source": k["look_source"], "minerals": k["minerals"],
+                   **{key: k[key] for key in ("answer", "answer_source", "words", "reasons") if key in k}, "elsewhere": [elsewhere(e) for e in k.get("elsewhere", [])],
                    "host": {c: [{"level": r["level"], "source": r["source"]} for r in rows] for c, rows in k["host"].items()}} for k in kinds],
         "levels": text["levels"], "rule": text["rule"], "reasons": text["reasons"], "law": text["law"],
         "ranking": ranking, "totals": result, "photo_check": text["photo_check"],
