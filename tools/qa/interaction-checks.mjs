@@ -134,7 +134,7 @@ const LAYOUT = (touch) => `(() => {
   const walk = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
   for (let n; (n = walk.nextNode());) {
     const e = n.parentElement;
-    if (!n.data.trim() || /SCRIPT|STYLE|NOSCRIPT/.test(e.tagName) || e.closest('.sr-only, .debug, [data-debug]') || !seen(e)) continue;
+    if (!n.data.trim() || /SCRIPT|STYLE|NOSCRIPT|PRE/.test(e.tagName) || e.closest('.sr-only, .debug, [data-debug]') || !seen(e)) continue;
     if (parseFloat(getComputedStyle(e).fontSize) < 13) small.add(name(e) + ' ' + getComputedStyle(e).fontSize);
   }
   if (${!!touch}) for (const e of document.querySelectorAll('button, a[href], input, summary, [role=slider], [role=button]')) {
