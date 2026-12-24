@@ -10,18 +10,22 @@
 
   const cell = $derived(spot.cell);
   const unit = $derived(cell.unit);
-  const level = $derived(unit ? String(spot.level) : 'none');
+  /** the photo shows bare ground; good ground without it is steep (build_finder.py, `see`) */
+  const bare = $derived(!cell.has('photo_blind') && cell.bare >= 10);
+  const text = $derived(!unit ? 'none' : spot.level === 2 && !bare ? 'steep' : String(spot.level));
+  const steep = $derived(text === 'steep' || ['over_30_deg', 'step', 'blocks'].some(cell.has));
   const kinds = $derived(new Intl.ListFormat(lang, { type: 'disjunction' }).format(finder.kinds.filter((k) => spot.kinds.includes(k.id)).map((k) => (lang === 'de' ? t(`chip.${k.id}`) : t(`chip.${k.id}`).toLowerCase()))));
 </script>
 
-<LawLines {t} {finder} law={[[cell.law, 1]]} />
+<LawLines {t} {finder} law={[[cell.law, 1]]} {steep} />
 
-<p class="answer">{t(`spot.text.${level}`, { kinds })}</p>
+{#if spot.site}<p class="answer">{spot.site.statement} <a href={spot.site.source_url}>{spot.site.source}</a></p>{/if}
+<p class={{ answer: !spot.site }}>{t(`spot.text.${text}`, { kinds })}</p>
 
 {#if unit}
   <h3>{t('spot.rock')}</h3>
   <p><b>{unit[`name_${lang}`]}.</b> {t(`rock.${unit.kind}`)}</p>
-  <p>{cell.has('photo_blind') ? t('spot.blind') : cell.bare >= 10 ? t('spot.bare', { pct: cell.bare }) : t('spot.covered')}</p>
+  <p>{cell.has('photo_blind') ? t('spot.blind') : bare ? t('spot.bare', { pct: cell.bare }) : t('spot.covered')}</p>
 {/if}
 
 <h3>{t('spot.near')}</h3>
@@ -49,6 +53,8 @@
   h3 { margin: 26px 0 4px; font: 600 16px/1.4 var(--font-serif); }
   b { font-weight: 600; }
   a { color: inherit; }
+  .answer a { font: var(--type-note); color: var(--paper-2); white-space: nowrap; }
+  .answer a:hover { color: var(--paper); }
   button { display: block; width: calc(100% + 2 * var(--pad)); min-height: 48px; margin: 0 calc(-1 * var(--pad)); padding: 8px var(--pad); border: 0; background: none; color: var(--paper); font: 600 16px/1.3 var(--font-serif); text-align: left; cursor: pointer; transition: background-color 180ms ease-out; }
   button:hover { background: rgba(244, 237, 226, 0.06); }
   button:active { background: rgba(244, 237, 226, 0.12); }

@@ -1,10 +1,11 @@
-<!-- What is allowed and what is dangerous, in two short lines: always first on the card of a place or a spot, never folded. -->
+<!-- What is allowed and what is dangerous, in two short lines: always first on the card of a place or a spot, never folded.
+  `steep` is false for a spot on gentle ground, where nothing falls. -->
 <script lang="ts">
   import Icon from './Icon.svelte';
   import type { T } from '@/lib/crystals/text';
   import type { Finder, Place } from '@/lib/crystals/types';
 
-  let { t, finder, law }: { t: T; finder: Finder; law: Place['law'] } = $props();
+  let { t, finder, law, steep = true }: { t: T; finder: Finder; law: Place['law']; steep?: boolean } = $props();
   const free = $derived(law.every(([rule]) => rule === 'permit' || rule === 'trentino' || rule === 'veneto'));
 </script>
 
@@ -15,8 +16,8 @@
       <p>{finder.law[rule]}{#if share < 0.99}<span>{share < 0.05 ? t('place.sliver') : t('place.share', { pct: Math.round(share * 100) })}</span>{/if}</p>
     {/each}
   </div>
-  <Icon name="danger" />
-  <p>{t('rules.danger_title')} {t('place.paths')}</p>
+  <Icon name={steep ? 'danger' : 'path'} />
+  <p>{steep ? t('rules.danger_title') : ''} {t('place.paths')}</p>
 </div>
 
 <style>

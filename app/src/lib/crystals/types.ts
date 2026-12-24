@@ -55,7 +55,7 @@ export interface Place {
   landmark: { name: string; metres: number; side: string };
   trails: { codes: string[]; metres: number | null };
   streams: string[];
-  /** share of the good ground per rule, largest first */
+  /** share of the good ground per rule, the strictest rule first */
   law: [rule: string, share: number][];
   /** every name of the place in every language, its neighbours and finds, folded for the search */
   words: string;

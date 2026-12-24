@@ -9,6 +9,8 @@
     /** you need a paper for it */
     paper: 'M5 2.8h7l3 3v11.4H5zM7.6 8.4h4.8M7.6 11.4h4.8',
     danger: 'M10 3.2l7.6 13.2H2.4zM10 8v4M10 14.2v.1',
+    /** a signpost: stay on the path */
+    path: 'M10 2.8v14.4M10 4.4h5.4l1.8 2-1.8 2H10M10 9.8H4.6l-1.8 2 1.8 2H10',
   };
   export type IconName = keyof typeof PATHS;
 </script>

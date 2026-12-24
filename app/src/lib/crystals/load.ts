@@ -32,6 +32,8 @@ export function loadFinder(lang: Lang): { finder: Finder; minerals: MineralText[
   const minerals = pick(read('minerals.json'), lang) as (MineralText & { photo: string | null; photo_credit: Omit<Photo, 'src' | 'name'> | null })[];
   const mineral = new Map(minerals.map((m) => [m.id, m]));
   const number = new Intl.NumberFormat(lang);
+  /** finder.json names the rules with the strictest first */
+  const strict = Object.keys(f.law);
 
   const raw = read('documented.json') as any[];
   const finds: Find[] = raw.map((d) => ({
@@ -49,7 +51,7 @@ export function loadFinder(lang: Lang): { finder: Finder; minerals: MineralText[
       finds: p.finds, height_m: p.height_m, facing: p.facing,
       landmark: { name: nameIn(p.landmark, lang), metres: p.landmark.metres, side: p.landmark.side },
       trails: p.trails, streams: p.streams.map((s: Names) => nameIn(s, lang)),
-      law: (Object.entries(p.law.shares) as [string, number][]).sort((a, b) => b[1] - a[1]),
+      law: (Object.entries(p.law.shares) as [string, number][]).sort((a, b) => strict.indexOf(a[0]) - strict.indexOf(b[0])),
       words: fold([...Object.values(p.names), p.landmark.lad, p.landmark.de, p.landmark.it, ...p.streams.flatMap((s: Names) => [s.de, s.it]),
         ...mine.flatMap((d) => [...Object.values(d.names), ...d.minerals.map((m: string) => mineral.get(m)?.name)])].filter(Boolean).join(' | ')),
     };

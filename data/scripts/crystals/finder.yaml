@@ -83,10 +83,10 @@ kinds:
       de: "pyrite narrengold katzengold goldwürfel goldene goldfarbene gold-würfel würfelförmig kubisch schwefelkies eisenkies"
       it: "piriti sciocchi falso cubi cubetti cubo d'oro dorati dorato dorata"
     answer:
-      en: ["We know of no golden cubes in Val Gardena.", "Only two old reports, of small balls and lumps. The cubes are pyrite, also called fool's gold."]
-      de: ["Goldene Würfel sind uns in Gröden nicht bekannt.", "Nur zwei alte Berichte nennen kleine Kugeln und Knollen. Die Würfel sind Pyrit, auch Katzengold genannt."]
-      it: ["In Val Gardena non conosciamo cubi dorati.", "Solo due vecchie segnalazioni parlano di palline e noduli. I cubi sono pirite, detta anche oro degli stolti."]
-    answer_source: "University of Waterloo, Earth Sciences Museum, article Pyrite; mutschlechner-1935, p. 33; reithofer-1928-puez, p. 302"
+      en: ["We know of no golden cubes in Val Gardena.", "Only two old reports, of small balls and lumps. Three more from around the Schlern name no cubes either. The cubes are pyrite, also called fool's gold."]
+      de: ["Goldene Würfel sind uns in Gröden nicht bekannt.", "Nur zwei alte Berichte nennen kleine Kugeln und Knollen. Auch drei weitere rund um den Schlern nennen keine Würfel. Die Würfel sind Pyrit, auch Katzengold genannt."]
+      it: ["In Val Gardena non conosciamo cubi dorati.", "Solo due vecchie segnalazioni parlano di palline e noduli. Neanche altre tre dalla zona dello Sciliar citano cubi. I cubi sono pirite, detta anche oro degli stolti."]
+    answer_source: "University of Waterloo, Earth Sciences Museum, article Pyrite; mutschlechner-1935, p. 33; reithofer-1928-puez, p. 302; around the Schlern: heissel-ladurner-1936, pp. 20, 26; brandner-2016, p. 41"
     elsewhere:
       - id: pyrite-klausen-pfundererberg
         year: 1859
@@ -115,7 +115,7 @@ kinds:
       PUE:
         - {level: 0.4, source: "Reithofer 1928 (Puez), p. 302: pyrite lumps in the Lower Cretaceous marls. One report, no cubes; the map text does not name pyrite"}
     reasons:
-      WEN: {en: "Dark clay and marl. Two reports name pyrite in it, as small balls and as crusts.", de: "Dunkler Ton und Mergel. Zwei Berichte nennen darin Pyrit, als kleine Kugeln und als Krusten.", it: "Argilla e marna scure. Due fonti vi citano pirite, in palline e in croste."}
+      WEN: {en: "Dark clay and marl. Two reports name pyrite in this rock: small balls here, crusts on the Schlern.", de: "Dunkler Ton und Mergel. Zwei Berichte nennen Pyrit in diesem Gestein: hier kleine Kugeln, am Schlern Krusten.", it: "Argilla e marna scure. Due fonti citano pirite in questa roccia: qui palline, sullo Sciliar croste."}
       PUE: {en: "Grey-green marl. One report names lumps of pyrite in it.", de: "Graugrüner Mergel. Ein Bericht nennt darin Pyritknollen.", it: "Marna grigio-verde. Una fonte vi cita noduli di pirite."}
       findonly: {en: "The geological map does not name pyrite here. The place is on the list because of one old report.", de: "Die geologische Karte nennt hier keinen Pyrit. Der Ort steht wegen eines alten Berichts auf der Liste.", it: "La carta geologica qui non cita la pirite. Il posto è in lista per una vecchia segnalazione."}
 
@@ -157,7 +157,7 @@ reasons:
   findonly: {en: "The rock shows little here. The place is on the list because people have found crystals.", de: "Das Gestein zeigt hier wenig. Der Ort steht auf der Liste, weil Menschen Kristalle gefunden haben.", it: "La roccia qui mostra poco. Il posto è in lista perché qualcuno vi ha trovato cristalli."}
 
 law:
-  monument: {en: "Protected crystal site: look only, no collecting.", de: "Geschützte Fundstelle: nur schauen, nicht sammeln.", it: "Località mineralogica protetta: solo guardare, non raccogliere."}
+  monument: {en: "Natural monument: look only, no collecting.", de: "Naturdenkmal: nur schauen, nicht sammeln.", it: "Monumento naturale: solo guardare, non raccogliere."}
   biotope: {en: "Protected biotope: look only, no collecting.", de: "Geschütztes Biotop: nur schauen, nicht sammeln.", it: "Biotopo protetto: solo guardare, non raccogliere."}
   park: {en: "Nature park: look only, no collecting.", de: "Naturpark: nur schauen, nicht sammeln.", it: "Parco naturale: solo guardare, non raccogliere."}
   seiser-alm: {en: "Seiser Alm: look only, no collecting.", de: "Seiser Alm: nur schauen, nicht sammeln.", it: "Alpe di Siusi: solo guardare, non raccogliere."}

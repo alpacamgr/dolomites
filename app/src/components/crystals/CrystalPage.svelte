@@ -38,6 +38,7 @@
 
   let choice = $state.raw<Choice>({ kind: 'all', outside: false });
   let query = $state('');
+  let all = $state(false);
   let searching = $state(false);
   let view = $state<'list' | 'place' | 'spot'>('list');
   /** opened over the view, which stays as it is below */
@@ -52,9 +53,11 @@
   let cover = $state({ right: 0, bottom: 0 });
   let footH = $state(0);
 
-  let mapState = $state<'loading' | 'ready' | 'failed' | 'lost'>('loading');
+  /** no map: `offline` = something did not load, `failed` = this device cannot draw it, `lost` = it stopped */
+  let mapState = $state<'loading' | 'ready' | 'offline' | 'failed' | 'lost'>('loading');
   let map = $state.raw<CrystalMap | null>(null);
   let grid = $state.raw<FinderGrid | null>(null);
+  let gridFailed = $state(false);
   let names = $state.raw<MapName[]>([]);
   let flat = $state(false);
   let bearing = $state(165);
@@ -65,13 +68,16 @@
   let panelEl = $state<HTMLElement>();
   let panelW = $state(0);
   let outlines = new Map<string, LngLat[][]>();
+  let outlineJob: Promise<unknown>;
   let gridJob: Promise<FinderGrid> | null = null;
   /** the camera before the first flight, to go back to */
   let before: ReturnType<CrystalMap['view']> | null = null;
+  /** where the reader left the list */
+  let listTop = 0;
 
   const rows = $derived(ranked(finder, choice));
   const at = $derived(rows.findIndex((r) => r.place === place));
-  const spotTitle = $derived(spot ? t(`spot.title.${spot.cell.unit ? spot.level : 'none'}`) : t(trouble === 'outside' ? 'spot.outside' : 'spot.loading_title'));
+  const spotTitle = $derived(spot ? t(`spot.title.${spot.site ? 'site' : spot.cell.unit ? spot.level : 'none'}`) : t(trouble === 'outside' ? 'spot.outside' : 'spot.loading_title'));
   const title = $derived(info ? t(`${info}.open`) : view === 'place' ? place!.title : view === 'spot' ? spotTitle : t('page_title'));
   const interpreted = $derived(`${uiStrings['label.interpreted']}. ${t('about.interpreted')}`);
   const stepping = $derived(!info && view === 'place' && rows.length > 1);
@@ -95,30 +101,55 @@
   }
 
   function getGrid() {
+    gridFailed = false;
     gridJob ??= loadGrid(finder.grid).then((g) => (grid = g));
-    gridJob.catch(() => (gridJob = null)); // the next press tries again
+    gridJob.catch(() => { gridJob = null; gridFailed = true; }); // the next press tries again
     return gridJob;
   }
 
-  const setHash = (hash: string) => history.replaceState(null, '', hash ? `#${hash}` : location.pathname);
-  function readHash() {
-    const q = new URLSearchParams(location.hash.slice(1));
-    const id = q.get('place');
-    if (id && finder.places.some((p) => p.id === id)) return openPlace(id);
-    const [lat, lon] = (q.get('p') ?? '').split(',').map(Number);
-    if (q.has('p') && Number.isFinite(lat) && Number.isFinite(lon)) void goToSpot([lon, lat]);
+  // ---------- history: the browser's Back closes what is open ----------
+  // A card opened from the list gets an entry above it, a card opened from a card takes its place, and the rules or
+  // "About" lie one entry above what they cover. `up` counts the entries from here down to the list; it is missing
+  // when a link led straight to a card.
+  interface Entry { up?: number; info?: 'rules' | 'about' | null }
+  const entry = () => (history.state ?? {}) as Entry;
+  const onList = () => view === 'list' && !info;
+  /** the part of the address that is on screen */
+  let shown = '';
+  function note(hash: string, push = onList(), over: Entry['info'] = null) {
+    const up = onList() ? 0 : entry().up;
+    history[push ? 'pushState' : 'replaceState']({ up: up === undefined ? up : up + Number(push), info: over } satisfies Entry, '', hash ? `#${hash}` : location.pathname);
+    shown = hash;
+  }
+  /** Show what the address says: at the start, and on the browser's Back and Forward. */
+  function follow() {
+    if (document.documentElement.classList.contains('list-open')) list(false);
+    const hash = location.hash.slice(1), over = entry().info ?? null;
+    if (hash !== shown) {
+      shown = hash;
+      const q = new URLSearchParams(hash), id = q.get('place'), [lat, lon] = (q.get('p') ?? '').split(',').map(Number);
+      if (id && finder.places.some((p) => p.id === id)) showPlace(id);
+      else if (q.has('p') && Number.isFinite(lat) && Number.isFinite(lon)) goToSpot([lon, lat]);
+      else if (view !== 'list') showList();
+    }
+    if (over && over !== info) showInfo(over);
+    else if (!over && info) hideInfo();
   }
 
   const afterPaint = (fn: () => void) => requestAnimationFrame(() => setTimeout(fn));
-  /** new content starts at its first line, and the keyboard starts there too */
-  function fromTop() {
+  const box = () => (wide ? panelEl : document.querySelector<HTMLElement>('.sheet .content'));
+  /** New content starts at its first line, the list where the reader left it; the keyboard goes along, to `to` if it is there. */
+  function arrive(top = 0, to = '') {
     const byKey = document.activeElement === document.body || document.activeElement?.matches(':focus-visible');
     void tick().then(() => {
-      const box = wide ? panelEl : document.querySelector<HTMLElement>('.sheet .content');
-      box?.scrollTo(0, 0);
-      if (byKey) (wide ? box : box?.closest<HTMLElement>('.sheet'))?.focus({ preventScroll: true });
+      const b = box(), target = to ? b?.querySelector<HTMLElement>(to) : null;
+      b?.scrollTo(0, top);
+      target?.scrollIntoView({ block: 'nearest' });
+      if (byKey) (target ?? (wide ? b : b?.closest<HTMLElement>('.sheet')))?.focus({ preventScroll: true });
     });
   }
+  /** before something takes the place of the list */
+  const keepTop = () => { if (onList()) listTop = box()?.scrollTop ?? 0; };
   /** phones: half the screen for the answer, half for the map */
   function showSheet() {
     if (wide) return;
@@ -126,6 +157,11 @@
   }
 
   function openPlace(id: string) {
+    note(`place=${id}`);
+    showPlace(id);
+  }
+  function showPlace(id: string) {
+    keepTop();
     const p = finder.places.find((x) => x.id === id)!;
     if (!rows.some((r) => r.place === p)) choice = { kind: 'all', outside: false };
     before ??= map?.view() ?? null;
@@ -135,37 +171,46 @@
     view = 'place';
     map?.pin(null);
     showSheet();
-    setHash(`place=${id}`);
-    fromTop();
+    arrive();
     afterPaint(() => { if (place === p) map?.visit(p, airy()); });
   }
   const step = (by: number) => openPlace(rows[(at + by + rows.length) % rows.length].place.id);
 
-  async function press(p: LngLat) {
+  const noteSpot = (p: LngLat) => note(`p=${p[1].toFixed(5)},${p[0].toFixed(5)}`);
+  async function showSpot(p: LngLat) {
+    keepTop();
     view = 'spot';
     info = null;
     place = null;
     spot = null;
     trouble = 'loading';
-    map!.pin(p);
+    map?.pin(p);
     showSheet();
-    fromTop();
+    arrive();
     try {
-      const g = grid ?? (await getGrid());
-      spot = describe(g, finder.places, outlines, p);
+      const [g] = await Promise.all([getGrid(), outlineJob]);
+      spot = describe(g, finder, outlines, p);
       if (!spot) trouble = 'outside';
     } catch {
       trouble = 'failed';
     }
-    setHash(spot ? `p=${p[1].toFixed(5)},${p[0].toFixed(5)}` : '');
   }
-  async function goToSpot(p: LngLat) {
+  function goToSpot(p: LngLat) {
+    before ??= map?.view() ?? null;
+    void showSpot(p).then(() => afterPaint(() => { map?.pin(p); map?.show(p, airy()); }));
+  }
+  /** The map is there, but the reader was faster: fly to what is open. */
+  function catchUp() {
+    if (view === 'list') return;
     before ??= map!.view();
-    await press(p);
-    afterPaint(() => map?.show(p, airy()));
+    if (place) map!.visit(place, airy());
+    else if (spot) { map!.pin(spot.lngLat); map!.show(spot.lngLat, airy()); }
   }
   /** a press moves the map only when the panel or sheet would cover the pin */
-  const onPress = (p: LngLat) => void press(p).then(() => afterPaint(() => map?.keepVisible(p, airy())));
+  function onPress(p: LngLat) {
+    noteSpot(p);
+    void showSpot(p).then(() => afterPaint(() => map?.keepVisible(p, airy())));
+  }
 
   /** the camera beside the list: where the reader left it, or on the few places of a kind that has an answer (pyrite) */
   function rest() {
@@ -185,18 +230,31 @@
 
   let infoOpener: HTMLElement | null = null;
   function openInfo(what: 'rules' | 'about') {
+    if (info === what) return;
+    note(shown, !info, what);
+    showInfo(what);
+  }
+  function showInfo(what: 'rules' | 'about') {
     if (!info) infoOpener = document.activeElement as HTMLElement | null;
+    keepTop();
     info = what;
     if (!wide) height = 'full';
-    fromTop();
+    arrive();
   }
-  function closeInfo() {
+  function hideInfo() {
     info = null;
     if (!wide) height = 'half';
-    fromTop();
-    if (infoOpener?.isConnected) void tick().then(() => infoOpener!.focus({ preventScroll: true }));
+    const there = infoOpener?.isConnected;
+    arrive(view === 'list' ? listTop : 0, there ? '' : '.about');
+    if (there) void tick().then(() => infoOpener!.focus({ preventScroll: true }));
   }
-  const back = () => (info ? closeInfo() : home());
+  /** One step back, the same as the browser's Back; a card that a link opened has no list below it yet. */
+  function back() {
+    const { up } = entry();
+    if (info) history.back();
+    else if (up) history.go(-up);
+    else { note(''); showList(); }
+  }
 
   /** Phones: closing a card brings the list back; closing the list shows the whole map. */
   function moveSheet(to: SheetHeight) {
@@ -211,18 +269,18 @@
     if (!searching) query = '';
     if (!wide) height = searching ? 'full' : 'half';
     if (searching) void tick().then(() => document.querySelector<HTMLElement>('[type=search]')?.focus());
-    else fromTop();
+    else arrive();
   }
 
-  function home() {
+  function showList() {
+    const left = place && `.row[data-id="${place.id}"]`;
     showSheet();
     view = 'list';
     place = null;
     spot = null;
     map?.pin(null);
     rest();
-    setHash('');
-    fromTop();
+    arrive(listTop, left ?? '');
   }
 
   // ---------- everything as text, static HTML outside this island ----------
@@ -258,9 +316,16 @@
     layout();
     mq.addEventListener('change', layout);
 
+    const shapes = loadOutlines();
+    outlineJob = shapes.then(({ features }) => {
+      for (const f of features) outlines.set(f.properties!.id, (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).flat() as LngLat[][]);
+    });
+    outlineJob.catch(() => {}); // the map says it
+    follow();
+
     let gone = false;
     (async () => {
-      const shapes = loadOutlines(), labels = loadNames().catch(() => []); // a map without town names is still a map
+      const labels = loadNames().catch(() => []); // a map without town names is still a map
       void getGrid().catch(() => {});
       const { createCrystalMap } = await import('@/lib/crystals/map');
       await tick();
@@ -274,22 +339,20 @@
         onPlace: openPlace,
         onPress,
         onTurn: (b, pitch) => { bearing = b; flat = pitch < 20; },
-        onLost: () => (mapState = 'lost'),
+        onLost: () => { mapState = 'lost'; map?.dispose(); map = null; },
       });
-      if (gone) return made.dispose();
-      for (const f of (await shapes).features) outlines.set(f.properties!.id, (f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates).flat() as LngLat[][]);
+      if (gone || mapState === 'lost') return made.dispose();
       names = await labels;
       photo = made.hasPhoto;
       map = made;
       el.querySelector('canvas')?.setAttribute('aria-label', t('map_label'));
       await made.ready;
       mapState = 'ready';
-      readHash();
+      catchUp();
     })().catch((err) => {
       console.warn('[crystals] no map:', err);
-      mapState = 'failed';
+      mapState = document.createElement('canvas').getContext('webgl2') ? 'offline' : 'failed';
       document.documentElement.classList.add('no-map'); // the text hides its "show on the map"
-      readHash();
     });
     const resize = () => { panelW = panelEl?.offsetWidth ?? 0; map?.resize(); };
     window.addEventListener('resize', resize);
@@ -303,7 +366,7 @@
 </script>
 
 <svelte:document onclick={documentClick} />
-<svelte:window onkeydown={windowKey} />
+<svelte:window onkeydown={windowKey} onpopstate={follow} />
 
 {#snippet searchButton()}
   <button type="button" class="icon" aria-label={t('places.search')} title={t('places.search')} aria-expanded={searching} onclick={search}><Icon name={searching ? 'close' : 'search'} /></button>
@@ -321,7 +384,7 @@
     <About {t} {interpreted} {finder} {credits} {licenses} />
   {:else if view === 'list'}
     <p class="honest">{t('honest')}</p>
-    <PlaceList {t} {lang} {finder} {rows} {names} {searching} bind:choice={() => choice, choose} bind:query onplace={openPlace} onname={(n) => void goToSpot(n.at)} onpoint={(id) => map?.point(id)} onabout={() => openInfo('about')} />
+    <PlaceList {t} {lang} {finder} {rows} {names} {searching} bind:all bind:choice={() => choice, choose} bind:query onplace={openPlace} onname={(n) => { noteSpot(n.at); goToSpot(n.at); }} onpoint={(id) => map?.point(id)} onabout={() => openInfo('about')} />
     {#if !wide}<div class="languages">{@render languages?.()}</div>{/if}
   {:else}
     {#if place?.ladin}<p class="ladin" lang="lld">{place.ladin}</p>{/if}
@@ -336,26 +399,27 @@
 {/snippet}
 
 <div class="explorer" class:wide style:--cover={`${wide ? 0 : cover.bottom}px`} style:--side={`${wide ? 0 : cover.right}px`}>
-  <div class="map" bind:this={el} class:ready={mapState === 'ready' || mapState === 'lost'}></div>
+  <div class="map" bind:this={el} class:ready={mapState === 'ready'}></div>
   <div class="cross" aria-hidden="true"><i></i><span>{t('map_keys')}</span></div>
   {#if mapState !== 'ready'}
     <div class="status" role="status">
-      <p>{t(mapState === 'loading' ? 'loading' : mapState === 'lost' ? 'lost' : 'no_map')}</p>
-      {#if mapState === 'lost'}<button type="button" class="btn btn-primary" onclick={() => location.reload()}>{t('reload')}</button>
-      {:else if mapState === 'failed'}<button type="button" class="btn btn-primary" data-list-open>{t('list.open')}</button>{/if}
+      <p>{t(mapState === 'failed' ? 'no_map' : mapState)}</p>
+      {#if mapState === 'lost' || mapState === 'offline'}<button type="button" class="btn btn-primary" onclick={() => location.reload()}>{t('reload')}</button>{/if}
+      {#if mapState === 'failed' || mapState === 'offline'}<button type="button" class={['btn', mapState === 'failed' && 'btn-primary']} data-list-open>{t('list.open')}</button>{/if}
     </div>
   {/if}
 
   <div class="foot" bind:clientHeight={footH}>
     <p class="look"><Icon name="eye" /><strong>{t('rules.title')}</strong> <button type="button" onclick={() => openInfo('rules')}>{t('rules.open')}</button></p>
     {#if mapState === 'ready'}
-      <p class="key">{uiStrings['label.interpreted']}: <i class="good"></i>{t('tags.good')} <i class="possible"></i>{t('tags.possible')}</p>
+      {#if gridFailed}<p class="key">{t('ground_failed')} <button type="button" onclick={() => getGrid().catch(() => {})}>{t('retry')}</button></p>
+      {:else}<p class="key">{uiStrings['label.interpreted']}: <i class="good"></i>{t('tags.good')} <i class="possible"></i>{t('tags.possible')}</p>{/if}
       <p class="credit">{uiStrings['label.observed']}: {t(photo ? 'tags.photo' : 'tags.relief')}
         {#if map?.hasPhoto}<button type="button" onclick={() => map!.photo((photo = !photo))}>{t(photo ? 'controls.photo_off' : 'controls.photo_on')}</button>{/if}</p>
     {/if}
   </div>
 
-  {#if mapState !== 'failed'}
+  {#if mapState === 'loading' || mapState === 'ready'}
     <div class="controls" role="group" aria-label={t('controls.group')}>
       {#if wide}
         <div class="zoom">
@@ -384,7 +448,8 @@
     </aside>
   {:else}
     <h1 class="sr-only">{t('page_title')}</h1>
-    <a class="icon leave" href={`/${lang}/`} aria-label={t('back')}><Icon name="back" /></a>
+    {#if info || view !== 'list'}<button type="button" class="icon leave" aria-label={t(info ? 'info.back' : 'place.back')} onclick={back}><Icon name="back" /></button>
+    {:else}<a class="icon leave" href={`/${lang}/`} aria-label={t('back')}><Icon name="back" /></a>{/if}
     {#if height === 'closed'}<button type="button" class="btn reopen" onclick={() => (height = 'half')}>{t('place.back')}</button>{/if}
     <Sheet bind:height={() => height, moveSheet} {title} {uiStrings} grabFocus={false} oncover={(c) => (cover = c)} action={stepping ? arrows : info || searching || view !== 'list' ? undefined : searchButton}>
       <div class="in">
