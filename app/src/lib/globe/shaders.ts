@@ -8,8 +8,8 @@
  *   2. each candidate's rotation takes p back to where that ground lay in A, and on to where it lies in B;
  *   3. if A (or B) shows the same plate there, the candidate really is at p now, and its colour is the
  *      mix of the two slices at those two places, so features coincide instead of ghosting;
- *   4. ground that exists in only one of the two slices fades out or in; if nothing claims p, the two
- *      slices blend in place.
+ *   4. ground that only one of the two slices has (a closing ocean, new sea floor) fades from or to what
+ *      the other slice shows at p; if nothing claims p, the two slices blend in place.
  * At t = A or t = B this returns slice A or B unchanged.
  */
 
@@ -76,8 +76,8 @@ export const globeFragmentShader = /* glsl */ `
     vec3 soil = texture2D(palette, vec2(max(t.r, coastCode.z), 0.5)).rgb;
     float s = clamp((t.g - 0.502) * 3.2, -1.0, 1.0);
     float iced = isToday > 0.0 ? textureGrad(iceMap, uv, gx, gy).r * isToday : 0.0;
-    soil = mix(soil, vec3(0.80, 0.84, 0.87), iced);
-    sea = mix(sea, vec3(0.74, 0.80, 0.85), iced);
+    soil = mix(soil, vec3(0.60, 0.65, 0.69), iced);
+    sea = mix(sea, vec3(0.55, 0.62, 0.68), iced);
     vec3 col = mix(sea, soil, land);
     // relief light: warm on slopes that face it, cool in their shade
     col = s > 0.0 ? mix(col, col * 1.45 + vec3(0.10, 0.072, 0.042), s * mix(0.35, 0.9, land))
@@ -92,13 +92,12 @@ export const globeFragmentShader = /* glsl */ `
     vec3 b = turn(qb, p);
     bool inA = plateAt(platesA, a) == plate;
     bool inB = plateAt(platesB, b) == plate;
-    float weight = inA && inB ? 1.0 : 0.3 * (inA ? 1.0 - mixAmount : inB ? mixAmount : 0.0);
+    float weight = inA && inB ? 1.0 : inA || inB ? 0.25 : 0.0;
     if (weight <= 0.0) return vec4(0.0);
     sum += weight;
-    float f = inA && inB ? mixAmount : inA ? 0.0 : 1.0;
-    vec4 ca = ground(reliefA, ice.x, a, turn(qa, dx), turn(qa, dy));
-    vec4 cb = ground(reliefB, ice.y, b, turn(qb, dx), turn(qb, dy));
-    return weight * mix(ca, cb, f);
+    vec4 ca = inA ? ground(reliefA, ice.x, a, turn(qa, dx), turn(qa, dy)) : ground(reliefA, ice.x, p, dx, dy);
+    vec4 cb = inB ? ground(reliefB, ice.y, b, turn(qb, dx), turn(qb, dy)) : ground(reliefB, ice.y, p, dx, dy);
+    return weight * mix(ca, cb, mixAmount);
   }
 
   void main() {

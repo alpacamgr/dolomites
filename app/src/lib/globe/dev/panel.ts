@@ -8,7 +8,7 @@ const stage = $('globe-stage');
 const strings = JSON.parse(stage.dataset.strings!)[params.get('lang') ?? 'en'];
 const time = $<HTMLInputElement>('time');
 
-const engine = createGlobeEngine({ debug: true, strings, size: (params.get('size') as '2k' | '3k6' | null) ?? undefined });
+const engine = createGlobeEngine({ debug: true, strings });
 const [top, right, bottom, left] = (params.get('pad') ?? '0,0,0,0').split(',').map(Number);
 if (params.get('ui') === '0') $('globe-panel').hidden = true;
 

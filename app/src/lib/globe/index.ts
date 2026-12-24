@@ -29,8 +29,6 @@ export { BOUNDARY_STYLE, OLDEST_BOUNDARY_MA } from './boundaries';
 export interface GlobeOptions {
   /** base URL of the data directory, default '/data' */
   dataBase?: string;
-  /** relief size; default by device */
-  size?: '3k6' | '2k';
   /** prefers-reduced-motion: single flights (setCamera with a duration) jump, default false */
   reduceMotion?: boolean;
   /** flat UI strings; the globe uses play.marker, play.equator, play.handle and play.guess */
@@ -70,21 +68,19 @@ const WHOLE = 2.2;
 const NEAREST = 1.25;
 /** The reader's zoom stops where one texel of relief covers this many CSS pixels. The coast stays sharp (shaders.ts). */
 const MAX_TEXEL_PX = 4;
+const TEXEL_DEG = 360 / 2048;
 /** Slices further away than this are not used as a stand-in for a late one. */
 const REACH_MA = 40;
 const INK = 0x12151c;
 
 const NO_PADDING: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
-const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
 interface MotionMeta { attribution: Record<string, string>; labels: Record<string, string> }
 
 export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & GlobeRuntime {
   const dataBase = (options.dataBase ?? '/data').replace(/\/+$/, '');
   const text = (k: string, fallback: string) => options.strings?.[`play.${k}`] ?? fallback;
-  const touch = isTouch();
-  const size = options.size ?? (touch ? '2k' : '3k6');
-  const capacity = touch ? 4 : 6;
+  const capacity = window.matchMedia('(pointer: coarse)').matches ? 4 : 7;
 
   let container: HTMLElement | null = null;
   let renderer: THREE.WebGLRenderer | null = null;
@@ -98,6 +94,8 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   let boundaries: Boundaries | null = null;
   let marker: Marker | null = null;
   let labels: Labels | null = null;
+  let nameLabel: ReturnType<Labels['add']> | null = null;
+  let equatorLabel: ReturnType<Labels['add']> | null = null;
   let store: SliceStore | null = null;
   let rotations: Rotations | null = null;
   let spin: THREE.DataTexture | null = null;
@@ -194,6 +192,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       -0.62 * e[2] + 0.42 * e[6] + 0.60 * e[10],
     ).normalize();
     marker?.frame(camera, (2 * HALF_TAN) / height);
+    if (equatorLabel) Labels.onParallel(0, controls.view.lon - 52, equatorLabel.at);
     labels?.frame(camera, guess === null ? null : marker?.at ?? null);
     renderer.render(scene, camera);
   }
@@ -314,9 +313,10 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       globe.uniforms.spin.value = spin;
       marker = new Marker(rot, idx.plate_ids.indexOf(idx.dolomites.plate_id), idx.dolomites.lat, idx.dolomites.lon);
       scene.add(marker.group);
-      const name = labels!.add(text('marker', 'Dolomites'), 18, 0, '#fff6e8', 14);
-      name.at = marker.at;
-      nameLabel = name;
+      nameLabel = labels!.add(text('marker', 'Dolomites'), 18, 0, '#fff6e8', 14);
+      nameLabel.at = marker.at;
+      if (guess !== null) nameLabel.el.style.visibility = 'hidden';
+      equatorLabel = labels!.add(text('equator', 'Equator'), 0, -10, '#d9cfc0', 12);
       if (ma >= 0) marker.setAge(ma);
       if (guess !== null) moveGuess(guess);
     } catch (err) {
@@ -326,11 +326,10 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     markDirty();
     refreshStatus();
   }
-  let nameLabel: ReturnType<Labels['add']> | null = null;
 
   function startStore() {
     if (!index || !renderer) return;
-    store = new SliceStore(dataBase, index, size, capacity, Math.min(8, renderer.capabilities.getMaxAnisotropy()), schedule, () => {
+    store = new SliceStore(dataBase, index, capacity, Math.min(8, renderer.capabilities.getMaxAnisotropy()), schedule, () => {
       markDirty();
       refreshStatus();
     });
@@ -421,8 +420,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     camera.setViewOffset(width, height, width / 2 - disc.x, height / 2 - disc.y, width, height);
     camera.updateProjectionMatrix();
     if (controls) {
-      const texel = 360 / (size === '3k6' ? 3600 : 2048);
-      controls.limits.min = 1 + (texel * height) / (MAX_TEXEL_PX * FOV_DEG);
+      controls.limits.min = 1 + (TEXEL_DEG * height) / (MAX_TEXEL_PX * FOV_DEG);
       controls.limits.max = Math.max(4, fitDistance() * 1.25);
       controls.place(frameView(storyView));
     }
@@ -691,9 +689,12 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       lines.slice(0, MAX_LATITUDES - 1).forEach((l, slot) => {
         // a band with an error comes from measurements, a plain line from a model: the colours of the labels
         const color = l.err ? '#a9cf8c' : '#9dbcf5';
-        globe!.uniforms.latitudes.value[slot].set(l.lat * DEG, (l.err ?? 0) * DEG, 0, 2);
+        globe!.uniforms.latitudes.value[slot].set(l.lat * DEG, (l.err ?? 0) * DEG, 0, 1.6);
         globe!.uniforms.latitudeColor.value[slot].set(color);
-        const label = labels!.add(l.label, 0, 0, color);
+        const label = labels!.add(l.label, 0, 0, color, 12);
+        label.el.style.background = 'rgba(18,21,28,.82)';
+        label.el.style.padding = '0 6px';
+        label.el.style.borderRadius = '8px';
         Labels.onParallel(l.lat, lon + 9, label.at);
         label.el.style.visibility = 'hidden';
         // one after the other, 250 ms apart

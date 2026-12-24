@@ -7,10 +7,9 @@ import type { SliceRequest, SliceResponse } from './slices.worker';
 
 export interface MotionIndex {
   ages_ma: number[];
-  sizes: Record<string, [number, number]>;
+  size: [number, number];
   relief_pattern: string;
   plates_pattern: string;
-  plates_size: [number, number];
   rotations: string;
   ice: string;
   plate_ids: number[];
@@ -49,7 +48,6 @@ export class SliceStore {
   constructor(
     private readonly dataBase: string,
     private readonly index: MotionIndex,
-    private readonly size: string,
     private readonly capacity: number,
     private readonly anisotropy: number,
     /** a decoded slice waits for its upload: draw a frame */
@@ -152,7 +150,7 @@ export class SliceStore {
       next.job = ++this.jobId;
       this.slices.set(age, next);
       this.jobs.set(next.job, next);
-      const url = (p: string) => new URL(`${this.dataBase}/${p.replace('{size}', this.size).replace('{age}', String(age))}`, location.href).href;
+      const url = (p: string) => new URL(`${this.dataBase}/${p.replace('{age}', String(age))}`, location.href).href;
       const req: SliceRequest = { id: next.job, relief: url(this.index.relief_pattern), plates: url(this.index.plates_pattern) };
       this.worker.postMessage(req);
     }
@@ -166,7 +164,7 @@ export class SliceStore {
       s.relief = new THREE.DataTexture(r.relief, r.width, r.height, THREE.RGFormat, THREE.UnsignedByteType,
         THREE.UVMapping, THREE.RepeatWrapping, THREE.ClampToEdgeWrapping, THREE.LinearFilter, THREE.LinearMipmapLinearFilter, this.anisotropy);
       s.relief.generateMipmaps = true;
-      const [w, h] = this.index.plates_size;
+      const [w, h] = this.index.size;
       s.plates = new THREE.DataTexture(r.plates, w, h, THREE.RedFormat, THREE.UnsignedByteType);
       s.relief.needsUpdate = s.plates.needsUpdate = true;
       s.bytes = Math.round((r.relief.length * 4) / 3) + r.plates.length;

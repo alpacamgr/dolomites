@@ -62,22 +62,12 @@
   295,
   300
  ],
- "sizes": {
-  "3k6": [
-   3600,
-   1800
-  ],
-  "2k": [
-   2048,
-   1024
-  ]
- },
- "relief_pattern": "globe/motion/relief/{size}/{age}.webp",
- "plates_pattern": "globe/motion/plates/{age}.bin",
- "plates_size": [
+ "size": [
   2048,
   1024
  ],
+ "relief_pattern": "globe/motion/relief/{age}.webp",
+ "plates_pattern": "globe/motion/plates/{age}.bin",
  "rotations": "globe/motion/rotations.bin",
  "ice": "globe/motion/ice.webp",
  "plate_ids": [
