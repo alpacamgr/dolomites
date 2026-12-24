@@ -13,10 +13,11 @@
  * every frame. The story is read with real wheel steps or finger swipes: fast through the whole page, fast
  * back up, and slowly through a stretch of every chapter.
  *
- * Smoothness, per chapter: the share of moving frames in which the picture neither stands still nor jumps.
- * Movement is the change of age and camera from one frame to the next, divided by the time between them. A frame
- * "stands still" when nothing moved while its neighbours did, and "jumps" when it moved more than 4 times as
- * fast as the median of the 12 frames around it. Cuts behind the ink curtain do not count.
+ * Smoothness, per chapter: the share of moving frames in which the picture neither stalls nor jumps.
+ * Movement is the change of the camera, and on the globe of the age, from one frame to the next, divided by the
+ * time between them. A "stall" is a frame without a new picture while the frames around it move at more than half
+ * the usual speed; the rest at a card, where the story itself stands still, is none. A "jump" is a frame that moves
+ * more than 3 times as fast as both its neighbours, and far enough to be seen. Cuts behind ink do not count.
  *
  * Before the first page a blank page with ordinary text, boxes and gradients is drawn (warmUp in chrome.mjs), so that the
  * one-time start of Chrome's own drawing code on a brand-new profile is not counted as the site's. --cold leaves it out.
@@ -46,42 +47,43 @@ function check(where, what, value, limit, unit = '', atLeast = false) {
 }
 
 const PROBE = `(() => {
-  __story.subscribe((s) => { window.__s = s; });
+  let n = 0;
+  __story.subscribe((s) => { window.__s = s; n++; });
   __qa.probe = () => {
     const s = window.__s, g = s.frame.cameras?.globe, t = s.frame.cameras?.terrain;
-    return [s.chapter, s.ink ? 1 : 0, s.shownMa, s.frame.view === 'globe' ? 0 : 1,
-      ...(s.frame.view === 'globe' ? [g?.lat ?? 0, g?.lon ?? 0, (g?.distance ?? 0) * 20] : [(t?.lat ?? 0) * 100, (t?.lon ?? 0) * 70, (t?.zoom ?? 0) * 20, (t?.pitch ?? 0), (t?.bearing ?? 0)])];
+    return [n, s.chapter, s.ink ? 1 : 0, s.shownMa, s.frame.view === 'globe' ? 0 : 1,
+      ...(s.frame.view === 'globe' ? [s.shownMa, g?.lat ?? 0, g?.lon ?? 0, (g?.distance ?? 0) * 20] : [(t?.lat ?? 0) * 100, (t?.lon ?? 0) * 70, (t?.zoom ?? 0) * 20, (t?.pitch ?? 0), (t?.bearing ?? 0)])];
   };
 })()`;
 
 /** Frames of one pass to numbers per chapter. */
 function motion(frames, into, late) {
   for (let i = 1; i < frames.length; i++) {
-    const [t, ch, ink, ma, view, ...cam] = frames[i];
-    const [t0, ch0, , ma0, view0, ...cam0] = frames[i - 1];
+    const [t, n, ch, ink, ma, view, ...cam] = frames[i];
+    const [t0, n0, ch0, , , view0, ...cam0] = frames[i - 1];
     const dt = t - t0;
-    const c = (into[ch] ??= { dt: [], speed: [], seq: [] });
+    const c = (into[ch] ??= { dt: [], seq: [] });
     c.dt.push(dt);
     if (dt > 50) late.push([Math.round(t0), Math.round(dt), ch, +ma.toFixed(1)]);
-    // one unit = 1 Myr, 1 degree of the globe or about 1 km of terrain; ages shrink towards today
-    const moved = ch !== ch0 || view !== view0 ? null
-      : Math.abs(ma - ma0) + cam.reduce((s, v, k) => s + Math.min(Math.abs(v - cam0[k]), Math.abs(360 - Math.abs(v - cam0[k]))), 0);
-    c.seq.push(ink || moved === null ? null : moved / dt);
+    // one unit = 1 Myr, 1 degree of the globe or about 1 km of terrain
+    const moved = cam.reduce((s, v, k) => s + Math.min(Math.abs(v - cam0[k]), Math.abs(360 - Math.abs(v - cam0[k]))), 0);
+    c.seq.push(ink || ch !== ch0 || view !== view0 ? null : { v: moved / dt, moved, drawn: n > n0 });
   }
 }
 
 function smoothness(seq) {
-  let moving = 0, still = 0, jumps = 0;
-  for (let i = 0; i < seq.length; i++) {
-    const near = seq.slice(Math.max(0, i - 6), i + 7);
-    if (near.length < 13 || near.some((v) => v === null)) continue;
-    const m = quantile(near, 0.5);
-    if (m < 0.0004) continue; // slower than 0.4 units a second: nobody sees a step
-    moving++;
-    if (seq[i] === 0) still++;
-    else if (seq[i] > 4 * m) jumps++;
+  let moving = 0, stalls = 0, jumps = 0;
+  for (let i = 6; i < seq.length - 6; i++) {
+    const near = seq.slice(i - 6, i + 7);
+    if (near.some((f) => f === null)) continue;
+    const [a, f, b] = [seq[i - 1], seq[i], seq[i + 1]];
+    const usual = quantile(near.map((x) => x.v).filter(Boolean), 0.5);
+    if (usual < 0.0004) continue; // slower than 0.4 units a second: nobody sees a step
+    if (f.v) moving++;
+    if (!f.drawn && a.v > usual / 2 && b.v > usual / 2) { moving++; stalls++; }
+    else if (f.v > 3 * Math.max(a.v, b.v) && f.moved > 0.3) jumps++;
   }
-  return { moving, still, jumps, share: moving ? 1 - (still + jumps) / moving : 1 };
+  return { stalls, jumps, share: moving ? 1 - (stalls + jumps) / moving : 1 };
 }
 
 async function scrollPass(b, view, { to, speed, burst }) {
@@ -175,7 +177,7 @@ async function story(name, { slow = false } = {}) {
     out.chapters = Object.entries(per).map(([i, c]) => {
       const s = smoothness(c.seq);
       return { chapter: chapters[i]?.id ?? i, frames: c.dt.length, p50: +quantile(c.dt, 0.5).toFixed(1), p95: +quantile(c.dt, 0.95).toFixed(1), max: Math.round(Math.max(...c.dt)),
-        over50: c.dt.filter((x) => x > 50).length, smooth: +s.share.toFixed(3), still: s.still, jumps: s.jumps };
+        over50: c.dt.filter((x) => x > 50).length, smooth: +s.share.toFixed(3), stalls: s.stalls, jumps: s.jumps };
     });
     console.table(out.chapters);
     // what held up each frame over 50 ms

@@ -130,6 +130,8 @@ export async function launch(view, opts = {}) {
     listeners[m.method]?.(p);
     switch (m.method) {
       case 'Target.attachedToTarget': // workers load tiles and textures: count them too
+        // the page never hears the end of a worker's own script
+        for (const q of requests.values()) if (q.url === p.targetInfo.url && !q.end) q.end = q.start;
         try { await watchNetwork(p.sessionId); } catch { /* not a network target */ }
         await send('Runtime.runIfWaitingForDebugger', {}, p.sessionId).catch(() => {});
         break;
