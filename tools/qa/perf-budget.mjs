@@ -47,27 +47,28 @@ function check(where, what, value, limit, unit = '', atLeast = false) {
 }
 
 const PROBE = `(() => {
-  let n = 0;
-  __story.subscribe((s) => { window.__s = s; n++; });
+  // the time of the animation frame that made the state: it may show one frame later here
+  let made = 0;
+  __story.subscribe((s) => { window.__s = s; made = document.timeline.currentTime; });
   __qa.probe = () => {
     const s = window.__s, g = s.frame.cameras?.globe, t = s.frame.cameras?.terrain;
-    return [n, s.chapter, s.ink ? 1 : 0, s.shownMa, s.frame.view === 'globe' ? 0 : 1,
-      ...(s.frame.view === 'globe' ? [s.shownMa, g?.lat ?? 0, g?.lon ?? 0, (g?.distance ?? 0) * 20] : [(t?.lat ?? 0) * 100, (t?.lon ?? 0) * 70, (t?.zoom ?? 0) * 20, (t?.pitch ?? 0), (t?.bearing ?? 0)])];
+    return [made, s.chapter, s.ink ? 1 : 0, s.shownMa, s.frame.view === 'globe' ? 0 : 1,
+      ...(s.frame.view === 'globe' ? [s.frame.time.value, g?.lat ?? 0, g?.lon ?? 0, (g?.distance ?? 0) * 20] : [(t?.lat ?? 0) * 100, (t?.lon ?? 0) * 70, (t?.zoom ?? 0) * 20, (t?.pitch ?? 0), (t?.bearing ?? 0)])];
   };
 })()`;
 
 /** Frames of one pass to numbers per chapter. */
 function motion(frames, into, late) {
   for (let i = 1; i < frames.length; i++) {
-    const [t, n, ch, ink, ma, view, ...cam] = frames[i];
-    const [t0, n0, ch0, , , view0, ...cam0] = frames[i - 1];
+    const [t, made, ch, ink, ma, view, ...cam] = frames[i];
+    const [t0, made0, ch0, , , view0, ...cam0] = frames[i - 1];
     const dt = t - t0;
     const c = (into[ch] ??= { dt: [], seq: [] });
     c.dt.push(dt);
     if (dt > 50) late.push([Math.round(t0), Math.round(dt), ch, +ma.toFixed(1)]);
     // one unit = 1 Myr, 1 degree of the globe or about 1 km of terrain
     const moved = cam.reduce((s, v, k) => s + Math.min(Math.abs(v - cam0[k]), Math.abs(360 - Math.abs(v - cam0[k]))), 0);
-    c.seq.push(ink || ch !== ch0 || view !== view0 ? null : { v: moved / dt, moved, drawn: n > n0 });
+    c.seq.push(ink || ch !== ch0 || view !== view0 ? null : { v: made > made0 ? moved / (made - made0) : 0, moved, drawn: made > made0 });
   }
 }
 
