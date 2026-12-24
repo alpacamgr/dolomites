@@ -69,7 +69,7 @@ float way(float s) { return 0.16 * (s - 3.0) + (0.55 * (abs(fract(s * 0.43 + 0.1
 /** distance to the middle of the crack less half its width */
 float gap(vec2 p) {
   float s = -p.y, n = textureLod(noise, p * 0.45, 4.0).a - 0.5, k = textureLod(noise, p * 0.17 + 0.3, 3.0).r - 0.5;
-  float run = mix(7.6, 1.9, crack.x), open_ = crack.y * smoothstep(run - 0.05, run + 1.8, s) * (0.55 + 1.6 * abs(k)) * (0.6 + 0.10 * s);
+  float run = mix(6.6, 1.9, crack.x), open_ = crack.y * smoothstep(run - 0.05, run + 1.8, s) * (0.55 + 1.6 * abs(k)) * (0.6 + 0.10 * s);
   float d = abs(p.x - way(s) - (0.10 * k + 0.03 * n) / (1.0 + 0.4 * max(s - 2.6, 0.0))) * 0.8;
   // a side branch
   float b = max(abs(p.x - way(4.1) - (s - 4.1) * -0.75 - 0.12 * k - 0.03 * n) * 0.7, max(4.1 - s, s - 5.6));

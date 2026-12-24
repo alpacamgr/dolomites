@@ -59,7 +59,8 @@ export function findCamera(t: number, { width, height, padding: p }: Screen): Fi
     [0.02, bones, 19, 201, ...BONES.at],
     [0.25, body, 8, 201, ...BODY.at],
     [0.5, body + 0.05, 4, 201, ...BODY.at],
-    [0.645, body + 0.5, 6, 199, ...BODY.at],
+    [0.605, body + 0.3, 6, 199, ...BODY.at],
+    [0.665, body + 2.05, 14, 195, ...BODY.at],
     [0.86, far, 50, 180, ...BONES.at],
   ];
   const [scale, pitch, bearing, x, y] = [1, 2, 3, 4, 5].map((k) => hermite(keys, wayOf(t), k));

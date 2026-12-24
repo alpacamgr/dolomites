@@ -129,7 +129,7 @@ export const createLava: MakePart = ({ gl, light, shared }) => {
       own.lens.value.copy(camera.position).applyMatrix4(own.into.value);
 
       const travel = own.travel.value = (LAST + 1.9) * clamp((t - 0.2) / 0.72);
-      const open = smooth(0.03, 0.24, t);
+      const open = smooth(0.0, 0.19, t);
       own.crack.value.set(smooth(0.0, 0.22, t), 0.075 * open);
       const out = smooth(0.85, 0.98, t);
       // the ink is there before the last ember has gone: it is never darker than space
