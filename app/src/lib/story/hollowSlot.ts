@@ -1,7 +1,7 @@
 /**
  * The hollow in the lava (lib/hollow) on the stage: made in an idle moment before the story comes to it, over the
- * terrain, and given back when the reader is far away. When it cannot start,
- * its still picture stands in.
+ * terrain, and given back when the reader is far away. Its still picture stands in
+ * while a reader who jumped here waits for it, and when it cannot start.
  */
 import type { Hollow } from '../hollow';
 import { importWithReload } from './chunkReload';
@@ -26,12 +26,13 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
   let last: Frame['hollow'] = null;
   let easeUntil = 0;
   let lost = 0;
-  /** the still picture that is shown instead */
+  /** the still picture that is shown instead, and its element */
   let picture = '';
+  let stand: HTMLElement | null = null;
 
   function show() {
     // the live rock spreads by itself, the still picture fades in
-    const alpha = ready && last ? (hollow ? Math.ceil(last.cover) : last.cover) : 0;
+    const alpha = !last ? 0 : ready && hollow ? Math.ceil(last.cover) : picture ? last.cover : 0;
     const ms = Math.max(0, easeUntil - performance.now());
     el.style.transition = reduced ? 'opacity 150ms' : ms ? `opacity ${Math.round(ms)}ms` : 'none';
     el.style.opacity = String(alpha);
@@ -41,7 +42,21 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
   function paintStill() {
     if (picture === hollowStill(last)) return;
     picture = hollowStill(last);
-    el.innerHTML = `<picture><source media="(max-width: 900px) and (orientation: portrait)" srcset="/posters/${picture}-phone.avif"><img src="/posters/${picture}-desktop.avif" alt="" style="width:100%;height:100%;object-fit:cover"></picture>`;
+    stand?.remove();
+    stand = document.createElement('div');
+    stand.style.cssText = 'position:absolute;inset:0;background:var(--ink)';
+    stand.innerHTML = `<picture><source media="(max-width: 900px) and (orientation: portrait)" srcset="/posters/${picture}-phone.avif"><img src="/posters/${picture}-desktop.avif" alt="" style="width:100%;height:100%;object-fit:cover"></picture>`;
+    el.append(stand);
+  }
+  /** The live hollow takes over from its picture. */
+  function clearStill() {
+    const old = stand;
+    stand = null;
+    picture = '';
+    if (!old) return;
+    old.style.transition = `opacity ${LATE_FADE_MS}ms`;
+    old.style.opacity = '0';
+    setTimeout(() => old.remove(), LATE_FADE_MS);
   }
   function still() {
     release();
@@ -51,6 +66,7 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
     show();
   }
   async function mount() {
+    if (last?.cover) { paintStill(); show(); }
     const { createHollow } = await importWithReload(() => import('@/lib/hollow'));
     const made = (hollow = createHollow({ light }));
     made.onContext((s) => {
@@ -65,6 +81,7 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
     if (made !== hollow) return;
     ready = true;
     if (last) { hollow.frame(last); easeUntil = performance.now() + LATE_FADE_MS; }
+    clearStill();
     show();
   }
   function warm() {
@@ -76,6 +93,7 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
     mounting = null;
     ready = false;
     picture = '';
+    stand = null;
     el.replaceChildren();
   }
 
@@ -84,7 +102,7 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
     frame(f) {
       if (!f && !last) return;
       last = f;
-      if (f) { void warm(); if (f.cover) hollow?.frame(f); if (picture) paintStill(); }
+      if (f) { void warm(); if (f.cover) hollow?.frame(f); if (picture || (f.cover && !ready)) paintStill(); }
       show();
     },
     warm,
