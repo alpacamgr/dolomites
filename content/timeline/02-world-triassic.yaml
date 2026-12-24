@@ -22,9 +22,9 @@ facts:
     confidence: established
   - beat: near-the-equator
     text:
-      en: "Warm water is our reading, not a measured temperature: the source describes evaporites and a semi-arid setting (p. 182), and all four latitudes of this card lie below 32° N. Today the Dolomites lie at 46.5° N."
-      de: "Das warme Wasser ist unsere Lesart, keine gemessene Temperatur: Die Quelle beschreibt Evaporite und ein halbtrockenes Klima (S. 182), und alle vier Breiten dieser Karte liegen unter 32° N. Heute liegen die Dolomiten auf 46,5° N."
-      it: "L'acqua calda è una nostra lettura, non una temperatura misurata: la fonte descrive evaporiti e un ambiente semiarido (p. 182), e tutte e quattro le latitudini di questa scheda stanno sotto i 32° N. Oggi le Dolomiti sono a 46,5° N."
+      en: "Warm water is our reading, not a measured temperature: the source describes evaporites and a semi-arid setting (p. 182), and all four latitudes listed here lie below 32° N. Today the Dolomites lie at 46.5° N."
+      de: "Das warme Wasser ist unsere Lesart, keine gemessene Temperatur: Die Quelle beschreibt Evaporite und ein halbtrockenes Klima (S. 182), und alle vier hier genannten Breiten liegen unter 32° N. Heute liegen die Dolomiten auf 46,5° N."
+      it: "L'acqua calda è una nostra lettura, non una temperatura misurata: la fonte descrive evaporiti e un ambiente semiarido (p. 182), e tutte e quattro le latitudini indicate qui stanno sotto i 32° N. Oggi le Dolomiti sono a 46,5° N."
     label: interpreted
     source_ref: bosellini-2003
     confidence: established

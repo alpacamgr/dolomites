@@ -7,7 +7,7 @@ lang: en
 Schlern, Rosengarten, Latemar, Marmolada: these mountains are reefs. About 240 million years ago they rose steeply out of deep water [@bosellini-2003], built in good part by algae and microbes [@bosellini-2003; @preto-2021].
 
 <!-- beat:reef-rock -->
-What lights up now is reef rock from that time, as geologists have mapped it. Between the reefs the water was deep [@bosellini-2003]. Press any slope to ask what its rock is, and how old.
+What lights up now is reef rock from that time, as geologists have mapped it. Most of the Sella stays grey because it is younger [@preto-2021]; the Schlern's reef lies under water here. Press any slope to ask its rock and age.
 
 <!-- beat:depth-beside-the-schlern -->
 The Seiser Alm lies where the sea was deep. While about 50 metres of thin layers settled there, the Schlern next door grew by about 800. From that, geologists read a depth of about 800 metres [@brandner-keim-2011].

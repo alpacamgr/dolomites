@@ -4,7 +4,7 @@ lang: it
 ---
 
 <!-- beat:ice-comes-and-goes -->
-Passano 120.000 anni, e il ghiaccio va e viene, disegnato da un modello al computer. Tre volte seppellisce il luogo dove sorge Bolzano, l'ultima per circa 20.000 anni [@seguinot-2018].
+Passano 120.000 anni, e il ghiaccio va e viene, disegnato da un modello al computer. Nel modello seppellisce tre volte il luogo dove sorge Bolzano, l'ultima per circa 20.000 anni [@seguinot-2018].
 
 <!-- beat:ice-above-bolzano -->
 24.000 anni fa, nel modello, sopra Bolzano ci sono circa 2150 metri di ghiaccio [@seguinot-2018], quasi tutta la salita dalla città alla cima dello Sciliar [@tarquini-2023]. Nessuno ha misurato quel ghiaccio: è un calcolo.

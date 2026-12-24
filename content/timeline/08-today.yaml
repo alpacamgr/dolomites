@@ -10,9 +10,9 @@ ics_chart_version: "ICS 2026/06"
 facts:
   - beat: glaciers-then-and-now
     text:
-      en: "Area and volume of all glaciers of the Alps, around 1850 and in 2015: minus 57 % and minus 64 %. The authors call 1,938 lost glaciers a lower limit."
-      de: "Fläche und Volumen aller Alpengletscher um 1850 und 2015: minus 57 % und minus 64 %. Die 1.938 verschwundenen Gletscher nennen die Autoren eine Untergrenze."
-      it: "Superficie e volume di tutti i ghiacciai alpini, intorno al 1850 e nel 2015: meno 57 % e meno 64 %. Gli autori considerano i 1.938 ghiacciai scomparsi un limite minimo."
+      en: "Area and volume of all glaciers of the Alps, around 1850 and in 2015: minus 57 % and minus 64 %. At least 1,938 glaciers were gone completely by 2015."
+      de: "Fläche und Volumen aller Alpengletscher um 1850 und 2015: minus 57 % und minus 64 %. Mindestens 1938 Gletscher waren bis 2015 ganz verschwunden."
+      it: "Superficie e volume di tutti i ghiacciai alpini, intorno al 1850 e nel 2015: meno 57 % e meno 64 %. Almeno 1938 ghiacciai erano spariti del tutto entro il 2015."
     value:
       en: "4,244 ± 214 to 1,806 km²; 280 ± 43 to 100 ± 17 km³"
       de: "4244 ± 214 auf 1806 km²; 280 ± 43 auf 100 ± 17 km³"

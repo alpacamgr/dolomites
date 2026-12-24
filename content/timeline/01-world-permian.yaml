@@ -22,9 +22,9 @@ facts:
     confidence: established
   - beat: bolzano-volcanoes
     text:
-      en: "Age of the volcanic rocks (Athesian Volcanic Group), from uranium-lead dates on single zircon crystals. A newer study gives 289 to 274 million years."
-      de: "Alter der Vulkangesteine (Etschtaler Vulkanit-Gruppe), aus Uran-Blei-Datierungen an einzelnen Zirkonkristallen. Eine neuere Studie nennt 289 bis 274 Millionen Jahre."
-      it: "Età delle rocce vulcaniche (Gruppo Vulcanico Atesino), da datazioni uranio-piombo su singoli cristalli di zircone. Uno studio più recente indica da 289 a 274 milioni di anni."
+      en: "Age of the volcanic rocks (Athesian Volcanic Group), from uranium-lead dates on single zircon crystals. A newer study, Chiaro et al. 2024, gives 289 to 274 million years."
+      de: "Alter der Vulkangesteine (Etschtaler Vulkanit-Gruppe), aus Uran-Blei-Datierungen an einzelnen Zirkonkristallen. Eine neuere Studie, Chiaro et al. 2024, nennt 289 bis 274 Millionen Jahre."
+      it: "Età delle rocce vulcaniche (Gruppo Vulcanico Atesino), da datazioni uranio-piombo su singoli cristalli di zircone. Uno studio più recente, Chiaro et al. 2024, indica da 289 a 274 milioni di anni."
     value:
       en: "about 285 to 274 million years ago"
       de: "vor etwa 285 bis 274 Millionen Jahren"
@@ -106,7 +106,7 @@ scene:
     - id: bolzano-volcanoes
       time: 284.5
       camera: { lat: -3, lon: 25, distance: 2 }
-      sources: [marocchi-2008, brandner-keim-2011, scotese-2018]
+      sources: [marocchi-2008, chiaro-2024, brandner-keim-2011, scotese-2018]
     - id: last-eruption
       time: 275
       camera: { lat: 0, lon: 27, distance: 1.75 }

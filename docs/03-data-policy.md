@@ -8,9 +8,9 @@ Every visual element on the site carries exactly one of these labels. In the sto
 
 | Label | Meaning | Examples |
 |---|---|---|
-| **Observed** | Measured today. | LiDAR terrain, glacier outlines, fault traces. |
+| **Observed** | Measured today. | LiDAR terrain, glacier outlines. |
 | **Modeled** | Output of a published numerical model, cited with version. A calculation of our own is not a published model. | Ice thickness from an ice-sheet model, plate positions from a rotation model, paleo-topography rasters. |
-| **Interpreted** | Drawn by researchers from field evidence, published in a paper or map. | Geological map units (a researcher's map drawn from field evidence) and their stratigraphic ages, including ages this project derives from them (legend joins, deposit-type rules); ages the project withholds are not shown as colour. A score this project derives from a published map also belongs here, if it says so wherever it appears: "interpreted, scored by this project" (ADR 0007, ADR 0010). Triassic platform-and-basin sketch maps, stratigraphic columns, restored cross-sections. |
+| **Interpreted** | Drawn by researchers from field evidence, published in a paper or map. | Geological map units (a researcher's map drawn from field evidence) and their stratigraphic ages, including ages this project derives from them (legend joins, deposit-type rules); ages the project withholds are not shown as colour. A score this project derives from a published map also belongs here, if it says so wherever it appears: "interpreted, scored by this project" (ADR 0007, ADR 0010). Triassic platform-and-basin sketch maps, stratigraphic columns, restored cross-sections.Fault traces. |
 | **Illustrative** | Artwork or a schematic with no claim to spatial accuracy. | Reef life reconstructions, block diagrams, cartoon volcanoes. |
 
 Two qualifiers may be added to a label where they help: **dated** (an observed or interpreted item whose age comes from a chronometer with a quoted uncertainty, e.g. cosmogenic exposure ages) and **compiled** (a harmonized multi-source database such as a glacier inventory or a proxy compilation). They refine a label; they never replace it.
@@ -32,4 +32,4 @@ If an element cannot be placed in one of these classes with a source, it does no
 
 ## Review
 
-Before a chapter is published, a reviewer with geological training reads it against its sources. Their sign-off is recorded in the front matter of the chapter.
+No chapter has been reviewed by a geologist yet, and the site says so under "About the data". When one is, the sign-off goes into `review` in the chapter's file in `content/timeline`.
