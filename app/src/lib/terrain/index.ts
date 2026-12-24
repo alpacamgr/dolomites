@@ -40,7 +40,7 @@ import {
 import { checkElevationTile, detectTerrain, fetchJson, noTile, readTileJson, type DetectedTerrain, type IceIndex, type Meta } from './data';
 import { fetchData } from '../fetch-data';
 import { IceLayer } from './ice';
-import { FAULT_NAMES, faultNames, PeakLabels, PEAK_FONT } from './labels';
+import { drawLetters, FAULT_NAMES, faultNames, PeakLabels, PEAK_FONT } from './labels';
 import { unitKey, type GeologyFocus, type GeologyKeyData } from '../story/geologyKey';
 
 export interface TerrainOptions {
@@ -619,7 +619,10 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
         for (const id of dem?.getIds() ?? []) if (dem!.getTileByID(id)?.state === 'errored') void dem!._reloadTile(id, 'loading');
       });
       if (!paused) unseen = false;
-      if (pageOwnsFinger) onIdle(() => { void warmStory(); });
+      if (pageOwnsFinger) {
+        drawLetters(m, onIdle);
+        onIdle(() => { void warmStory(); });
+      }
     });
   }
 

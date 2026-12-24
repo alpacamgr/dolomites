@@ -15,6 +15,20 @@ const MAP_KEY = [500, 104];
 const MARGIN = 10;
 const FONT_FAMILY = 'Source Serif 4';
 export const PEAK_FONT = { [FONT_FAMILY]: '/fonts/source-serif-4-600.woff2' };
+/** the letters of all peak and fault names and heights */
+const LETTERS = [...' /-0123456789ABCDFGILMPRSTVWZabcdefghijklmnopqrstuvzßèëöùü'];
+
+/**
+ * MapLibre draws the letters of all names that appear together in one go, some of them twice while the font is on its
+ * way: 50 to 60 ms on a slow phone. Have them drawn before, three at each `idle` moment. The glyph manager is public
+ * but undocumented: check it when MapLibre is updated.
+ */
+export function drawLetters(map: maplibregl.Map, idle: (cb: () => void) => void, from = 0) {
+  if (from >= LETTERS.length) return;
+  idle(() => {
+    void map.style?.glyphManager.getGlyphs({ [FONT_FAMILY]: LETTERS.slice(from, from + 3) }).then(() => drawLetters(map, idle, from + 3));
+  });
+}
 
 /**
  * Fault names from the name field of the fault database, one per composite source, at the point of its line
