@@ -28,12 +28,15 @@ export const PROFILES = {
 
 /** Runs in the page before its own scripts: collects paints, shifts, long tasks, interactions, frames. */
 const OBSERVE = `(() => {
-  const P = window.__qa = { lcp: 0, cls: 0, shifts: [], long: [], events: [], frames: [], on: false, probe: null };
+  const P = window.__qa = { lcp: 0, cls: 0, shifts: [], long: [], events: [], slow: [], frames: [], on: false, probe: null };
   const watch = (type, cb, o = {}) => { try { new PerformanceObserver((l) => l.getEntries().forEach(cb)).observe({ type, buffered: true, ...o }); } catch {} };
   watch('largest-contentful-paint', (e) => { P.lcp = Math.round(e.startTime); });
   watch('layout-shift', (e) => { if (e.hadRecentInput) return; P.cls += e.value;
     if (e.value > 0.001) P.shifts.push([Math.round(e.startTime), +e.value.toFixed(4), ...(e.sources || []).slice(0, 2).map((s) => s.node?.className || s.node?.nodeName)]); });
   watch('longtask', (e) => P.long.push([Math.round(e.startTime), Math.round(e.duration)]));
+  // frames over 50 ms with the scripts that took the time
+  watch('long-animation-frame', (e) => P.slow.push([Math.round(e.startTime), Math.round(e.duration),
+    (e.scripts || []).filter((s) => s.duration > 8).map((s) => Math.round(s.duration) + ' ms ' + (s.sourceFunctionName || s.invoker || '?') + ' ' + s.sourceURL.split('/').pop()).join('; ') || 'no script: style, paint or GPU']));
   watch('event', (e) => { if (e.interactionId) P.events.push([e.name, Math.round(e.duration)]); }, { durationThreshold: 16 });
   const tick = (t) => { if (!P.on) return; P.frames.push([t, ...(P.probe ? P.probe() : [])]); requestAnimationFrame(tick); };
   P.start = () => { P.frames = []; P.on = true; requestAnimationFrame(tick); };

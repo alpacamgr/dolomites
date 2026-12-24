@@ -52,13 +52,14 @@ const PROBE = `(() => {
 })()`;
 
 /** Frames of one pass to numbers per chapter. */
-function motion(frames, into) {
+function motion(frames, into, late) {
   for (let i = 1; i < frames.length; i++) {
     const [t, ch, ink, ma, view, ...cam] = frames[i];
     const [t0, ch0, , ma0, view0, ...cam0] = frames[i - 1];
     const dt = t - t0;
     const c = (into[ch] ??= { dt: [], speed: [], seq: [] });
     c.dt.push(dt);
+    if (dt > 50) late.push([Math.round(t0), Math.round(dt), ch, +ma.toFixed(1)]);
     // one unit = 1 Myr, 1 degree of the globe or about 1 km of terrain; ages shrink towards today
     const moved = ch !== ch0 || view !== view0 ? null
       : Math.abs(ma - ma0) + cam.reduce((s, v, k) => s + Math.min(Math.abs(v - cam0[k]), Math.abs(360 - Math.abs(v - cam0[k]))), 0);
@@ -142,9 +143,9 @@ async function story(name, { slow = false } = {}) {
     const chapters = await b.ev(`[...document.querySelectorAll('[data-chapter]')].map((s) => ({ id: s.dataset.chapter, top: Math.round(s.getBoundingClientRect().top + scrollY), h: s.offsetHeight }))`);
     const last = chapters.at(-1);
     const end = Math.round(last.top + last.h - view.height * 0.8);
-    const longBefore = (await b.ev('__qa.long')).length;
     const per = {};
-    const record = async (o) => { await b.ev('__qa.start()'); await scrollPass(b, view, o); motion(await b.ev('__qa.stop()'), per); };
+    const late = [];
+    const record = async (o) => { await b.ev('__qa.start()'); await scrollPass(b, view, o); motion(await b.ev('__qa.stop()'), per, late); };
     let peak = 0;
     const weigh = async () => { peak = Math.max(peak, await b.ev('__gl.texMB()')); };
 
@@ -173,6 +174,13 @@ async function story(name, { slow = false } = {}) {
         over50: c.dt.filter((x) => x > 50).length, smooth: +s.share.toFixed(3), still: s.still, jumps: s.jumps };
     });
     console.table(out.chapters);
+    // what held up each frame over 50 ms
+    const slowFrames = await b.ev('__qa.slow');
+    out.late = late.map(([t, ms, ch, ma]) => {
+      const why = slowFrames.find(([s, d]) => s < t + ms && s + d > t);
+      return { at_ms: t, ms, chapter: chapters[ch]?.id, ma, why: why?.[2] ?? 'main thread free: GPU or compositor' };
+    });
+    if (!slow) for (const l of out.late) console.log(`  ${l.ms} ms in ${l.chapter} at ${l.ma} Ma: ${l.why}`);
     if (slow) { console.log('software rendering: reported, not judged'); return out; }
 
     for (const c of out.chapters) {
@@ -202,10 +210,10 @@ async function story(name, { slow = false } = {}) {
     check(name, 'layout shift, full read', +cls.cls.toFixed(3), L.cls);
     out.readMB = mb(b.requests);
     check(name, 'bytes, full read', out.readMB, L.readMB, 'MB');
-    out.long = (await b.ev('__qa.long')).slice(longBefore);
     out.shifts = cls.shifts;
     out.gl = await b.ev('__gl.report()');
-    if (out.long.length) console.log('long tasks after the first view:', out.long.map(([, d]) => d).join(', '), 'ms');
+    if (out.shifts.length) console.log('layout shifts:', JSON.stringify(out.shifts.slice(0, 8)));
+    console.log('textures:', JSON.stringify(out.gl));
     if (b.errors.length) console.log('errors:', [...new Set(b.errors)].slice(0, 5));
   } finally {
     await b.close();

@@ -164,8 +164,10 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     const uploading = !!store?.pendingUploads();
     if (uploading) store!.uploadOne(renderer);
     if (paused) {
+      // preloading behind the terrain: draw the result once, so that the first visible frame has nothing left to set up
       lastFrame = 0;
-      schedule();
+      if (store?.pendingUploads()) schedule();
+      else { bind(); draw(); }
       return;
     }
     if (!uploading) bind();
@@ -592,7 +594,9 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       void load();
       // shaders compile in the driver's own threads; drawing starts when they are done
       await renderer.compileAsync(scene, camera);
+      if (disposed) return;
       compiled = true;
+      draw(); // the first use of a shader still waits for the GPU: do it now, while nothing moves
       schedule();
     },
 
