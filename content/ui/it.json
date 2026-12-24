@@ -183,7 +183,8 @@
   "sources_list": {
     "license": "Licenza",
     "data_files": "File di dati",
-    "data_files_note": "Questi file di curve sono nella cartella dati del sito; al momento nessuna pagina li rappresenta."
+    "data_files_note": "Questi file di curve sono nella cartella dati del sito; al momento nessuna pagina li rappresenta.",
+    "software": "Licenze del codice di programma di questo sito"
   },
   "language_nav": "Lingua"
 }

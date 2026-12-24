@@ -12,7 +12,7 @@ Tags: `[verified 2026-12-24]` = I opened the source; `[from search, not opened]`
 3. **The comparison with known sites is a consistency check, not a validation.** 3 of 4 official crystal sites have top-class ground within 100 m, but the check is partly circular and the four sites are really two places (section A5). [2nd pass]
 4. **About 88 % of the top-class ground inside South Tyrol lies where no collector permit can be issued** (nature park or Seiser Alm plan). The Seiser Alm plan also bans collecting in its own text (section B2). [2nd pass] This must be a "where crystals grew, and why" map, not a collecting guide.
 5. South Tyrol: fossils are banned, minerals need a permit, and the law sets **no daily kilogram allowance**. The "5 kg a day" rule is Trentino's.
-6. **Version of the South Tyrol law:** the province's portal (lexbrowser) is still down, but an archived copy of the official page from 14 April 2024 has Art. 23-25 and 30-32 word for word as quoted here. One later amendment was found (2025) and it does not touch them. Re-check once before publishing. [2nd pass]
+6. **Version of the South Tyrol law:** the province's portal (lexbrowser) is still down, but an archived copy of the official page from 14 April 2024 has Art. 23-25 and 30-32 word for word as quoted here, and an archived copy of Art. 24 from 8 August 2025 is identical. No later change of Art. 23-25 was found. Re-check once the portal is back. [3rd pass]
 
 ---
 
@@ -205,9 +205,11 @@ Not legal advice. **Version caveat:** lexbrowser.provinz.bz.it still returns "Di
 - Italian Official Bulletin text of 25 May 2010 in FAOLEX. [verified 2026-12-24] https://faolex.fao.org/docs/pdf/ita96706.pdf
 - Italian consolidated copy at the Milan mineral club. [verified 2026-12-24, 2nd pass] https://www.gmlmilano.it/files/Trentino---Bolzano-Legge-provinciale-12-maggio-2010-,-n.-6.pdf
 
+A newer archived official page holds Art. 24 only, 8 August 2025, identical to the text used here. [verified 2026-12-24, 3rd pass] http://web.archive.org/web/20250808182946/https://lexbrowser.provinz.bz.it/doc/de/lp-2010-6%c2%a7300%c2%a7320/landesgesetz_vom_12_mai_2010_nr_6/v_abschnitt_span_schutz_von_mineralien_und_fossilien_span/art_24_schutz_von_mineralien.aspx
+
 Articles 23-25 agree in all four, apart from the Art. 25(1) wording noted below. No amendment note is attached to them.
 
-**Amendments [2nd pass].** Up to April 2024 the notes list laws of 2011 (three), 2017, 2020 (two) and 2022; none changes Art. 23-25 or the mineral fines. Later, Provincial Law 14 July 2025, no. 8, Art. 29 changes only Art. 18 (hedges). [verified 2026-12-24] https://www.gazzettaufficiale.it/eli/gu/2026/04/18/16/s3/pdf **Not settled:** omnibus bill no. 71/26 (2026) covers landscape and environment among many subjects. The two minority reports I opened do not mention this law, but I found neither the final text nor its status.
+**Amendments [2nd pass].** Up to April 2024 the notes list laws of 2011 (three), 2017, 2020 (two) and 2022; none changes Art. 23-25 or the mineral fines. Later, Provincial Law 14 July 2025, no. 8, Art. 29 changes only Art. 18 (hedges). [verified 2026-12-24] https://www.gazzettaufficiale.it/eli/gu/2026/04/18/16/s3/pdf **2026 [3rd pass].** Omnibus bill no. 71/26 proposed only a new Art. 4-bis (birds and glass surfaces) for this law. The published result, Provincial Law 13 July 2026, no. 7 (Official Bulletin, supplement 3 to no. 29 of 16 July 2026), does not mention Provincial Law 6/2010 at all. Provincial Law 12/2026 of 24 September 2026 changes the law on space and landscape (9/2018); the provincial news page about it does not mention 6/2010, but its text was not read. So no change of Art. 23-25 was found; this is not proof, because the consolidated text cannot be opened.
 Official address to re-check: https://lexbrowser.provinz.bz.it/doc/de/lp-2010-6/landesgesetz_vom_12_mai_2010_nr_6.aspx The nature-park page still points to Art. 23 and 24 of this law. [verified 2026-12-24]
 
 ## B1. South Tyrol: Provincial Law 12 May 2010, no. 6 (nature protection law)
@@ -256,6 +258,7 @@ Local tourism pages say 48 hours. Prefer "report it at once" and give no number 
 **Trentino (Fassa side).** Provincial Law 31 October 1983, no. 37, text updated to 16 December 2022. [verified 2026-12-24] https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=1165
 
 - Art. 3: extraction and collecting need an authorisation, except as Art. 10 allows.
+- Read again in the official text on 2026-12-24 [3rd pass]: Art. 10 frees "minerali e fossili che si presentano in frammenti sciolti superficiali" and nothing else, so every language of the site must say "surface".
 - Art. 10: collecting loose surface pieces "è libera su tutto il territorio provinciale", except in areas protected under Art. 5, "fino al limite ponderale di chilogrammi 5 al giorno per persona" (a single heavier piece is allowed). Above 5 kg the limits of Art. 9 apply. Art. 5 lets the province close areas even to loose pieces, and Art. 3 leaves the landowner's civil-law rights untouched.
 - Art. 9, with authorisation: at most 10 specimens and 30 kg a day; hammers up to 3 kg, chisels up to 30 cm, other tools up to 1 m; no explosives or motor tools.
 - Art. 4: no selling of finds.
@@ -300,7 +303,7 @@ Short version for the map:
 
 # Open points
 
-1. Read Art. 23-25 on lexbrowser once it is back, and check whether bill 71/26 or any other 2026 law touched them. The Seiser Alm question is closed (B2). [2nd pass]
+1. Read Art. 23-25 on lexbrowser once it is back. No 2026 law that touches them was found; the text of Provincial Law 12/2026 was not read. [3rd pass] The Seiser Alm question is closed (B2). [2nd pass]
 2. Find well-placed crystal sites that were not used to choose the weights. Until then there is no independent test.
 3. Veneto rule on hobby collecting.
 4. Decide the honesty label for a project-made score (ADR).

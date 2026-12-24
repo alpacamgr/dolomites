@@ -5,7 +5,7 @@ version: "1 (Zenodo record 14336826, published 2024-12-13)"
 citation: >
   Reinthaler, J., & Paul, F. (2025). Reconstructed glacier area and volume
   changes in the European Alps since the Little Ice Age. The Cryosphere 19,
-  753-777. https://doi.org/10.5194/tc-19-753-2025
+  753-767. https://doi.org/10.5194/tc-19-753-2025
   Data: doi:10.5281/zenodo.14336826.
 doi: 10.5281/zenodo.14336826
 landing_page: https://zenodo.org/records/14336827
@@ -17,7 +17,7 @@ license:
   attribution_text: >
     Reinthaler J. and Paul F. (2025). Reconstructed glacier area and volume
     changes in the European Alps since the Little Ice Age. The Cryosphere 19,
-    753-777. Data: doi:10.5281/zenodo.14336826.
+    753-767. Data: doi:10.5281/zenodo.14336826.
   derivatives_allowed: true
   share_alike: false
 spatial:

@@ -82,6 +82,18 @@ facts:
     label: interpreted
     source_ref: rossato-2025
     confidence: established
+  - beat: ice-lets-go
+    text:
+      en: "Ice over Corvara in the model, read by this project from the published 1,000-year steps (the 1 km cell that holds the village). Here model and dated rocks disagree: when the rocks say the ice was leaving, the model has not yet begun to thin it."
+      de: "Eis über Corvara im Modell, von diesem Projekt aus den veröffentlichten 1000-Jahr-Schritten gelesen (die 1-km-Zelle, in der das Dorf liegt). Hier widersprechen sich Modell und datierte Gesteine: Als das Eis nach den Gesteinen schon wich, ist es im Modell noch nicht dünner geworden."
+      it: "Ghiaccio su Corvara nel modello, letto da questo progetto nei passi pubblicati di 1000 anni (la cella di 1 km in cui si trova il paese). Qui il modello e le rocce datate non vanno d'accordo: quando secondo le rocce il ghiaccio si stava già ritirando, nel modello non ha ancora cominciato ad assottigliarsi."
+    value:
+      en: "about 1,390 m in the step 17,000 years ago, none in the step 15,000 years ago"
+      de: "rund 1390 m im Schritt vor 17.000 Jahren, keines im Schritt vor 15.000 Jahren"
+      it: "circa 1390 m nel passo di 17.000 anni fa, nessuno nel passo di 15.000 anni fa"
+    label: modeled
+    source_ref: seguinot-2018
+    confidence: debated
 review:
   reviewer: ""
   date: ""
@@ -116,4 +128,4 @@ scene:
       time: 17
       camera: { lon: 11.88, lat: 46.56, zoom: 11.1, pitch: 64, bearing: 205 }
       labels: [sassongher, piz-boe, pisciadu, marmolada, langkofel]
-      sources: [rossato-2025]
+      sources: [rossato-2025, seguinot-2018]

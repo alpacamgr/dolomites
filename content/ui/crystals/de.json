@@ -20,7 +20,7 @@
     },
     "1": {
       "name": "Möglich",
-      "text": "Passendes, aber meist bedecktes Gestein, oder ein schwächerer Kandidat. Kann höher oder tiefer liegen."
+      "text": "Passendes, aber meist bedecktes Gestein, oder ein schwächerer Kandidat. Die Einstufung könnte auch höher oder niedriger ausfallen."
     },
     "0": {
       "name": "Kein bekannter Hinweis",
@@ -35,7 +35,7 @@
     "title": "Was die Farben bedeuten",
     "no_colour": "ohne Farbe",
     "ring": "Geschützte Kristallfundstelle. Der Ring von 100 m ist unsere Schätzung, das Verzeichnis sagt nicht, wie exakt sein Punkt ist.",
-    "area": "Gebiet, in dem das Museum einen Fund einordnet",
+    "area": "Gebiet, in das das Museum einen Fund einordnet",
     "zones": "Grenze eines Naturparks, des Landschaftsplans Seiser Alm oder des Trentino",
     "relief": "Relief: gemessen, in Südtirol nach einem 2,5-m-Modell, auf der Trentiner Seite nach einem 10-m-Modell. Licht und Farbe: illustrativ.",
     "open": "Legende und Regeln",
@@ -115,7 +115,7 @@
       "weak": "kaum",
       "none": "nein"
     },
-    "in_area": "In diesem Gebiet ordnet das Museum einen Fund ein: {name}."
+    "in_area": "In dieses Gebiet ordnet das Museum einen Fund ein: {name}."
   },
   "kind": {
     "lava": "Lava, die unter dem Meer abkühlte. Gas hinterließ Blasen, und in diesen Hohlräumen wuchsen später Minerale.",
@@ -153,16 +153,16 @@
     "zone": {
       "protected": "Geschützt. Hier darf nicht gesammelt werden.",
       "south-tyrol": "Ermächtigung nötig, und der Grundeigentümer kann es verbieten.",
-      "trentino": "Andere Regeln: bis 5 kg lose Stücke pro Tag, außer in Schutzgebieten. Graben braucht eine Bewilligung.",
+      "trentino": "Andere Regeln: bis 5 kg lose Stücke von der Oberfläche pro Tag, außer in Schutzgebieten. Zum Graben braucht es eine Bewilligung.",
       "veneto": "Andere Regeln. Frag zuerst die Gemeinde oder den Park.",
       "general": "Für Mineralien braucht es eine persönliche Ermächtigung. Auf der Seiser Alm und in den Naturparks bekommen Sammler keine."
     }
   },
   "game": {
-    "title": "Wo wuchsen Kristalle?",
+    "title": "Wo könnten Kristalle gewachsen sein?",
     "play": "Spielen",
-    "start": "Spiel: Wo wuchsen Kristalle?",
-    "intro": "Die Farben sind weg. Setz drei Fahnen dorthin, wo deiner Meinung nach Kristalle wuchsen.",
+    "start": "Spiel: Wo könnten Kristalle gewachsen sein?",
+    "intro": "Die Farben sind weg. Setz drei Fahnen dorthin, wo deiner Meinung nach Kristalle gewachsen sein könnten.",
     "left": {
       "3": "Setz 3 Fahnen",
       "2": "Noch 2 Fahnen",

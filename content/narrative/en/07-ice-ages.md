@@ -13,4 +13,4 @@ In this chapter 120,000 years pass, and the ice comes and goes. It is drawn by a
 Did the Langkofel look out over the ice? Not in this model: some 70 metres lie on top of it [@seguinot-2018]. But squares one kilometre wide flatten the real tower by more than 300 metres [@tarquini-2023]. Whether its summit stood free, this model cannot tell you.
 
 <!-- beat:ice-lets-go -->
-In Alta Badia the ice began to leave more than 17,000 years ago. How do we know? Where rock lies open to the sky, cosmic rays slowly change its atoms, and that can be measured. Twice the glaciers crept back. Then only remnants stayed [@rossato-2025].
+In Alta Badia the ice began to leave more than 17,000 years ago [@rossato-2025]. In the model on this map it still fills the valley [@seguinot-2018]. The date comes from bare rock, whose atoms cosmic rays slowly change. Twice the glaciers crept back. Then only remnants stayed [@rossato-2025].

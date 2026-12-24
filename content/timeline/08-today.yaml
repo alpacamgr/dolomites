@@ -23,7 +23,7 @@ facts:
   - beat: glaciers-then-and-now
     text:
       en: "Dates of the satellite images behind the outlines in the Dolomites, as stored in the inventory."
-      de: "Daten der Satellitenbilder hinter den Umrissen in den Dolomiten, so wie sie im Inventar stehen."
+      de: "Aufnahmetage der Satellitenbilder hinter den Umrissen in den Dolomiten, so wie sie im Inventar stehen."
       it: "Date delle immagini satellitari da cui derivano i contorni nelle Dolomiti, come riportate nell'inventario."
     value:
       en: "30 July and 8 September 2003"
@@ -34,9 +34,9 @@ facts:
     confidence: established
   - beat: nine-glaciers-left
     text:
-      en: "Nine glaciers, mapped by hand on aerial photos from the 1980s to 2023. The start year differs from glacier to glacier. Their surface sank by 28.7 ± 2.6 m on average. Two thirds of the lost volume was Marmolada ice. The count of 33 comes from the Italian inventory of the late 1950s, which gives 8.19 km² for all of them."
-      de: "Neun Gletscher, von Hand auf Luftbildern von den 1980er-Jahren bis 2023 kartiert. Das Anfangsjahr ist von Gletscher zu Gletscher verschieden. Ihre Oberfläche sank im Mittel um 28,7 ± 2,6 m. Zwei Drittel des verlorenen Volumens waren Eis der Marmolada. Die Zahl 33 stammt aus dem italienischen Inventar der späten 1950er-Jahre, das für alle zusammen 8,19 km² nennt."
-      it: "Nove ghiacciai, cartografati a mano su foto aeree dagli anni Ottanta al 2023. L'anno iniziale cambia da ghiacciaio a ghiacciaio. In media la superficie si è abbassata di 28,7 ± 2,6 m. Due terzi del volume perso erano ghiaccio della Marmolada. Il numero 33 viene dal catasto italiano della fine degli anni Cinquanta, che indica 8,19 km² in tutto."
+      en: "Nine glaciers, mapped by hand on aerial photos from the 1980s to 2023. The start year differs from glacier to glacier. Their surface sank by 28.7 ± 2.6 m on average. Two thirds of the lost volume was Marmolada ice. The count of 33 comes from the Italian inventory of the late 1950s, which gives 8.19 km² for all of them. How many still count as mountain glaciers: the study gives nine in its conclusion and twelve in its abstract."
+      de: "Neun Gletscher, von Hand auf Luftbildern von den 1980er-Jahren bis 2023 kartiert. Das Anfangsjahr ist von Gletscher zu Gletscher verschieden. Ihre Oberfläche sank im Mittel um 28,7 ± 2,6 m. Zwei Drittel des verlorenen Volumens waren Eis der Marmolada. Die Zahl 33 stammt aus dem italienischen Inventar der späten 1950er-Jahre, das für alle zusammen 8,19 km² nennt. Wie viele noch als Gebirgsgletscher gelten: Die Studie nennt neun im Fazit und zwölf in der Zusammenfassung."
+      it: "Nove ghiacciai, cartografati a mano su foto aeree dagli anni Ottanta al 2023. L'anno iniziale cambia da ghiacciaio a ghiacciaio. In media la superficie si è abbassata di 28,7 ± 2,6 m. Due terzi del volume perso erano ghiaccio della Marmolada. Il numero 33 viene dal catasto italiano della fine degli anni Cinquanta, che indica 8,19 km² in tutto. Quanti sono ancora considerati ghiacciai montani: lo studio ne indica nove nelle conclusioni e dodici nel riassunto."
     value:
       en: "4.11 to 1.81 km², minus 56 %"
       de: "4,11 auf 1,81 km², minus 56 %"

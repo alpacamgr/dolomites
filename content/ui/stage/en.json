@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "These mountains grew in a sea.",
-    "line": "Scroll through 300 million years, or go straight to Val Gardena and find out where crystals grew.",
+    "line": "Scroll through 300 million years, or go straight to Val Gardena and find out where crystals could have grown.",
     "start": "Start the story",
     "crystals": "Crystals of Val Gardena",
     "credit": "Relief measured: {sources}. Light and colour are illustrative.",
@@ -26,7 +26,7 @@
     "today": "today"
   },
   "beat": {
-    "crystals": "See where crystals grew",
+    "crystals": "Where could crystals have grown?",
     "press_keyboard": "Pick a rock with the keyboard"
   },
   "source": {

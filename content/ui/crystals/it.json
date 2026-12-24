@@ -3,8 +3,8 @@
   "description": "Una mappa della Val Gardena e dell'Alpe di Siusi: dove potrebbero essere cresciuti i cristalli, perché, e che cosa nessuno sa.",
   "back": "Torna alla storia",
   "question": "Dove potrebbero essere cresciuti i cristalli?",
-  "explainer": "Molto tempo fa qui la lava si raffreddò sotto un mare. Il gas vi lasciò delle bolle, e in alcune crebbero cristalli. Premi un pendio per vedere la sua roccia.",
-  "press": "Premi un pendio per vedere la sua roccia.",
+  "explainer": "Molto tempo fa qui la lava si raffreddò sotto un mare. Il gas vi lasciò delle bolle, e in alcune crebbero cristalli. Premi su un pendio per vedere la sua roccia.",
+  "press": "Premi su un pendio per vedere la sua roccia.",
   "map_label": "Mappa della Val Gardena e dell'Alpe di Siusi. Le frecce spostano la mappa, più e meno cambiano lo zoom, Invio sceglie il punto sotto la croce.",
   "map_keys": "Frecce per spostarsi, Invio per scegliere",
   "loading": "Caricamento delle montagne …",
@@ -20,7 +20,7 @@
     },
     "1": {
       "name": "Possibile",
-      "text": "Roccia giusta ma per lo più coperta, o un candidato più debole. Potrebbe salire o scendere."
+      "text": "Roccia giusta ma per lo più coperta, o un candidato più debole. La valutazione potrebbe risultare più alta o più bassa."
     },
     "0": {
       "name": "Nessun indizio noto",
@@ -149,7 +149,7 @@
     "law_tn": "Legge trentina 37/1983",
     "source_112": "Numero di emergenza 112",
     "more": "Mostra le regole",
-    "less": "Riduci le regole",
+    "less": "Nascondi le regole",
     "zone": {
       "protected": "Area protetta. Qui non si raccoglie.",
       "south-tyrol": "Serve l'autorizzazione, e il proprietario può vietarlo.",
@@ -159,10 +159,10 @@
     }
   },
   "game": {
-    "title": "Dove sono cresciuti i cristalli?",
+    "title": "Dove potrebbero essere cresciuti i cristalli?",
     "play": "Gioca",
-    "start": "Gioca: dove sono cresciuti i cristalli?",
-    "intro": "I colori sono spariti. Metti tre bandierine dove pensi che siano cresciuti cristalli.",
+    "start": "Gioca: dove potrebbero essere cresciuti i cristalli?",
+    "intro": "I colori sono spariti. Metti tre bandierine dove pensi che possano essere cresciuti cristalli.",
     "left": {
       "3": "Metti 3 bandierine",
       "2": "Ancora 2 bandierine",

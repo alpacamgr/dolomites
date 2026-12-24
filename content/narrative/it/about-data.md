@@ -25,7 +25,7 @@ Il ghiaccio è una simulazione di un modello al computer, a passi di 1000 anni e
 
 ## Che cosa abbiamo calcolato noi
 
-Alcuni numeri sono conti nostri su dati pubblicati, per esempio le latitudini di 240 milioni di anni fa, o quanto in alto un'eruzione coprirebbe l'Alto Adige. La nota della fonte lo dice ogni volta.
+Alcuni numeri sono conti nostri su dati pubblicati, per esempio le latitudini di 240 milioni di anni fa, o quanto sarebbe spesso lo strato con cui un'eruzione coprirebbe l'Alto Adige. La nota della fonte lo dice ogni volta.
 
 ## Che cosa manca ancora
 

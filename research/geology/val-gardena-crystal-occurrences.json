@@ -167,7 +167,7 @@
   {
     "id": "frombach",
     "names": {
-      "de": "Frombach (historical); probably today's Frommerbach",
+      "de": "Frombach",
       "it": "Torrente Fromm",
       "lad": "Fram"
     },
@@ -267,7 +267,7 @@
     "notes": "Nineteenth-century record with no modern confirmation found. Limestone \"Cipit blocks\" of the Wengen Fm are a plausible host, but the source does not say so. Point withdrawn on review: the place-name point lay on colluvium, 593 m from mapped WEN, and the source says only \"am Cipit-Bache\".",
     "carg_unit_at_point": null,
     "carg_distance_to_vab_m": null,
-    "host_basis": "inferred by this project"
+    "host_basis": "rock type stated in source; map unit inferred by this project"
   },
   {
     "id": "pufler-loch",
@@ -507,7 +507,7 @@
     "notes": "Host unit CAT is inferred: the museum says only that dolomitisation makes such cavities, and CAT forms the Molignon peaks. Point withdrawn on review: the museum point (46.50111, 11.65923) lies on colluvium beside volcaniclastics, 942 m from mapped CAT and 1.9 km from the nearest Molignon peak. The cavity itself was not located.",
     "carg_unit_at_point": null,
     "carg_distance_to_vab_m": null,
-    "host_basis": "inferred by this project"
+    "host_basis": "rock type stated in source; map unit inferred by this project"
   },
   {
     "id": "groeden-dolomite-druses",
@@ -742,7 +742,7 @@
   {
     "id": "seiser-alm-bulla-road",
     "names": {
-      "de": "Seiser Alm, oberhalb der Strasse nach Pufels",
+      "de": "Seiser Alm, oberhalb der Straße nach Pufels",
       "it": "Alpe di Siusi, strada verso Bulla",
       "lad": null
     },
@@ -795,7 +795,7 @@
     "notes": "Only documented crystal record found on the Sella/Puez side. No modern confirmation.",
     "carg_unit_at_point": "PTG deposito di frana",
     "carg_distance_to_vab_m": 425,
-    "host_basis": "inferred by this project"
+    "host_basis": "rock type stated in source; map unit inferred by this project"
   },
   {
     "id": "teis-geodes",

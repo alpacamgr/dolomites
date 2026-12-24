@@ -7,7 +7,7 @@ lang: it
 Sciliar, Catinaccio, Latemar, Marmolada: queste montagne sono scogliere. Circa 240 milioni di anni fa si alzavano ripide da un mare profondo [@bosellini-2003]. Con le barriere coralline di oggi avevano poco in comune: gran parte del lavoro la fecero alghe e microbi [@bosellini-2003; @preto-2021].
 
 <!-- beat:reef-rock -->
-Quello che ora si accende è roccia di scogliera di quel tempo, così come l'hanno cartografata i geologi. Tra una scogliera e l'altra l'acqua era profonda [@bosellini-2003]. Il Sella resta quasi tutto scuro perché è più giovane [@preto-2021]. Premi un versante e chiedigli di che roccia è fatto, e quanti anni ha.
+Quello che ora si accende è roccia di scogliera di quel tempo, così come l'hanno cartografata i geologi. Tra una scogliera e l'altra l'acqua era profonda [@bosellini-2003]. Il Sella resta quasi tutto scuro perché è più giovane [@preto-2021]. Premi su un versante e chiedigli di che roccia è fatto, e quanti anni ha.
 
 <!-- beat:depth-beside-the-schlern -->
 I prati dell'Alpe di Siusi si trovano dove il mare era profondo. Qui si depositarono circa 50 metri di strati sottili, mentre lì accanto lo Sciliar cresceva di circa 800. Da questa differenza i geologi leggono la profondità dell'acqua: circa 800 metri [@brandner-keim-2011].

@@ -10,6 +10,7 @@ Maintenance and QA scripts that are not part of the data pipeline or the app.
 | `qa/interaction-checks.mjs` | Jumps, one-finger scrolling, lost WebGL contexts, the latitude toy, the language switch, tap targets, text sizes, overflow. | `node tools/qa/interaction-checks.mjs --url http://localhost:4343 --port 9343 [--only layout,mouse,touch] [--part 1/3]` |
 | `qa/make-posters.mjs` | Takes the still pictures in `app/public/posters/` from the running build. Run it after every change of a camera, a look or the data, then build again. | `node tools/qa/make-posters.mjs --url http://localhost:4343 --port 9343 [--only <chapter id>]` |
 | `build_license_register.py` | Regenerates `research/sources/license-register.md` from `data/manifests/*.yaml` and lists manifests with a missing license, missing attribution, or invalid YAML. | `.venv/Scripts/python.exe tools/build_license_register.py` |
+| `build_third_party_notices.mjs` | Writes `app/public/THIRD-PARTY-NOTICES.txt`: the licence texts of every npm package whose code reaches the browser, found with a trial build. Run it after every change of a dependency. | `node tools/build_third_party_notices.mjs` |
 
 Planned:
 
