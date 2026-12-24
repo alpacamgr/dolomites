@@ -6,7 +6,3 @@
 </script>
 
 {#each splitLicenses(text, licenses) as part}{#if part.url}<a href={part.url} rel="license noopener">{part.text}</a>{:else}{part.text}{/if}{/each}
-
-<style>
-  a { color: inherit; }
-</style>

@@ -176,6 +176,8 @@
     .period { grid-column: 1 / -1; min-height: 16px; font: var(--type-note); }
     /* today's mountains stand under an old age: that sentence matters more than the name of the period */
     .map-today { grid-column: 1 / -1; max-width: 100%; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .ranged .numeral { justify-self: end; }
+    .ranged .unit { justify-self: start; }
     .ranged .period, .ticks, .stop, .seg b { display: none; }
     .axis { height: 6px; margin: 0 14px; }
     .band { inset: 0; }
