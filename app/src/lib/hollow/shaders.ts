@@ -275,10 +275,32 @@ void main() {
   if (b.x > 0.02) { vec4 t = layers(vPos.yz + 3.1); slope += vec3(0.0, t.xy) * b.x; hv += t.zw * b.x; }
   if (b.y > 0.02) { vec4 t = layers(vPos.zx + 7.7); slope += vec3(t.y, 0.0, t.x) * b.y; hv += t.zw * b.y; }
 
+  // Around the bare rock lies the pasture: tufts of grass, and blocks with their shadows. They come in from two hundred metres up.
+  float bare = 1.0, turf = 0.0, tuft = 0.0, dim = 1.0;
+  if (vInside < 1.0 && zoom < 3.4) {
+    float away = length(vPos.xy);
+    vec4 land = texture(rock, vPos.xy / 7000.0 + 0.3);
+    bare = mix(1.0, smoothstep(-0.09, 0.05, land.b - 0.5), smoothstep(150.0, 600.0, away));
+    float come = b.z * smoothstep(3.4, 2.3, zoom);
+    turf = come * (1.0 - bare);
+    // their outlines are uneven, and stay as they are while the camera comes closer
+    vec4 g = texture(pits, (vPos.xy + land.xy * 160.0) / 760.0 + 0.17);
+    vec2 at = vPos.xy + land.xy * 160.0 + (g.xy - 0.5) * 34.0;
+    tuft = (1.0 - g.b) * turf * smoothstep(1.9, 0.6, zoom);
+    slope.xy = slope.xy * (1.0 - 0.4 * turf) - (g.xy * 2.0 - 1.0) * 0.9 * turf * smoothstep(1.9, 0.6, zoom);
+    vec4 s = texture(pits, at / 4300.0 + 0.4);
+    // in fields below the rock, not everywhere
+    float here = come * smoothstep(500.0, 1100.0, away) * smoothstep(0.9, 0.5, bare) * smoothstep(-0.03, 0.05, texture(rock, vPos.xy / 5200.0 + 0.71).b - 0.5);
+    float block = smoothstep(0.06, 0.12, 1.0 - s.b) * here;
+    slope.xy -= (s.xy * 2.0 - 1.0) * 1.7 * here;
+    turf *= 1.0 - block; tuft *= 1.0 - block;
+    dim = 1.0 - 0.6 * smoothstep(0.05, 0.2, 1.0 - texture(pits, (at + vec2(-70.0, 60.0)) / 4300.0 + 0.4).b) * here * (1.0 - block);
+    hv.y += 0.3 * block - 0.1 * turf + 0.5 * tuft;
+  }
   // the heap of pillows: as large as a cushion, in patches, and the hollow lies in the middle of one
   if (vInside < 1.0 && zoom < 2.2) {
     float away = length(vPos.xy);
-    float w = b.z * smoothstep(2.2, 0.6, zoom) * smoothstep(4.0, 16.0, away) * mix(1.0, smoothstep(-0.16, 0.0, texture(rock, vPos.xy / 7000.0 + 0.3).b - 0.5), smoothstep(150.0, 600.0, away));
+    float w = b.z * smoothstep(2.2, 0.6, zoom) * smoothstep(4.0, 16.0, away) * bare;
     vec4 t = texture(pillows, mat2(0.8, 0.6, -0.6, 0.8) * vPos.xy / 520.0 + vec2(0.3502, 0.48));
     vec2 g = (t.xy * 2.0 - 1.0) * mat2(0.8, 0.6, -0.6, 0.8);
     slope.xy = slope.xy * (1.0 - 0.45 * w) + g * 1.5 * w;
@@ -302,12 +324,14 @@ void main() {
   float green = vInside * smoothstep(-0.12, 0.12, patchy + mix(-1.05, 0.95, smoothstep(0.02, 0.3, grow)));
 
   vec3 n = normalize(N - (slope - N * dot(slope, N)) * rough * mix(1.0, 0.8, green));
-  float cavity = clamp(1.0 + hv.x * 2.2, 0.25, 1.35) * (1.0 - 0.75 * pit);
+  float cavity = clamp(1.0 + hv.x * 2.2, 0.25, 1.35) * (1.0 - 0.75 * pit) * dim;
 
   vec3 albedo = vec3(0.028, 0.0265, 0.027) * (1.0 + 1.5 * hv.y);
   albedo = mix(albedo, vec3(0.2, 0.19, 0.17), smoothstep(0.62, 0.95, fill));
   albedo = mix(albedo, vec3(0.03, 0.052, 0.041), smoothstep(0.38, 0.05, fill));
   albedo = mix(albedo, vec3(0.015, 0.0262, 0.0215) * (1.0 + 1.6 * hv.y) * (1.0 + 0.9 * hv.x), green);
+
+  albedo = mix(albedo, vec3(0.036, 0.042, 0.021) * (0.7 + 1.6 * tuft + hv.y), turf);
 
   // From afar the lamp hangs higher, and its pool of light keeps the size of a small lamp on the mountain: that is where the way leads.
   float far = 1.0 + 11.0 * pow(4.0, zoom) * mix(3.2, 1.0, smoothstep(-0.6, 3.6, zoom));
@@ -326,7 +350,7 @@ void main() {
   c += albedo * vec3(1.0, 0.84, 0.66) * vInside * cavity * (0.12 + 1.5 * bounce(vPos, n) * (0.4 + 0.6 * smoothstep(0.2, 0.7, grow)));
   // the mountain by night: a low cool light over the slopes
   vec3 M = normalize(vec3(-0.75, 0.35, 0.62));
-  c += night * mix(vec3(0.0072, 0.0122, 0.0245), vec3(0.0168, 0.0238, 0.0445), clamp(0.5 + hv.y * 0.6, 0.0, 1.0)) * (0.35 + 1.5 * max(0.0, dot(n, M))) * cavity;
+  c += night * mix(vec3(0.0072, 0.0122, 0.0245), vec3(0.0168, 0.0238, 0.0445), clamp(0.5 + hv.y * 0.6, 0.0, 1.0)) * mix(vec3(1.0), vec3(0.8, 1.0, 0.84), turf) * (0.35 + 1.5 * max(0.0, dot(n, M))) * cavity;
   result = film(c);
   if (cover < 1.0) {
     // a patch of ground that keeps its size: it grows in the picture because the camera comes closer
