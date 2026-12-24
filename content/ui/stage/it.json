@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "Queste montagne sono cresciute in un mare.",
-    "line": "Scorri 300 milioni di anni, oppure vai subito in Val Gardena e scopri dove potrebbero essere cresciuti i cristalli.",
+    "line": "Scorri 300 milioni di anni, dal pianeta intero fino a un cristallo nella roccia.",
     "start": "Inizia la storia",
     "crystals": "Cristalli della Val Gardena",
     "credit": "Rilievo misurato: {sources}. Luce e colore sono illustrativi.",
@@ -32,7 +32,7 @@
     "press_keyboard": "Scegli una roccia con la tastiera"
   },
   "hollow": {
-    "note": "Roccia e cavità inventate. Forme e ordine dei cristalli secondo uno studio del 1910.",
+    "note": "Terreno, roccia e cavità inventati. Forme e ordine dei cristalli secondo uno studio del 1910.",
     "undated": "Senza data",
     "undated_what": "per questi cristalli",
     "lava": "La lava: circa 238 milioni di anni"
@@ -47,7 +47,7 @@
   },
   "key": {
     "hollow": "Cavità nella lava",
-    "hollow_note": "La roccia lungo la discesa, questa cavità, la sua grandezza, la luce e il posto di ogni cristallo sono inventati. Le forme dei cristalli e l'ordine in cui crescono seguono la fonte.",
+    "hollow_note": "Il terreno e la roccia lungo la discesa, questa cavità, la sua grandezza, la luce e il posto di ogni cristallo sono inventati. Le forme dei cristalli e l'ordine in cui crescono seguono la fonte.",
     "open": "Legenda",
     "title": "Che cosa vedi",
     "relief": "Rilievo: osservato. Luce e colore: illustrativi.",

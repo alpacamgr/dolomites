@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "Diese Berge wuchsen in einem Meer.",
-    "line": "Scrolle durch 300 Millionen Jahre oder geh direkt nach Gröden und finde heraus, wo Kristalle gewachsen sein könnten.",
+    "line": "Scrolle durch 300 Millionen Jahre, vom ganzen Planeten bis hinunter zu einem Kristall im Gestein.",
     "start": "Geschichte starten",
     "crystals": "Kristalle in Gröden",
     "credit": "Relief gemessen: {sources}. Licht und Farbe sind illustrativ.",
@@ -13,7 +13,7 @@
     "million_years_ago": "Millionen Jahre vor heute",
     "million_years_to_today": "Millionen Jahre bis heute",
     "years_ago": "Jahre vor heute",
-    "years_to_today": "Jahre vor heute bis heute",
+    "years_to_today": "Jahre bis heute",
     "today": "Heute",
     "map_today": "Die Karte zeigt die Berge von heute",
     "map_sea": "Berge von heute, Meer hineingezeichnet",
@@ -32,7 +32,7 @@
     "press_keyboard": "Gestein mit der Tastatur wählen"
   },
   "hollow": {
-    "note": "Gestein und Hohlraum erfunden. Kristallformen und Reihenfolge nach einer Studie von 1910.",
+    "note": "Boden, Gestein und Hohlraum erfunden. Kristallformen und Reihenfolge nach einer Studie von 1910.",
     "undated": "Kein Alter",
     "undated_what": "für diese Kristalle",
     "lava": "Die Lava: rund 238 Millionen Jahre"
@@ -47,7 +47,7 @@
   },
   "key": {
     "hollow": "Hohlraum in der Lava",
-    "hollow_note": "Das Gestein auf dem Weg hinunter, dieser Hohlraum, seine Größe, sein Licht und der Platz jedes Kristalls sind erfunden. Die Formen der Kristalle und die Reihenfolge, in der sie wachsen, folgen der Quelle.",
+    "hollow_note": "Boden und Gestein auf dem Weg hinunter, dieser Hohlraum, seine Größe, sein Licht und der Platz jedes Kristalls sind erfunden. Die Formen der Kristalle und die Reihenfolge, in der sie wachsen, folgen der Quelle.",
     "open": "Legende",
     "title": "Was du siehst",
     "relief": "Relief: gemessen. Licht und Farbe: illustrativ.",

@@ -13,7 +13,7 @@ In the late 1950s the Dolomites had 33 glaciers. Only nine to twelve still count
 The view from the beginning, in the last light. Now you know it: reefs from a warm sea, dark lava, valleys that were full of ice. The rock still rises, one to two millimetres a year [@sanchez-2018]. Its evening glow has a Ladin name: Enrosadira [@altabadia-enrosadira].
 
 <!-- beat:lava-meadow -->
-Down there, above Val Gardena, lies the Seiser Alm. Part of it is the dark lava that ran into the sea about 238 million years ago. Gas left bubbles in it [@brandner-2016]. Follow us into one.
+Down there, above Val Gardena, lies the Seiser Alm. Part of it is the lava you saw spread over the sea floor, with the bubbles that gas left in it [@brandner-2016]. Follow us into one.
 
 <!-- beat:lining-and-analcime -->
 At first the bubble is empty. Then minerals settle on its wall. On the Seiser Alm a green lining can lie under the crystals. White analcime with 24 faces is one of the first to grow on it [@himmelbauer-1910].

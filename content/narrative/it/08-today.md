@@ -13,7 +13,7 @@ Alla fine degli anni Cinquanta le Dolomiti avevano 33 ghiacciai. Solo da nove a 
 La vista dell'inizio, nell'ultima luce. Ora la conosci: scogliere di un mare caldo, lava scura, valli che erano piene di ghiaccio. La roccia sale ancora, uno o due millimetri all'anno [@sanchez-2018]. La sua luce rossa della sera ha un nome ladino: Enrosadira [@altabadia-enrosadira].
 
 <!-- beat:lava-meadow -->
-Laggiù, sopra la Val Gardena, c'è l'Alpe di Siusi. Una parte è la lava scura che circa 238 milioni di anni fa scese nel mare. Il gas vi lasciò delle bolle [@brandner-2016]. Entriamo in una.
+Laggiù, sopra la Val Gardena, c'è l'Alpe di Siusi. Una parte è la lava che allora si distese sul fondale, con le bolle lasciate dal gas [@brandner-2016]. Entriamo in una.
 
 <!-- beat:lining-and-analcime -->
 All'inizio la bolla è vuota. Poi i minerali si depositano sulla parete. All'Alpe di Siusi sotto i cristalli può esserci uno strato verde. L'analcime bianco, con 24 facce, è tra i primi a crescerci sopra [@himmelbauer-1910].

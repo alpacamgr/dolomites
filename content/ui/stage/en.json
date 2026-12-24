@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "These mountains grew in a sea.",
-    "line": "Scroll through 300 million years, or go straight to Val Gardena and find out where crystals could have grown.",
+    "line": "Scroll through 300 million years, from the whole planet down to a crystal in the rock.",
     "start": "Start the story",
     "crystals": "Crystals of Val Gardena",
     "credit": "Relief measured: {sources}. Light and colour are illustrative.",
@@ -32,7 +32,7 @@
     "press_keyboard": "Pick a rock with the keyboard"
   },
   "hollow": {
-    "note": "Rock and hollow are invented. Crystal shapes and order after a study from 1910.",
+    "note": "Ground, rock and hollow are invented. Crystal shapes and order after a study from 1910.",
     "undated": "No date",
     "undated_what": "for these crystals",
     "lava": "The lava: about 238 million years"
@@ -47,7 +47,7 @@
   },
   "key": {
     "hollow": "Hollow in the lava",
-    "hollow_note": "The rock on the way down, this hollow, its size, its light and the place of every crystal are invented. The shapes of the crystals and the order in which they grow follow the source.",
+    "hollow_note": "The ground and rock on the way down, this hollow, its size, its light and the place of every crystal are invented. The shapes of the crystals and the order in which they grow follow the source.",
     "open": "Key",
     "title": "What you see",
     "relief": "Relief: observed. Light and colour: illustrative.",
