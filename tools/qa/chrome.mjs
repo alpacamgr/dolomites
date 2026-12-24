@@ -161,6 +161,21 @@ export async function launch(view, opts = {}) {
   if (opts.reducedMotion) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
   await send('Page.addScriptToEvaluateOnNewDocument', { source: OBSERVE + WATCH_GL });
 
+  /**
+   * A fresh profile compiles Chrome's own drawing code for text, rounded boxes, shadows and moving layers the first
+   * time it meets them, which takes 80 to 180 ms a piece. A browser in use did that long ago on other pages, so
+   * draw an ordinary page once. Nothing of the site is loaded or cached by this.
+   */
+  const warmUp = async () => {
+    const page = `<body style="margin:0;background:#223;color:#eee;font:18px serif"><style>@keyframes m{to{transform:translate(37.5px,21.3px);opacity:.4}}div{animation:m .6s infinite alternate}</style>
+      ${['text-shadow:0 1px 4px #000', 'border:1px solid #888;border-radius:14px', 'background:rgba(18,21,28,.92);border-radius:99px', '-webkit-text-stroke:4px #111;paint-order:stroke fill',
+        'background:linear-gradient(90deg,red,blue)', 'background:radial-gradient(circle,red,blue)', 'overflow:hidden;border-radius:50%;width:90px;height:90px;background:#c84', 'opacity:.5', 'box-shadow:0 2px 12px #000', 'font-size:56px', 'will-change:transform;font-size:13px', 'border:1.5px dashed #aaa']
+        .map((s) => `<div style="display:inline-block;margin:12px;padding:9px;${s}">Abc 240 <svg width=20 height=20><path d="M3 3 L10 14 L17 4" stroke="#fa6" fill="none" stroke-width="2"/><circle cx=10 cy=10 r=4 fill="#5dc"/></svg></div>`).join('')}`;
+    await send('Page.navigate', { url: 'data:text/html,' + encodeURIComponent(page) });
+    await sleep(1500);
+    requests.clear();
+  };
+
   const ev = async (expression) => {
     const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
     if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
@@ -177,7 +192,7 @@ export async function launch(view, opts = {}) {
   };
   const touch = (type, points) => send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], i) => ({ x, y, id: i })) });
   return {
-    send, ev, until, setView, requests, errors, listeners, pid: proc.pid,
+    send, ev, until, setView, warmUp, requests, errors, listeners, pid: proc.pid,
     goto: (u) => send('Page.navigate', { url: u }),
     async shot(path, params = {}) {
       const { data } = await send('Page.captureScreenshot', { format: path.endsWith('.jpg') ? 'jpeg' : 'png', ...(path.endsWith('.jpg') ? { quality: 88 } : {}), ...params });

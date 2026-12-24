@@ -17,6 +17,9 @@
  * Movement is the change of age and camera from one frame to the next, divided by the time between them. A frame
  * "stands still" when nothing moved while its neighbours did, and "jumps" when it moved more than 4 times as
  * fast as the median of the 12 frames around it. Cuts behind the ink curtain do not count.
+ *
+ * Before the first page a blank page with ordinary text, boxes and gradients is drawn (warmUp in chrome.mjs), so that the
+ * one-time start of Chrome's own drawing code on a brand-new profile is not counted as the site's. --cold leaves it out.
  */
 import { writeFileSync } from 'node:fs';
 import { launch, sleep, args, quantile, PROFILES } from './chrome.mjs';
@@ -107,6 +110,7 @@ async function scrollPass(b, view, { to, speed, burst }) {
 const mb = (requests) => +([...requests.values()].reduce((s, r) => s + r.bytes, 0) / 1e6).toFixed(2);
 
 async function firstView(b, url, name) {
+  if (!args.cold) await b.warmUp();
   await b.goto(url);
   const hooked = await b.until('window.__story', 30000);
   if (hooked === null) throw new Error('window.__story is missing: does the page know ?debug=1, and did its script load?');
