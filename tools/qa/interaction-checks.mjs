@@ -1,10 +1,11 @@
 #!/usr/bin/env node
 /**
  * Does a running build behave? Jumps, one-finger scrolling, lost WebGL contexts, the latitude toy, the language
- * switch, tap targets, text sizes and overflow (docs/ux/2026-12-v2-brief.md section 12). Exits with 1 on a failure.
+ * switch, tap targets, text sizes, overflow, and what happens when files are missing or the phone is turned
+ * (docs/ux/2026-12-v2-brief.md section 12). Exits with 1 on a failure.
  *
  *   node tools/qa/serve.mjs --dist app/dist --port 4343 &
- *   node tools/qa/interaction-checks.mjs --url http://localhost:4343 --port 9343 [--only layout,mouse,touch]
+ *   node tools/qa/interaction-checks.mjs --url http://localhost:4343 --port 9343 [--only layout,mouse,touch,faults]
  *        [--part 1/3] [--shots <folder>] [--profile <folder for the Chrome profile>]
  *
  * Layout takes two minutes: `--only layout --part 1/3` checks every third size; the parts run side by side, each on
@@ -13,11 +14,13 @@
  *   layout  seven screen sizes in three languages: overflow, text of 12 px or more, 44 px controls on touch
  *   mouse   1280x720: jumps both ways, toy by keyboard, language switch, lost context of both engines
  *   touch   390x844: jumps, a finger on the picture of every chapter, toy by touch, lost context
+ *   faults  a network gap, blocked files, a context lost out of view, credits after a change of view, a turned phone,
+ *           a time jump to the toy. The network is switched off in the browser, not on the server
  */
 import { launch, sleep, args } from './chrome.mjs';
 
 const base = (args.url ?? 'http://localhost:4343').replace(/\/+$/, '');
-const only = (args.only ?? 'layout,mouse,touch').split(',');
+const only = (args.only ?? 'layout,mouse,touch,faults').split(',');
 const LANGS = ['en', 'de', 'it'];
 const SIZES = [
   { width: 360, height: 740, dpr: 2, touch: true }, { width: 390, height: 844, dpr: 2, touch: true }, { width: 844, height: 390, dpr: 2, touch: true },
@@ -184,6 +187,179 @@ async function layout(b) {
   }
 }
 
+/** A chapter at rest, its picture complete or given up. */
+async function visit(b, chapter, wait = '!__s.loading') {
+  await b.ev(`__story.goToChapter(${chapter})`);
+  await settle(b);
+  return b.until(`__s.chapter === ${chapter} && (${wait})`, 15000);
+}
+const fresh = async (b) => { await b.send('Network.clearBrowserCache'); b.requests.clear(); };
+const foreign = (b) => [...new Set([...b.requests.values()].map((r) => new URL(r.url).host))].filter((h) => h !== new URL(base).host);
+const SHOWN = '__e.globe.stats().shown';
+const PLACE = `({ stop: __s.frame.stop, y: Math.round(scrollY) })`;
+
+/** Every fault first as it hits the reader, then the way back. */
+async function networkFaults(b, where) {
+  await fresh(b);
+  await open(b, 'en');
+  await b.until('__s.live', 20000);
+  await b.ev('__story.goToTime(200)');
+  await b.until(`!__s.loading && ${SHOWN}?.[0] === 200`, 15000);
+  await b.offline(true);
+  await b.ev('__story.goToChapter(4)');
+  await sleep(4000);
+  const off = await b.ev(`({ loading: __s.loading, shown: ${SHOWN} })`);
+  check(where, 'jump without a network: loading, and no relief of another period', off.loading && !(off.shown?.[0] > 106), off);
+  await b.offline(false);
+  const back = await b.until(`!__s.loading && ${SHOWN}?.join() === '65,70'`, 14000);
+  check(where, 'the network is back: the relief of 66 Ma comes by itself', back !== null, back === null ? await b.ev(SHOWN) : `${back} ms`);
+
+  await fresh(b);
+  await b.block(['*/rock-groups/tiles.json', '*/ice/index.json', '*/faults.geojson', '*/lgm-extent.geojson']);
+  await open(b, 'en');
+  await b.until('__s.live', 20000);
+  for (const c of [5, 6, 7]) { await visit(b, c); await sleep(2500); }
+  await b.block([]);
+  for (const c of [5, 6, 7]) {
+    await visit(b, c);
+    for (let i = 0; i < 4; i++) { await b.wheel(900, 300, 240); await sleep(120); }
+    await settle(b);
+  }
+  await sleep(1500);
+  const missing = await b.ev(`['geology-reefs', 'faults-line', 'lgm-line', 'ice'].filter((id) => !__e.terrain.getMap().getLayer(id))`);
+  check(where, 'layers whose files failed are there at the second visit', missing.length === 0, missing.join(', '));
+
+  await fresh(b);
+  await b.block(['*/motion/ice.webp']);
+  await open(b, 'en');
+  await b.until('__s.live', 20000);
+  const iceless = await visit(b, 1, `!__s.loading && ${SHOWN}`);
+  check(where, 'the globe does without the ice cover of today', iceless !== null);
+
+  await fresh(b);
+  await b.block(['*/motion/rotations.bin']);
+  await open(b, 'en');
+  await b.until('__s.live', 20000);
+  const said = await visit(b, 1, `__s.health === 'failed' && document.querySelector('.still button')`);
+  check(where, 'globe without its data: the still picture and a button', said !== null);
+  await visit(b, 5);
+  check(where, 'globe without its data: the terrain is not covered', await b.ev(`__s.health === 'ok' && !document.querySelector('.still')`));
+  await b.block([]);
+  const again = await visit(b, 1, `__s.health === 'ok' && !document.querySelector('.still') && ${SHOWN}`);
+  check(where, 'globe without its data: loaded again on the way back', again !== null);
+
+  await fresh(b);
+  await b.block(['*/terrain/elevation/tiles.json']);
+  await open(b, 'en');
+  const none = await b.until(`__s.health === 'failed' && document.querySelector('.still button')`, 12000);
+  check(where, 'no elevation: the still picture and a button', none !== null);
+  const globe = await visit(b, 1, `__s.health === 'ok' && !document.querySelector('.still') && ${SHOWN}`);
+  check(where, 'no elevation: the globe chapters are not covered', globe !== null);
+  await b.block([]);
+  const land = await visit(b, 5, `__s.health === 'ok' && !document.querySelector('.still') && !__s.loading`);
+  check(where, 'no elevation: the terrain starts at the next visit', land !== null);
+  await b.block(['*/terrain/elevation/tiles.json']);
+  await b.goto(`${base}/en/crystals/`);
+  const told = await b.until(`location.pathname.endsWith('/crystals/') && document.querySelector('.status [data-list-open]')`, 15000);
+  check(where, 'no elevation: the crystal page says so and offers the list', told !== null);
+  await b.block([]);
+  check(where, 'nothing is ever asked from another host', foreign(b).length === 0, foreign(b).join(', '));
+}
+
+async function hiddenContextLoss(b, where) {
+  const slot = (view) => `document.querySelectorAll('.slot')[${view === 'globe' ? 0 : 1}]`;
+  const lose = (view) => b.ev(`(window.__lost = ${slot(view)}.querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context')).loseContext()`);
+  const STILL = `__s.health === 'lost' && document.querySelector('.still button')`;
+  const CLEAR = `__s.health === 'ok' && !document.querySelector('.still')`;
+  await open(b, 'en');
+  await b.until('__s.live', 20000);
+  await visit(b, 4);
+  await visit(b, 5);
+  for (const [here, there, view] of [[4, 5, 'terrain'], [5, 4, 'globe']]) {
+    await visit(b, here);
+    await lose(view);
+    await sleep(300);
+    const calm = await b.ev(`!!(${CLEAR})`);
+    const told = await visit(b, there, STILL);
+    check(where, `${view} lost out of view: covered only when it is shown`, calm && told !== null, `${calm ? '' : 'covers the other view'}${told === null ? ' nothing shown' : ''}`);
+    if (told !== null) { await b.ev(`document.querySelector('.still button').click()`); await b.until(`${CLEAR} && !__s.loading`, 12000); }
+  }
+  await visit(b, 5);
+  await lose('terrain');
+  await b.until(STILL, 3000);
+  await b.ev('__story.goToChapter(4)');
+  await sleep(300);
+  await b.ev('window.__lost.restoreContext()');
+  await settle(b);
+  await sleep(1500);
+  check(where, 'terrain comes back while the globe is shown: nothing covers the globe', await b.ev(`!!(${CLEAR})`));
+}
+
+async function credits(b, where) {
+  await open(b, 'en');
+  await b.until('__s.live', 20000);
+  const got = [];
+  for (const c of [4, 5, 4]) { await visit(b, c); got.push(await b.ev('__s.attributions[0]?.slice(0, 7)')); }
+  check(where, 'the credits follow the view, there and back', got.join() === 'Scotese,TINITAL,Scotese', got.join());
+}
+
+async function timeJump(b, where) {
+  const bad = [];
+  for (const ma of [240, 241, 242]) {
+    await b.ev(`__story.goToTime(${ma})`);
+    await sleep(600);
+    await settle(b);
+    const s = await b.ev(`({ beat: document.querySelectorAll('[data-shot]')[__s.frame.stop].dataset.beat, ma: Math.round(__s.shownMa) })`);
+    if (s.beat !== 'too-small-to-see' || s.ma !== 240) bad.push(`${ma} Ma: ${s.beat} at ${s.ma} Ma`);
+  }
+  check(where, 'a time jump never lands in the latitude toy', bad.length === 0, bad.join('; '));
+}
+
+/** Turn the phone and back at every kind of place; then fold the browser bar. */
+async function turning(b, where) {
+  const [tall, wide] = [SIZES[1], SIZES[2]];
+  await b.setView(tall);
+  await open(b, 'en');
+  await b.until('__s.live', 20000);
+  const cards = await b.ev(`document.querySelectorAll('[data-shot]').length`);
+  const bad = [];
+  for (const card of [0, 6, 12, 19, 26, 31, cards - 1]) {
+    await b.ev(`(() => { const c = document.querySelectorAll('[data-shot]')[${card}]; scrollTo({ top: ${card} && c.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(c).scrollMarginTop), behavior: 'instant' }); })()`);
+    await sleep(500);
+    await settle(b);
+    const at = [await b.ev(PLACE)];
+    for (const view of [wide, tall]) { await b.setView(view); await sleep(400); await settle(b); at.push(await b.ev(PLACE)); }
+    if (at.some((p) => p.stop !== at[0].stop) || Math.abs(at[2].y - at[0].y) > 3) bad.push(at.map((p) => `card ${p.stop} at ${p.y}`).join(' > '));
+  }
+  check(where, 'turning the phone and back keeps the card', bad.length === 0, bad.length ? bad : '');
+  // the sources: what is at the top of the screen
+  await b.ev(`(() => { const l = document.querySelectorAll('[id^="src-"]'); l[Math.floor(l.length / 2)].scrollIntoView({ behavior: 'instant' }); })()`);
+  await sleep(500);
+  await settle(b);
+  const share = `scrollY / (document.documentElement.scrollHeight - innerHeight)`;
+  const section = `(document.elementFromPoint(innerWidth / 2, innerHeight / 2).closest('section, footer')?.id ?? '')`;
+  const s0 = await b.ev(`[${section}, ${share}, scrollY]`);
+  await b.setView(wide); await sleep(400); await settle(b);
+  const s1 = await b.ev(`[${section}, ${share}, scrollY]`);
+  await b.setView(tall); await sleep(400); await settle(b);
+  const s2 = await b.ev(`[${section}, ${share}, scrollY]`);
+  check(where, 'turning the phone keeps the place in the sources', s0[0] === s1[0] && Math.abs(s2[2] - s0[2]) <= 3, [s0, s1, s2].map((s) => `${s[0]} ${(s[1] * 100).toFixed(1)} %`).join(' > '));
+  // A browser bar that folds changes innerHeight and none of the units the page is built with. The emulation has no such
+  // bar, so tell the page what a phone would tell it.
+  await b.ev(`__story.goToChapter(5)`);
+  await settle(b);
+  const y0 = await b.ev(`scrollBy({ top: 137, behavior: 'instant' }), scrollY`);
+  await settle(b);
+  await b.ev(`Object.defineProperty(window, 'innerHeight', { value: innerHeight - 56, configurable: true }); dispatchEvent(new Event('resize'))`);
+  await sleep(400);
+  const y1 = await b.ev('scrollY');
+  const stop = await b.ev('__s.frame.stop');
+  await b.ev(`scrollBy({ top: 1400, behavior: 'instant' })`);
+  await sleep(200);
+  await settle(b);
+  check(where, 'a browser bar that folds moves nothing, and the story goes on', y1 === y0 && await b.ev('__s.frame.stop') > stop, `${y0} to ${y1}`);
+}
+
 function quiet(b, where) {
   const errors = [...new Set(b.errors)];
   check(where, 'no errors in the console', errors.length === 0, errors.slice(0, 3).join(' | '));
@@ -221,6 +397,18 @@ for (const [kind, size] of [['mouse', SIZES[4]], ['touch', SIZES[1]]]) {
     quiet(b, kind);
     await contextLoss(b, kind, 1, 'globe');
     await contextLoss(b, kind, 5, 'terrain');
+  } finally {
+    await b.close();
+  }
+}
+if (only.includes('faults')) {
+  const b = await launch(SIZES[4]);
+  try {
+    await credits(b, 'faults');
+    await timeJump(b, 'faults');
+    await hiddenContextLoss(b, 'faults');
+    await networkFaults(b, 'faults');
+    await turning(b, 'faults');
   } finally {
     await b.close();
   }

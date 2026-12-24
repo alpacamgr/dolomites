@@ -8,8 +8,8 @@
  *  - A card is at its reading position when its top is `scroll-margin-top` below the top of the screen. The
  *    same CSS value places native `#chapter-…` links, so jumps, links and the track agree.
  *  - Jumps of up to two screens scroll. Longer ones, and scrollbar drags or End, cut through ink.
- *  - A turned phone or a new window width makes the page longer or shorter: the reader keeps the place in the
- *    story, not the scroll position. A change of height alone, as when a browser bar folds, moves nothing.
+ *  - A turned phone or a new window size makes the page longer or shorter: the reader keeps the place in the
+ *    story, not the scroll position. A browser bar that folds changes neither the stage nor the cards.
  *  - The hash follows the chapter (`replaceState`), so the language links keep the place.
  */
 import type { EngineStatus, SceneState, TerrainCamera, ViewPadding } from '../scene-api';
@@ -155,7 +155,7 @@ export function startStory(opts: StartOptions): StoryController {
   let driftStart = 0;
   let numeral: { from: number; t0: number } | null = null;
   let returnTo: Anchor | null = null;
-  /** the width changed and the cards are not measured yet: `scrollY` means nothing until then */
+  /** the stage changed its size and the cards are not measured yet: `scrollY` means nothing until then */
   let anchor: Anchor | null = null;
   /** chapter a jump is on its way to */
   let pending: number | null = null;
@@ -339,9 +339,10 @@ export function startStory(opts: StartOptions): StoryController {
     // the reading order continues at the chapter, as after a native link
     cards[i][0].focus({ preventScroll: true });
   }, { signal });
-  // Before the frame's layout: afterwards the browser may already have cut scrollY to the length of the new page.
+  // From the eased position and the old track: the browser may already have cut scrollY to the length of the new page.
+  // Only when the stage changed, so that the observer below is sure to run. A phone may turn in two steps.
   window.addEventListener('resize', () => {
-    if (stage.offsetWidth !== width) anchor ??= anchorAt(y);
+    if (stage.offsetWidth !== width || stage.offsetHeight !== screen) anchor ??= anchorAt(y);
   }, { signal });
   const ro = new ResizeObserver(() => {
     if (layout()) shownStop = -1;
