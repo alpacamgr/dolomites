@@ -174,7 +174,7 @@
       <button type="button" class="btn btn-primary back" onclick={() => story?.goBack()}>{t('stage.rock.back')}</button>
     {/if}
   </div>
-  <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={inside ? s?.rock === 'wait' : s?.loading ?? false} onopen={openKey} />
+  <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.frame.hollow ? s.rock === 'wait' : s?.loading ?? false} onopen={openKey} />
   <p class="sr-only" aria-live="polite">{chapter > 0 ? chapters[chapter].title : ''}</p>
 </div>
 

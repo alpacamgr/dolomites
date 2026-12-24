@@ -1,7 +1,7 @@
 /**
  * The hollow in the lava (lib/hollow) on the stage: made before the story comes to it, over the terrain, and given back
- * when the reader is far away. Until it is there the terrain stays. Its still picture stands in only at the bubble,
- * where it was taken: for a reader who jumped there, and when the hollow cannot start.
+ * when the reader is far away. Until it is there the terrain stays; only who jumped to a place where a still picture was
+ * taken sees that. When the hollow cannot start, the still pictures stand in at the bubble.
  */
 import type { Hollow } from '../hollow';
 import { importWithReload } from './chunkReload';
@@ -19,11 +19,13 @@ export interface HollowSlot {
 }
 
 const LATE_FADE_MS = 500;
-const DARK_MS = 250;
-/** The still picture that goes with a frame: the bubble before and after the crystals. */
+/** Short, because a still picture and the live rock are never quite the same. */
+const SWAP_MS = 200;
+/** The still picture that goes with a frame: the bubble at its first card and at its last. */
 export const hollowStill = (f: Frame['hollow']) => ((f?.grow ?? 0) < 0.45 ? 'hollow-empty' : 'hollow');
-/** The crystals grow only while the camera is at the bubble. */
-const atBubble = (f: Frame['hollow']) => (f?.grow ?? 0) > 0.25;
+/** The crystals grow only while the camera is at the bubble: their growth tells how near a frame is to the two pictures. */
+const atBubble = (grow: number) => grow > 0.25;
+const asPictured = (grow: number) => (grow > 0.25 && grow < 0.42) || grow > 0.85;
 
 export function createHollowSlot(el: HTMLElement, { light, reduced, onState }: { light: boolean; reduced: boolean; onState: (s: RockState) => void }): HollowSlot {
   let hollow: Hollow | null = null;
@@ -54,10 +56,11 @@ export function createHollowSlot(el: HTMLElement, { light, reduced, onState }: {
     if (next !== state) onState((state = next));
   }
 
-  /** The still picture that belongs here now, or none. One gives way to the next, and to the live rock, through dark. */
+  /** The still picture that belongs here now, or none. */
   function paintStill() {
-    if (!atBubble(last)) jumped = false;
-    const next = state !== 'live' && atBubble(last) && (jumped || state === 'still') ? hollowStill(last) : '';
+    const grow = last?.grow ?? 0;
+    if (!asPictured(grow)) jumped = false;
+    const next = (state === 'still' && atBubble(grow)) || (state === 'wait' && jumped) ? hollowStill(last) : '';
     if (next === picture) return;
     picture = next;
     const old = stand;
@@ -65,18 +68,16 @@ export function createHollowSlot(el: HTMLElement, { light, reduced, onState }: {
     if (next) {
       stand = document.createElement('div');
       stand.style.cssText = 'position:absolute;inset:0;background:var(--ink)';
-      stand.innerHTML = `<picture><source media="(max-width: 900px) and (orientation: portrait)" srcset="/posters/${next}-phone.avif"><img src="/posters/${next}-desktop.avif" alt="" style="width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity ${DARK_MS}ms"></picture>`;
+      stand.innerHTML = `<picture><source media="(max-width: 900px) and (orientation: portrait)" srcset="/posters/${next}-phone.avif"><img src="/posters/${next}-desktop.avif" alt="" style="width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity ${SWAP_MS}ms"></picture>`;
       const img = stand.querySelector('img')!;
       img.onload = () => { img.style.opacity = '1'; };
       if (old) old.before(stand); else el.append(stand);
     }
     if (!old) return;
-    if (next || state === 'live') {
-      old.querySelector('img')!.style.opacity = '0';
-      old.style.transition = `opacity ${LATE_FADE_MS - DARK_MS}ms ${DARK_MS}ms`;
-      old.style.opacity = '0';
-    }
-    setTimeout(() => old.remove(), LATE_FADE_MS);
+    // the live rock or the next picture lies under it; without them it goes with the whole slot
+    const ms = next || state === 'live' ? SWAP_MS : LATE_FADE_MS;
+    if (ms === SWAP_MS) { old.style.transition = `opacity ${ms}ms`; old.style.opacity = '0'; }
+    setTimeout(() => old.remove(), ms);
   }
 
   function still() {
