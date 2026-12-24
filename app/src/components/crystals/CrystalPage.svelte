@@ -362,6 +362,8 @@
   .cross i { width: 34px; height: 34px; background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 2px no-repeat; filter: drop-shadow(0 0 2px #000); }
   .cross span { margin-top: 74px; padding: 4px 10px; border-radius: 99px; background: var(--card); font: var(--type-note); }
 
+  :global(.explorer .tg-cross) { display: none !important; } /* the engine's own cross; this page has one with a hint */
+
   .status { position: absolute; inset: 0 var(--side) var(--cover) 0; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 24px; text-align: center; pointer-events: none; }
   .wide .status { left: 396px; }
   .status p { margin: 0; max-width: 40ch; padding: 10px 16px; border-radius: 12px; background: var(--card); font: var(--type-control); }

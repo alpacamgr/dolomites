@@ -69,8 +69,8 @@ function hatch(stroke: string, width: number, ground: string): ImageData {
 }
 
 export async function createCrystalMap(container: HTMLElement, o: CrystalMapOptions) {
-  // locked: the engine's own page-scroll gestures stay off, this page sets its own below
-  const engine = createTerrainEngine({ lock: true, reduceMotion: o.reduceMotion, locale: o.lang, background: '#4a4552', maxTileZoom: o.touch ? 13 : 14 } as Parameters<typeof createTerrainEngine>[0]);
+  // `gestures` and `maxTileZoom` belong to the version 2 engine; `lock` keeps the page-scroll gestures of the first one off
+  const engine = createTerrainEngine({ gestures: 'map', maxTileZoom: o.touch ? 13 : 14, lock: true, reduceMotion: o.reduceMotion, locale: o.lang, background: '#4a4552' } as Parameters<typeof createTerrainEngine>[0]);
   let padding = o.padding;
   const state: SceneState = {
     view: 'terrain', time: { unit: 'ma', value: 0 }, camera: { terrain: START },
@@ -163,6 +163,7 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
     return [(c.left - c.right - p.left + p.right) / 2, (c.top - c.bottom - p.top + p.bottom) / 2];
   };
   let photo: Promise<boolean> | null = null;
+  let shade: number | undefined;
 
   if (import.meta.env.DEV) Object.assign(window, { __crystalMap: map }); // for the screenshot tools
 
@@ -221,7 +222,7 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
     /** The window changed between panel and sheet: a new resting frame for the camera. */
     frame(p: ViewPadding) {
       padding = p;
-      map.setPadding(p);
+      void engine.setState({ ...state, camera: {}, padding });
     },
 
     showAll(points: LngLat[], cover: ViewPadding) {
@@ -254,9 +255,11 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
       map.addLayer({ id: 'crystal-ortho', type: 'raster', source: 'crystal-ortho', layout: { visibility: 'none' } }, 'crystal-2');
       return true;
     })),
+    /** The photo has its own light: the painted shading and tint step back while it shows. */
     photo(on: boolean) {
       map.setLayoutProperty('crystal-ortho', 'visibility', on ? 'visible' : 'none');
-      map.setPaintProperty('hillshade', 'hillshade-exaggeration', on ? 0.15 : 0.7);
+      shade ??= map.getPaintProperty('hillshade', 'hillshade-exaggeration') as number;
+      map.setPaintProperty('hillshade', 'hillshade-exaggeration', on ? 0.15 : shade);
       release();
     },
 
