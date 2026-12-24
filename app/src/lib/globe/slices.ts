@@ -1,6 +1,6 @@
 /**
  * The 5 Myr slices on the GPU: relief (elevation code and shading) plus the plate map of each slice.
- * Files are fetched and decoded in a worker, uploaded one slice per frame, and kept in a small LRU.
+ * Files are fetched and decoded in a worker, uploaded one texture per frame, and kept in a small LRU.
  */
 import * as THREE from 'three';
 import type { SliceRequest, SliceResponse } from './slices.worker';
@@ -19,7 +19,8 @@ export interface MotionIndex {
 
 export interface Slice {
   age: number;
-  state: 'loading' | 'decoded' | 'ready' | 'error';
+  /** 'half': the relief is on the GPU, the plate map is not */
+  state: 'loading' | 'decoded' | 'half' | 'ready' | 'error';
   relief: THREE.DataTexture | null;
   plates: THREE.DataTexture | null;
   bytes: number;
@@ -110,15 +111,16 @@ export class SliceStore {
   }
 
   uploadOne(renderer: THREE.WebGLRenderer): void {
-    const s = this.queue.shift();
+    const s = this.queue[0];
     if (!s) return;
     const t0 = performance.now();
-    for (const tex of [s.relief!, s.plates!]) {
-      renderer.initTexture(tex);
-      const { width, height } = tex.image;
-      tex.image = { data: null, width, height } as unknown as typeof tex.image; // the GPU has it now
-    }
+    const tex = s.state === 'decoded' ? s.relief! : s.plates!;
+    renderer.initTexture(tex);
+    const { width, height } = tex.image;
+    tex.image = { data: null, width, height } as unknown as typeof tex.image; // the GPU has it now
     this.maxUploadMs = Math.max(this.maxUploadMs, performance.now() - t0);
+    if (s.state === 'decoded') { s.state = 'half'; return; }
+    this.queue.shift();
     this.uploads++;
     s.state = 'ready';
     s.lastUsed = ++this.clock;

@@ -160,7 +160,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     if (lastFrame) watchPace(dt);
     lastFrame = now;
     const step = Math.min(64, dt);
-    // one slice per frame, and never in the frame that starts to show it
+    // one texture per frame, and never in the frame that starts to show it
     const uploading = !!store?.pendingUploads();
     if (uploading) store!.uploadOne(renderer);
     if (paused) {
@@ -537,8 +537,8 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       canvas.addEventListener('webglcontextlost', onLost);
       canvas.addEventListener('webglcontextrestored', onRestored);
       el.append(canvas);
-      // the context alone takes a slow phone 25 ms: the rest waits for the next task
-      await new Promise((r) => setTimeout(r));
+      // the context, the scene and the shaders take a slow phone 20 to 30 ms each: let a frame pass in between
+      await new Promise((r) => setTimeout(r, 16));
       if (disposed) return;
 
       const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
@@ -586,8 +586,12 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       ro.observe(el);
       resize();
       void load();
+      await new Promise((r) => setTimeout(r, 16));
+      if (disposed) return;
       // shaders compile in the driver's own threads; drawing starts when they are done
       await renderer.compileAsync(scene, camera);
+      if (disposed) return;
+      await new Promise((r) => setTimeout(r, 16));
       if (disposed) return;
       compiled = true;
       draw(); // the first use of a shader still waits for the GPU: do it now, while nothing moves
