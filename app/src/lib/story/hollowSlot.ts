@@ -1,6 +1,6 @@
 /**
  * The hollow in the lava (lib/hollow) on the stage: made in an idle moment before the story comes to it, over the
- * terrain. On a phone it is given back when the reader is far away. When it cannot start,
+ * terrain, and given back when the reader is far away. When it cannot start,
  * its still picture stands in.
  */
 import type { Hollow } from '../hollow';

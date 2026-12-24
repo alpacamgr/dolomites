@@ -214,7 +214,7 @@ async function story(name, { slow = false } = {}) {
     const events = await b.ev('__qa.events');
     check(name, 'slowest interaction', Math.max(0, ...events.map((e) => e[1])), L.interaction, 'ms');
 
-    await sleep(2500);
+    await sleep(10000); // the drawn-in sea runs on for a few seconds before it stands still (terrain/sea.ts)
     const idle = async () => b.ev('__gl.draws()');
     const d0 = await idle();
     await sleep(2000);

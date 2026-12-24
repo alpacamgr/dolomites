@@ -216,7 +216,7 @@ export function startStory(opts: StartOptions): StoryController {
     }
     const toHollow = track.stops.findIndex((s) => s.shot.hollow) - f.stop;
     if (toHollow <= HOLLOW_AHEAD) whenIdle(() => { void hollow!.warm(); });
-    else if (coarse.matches && toHollow > 2 * HOLLOW_AHEAD) hollow!.release();
+    else if (toHollow > 2 * HOLLOW_AHEAD) hollow!.release();
     if (coarse.matches && f.chapter >= lastGlobe + 2) em.release('globe');
     else if (f.view === 'terrain' && f.chapter === lastGlobe + 1) {
       // the way back up needs today's map and the sharp Alps before the globe is seen

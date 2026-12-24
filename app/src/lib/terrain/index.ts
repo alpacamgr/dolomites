@@ -215,7 +215,7 @@ const GAP_MIN_WIDTH_M = 200;
 const LOOK_MS = 900;
 const COLOR_MS = 600;
 /** Every new colour paints the drape of all tiles again. A phone has no time for that in every frame of a scroll. */
-const DRAPE_MS = 60;
+const DRAPE_MS = 45;
 const LABEL_DELAY_MS = 250;
 const REDUCED_MS = 150;
 /** time constants of the soft parts of the camera */
