@@ -243,7 +243,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   }
 
   function updateWanted() {
-    if (!store || !index || paused || !(ma >= 0)) return;
+    if (!store || !index || !(ma >= 0)) return;
     const [a, b] = slicePair(ma);
     const key = `${a},${b},${direction},${preloadMa}`;
     if (key === wantedKey) return;
