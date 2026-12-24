@@ -7,7 +7,7 @@
  *  - Drawn from t and the clock and from nothing else, so it runs backwards as well.
  */
 import * as THREE from 'three';
-import type { Part, PartContext, View } from './part';
+import type { MakePart, View } from './part';
 import {
   aboveFragment, bodyFragment, driftFragment, driftVertex, floorFragment, floorVertex, noiseFragment, plantVertex, shadowFragment, shellVertex, waterFragment, waterVertex,
 } from './dying-shaders';
@@ -17,14 +17,13 @@ const FOV_DEG = 36.86989764584402;
 const BLUE = [0x4f, 0x93, 0xa8];
 const DARK = [0x0f, 0x3a, 0x4e];
 /** The storms: middle of each in the act, and the height of the mud after it, cm. */
-const BLOWS = [0.4, 0.525, 0.65];
+const BLOWS = [0.375, 0.515, 0.655];
 const MUD = [0, 1.7, 3.6, 8.4];
 const SUN = new THREE.Vector3(0.66, 0.68, -0.32).normalize();
 
-const { lerp, smoothstep } = THREE.MathUtils;
-const breathe = () => new Promise((r) => setTimeout(r, 16));
+const { smoothstep } = THREE.MathUtils;
 
-export function createDying({ gl, light }: PartContext): Part {
+export const createDying: MakePart = ({ gl, light, shared }) => {
   const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 2, 1200);
   /** the sun's view, and the view from above that tells the mud what stands in it */
   const sunView = new THREE.OrthographicCamera(-95, 95, 85, -85, 1, 420);
@@ -34,7 +33,7 @@ export function createDying({ gl, light }: PartContext): Part {
   let disposed = false;
   let mudOf = -1;
 
-  const shadow = new THREE.WebGLRenderTarget(light ? 1024 : 1536, light ? 1024 : 1536);
+  const shadow = new THREE.WebGLRenderTarget(light ? 1024 : 1536, light ? 1024 : 1536, { format: THREE.RedFormat });
   const depth = new THREE.DepthTexture(shadow.width, shadow.height, THREE.UnsignedShortType);
   depth.compareFunction = THREE.LessEqualCompare;
   depth.minFilter = depth.magFilter = THREE.LinearFilter;
@@ -48,10 +47,10 @@ export function createDying({ gl, light }: PartContext): Part {
     noise: { value: noise.texture as THREE.Texture | null }, clock: { value: 0 }, eye: { value: new THREE.Vector3() }, sun: { value: SUN }, day: { value: 1 }, dead: { value: 0 },
     storm: { value: new THREE.Vector2() }, level: { value: 0 }, levels: { value: new THREE.Vector3(...MUD.slice(0, 3)) }, haze: { value: 1 }, at: { value: 0 }, blows: { value: new THREE.Vector3(...BLOWS) },
     joinLow: { value: srgb(BLUE) }, joinHigh: { value: srgb(BLUE) }, join: { value: 0 }, arrive: { value: 0 }, screen: { value: new THREE.Vector2(1, 1) }, blow: { value: 0 },
-    shadowMap: { value: depth }, shadowMatrix: { value: new THREE.Matrix4() }, above: { value: above.texture }, aboveBox: { value: aboveBox }, unproject: { value: new THREE.Matrix4() }, pixels: { value: 900 },
+    shadowMap: { value: depth }, shadowMatrix: { value: new THREE.Matrix4() }, above: { value: above.texture }, aboveBox: { value: aboveBox }, unproject: { value: new THREE.Matrix4() }, pixels: { value: 900 }, card: { value: new THREE.Vector2() },
   };
   function material(vertexShader: string, fragmentShader: string, own: Record<string, THREE.IUniform> = {}, defines: Record<string, number> = {}, options: THREE.ShaderMaterialParameters = {}) {
-    const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms: { ...u, ...own }, defines: { STEPS: light ? 4 : 7, TAPS: light ? 4 : 8, ...defines }, ...options });
+    const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms: { ...u, ...own }, defines: { STEPS: light ? 7 : 11, TAPS: light ? 4 : 8, ...defines }, ...options });
     disposables.push(m);
     return m;
   }
@@ -81,15 +80,6 @@ export function createDying({ gl, light }: PartContext): Part {
   const shown = (b: { late: boolean }, t: number) => (b.late ? t > BLOWS[2] : t < BLOWS[2] + 0.06);
   const drawn = (which: 'seen' | 'dark' | 'high') => { for (const b of bodies) b.mesh.material = b[which]; };
 
-  /** Compile in the driver's own threads. A program belongs to the kind of target it draws into. */
-  async function compiled(target: THREE.WebGLRenderTarget | null, o: THREE.Object3D) {
-    gl.setRenderTarget(target);
-    const job = gl.compileAsync(o, camera);
-    gl.setRenderTarget(null);
-    await job;
-    await breathe();
-  }
-
   let floor: THREE.Mesh, water: THREE.Mesh, drift: THREE.Points;
   /** A net over the floor, finer where it is near: rows from the reader to the distance, as wide as the picture is there. */
   function floorGeometry() {
@@ -97,9 +87,10 @@ export function createDying({ gl, light }: PartContext): Part {
     const position = new Float32Array((across + 1) * (rows + 1) * 3);
     const index: number[] = [];
     for (let j = 0; j <= rows; j++) {
-      const z = 95 - 150 * (j / rows) - 620 * (j / rows) ** 4;
-      const wide = 80 + 0.95 * (95 - z);
-      for (let i = 0; i <= across; i++) position.set([((i / across) * 2 - 1) * wide, 0, z], (j * (across + 1) + i) * 3);
+      // the outermost row and columns reach far out, for the reader who still looks down from high above
+      const z = j ? 95 - 150 * (j / rows) - 620 * (j / rows) ** 4 : 330;
+      const wide = 80 + 0.95 * (95 - Math.min(z, 95));
+      for (let i = 0; i <= across; i++) position.set([((i / across) * 2 - 1) * wide + (i ? i === across ? 300 : 0 : -300), 0, z], (j * (across + 1) + i) * 3);
     }
     for (let j = rows - 1; j >= 0; j--) for (let i = 0; i < across; i++) {
       const a = (rows - 1 - j) * (across + 1) + i;
@@ -112,18 +103,17 @@ export function createDying({ gl, light }: PartContext): Part {
   }
 
   async function build() {
-    let since = performance.now();
-    const rest = async () => { if (performance.now() - since > 5) { await breathe(); since = performance.now(); } };
+    const { rest, compiled } = shared;
     const quad = new THREE.PlaneGeometry(2, 2);
     disposables.push(quad);
     const made = new THREE.Mesh(quad, material(waterVertex, noiseFragment, { noise: { value: null } }, {}, { depthTest: false, depthWrite: false }));
     made.frustumCulled = false;
-    await compiled(noise, made);
+    await compiled(made, noise);
     if (disposed) return;
     gl.setRenderTarget(noise);
     gl.render(made, camera);
     gl.setRenderTarget(null);
-    await breathe();
+    await rest(true);
 
     const all = await beings(light, rest);
     const shell = async (kind: Kind, number: number, shape: THREE.BufferGeometry, own: Parameters<typeof add>[3]) => { add(shape, all[kind], number, own); await rest(); };
@@ -141,7 +131,7 @@ export function createDying({ gl, light }: PartContext): Part {
       await rest();
     }
     add(grain(), all.grain, 6, { lift: 0.25 });
-    add(valves(ORTHOTHETINA, 6, 3), all.chip, 6, { lift: 0.1, gape: [1, 1] });
+    add(valves(ORTHOTHETINA, 9, 3), all.chip, 6, { lift: 0.1, gape: [1, 1] });
     await shell('claraia', 7, valves(CLARAIA, n(30), n(14)), { lift: 0.05 });
     if (disposed) return;
 
@@ -161,7 +151,7 @@ export function createDying({ gl, light }: PartContext): Part {
 
   /** The way of the camera: down through the blue, along the floor, up into the dark. */
   function look(t: number, view: View) {
-    const phone = view.width < view.height;
+    const phone = view.tall;
     const down = 1 - smoothstep(t, 0, 0.19);
     const up = smoothstep(t, 0.86, 1);
     const slow = smoothstep(t, 0.1, 0.9);
@@ -208,11 +198,11 @@ export function createDying({ gl, light }: PartContext): Part {
     async warm() {
       await build();
       if (disposed) return;
-      await compiled(null, scene);
+      await shared.compiled(scene);
       drawn('dark');
-      await compiled(shadow, scene);
+      await shared.compiled(scene, shadow);
       drawn('high');
-      await compiled(above, scene);
+      await shared.compiled(scene, above);
       drawn('seen');
     },
     draw(t, clock, view) {
@@ -221,21 +211,23 @@ export function createDying({ gl, light }: PartContext): Part {
       u.clock.value = clock;
       u.level.value = BLOWS.reduce((h, b, i) => h + (MUD[i + 1] - MUD[i]) * smoothstep(t, b - 0.02, b + 0.035), 0);
       u.blow.value = Math.min(1, blow(0) * 0.8 + blow(1) * 0.9 + blow(2));
-      const next = BLOWS.find((b) => t < b + 0.0625) ?? BLOWS[2];
-      u.storm.value.set(-250 - 9000 * (t - next), 900 * t + clock * 5);
+      const next = BLOWS.find((b) => t < b + 0.07) ?? BLOWS[2];
+      u.storm.value.set(-90 - 5200 * (t - next), 900 * t + clock * 5);
       u.dead.value = 0.3 * smoothstep(t, BLOWS[0] - 0.02, BLOWS[0] + 0.03) + 0.32 * smoothstep(t, BLOWS[1] - 0.02, BLOWS[1] + 0.03) + 0.38 * smoothstep(t, BLOWS[2] - 0.02, BLOWS[2] + 0.04);
-      u.day.value = 1 - 0.16 * smoothstep(t, 0.38, 0.46) - 0.18 * smoothstep(t, 0.5, 0.58) - 0.2 * smoothstep(t, 0.62, 0.72) - 0.2 * smoothstep(t, 0.72, 0.95);
+      u.day.value = 1 - 0.16 * smoothstep(t, 0.35, 0.43) - 0.18 * smoothstep(t, 0.49, 0.57) - 0.2 * smoothstep(t, 0.62, 0.72) - 0.2 * smoothstep(t, 0.72, 0.95);
       u.haze.value = 1 + 1.6 * (1 - smoothstep(t, 0.02, 0.2)) + 0.7 * u.dead.value;
       u.arrive.value = 1 - smoothstep(t, 0.03, 0.17);
-      gl.getDrawingBufferSize(u.screen.value);
+      const target = gl.getRenderTarget();
+      if (target) u.screen.value.set(target.width, target.height); else gl.getDrawingBufferSize(u.screen.value);
       const end = t > 0.5;
       u.join.value = end ? smoothstep(t, 0.9, 0.995) : 1 - smoothstep(t, 0, 0.06);
       u.joinLow.value.copy(srgb(end ? DARK : BLUE));
       u.joinHigh.value.copy(srgb(end ? DARK.map((c) => c * 1.3) : BLUE));
+      u.card.value.set(view.padding.left / view.width, view.padding.bottom / view.height);
       look(t, view);
       u.eye.value.copy(camera.position);
       u.unproject.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
-      u.pixels.value = (view.height * gl.getPixelRatio()) / (2 * Math.tan(lerp(FOV_DEG, FOV_DEG, 1) * Math.PI / 360));
+      u.pixels.value = u.screen.value.y / (2 * Math.tan(FOV_DEG * Math.PI / 360));
       for (const b of bodies) b.mesh.visible = shown(b, t);
       drawMaps(t);
       gl.render(scene, camera);
@@ -246,4 +238,4 @@ export function createDying({ gl, light }: PartContext): Part {
       scene.clear();
     },
   };
-}
+};
