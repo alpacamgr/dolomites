@@ -13,7 +13,7 @@
  *  - Light, painted rock and data layers ease along the same spline as the camera. Names, key and the card of the
  *    moment change once, in the middle of a gap.
  */
-import type { GlobeCamera, HighlightId, Mood, TerrainCamera, TimeUnit, ViewPadding } from '../scene-api';
+import type { GlobeCamera, TerrainCamera, TimeUnit, ViewPadding } from '../scene-api';
 import { toMa, type ClientChapter, type Shot } from './types';
 
 export type View = 'globe' | 'terrain';
@@ -28,7 +28,8 @@ export interface Frame {
   stops: { globe?: number; terrain?: number };
   /** opacity of the terrain over the globe */
   alpha: number;
-  mood: Mood;
+  /** strengths of the terrain's lights, painted rock and layers (`setLayerProgress`), 0 to 1 */
+  strengths: Record<string, number>;
   time: { unit: TimeUnit; value: number };
   /** what the age numeral reads, Ma */
   shownMa: number;
@@ -65,13 +66,13 @@ const NONE: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 const WHOLE = 2.2;
 const PHONE_ZOOM = 0.7;
 /** Zoom levels over which the two pictures fade into each other, and over which the terrain then finds its own light. */
-const FADE_LEVELS = 1;
+const FADE_LEVELS = 1.4;
 const LIGHT_LEVELS = 1.7;
 /** The flights between the views, by share of the way: scale 1 = where the terrain covers the screen. */
 const DIVE = [{ at: 0.36, scale: 5.5, pad: 0.5 }, { at: 0.68, scale: 0.8, pad: 0 }];
-const RISE = [{ at: 0.2, scale: 0.8, turn: 0.75 }, { at: 0.36, scale: 5.5, turn: 0.35 }, { at: 0.55, scale: 0, turn: 0 }];
+const RISE = [{ at: 0.24, scale: 0.75, turn: 0.7 }, { at: 0.42, scale: 5, turn: 0.3 }, { at: 0.6, scale: 0, turn: 0 }];
 /** Share of the way from the opening to the first globe card in which time runs back. */
-const REWIND = [0.44, 1];
+const REWIND = [0.5, 1];
 /** The first card of the globe has the whole Earth of today before it. */
 const SPACE: GlobeCamera = { lat: 24, lon: 14, distance: 2.7 };
 /** Rates of time between two pairs of cards differ at most this much; between them the curve adds a little. */
@@ -121,7 +122,7 @@ function even(points: Point[]): Point[] {
   return [points[0], ...run(hi).map((dv, i): Point => [points[i + 1][0], (value -= dv)])];
 }
 
-/** Everything that eases with the scroll, as plain numbers: the camera, and the values of `Mood` (0 to 1). */
+/** Everything that eases with the scroll, as plain numbers: the camera, and the strengths. */
 type Pose = Record<string, number>;
 interface Node { y: number; pose: Pose }
 
@@ -135,8 +136,8 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
 
   // ---- cameras in one space -------------------------------------------------------------------
   const layerIds = [...new Set(stops.flatMap((s) => s.shot.layers.map((l) => l.id)))];
-  const mood = ({ look, highlight, layers }: Shot): Pose => ({
-    dusk: look === 'dusk' ? 1 : 0, reefs: highlight === 'reefs' ? 1 : 0, volcanics: highlight === 'volcanics' ? 1 : 0,
+  const strengthsOf = ({ look, highlight, layers }: Shot): Pose => ({
+    look: look === 'dusk' ? 1 : 0, reefs: highlight === 'reefs' ? 1 : 0, volcanics: highlight === 'volcanics' ? 1 : 0,
     ...Object.fromEntries(layerIds.map((id) => { const l = layers.find((x) => x.id === id); return [id, l ? l.opacity ?? 1 : 0]; })),
   });
   const scaleOfDistance = (d: number) => Math.log2(((d - 1) * EARTH_KM) / (CAMERA_HEIGHTS * height));
@@ -153,9 +154,9 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const p = s.chapter === 0 ? NONE : screen.padding;
     const own = phone && s.shot.cameraPhone;
     const c = own || s.shot.camera;
-    if ('distance' in c) return { ...globePose(c, p), ...mood(s.shot) };
+    if ('distance' in c) return { ...globePose(c, p), ...strengthsOf(s.shot) };
     const zoom = c.zoom - (phone && !own ? PHONE_ZOOM : 0);
-    return { lon: c.lon, lat: c.lat, scale: scaleOfZoom(zoom, c.lat), pitch: c.pitch, bearing: c.bearing, ...p, ...mood(s.shot) };
+    return { lon: c.lon, lat: c.lat, scale: scaleOfZoom(zoom, c.lat), pitch: c.pitch, bearing: c.bearing, ...p, ...strengthsOf(s.shot) };
   }
 
   /** The scale at which the terrain just covers the screen, straight from above the Alps. MapLibre keeps the middle of the whole screen inside too. */
@@ -219,11 +220,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   });
   /** a card has two thirds of the weight at its reading position: that is all of its own light and colours */
   const share = (v: number) => ramp(0.34, 0.66, v);
-  const moodOf = (p: Pose, space: number): Mood => ({
-    dusk: share(p.dusk), space,
-    highlight: { reefs: share(p.reefs), volcanics: share(p.volcanics) } satisfies Record<HighlightId, number>,
-    layers: Object.fromEntries(layerIds.map((id) => [id, share(p[id])])),
-  });
+  const eased = Object.keys(strengthsOf(stops[0].shot));
 
   // ---- time -----------------------------------------------------------------------------------
   /** One clock for neighbouring chapters whose time runs in the same unit. */
@@ -295,7 +292,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const flying = leg && y < leg.y1 - 0.55 * height;
     const { subject, time: own } = chapters[chapter];
     return {
-      stop, chapter, shot, view, cameras, stops: states, alpha, mood: moodOf(pose, space), time,
+      stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) }, time,
       shownMa: view === 'globe' || own.start !== own.end ? toMa(time.unit, time.value) : 0,
       interval: subject && own.start === own.end && !flying ? subject : null,
     };

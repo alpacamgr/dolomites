@@ -153,17 +153,7 @@ export function faultColorExpression(): unknown[] {
 }
 
 /**
- * Display ramp for modelled ice thickness (metres to RGBA, alpha 0..1). The published frames carry the
- * thickness in their alpha channel; ice.ts inverts that and colours it with these stops, so no thickness
- * value is invented. White and thin on the ridges, bluer where thick; never opaque, so the relief below
- * still models the surface and rock above the ice stands out warm.
+ * Modelled ice in the light of `day` (the ice is not drawn at dusk): snow in the sun, snow in the shade of the
+ * sky, level snow between the two, and the colour of the stripes. Illustrative, like the light itself.
  */
-export const ICE_DISPLAY_STOPS: Array<[number, Rgba]> = [
-  [0, [244, 249, 252, 0]],
-  [10, [244, 249, 252, 0.3]],
-  [80, [236, 244, 250, 0.62]],
-  [250, [220, 234, 245, 0.78]],
-  [600, [190, 215, 235, 0.84]],
-  [1200, [150, 187, 220, 0.87]],
-  [2000, [108, 154, 202, 0.9]],
-];
+export const ICE_COLORS = { lit: '#fffbf5', level: '#e6edf3', shade: '#9db5d0', stripe: '#b7cbdd' };

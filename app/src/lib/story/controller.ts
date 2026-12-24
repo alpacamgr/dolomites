@@ -218,7 +218,7 @@ export function startStory(opts: StartOptions): StoryController {
     const f = track.sample(y, reduced.matches);
     if (f.chapter === 0 && driftStart) {
       // it eases out on the way up, so that both engines have the same heading in the cross-fade
-      const turn = DRIFT_DEG * smooth(clamp01((now - driftStart) / DRIFT_MS)) * (1 - f.mood.space);
+      const turn = DRIFT_DEG * smooth(clamp01((now - driftStart) / DRIFT_MS)) * (1 - f.strengths.space);
       if (f.cameras.terrain) f.cameras.terrain.bearing += turn;
     }
     if (f.chapter !== state.frame.chapter) ageMap = false;

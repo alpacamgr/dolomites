@@ -48,7 +48,7 @@ export interface EngineManager {
   /** Give the engine of `state.view` this state. Resolves when it has everything it needs for it. */
   apply(state: SceneState): Promise<void>;
   /** Cameras, time, light and the share of both pictures in this animation frame. */
-  frame(f: Pick<Frame, 'cameras' | 'time' | 'mood' | 'alpha' | 'view'>): void;
+  frame(f: Pick<Frame, 'cameras' | 'time' | 'strengths' | 'alpha' | 'view'>): void;
   /** The next frame is a jump: what is on screen does not stand in for a picture that is late. */
   cut(): void;
   /** Mount an engine without showing it. */
@@ -87,7 +87,10 @@ export function createEngineManager(
   let first = true;
   let standIn = false;
   let jumped = true;
-  let mood: Frame['mood'] | null = null;
+  let strengths: Frame['strengths'] = {};
+  function setStrengths() {
+    for (const [id, v] of Object.entries(strengths)) slots.terrain.engine?.setLayerProgress?.(id, v);
+  }
   /** until then changes of opacity are eased by CSS and do not follow the scroll */
   let easeUntil = 0;
   const engineCbs: Record<EngineKind, ((e: SceneEngine | null) => void)[]> = { globe: [], terrain: [] };
@@ -178,7 +181,7 @@ export function createEngineManager(
       return;
     }
     if (slot.state !== state) return; // the reader moved on while it was loading
-    if (mood) engine.setMood?.(mood);
+    if (kind === 'terrain') setStrengths();
     const settled = engine.setState(state);
     if (!slot.ready) {
       if (first || standIn) await Promise.race([settled, wait(FIRST_WAIT_MS)]);
@@ -193,7 +196,7 @@ export function createEngineManager(
 
   return {
     apply,
-    frame({ cameras, time, mood: light, alpha: next, view }) {
+    frame({ cameras, time, strengths: light, alpha: next, view }) {
       if (view !== active) {
         active = view;
         sendHealth();
@@ -206,8 +209,8 @@ export function createEngineManager(
         show();
       }
       jumped = false;
-      mood = light;
-      slots.terrain.engine?.setMood?.(light);
+      strengths = light;
+      setStrengths();
       for (const kind of ['globe', 'terrain'] as const) {
         const engine = slots[kind].engine;
         const camera = cameras[kind];

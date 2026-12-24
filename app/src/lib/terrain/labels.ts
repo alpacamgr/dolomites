@@ -6,12 +6,13 @@
 import type * as maplibregl from 'maplibre-gl';
 import type * as GeoJSON from 'geojson';
 import type { ViewPadding } from '../scene-api';
+import { easeTo, type Eased } from './ease';
 
-const FADE_MS = 250;
+const FADE_MS = 400;
 /** On a wide screen the age plate and the closed key lie at the right edge (components/TimeRail, MapKey): [width, height] px */
 const AGE_PLATE = [300, 214];
 const MAP_KEY = [500, 104];
-/** kept free between a name and the padding edge, px */
+/** kept free between a name that appears and the padding edge, px; once there it stays until it touches the edge */
 const MARGIN = 10;
 const FONT_FAMILY = 'Source Serif 4';
 export const PEAK_FONT = { [FONT_FAMILY]: '/fonts/source-serif-4-600.woff2' };
@@ -50,7 +51,7 @@ export const FAULT_NAMES = {
   paint: { 'text-color': '#fff4e4', 'text-halo-color': '#7a1f0f', 'text-halo-width': 2.2, 'text-opacity': 1 },
 } as maplibregl.SymbolLayerSpecification;
 
-interface Peak { id: string; at: [number, number]; width: number; lines: number; opacity: number }
+interface Peak { id: string; at: [number, number]; width: number; lines: number; opacity: Eased }
 
 export class PeakLabels {
   private peaks = new Map<string, Peak>();
@@ -77,7 +78,7 @@ export class PeakLabels {
       const id = String(p.id);
       this.peaks.set(id, {
         id, at: (f.geometry as GeoJSON.Point).coordinates as [number, number],
-        width: ctx.measureText(p.label).width, lines: p.height ? 2 : 1, opacity: 0,
+        width: ctx.measureText(p.label).width, lines: p.height ? 2 : 1, opacity: { value: 0, speed: 0 },
       });
     }
     this.map.addSource('peaks', { type: 'geojson', data: fc, promoteId: 'id' });
@@ -121,22 +122,21 @@ export class PeakLabels {
       const p = this.peaks.get(id);
       if (!p || shown.size === this.limit) continue;
       const q = this.map.project(p.at);
-      const half = p.width / 2 + MARGIN;
-      const top = q.y - this.size * (0.6 + p.lines * 1.15) - MARGIN;
+      const margin = p.opacity.value ? 0 : MARGIN;
+      const half = p.width / 2 + margin;
+      const top = q.y - this.size * (0.6 + p.lines * 1.15) - margin;
       const covered = w > 900 && ((q.x + half > w - AGE_PLATE[0] && top < AGE_PLATE[1]) || (q.x + half > w - MAP_KEY[0] && q.y > h - MAP_KEY[1]));
       if (q.x - half > padding.left && q.x + half < w - padding.right && top > padding.top && q.y < h - padding.bottom && !covered) shown.add(id);
     }
     const early = now < this.startAt && dt !== Infinity;
     for (const p of this.peaks.values()) {
       const to = shown.has(p.id) ? 1 : 0;
-      if (p.opacity === to) continue;
-      if (to && !p.opacity && early) { busy = true; continue; }
-      const d = dt / FADE_MS;
-      p.opacity = to > p.opacity ? Math.min(to, p.opacity + d) : Math.max(to, p.opacity - d);
-      this.map.setFeatureState({ source: 'peaks', id: p.id }, { opacity: p.opacity });
-      busy ||= p.opacity !== to;
+      if (p.opacity.value === to) continue;
+      if (to && !p.opacity.value && early) { busy = true; continue; }
+      if (easeTo(p.opacity, to, dt, FADE_MS)) busy = true;
+      this.map.setFeatureState({ source: 'peaks', id: p.id }, { opacity: p.opacity.value });
     }
-    const inUse = [...this.peaks.values()].filter((p) => p.opacity > 0 || shown.has(p.id)).map((p) => p.id);
+    const inUse = [...this.peaks.values()].filter((p) => p.opacity.value > 0 || shown.has(p.id)).map((p) => p.id);
     if (inUse.join() !== this.filtered) {
       this.filtered = inUse.join();
       this.map.setFilter('peaks', ['in', ['get', 'id'], ['literal', inUse]]);

@@ -48,17 +48,6 @@ export type Look = 'day' | 'dusk';
 /** Rock groups painted by unit code, listed in docs/04 section 2.5. */
 export type HighlightId = 'reefs' | 'volcanics';
 
-/** What eases with the scroll besides camera and time. Every value runs from 0 to 1. */
-export interface Mood {
-  /** terrain light between day and dusk */
-  dusk: number;
-  /** terrain light and colours like those of the globe, for the cross-fade between the two */
-  space: number;
-  highlight: Record<HighlightId, number>;
-  /** opacity by layer id */
-  layers: Record<string, number>;
-}
-
 /** Pixels at each edge covered by cards, rail or sheet: the camera centres in what is left. */
 export interface ViewPadding {
   top: number;
@@ -138,11 +127,8 @@ export interface SceneEngine {
    * on every frame. With a duration it is one eased flight, which the next call or a gesture ends where it is.
    */
   setCamera(camera: GlobeCamera | TerrainCamera, durationMs?: number): void;
-  /**
-   * Terrain: light, painted rock and layers for this frame. From the first call on these values count, and no longer
-   * `look`, `highlight` and the layer opacities of the state.
-   */
-  setMood?(mood: Mood): void;
+  /** Terrain: the caller sets the strength of a light, a painted rock group or a layer on every frame; null gives it back (terrain/index.ts). */
+  setLayerProgress?(id: string, value: number | null): void;
   /** Ask the engine to fetch what it will need for `state` without showing it. */
   preload(state: SceneState): Promise<void>;
   /** Stop the render loop and release GPU resources that are not needed to resume quickly. */
