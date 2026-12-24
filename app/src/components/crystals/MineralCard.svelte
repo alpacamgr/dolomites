@@ -25,7 +25,7 @@
 
 <style>
   figure { margin: 0 0 12px; }
-  img { width: 100%; height: auto; max-height: 340px; object-fit: contain; border-radius: 10px; background: #e9e6e0; }
+  img { display: block; width: auto; max-width: 100%; height: auto; max-height: 340px; margin: 0 auto; border-radius: 10px; }
   figcaption { margin-top: 6px; font: 400 12px/1.4 var(--font-sans); color: var(--paper-2); }
   a { color: var(--glow); }
   p { margin: 0 0 10px; font: 400 15px/1.5 var(--font-sans); }

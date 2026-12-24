@@ -45,7 +45,7 @@
   "review": "Noch nicht von einer Fachperson für Geologie geprüft.",
   "likely": {
     "title": "Wie wahrscheinlich ist es?",
-    "text": "Eine ehrliche Prozentzahl kann niemand nennen. Funde wurden notiert, vergebliche Suchen nicht. Diese Karte ordnet deshalb das Gelände: Rund 5 % liegen in der obersten Klasse, weil Geologen in solchem Gestein Hohlräume mit Kristallen beschreiben und es am Hang wahrscheinlich sichtbar ist. Sie sagt nicht, dass du welche findest."
+    "text": "Eine ehrliche Prozentzahl kann niemand nennen. Funde wurden notiert, vergebliche Suchen nicht. Diese Karte ordnet deshalb das Gelände: Rund 5 % liegen in der obersten Klasse, weil Geologen in solchem Gestein Hohlräume mit Kristallen beschreiben und es am Hang wahrscheinlich sichtbar ist. Sie sagt nicht, dass du welche findest."
   },
   "check": {
     "title": "Haben wir das überprüft?",
@@ -114,7 +114,8 @@
       "medium": "teilweise",
       "weak": "kaum",
       "none": "nein"
-    }
+    },
+    "in_area": "In diesem Gebiet ordnet das Museum einen Fund ein: {name}."
   },
   "kind": {
     "lava": "Lava, die unter dem Meer abkühlte. Gas hinterließ Blasen, und in diesen Hohlräumen wuchsen später Minerale.",
@@ -223,7 +224,7 @@
     "zepharovich-1859": "Zepharovich 1859",
     "vezzalini-alberti-1975": "Vezzalini & Alberti 1975, Kurzfassung",
     "webmineral-dachiardite-na": "Webmineral",
-    "brandner-2016-geoalp13": "Brandner et al. 2016",
+    "brandner-2016": "Brandner et al. 2016",
     "coro-2010-thesis": "Corò 2010, Bachelorarbeit",
     "score": "von diesem Projekt aus Gesteinskarte und Relief bewertet"
   },

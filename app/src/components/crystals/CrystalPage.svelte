@@ -106,9 +106,8 @@
 
   const afterPaint = (fn: () => void) => requestAnimationFrame(() => setTimeout(fn));
 
-  async function scrollTop() {
-    await tick();
-    (wide ? panelEl : document.querySelector('.sheet .content'))?.scrollTo(0, 0);
+  function scrollTop() {
+    afterPaint(() => (wide ? panelEl : document.querySelector('.sheet .content'))?.scrollTo(0, 0));
   }
 
   async function press(p: LngLat, move = true) {
@@ -133,7 +132,7 @@
     } catch {
       trouble = 'failed';
     }
-    void scrollTop();
+    scrollTop();
     if (move) afterPaint(() => map?.keepVisible(p, covered()));
   }
 
@@ -150,7 +149,7 @@
       height = 'half';
       void tick().then(() => afterPaint(() => map?.showAll(flags.map((f) => f.lngLat), covered())));
     }
-    void scrollTop();
+    scrollTop();
   }
 
   function play() {
@@ -163,7 +162,7 @@
     if (!wide) height = 'peek';
     void getGrid().catch(() => {});
     map?.colours(false);
-    void scrollTop();
+    scrollTop();
   }
   function undo() {
     flags = flags.slice(0, -1);
@@ -182,7 +181,7 @@
     flags = [];
     map?.setFlags([]);
     view = 'intro';
-    void scrollTop();
+    scrollTop();
   }
   function goTo(p: LngLat, zoom?: number) {
     flags = [];
@@ -195,7 +194,7 @@
   function openMineral(m: Mineral) {
     mineral = m;
     view = 'mineral';
-    void scrollTop();
+    scrollTop();
   }
 
   // ---------- the list of finds, static HTML outside this island ----------
@@ -435,7 +434,7 @@
 
   /* without JavaScript: no map, the panel is the top of a normal page */
   :global(html:not(.js)) .explorer { position: static; background: var(--ink); }
-  :global(html:not(.js)) :is(.map, .status, .controls, .cross) { display: none; }
+  :global(html:not(.js)) :is(.map, .status, .controls, .cross), :global(html:not(.js) .panel .btn) { display: none; }
   :global(html:not(.js)) .panel { position: static; width: auto; max-width: 720px; margin: 60px auto 0; border: 0; }
   /* the server sends the wide layout; phones show it only for a moment before the island starts */
   @media (max-width: 900px), (max-height: 500px) { :global(html.js) .panel, :global(html.js) .wide :is(.controls, .status) { visibility: hidden; } }

@@ -15,7 +15,7 @@
 </ul>
 
 <style>
-  ul { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font: var(--type-note); }
+  ul { display: grid; gap: 10px; margin: 0 0 12px; padding: 0; list-style: none; font: var(--type-note); }
   li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; color: var(--paper-2); }
   strong { color: var(--paper); font-size: 15px; }
   .swatch { height: 20px; margin-top: 2px; border-radius: 5px; border: 1px solid var(--line); }

@@ -45,7 +45,7 @@
   "review": "Non ancora verificato da un geologo.",
   "likely": {
     "title": "Quanto è probabile?",
-    "text": "Nessuno può dare una percentuale onesta. I ritrovamenti sono stati annotati, le ricerche a vuoto no. Questa mappa quindi ordina il terreno: circa il 5 % è nella classe più alta, perché in quel tipo di roccia i geologi descrivono cavità con cristalli e il pendio probabilmente la mostra. Non dice che ne troverai."
+    "text": "Nessuno può dare una percentuale onesta. I ritrovamenti sono stati annotati, le ricerche a vuoto no. Questa mappa quindi ordina il terreno: circa il 5 % è nella classe più alta, perché in quel tipo di roccia i geologi descrivono cavità con cristalli e il pendio probabilmente la mostra. Non dice che ne troverai."
   },
   "check": {
     "title": "L'abbiamo controllata?",
@@ -53,7 +53,7 @@
   },
   "minerals": {
     "title": "Cristalli dell'Alpe di Siusi",
-    "places": "Citata o citato a",
+    "places": "Luoghi citati",
     "photo": "Foto",
     "modified": "rimpicciolita",
     "none": "Mostriamo solo foto libere di pezzi che vengono da qui.",
@@ -114,7 +114,8 @@
       "medium": "in parte",
       "weak": "poco",
       "none": "no"
-    }
+    },
+    "in_area": "In questa zona il museo colloca un ritrovamento: {name}."
   },
   "kind": {
     "lava": "Lava raffreddata sotto il mare. Il gas vi lasciò delle bolle, e in quelle cavità crebbero poi dei minerali.",
@@ -223,7 +224,7 @@
     "zepharovich-1859": "Zepharovich 1859",
     "vezzalini-alberti-1975": "Vezzalini & Alberti 1975, riassunto",
     "webmineral-dachiardite-na": "Webmineral",
-    "brandner-2016-geoalp13": "Brandner et al. 2016",
+    "brandner-2016": "Brandner et al. 2016",
     "coro-2010-thesis": "Corò 2010, tesi",
     "score": "valutato da questo progetto con carta delle rocce e rilievo"
   },

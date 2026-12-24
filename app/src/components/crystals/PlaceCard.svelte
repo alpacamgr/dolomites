@@ -45,6 +45,7 @@
 <section>
   {#if place.site}<h3>{t('place.map_score')}</h3><p class={`class c-${cls}`}>{t(`class.${cls}.name`)}</p>{/if}
   <p>{place.site?.inside && cell.class !== 2 ? t('place.site_low') : t(`class.${cls}.text`)}</p>
+  {#each place.nearby.filter((x) => x.inside && x.find.display === 'area') as x (x.find.id)}<p>{t('place.in_area', { name: x.find.names[lang] })}</p>{/each}
   <Source label="interpreted" text={t('source.score')} {uiStrings} />
 </section>
 

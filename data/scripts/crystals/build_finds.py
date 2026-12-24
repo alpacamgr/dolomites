@@ -25,7 +25,9 @@ PHOTO_W = 480  # the files on hand are 500 px wide; no upscaled 960 px version
 def bib_key(source_key: str) -> str:
     if source_key.startswith("bz-natural-monument-"):
         return "bz-natural-monuments"
-    return "museum-gherdeina" if source_key.startswith("museum-gherdeina") else source_key
+    if source_key.startswith("museum-gherdeina"):
+        return "museum-gherdeina"
+    return {"brandner-2016-geoalp13": "brandner-2016"}.get(source_key, source_key)
 
 
 def main():
