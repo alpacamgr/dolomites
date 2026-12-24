@@ -5,6 +5,8 @@
   Content-Type: application/x-protobuf
 /data/terrain/rock-groups/:z/:x/:y
   Content-Type: application/x-protobuf
+/data/terrain/glaciers/:z/:x/:y
+  Content-Type: application/x-protobuf
 
 # Data files are versioned by the pipeline, not by filename: cache for a day, not forever.
 /data/*
