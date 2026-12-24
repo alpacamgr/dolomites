@@ -35,7 +35,7 @@ export interface Swimmer {
 /** The parts of each act and where they start. Two neighbours show the same picture where they meet. */
 export const ACTS: Record<Act, [MakePart, number][]> = {
   dying: [[createDying, 0]],
-  sea: [[createWater, 0], [createGrave, 0.42], [createLava, 0.74]],
+  sea: [[createWater, 0], [createGrave, 0.42], [createLava, 0.722]],
   find: [[createFind, 0]],
 };
 

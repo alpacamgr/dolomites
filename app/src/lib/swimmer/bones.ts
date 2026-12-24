@@ -74,14 +74,14 @@ export async function boneGeometry(rest: Rest, light: boolean): Promise<THREE.Bu
     net(first, ends.length - 1, n);
   };
   /** a flat bone: half sizes, turn; `waist` narrows its middle, `square` 1 is round */
-  const DISC = [[0, 0.88, 0, 1], [0.5, 1, -0.05, 1], [0.8, 0.95, 0.35, 1], [0.95, 0.65, 1, 0.8], [1, 0.1, 1, 0], [0.97, -1, 1, 0]];
+  const DISC = [[0, 0.80, 0, 1], [0.5, 0.94, -0.18, 1], [0.8, 1, 0.12, 1], [0.95, 0.65, 1, 0.8], [1, 0.1, 1, 0], [0.97, -1, 1, 0]];
   const disc = ([x, y, z]: number[], [a, b, c]: number[], turn: number, waist = 0, square = 0.8) => {
     const n = light ? 10 : 15;
     const [co, si, first, s1, s2] = [Math.cos(turn), Math.sin(turn), next(), r() * 6.28, r() * 6.28];
     const soft = (q: number) => Math.sign(q) * Math.abs(q) ** square;
     for (const [f, high, out, up] of DISC) for (let j = 0; j <= n; j++) {
       const ph = (j / n) * Math.PI * 2;
-      const uneven = 1 + 0.05 * Math.sin(2 * ph + s1) + 0.045 * Math.sin(3 * ph + s2);
+      const uneven = 1 + 0.07 * Math.sin(2 * ph + s1) + 0.05 * Math.sin(3 * ph + s2);
       const ex = f * soft(Math.cos(ph)) * uneven;
       const [px, py] = [ex * a, f * soft(Math.sin(ph)) * uneven * (1 - waist * (1 - ex * ex)) * b];
       const [nx, ny] = [(Math.cos(ph) / a) * Math.min(a, b) * out, (Math.sin(ph) / b) * Math.min(a, b) * out];
@@ -171,21 +171,21 @@ export async function boneGeometry(rest: Rest, light: boolean): Promise<THREE.Bu
       const rows = Math.max(2, fingers - (f < 0.55 ? 0 : f < 0.8 ? 1 : 2));
       for (let q = 0; q < rows; q++) {
         const o = q - (rows - 1) / 2;
-        bone(x + (q % 2) * s * 0.5 - Math.abs(o) * 0.010 * size + wild() * 0.0012, o * s * 1.93 - f * f * 0.09 * size + wild() * 0.001, 0.011, [s * (0.93 + 0.06 * r()), s * (0.90 + 0.07 * r()), s * 0.42], wild() * 0.12, 0.06, 0.72);
+        bone(x + (q % 2) * s * 0.5 - Math.abs(o) * 0.010 * size + wild() * 0.0012, o * s * 1.93 - f * f * 0.09 * size + wild() * 0.001, 0.011, [s * (0.93 + 0.06 * r()), s * (0.90 + 0.07 * r()), s * 0.34], wild() * 0.12, 0.10, 0.88);
       }
       x += s * 2.02;
     }
   };
-  // the far ones lie folded back under the trunk, like those of the body
+  // two lie folded back along the trunk, like those of the body
   flipper(0.205, -0.10, -0.24, 0.55, 1.0, 5);
   await rest();
   flipper(HIPS + 0.006, -0.035, -0.20, 0.38, 0.72, 4);
   await rest();
-  flipper(0.198, -0.13, -1.08, 0.60, 1.1, 5);
+  flipper(0.187, -0.125, -0.93, 0.62, 1.1, 5);
   await rest();
-  flipper(HIPS, -0.055, -0.98, 0.42, 0.8, 4);
+  flipper(HIPS - 0.008, -0.055, -0.90, 0.43, 0.8, 4);
   // the shoulder and the hip
-  for (const [at, v, sizes, turn, waist] of [[0.186, -0.085, [0.026, 0.082, 0.012], 0.35, 0.35], [0.172, -0.150, [0.064, 0.034, 0.010], 0.5, 0.3], [HIPS, -0.055, [0.016, 0.052, 0.013], -0.4, 0.35]] as [number, number, number[], number, number][]) {
+  for (const [at, v, sizes, turn, waist] of [[0.178, -0.085, [0.026, 0.082, 0.012], 0.35, 0.35], [0.163, -0.150, [0.064, 0.034, 0.010], 0.5, 0.3], [HIPS, -0.055, [0.016, 0.052, 0.013], -0.4, 0.35]] as [number, number, number[], number, number][]) {
     const [x, y, a] = lie(at, v);
     way = { pivot: [x, y, 0.8], move: [wild() * 0.03, -0.03 * r(), wild() * 0.6, 0.5 * r()] };
     disc([x, y, 0.016], sizes, a + turn, waist, 0.8);

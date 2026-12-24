@@ -28,18 +28,17 @@ uniform float mud;
 uniform float join;
 /** The mud that has come down on a place, m. It comes from the tail, in soft drifts, and to the eye last. */
 float fallen(vec2 p) {
-  float late = exp(-length((p - vec2(${EYE[0]}, ${EYE[1]})) * vec2(1.0, 1.5)) * 0.95);
-  float s = clamp(mud * 1.75 - 0.75 * clamp(late + 0.30 * (texture(noise, p * 0.21 + 0.1).r - 0.5) * (1.0 - late), 0.0, 1.0), 0.0, 1.0);
+  float late = 1.0 - 0.36 * pow(length((p - vec2(${EYE[0]}, ${EYE[1]})) * vec2(1.0, 1.4)), 0.65);
+  late += (0.07 * sin(p.x * 2.3 + 1.6 * sin(p.y * 1.9 + 0.5)) + 0.05 * sin(p.y * 3.7 - p.x * 1.7 + 2.0)) * smoothstep(1.0, 0.7, late);
+  float s = clamp(mud * 2.8 - 1.8 * clamp(late, 0.0, 1.0), 0.0, 1.0);
   return ${LOW.mud} * s * s * (3.0 - 2.0 * s);
 }
 float bed(vec2 p) {
   float h = mudHeight(p) + fallen(p);
   vec2 q = mapped(p);
   if (outside(q)) return h;
-  // mud keeps a trace of what is under it; where the body came down it was pushed aside
-  float near = textureLod(flesh, q, 4.5).r;
-  return h + textureLod(flesh, q, 0.0).g * 0.30 * smoothstep(0.0, 0.35, mud)
-    + 0.022 * smoothstep(0.0, 0.012, near) * smoothstep(0.075, 0.018, near) * smoothstep(0.10, 0.01, lift) * (1.0 - smoothstep(0.1, 0.8, mud));
+  // mud keeps a trace of what is under it
+  return h + textureLod(flesh, q, 0.0).g * 0.30 * smoothstep(0.0, 0.35, mud);
 }
 /** how high bone reaches, m; -1 without */
 float boneAt(vec2 p, float lod) { vec2 q = mapped(p); return outside(q) ? -1.0 : textureLod(bones, q, lod).r - ${LIFT.toFixed(2)}; }
@@ -64,7 +63,7 @@ const vec3 WARM = vec3(1.0, 0.89, 0.74), COOL = vec3(0.30, 0.50, 0.62);
 float poolAt(vec2 q) { vec2 a = (q - spot) * vec2(0.80, 1.0); return exp(-dot(a, a) * 0.150) * (1.0 - smoothstep(2.6, 7.0, length(q - spot))); }
 /** Through the water to the eye. */
 vec4 seen(vec3 c, float t, vec3 far) {
-  vec3 stay = exp(-LOSS * (t * 0.5 + max(t - 6.0, 0.0) * 2.2)) * (1.0 - join);
+  vec3 stay = exp(-LOSS * (t * 0.5 + max(t - 8.0, 0.0) * 2.2)) * (1.0 - join);
   return vec4(finish(c * lamp.w * stay + far * (1.0 - stay)), 1.0);
 }`;
 
@@ -93,7 +92,7 @@ void main() {
   float h = bed(q), e = max(0.004, t * 0.0011);
   vec3 n = normalize(vec3(bed(q - vec2(e, 0.0)) - bed(q + vec2(e, 0.0)), 2.0 * e, bed(q - vec2(0.0, e)) - bed(q + vec2(0.0, e))));
   float fine = texture(noise, q * 5.3 + 0.4).a;
-  n = normalize(n + vec3(texture(noise, q * 4.1).a - 0.5, 0.0, texture(noise, q.yx * 4.7 + 0.3).a - 0.5) * 0.26);
+  n = normalize(n + vec3(texture(noise, q * 4.1).a - 0.5, 0.0, texture(noise, q.yx * 4.7 + 0.3).a - 0.5) * 0.20);
 
   // bones and body take a part of the light from above
   vec2 m = mapped(q);
@@ -101,7 +100,7 @@ void main() {
   if (front < 1.3) ao *= 1.0 - 0.55 * smoothstep(0.0, 0.14, textureLod(flesh, m, 3.0).r * inMap(m) * stays(q)) * smoothstep(0.35, 0.0, lift);
   vec3 l = normalize(lamp.xyz - p);
   float lit = lampAt(p, l, 0.004), pool = poolAt(q);
-  vec3 soil = mudColor(q) * (0.84 + 0.32 * fine);
+  vec3 soil = mudColor(q) * (0.80 + 0.40 * fine);
   vec3 c = soil * WARM * max(dot(n, l), 0.0) * lit * pool * 3.7;
   c += soil * COOL * ao * (0.62 + 0.38 * n.y) * 0.34 * (0.35 + 0.65 * pool);
   // what the lit mud round a shadow throws back into it
@@ -124,10 +123,10 @@ vec4 bone(vec3 p, vec3 n, float over, float own, float dent) {
   ao *= 1.0 - clamp(max(boneAt(p.xz, 3.0) - p.y + 0.006, 0.0) * 14.0, 0.0, 0.55);
   vec3 base = mix(vec3(0.60, 0.50, 0.385), vec3(0.86, 0.80, 0.69), 0.62 * worn + 0.38 * grain) * (0.86 + 0.28 * fract(own * 7.7)) * (0.86 + 0.26 * pores);
   // stained where it stands in the mud, and a first veil of it on what lies flat
-  base = mix(vec3(0.255, 0.245, 0.222) * (0.8 + 0.4 * grain), base, smoothstep(0.0, 0.013, over + 0.006 * (worn - 0.5)));
+  base = mix(vec3(0.36, 0.33, 0.285) * (0.8 + 0.4 * grain), base, smoothstep(0.0, 0.010, over + 0.006 * (worn - 0.5)));
   base = mix(base, vec3(0.30, 0.295, 0.275), 0.38 * smoothstep(0.02, 0.5, mud) * smoothstep(0.55, 0.95, n.y) * smoothstep(0.35, 0.65, worn));
   float s = max(dot(n, l), 0.0);
-  vec3 c = base * WARM * s * lit * pool * 2.55;
+  vec3 c = base * WARM * s * lit * pool * 2.8;
   c += base * vec3(1.0, 0.72, 0.5) * (1.0 - s * lit) * 0.13 * pool * ao;            // light inside the bone
   c += base * COOL * ao * (0.55 + 0.45 * n.y) * 0.42 * (0.35 + 0.65 * pool);
   c += WARM * pow(max(dot(n, normalize(l - v)), 0.0), 26.0) * 0.07 * lit * pool;
@@ -150,7 +149,8 @@ flat in float vOwn;
 out vec4 color;` + BONE + /* glsl */`
 void main() {
   float over = vPos.y - bed(vPos.xz);
-  if (over < -0.02) discard;
+  // under the flesh none is seen, not even where the outline of the mesh runs past it
+  if (over < -0.02 || (front < 1.3 && stays(vPos.xz) > 0.85)) discard;
   color = bone(vPos, normalize(vNormal), over, vOwn, 1.0);
   sink(over);
 }`;
@@ -175,7 +175,7 @@ uniform sampler2D skull;
 const vec2 SKULL_SIZE = vec2(${SKULL_BOX.w}, ${SKULL_BOX.h});` + BONE + /* glsl */`
 void main() {
   float h = texture(skull, vUv).r;
-  if (h < 0.0015) discard;
+  if (h < 0.0015 || (front < 1.3 && stays(vPos.xz) > 0.85)) discard;
   // m of the skull per step of the picture
   vec2 e = max(vec2(1.0) / vec2(textureSize(skull, 0)), fwidth(vUv) * 0.7), m = 2.0 * e * SKULL_SIZE;
   vec2 s = vec2(texture(skull, vUv - vec2(e.x, 0.0)).r - texture(skull, vUv + vec2(e.x, 0.0)).r, texture(skull, vUv - vec2(0.0, e.y)).r - texture(skull, vUv + vec2(0.0, e.y)).r) / m;
@@ -195,7 +195,8 @@ void main() {
   vec3 v = vPos - eye;
   vec2 p = vPos.xz + v.xz * max(0.0, vPos.y - 0.04) / max(-v.y, 0.1);
   vec2 q = mapped(p);
-  float left = stays(p), high = outside(q) ? 0.0 : smoothstep(0.02, 0.075, textureLod(bones, q, 0.0).r - ${LIFT.toFixed(2)});
+  // the tip of a flipper goes with the rest of it
+  float left = stays(p - vec2(0.2 * vOwn.z, 0.0)), high = outside(q) ? 0.0 : smoothstep(0.02, 0.075, textureLod(bones, q, 0.0).r - ${LIFT.toFixed(2)});
   float a = lift > 0.004 ? 1.0 : smoothstep(0.30, 0.62, left * (1.35 - 0.50 * high) + (texture(noise, p * 3.7).a - 0.5) * 0.10 * (1.0 - left));
   color = vec4(dark() * a, a);
 }`;

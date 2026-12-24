@@ -15,10 +15,10 @@ import type { MakePart } from './part';
 import { animalVertex, clamp, limp, LOW, smooth, way } from './shared';
 
 /** What happens when, in shares of the part: the body lands, the flesh goes, the bones lie still and clean, come loose, the mud comes, the eye goes down. */
-const LANDS = 0.13;
-const FLESH = [0.13, 0.47];
-const LOOSE = [0.60, 0.76];
-const COVERS = [0.72, 0.945];
+const LANDS = 0.12;
+const FLESH = [0.12, 0.44];
+const LOOSE = [0.61, 0.75];
+const COVERS = [0.70, 0.975];
 const SINKS = [0.90, 1];
 
 /** The eye goes round a point: t, point, distance, height as an angle, direction as an angle (0 = from the belly side). */
@@ -30,10 +30,10 @@ const orbit = ({ eye, look }: { eye: readonly number[]; look: readonly number[] 
 const HALF = Math.PI / 2;
 /** t, point, distance, height, direction. It follows the flesh to the tail, stands back, looks at the hips, and stays with the skull. */
 const VIEW = {
-  wide: way([[0, 0.1, 0.4, 0.05, 8.6, 1.30, 0], [LANDS, 0.35, 0.1, 0.1, 6.2, 1.30, 0], [0.20, -0.75, 0.05, 0.12, 3.9, 1.27, 0], [0.33, 0.35, 0.05, 0.12, 4.0, 1.26, 0], [0.45, 0.85, 0.05, 0.10, 5.4, 1.25, 0], [0.50, 0.50, 0.05, 0.10, 6.0, 1.25, 0], [0.60, 0.45, 0.05, 0.10, 5.8, 1.24, 0],
-    [0.70, 0.10, 0.05, 0.10, 4.1, 1.18, 0], [0.80, -0.55, 0.05, 0.08, 3.4, 1.12, 0], [0.90, -1.15, 0.05, 0.02, 2.5, 1.02, 0], [1, ...orbit(LOW.wide, 0)]]),
-  tall: way([[0, 0.3, 0.4, 0, 9.4, 1.40, HALF], [LANDS, 0.4, 0.1, 0, 8.0, 1.40, HALF], [0.20, -0.8, 0.05, 0.05, 4.4, 1.38, HALF], [0.33, 0.4, 0.05, 0.05, 4.8, 1.36, HALF], [0.45, 0.7, 0.05, 0.05, 7.0, 1.36, HALF], [0.50, 0.45, 0.05, 0.05, 7.7, 1.36, HALF], [0.60, 0.45, 0.05, 0.05, 7.4, 1.34, HALF],
-    [0.70, 0.10, 0.05, 0, 5.0, 1.26, HALF], [0.80, -0.6, 0.05, 0, 3.9, 1.20, HALF], [0.90, -1.2, 0.05, 0, 2.9, 1.06, HALF], [1, ...orbit(LOW.tall, HALF)]]),
+  wide: way([[0, 0.1, 0.4, 0.05, 8.6, 1.30, 0], [LANDS, 0.35, 0.1, 0.1, 6.2, 1.30, 0], [0.20, -0.75, 0.05, 0.12, 3.9, 1.27, 0], [0.31, 0.35, 0.05, 0.12, 4.0, 1.26, 0], [0.42, 0.75, 0.05, 0.10, 5.6, 1.25, 0], [0.46, 0.50, 0.05, 0.10, 5.9, 1.25, 0], [0.61, 0.45, 0.05, 0.10, 5.7, 1.24, 0],
+    [0.71, 0.15, 0.05, 0.10, 3.9, 1.20, 0], [0.81, -0.35, 0.05, 0.08, 3.3, 1.14, 0], [0.91, -1.10, 0.05, 0.02, 2.5, 1.02, 0], [1, ...orbit(LOW.wide, 0)]]),
+  tall: way([[0, 0.3, 0.4, 0, 9.4, 1.40, HALF], [LANDS, 0.0, 0.1, 0, 7.9, 1.40, HALF], [0.20, -1.0, 0.05, 0.05, 4.4, 1.38, HALF], [0.31, -0.35, 0.05, 0.05, 5.0, 1.36, HALF], [0.42, 0.15, 0.05, 0.05, 6.9, 1.36, HALF], [0.46, -0.05, 0.05, 0.05, 7.4, 1.36, HALF], [0.61, -0.05, 0.05, 0.05, 7.1, 1.34, HALF],
+    [0.71, -0.45, 0.05, 0, 5.0, 1.28, HALF], [0.81, -0.9, 0.05, 0, 3.8, 1.20, HALF], [0.91, -1.3, 0.05, 0, 2.8, 1.06, HALF], [1, ...orbit(LOW.tall, HALF)]]),
 };
 /** The dead animal on its side on the floor, head to -x. */
 const LYING = new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, -1, 0));
@@ -107,7 +107,7 @@ export const createGrave: MakePart = ({ gl, light, shared }) => {
       animal.quaternion.slerpQuaternions(q, q2, lands);
       animal.updateMatrixWorld();
       own.lift.value = Math.max(0, animal.position.y - 0.1);
-      own.front.value = -0.14 + 1.36 * clamp((t - FLESH[0]) / (FLESH[1] - FLESH[0])) + (t > FLESH[1] ? 1 : 0);
+      own.front.value = -0.20 + 1.42 * clamp((t - FLESH[0]) / (FLESH[1] - FLESH[0])) + (t > FLESH[1] ? 1 : 0);
       animal.visible = t < FLESH[1];
       for (const b of bare) b.visible = t > LANDS && t < 1;
       own.loose.value = clamp((t - LOOSE[0]) / (LOOSE[1] - LOOSE[0]));
@@ -122,7 +122,7 @@ export const createGrave: MakePart = ({ gl, light, shared }) => {
       own.mud.value = clamp((t - COVERS[0]) / (COVERS[1] - COVERS[0]));
       const gone = smooth(SINKS[0], SINKS[1], t);
       own.lamp.value.set(-1.2 - 0.9 * gone, 1.75, -3.2 + 0.6 * gone, smooth(-0.06, 0.11, t) * (1 - 0.86 * gone));
-      own.spot.value.set(-0.5 + smooth(0.2, 0.45, t) - 1.1 * smooth(0.62, 0.85, t) + 0.9 * gone, 0.1);
+      own.spot.value.set(-0.5 + smooth(0.2, 0.45, t) - 1.1 * smooth(0.65, 0.88, t) + 0.9 * gone, 0.1);
       flakes.visible = t > FLESH[0] && t < 0.62;
       const falling = smooth(COVERS[0] - 0.08, COVERS[0] + 0.05, t);
       u.near.value = 0.75;

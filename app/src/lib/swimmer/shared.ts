@@ -107,7 +107,8 @@ void main() { at = position.xy; gl_Position = vec4(position.xy, 0.9999, 1.0); }`
 
 /**
  * The animal in its pose. Uniform: swim = beat of the tail, its strength, 0 swimming to 1 limp. Limp it is seen from its
- * left: the flippers of that side hang down, the far ones have folded back along the trunk and are hidden by it.
+ * left. The flippers of that side have folded back against the trunk, dark on dark; those of the other side hang down below
+ * the belly, and they point that way in every picture from below to the side.
  */
 export const POSE = /* glsl */`
 in vec3 own;
@@ -126,13 +127,14 @@ vec3 pose(inout vec3 n) {
   n = normal;
   if (own.y != 0.0) {
     float side = sign(own.y), hind = abs(own.y) - 1.0;
-    float beat = 0.10 * sin(swim.x * 0.5 + hind * 1.5) * swim.y + 0.16, far = step(0.0, side) * swim.z;
-    if (far > 0.0) {
-      mat2 back = turn(1.42 * smoothstep(0.0, 0.8, far));
-      o.y *= 1.0 - 0.75 * far;
+    float beat = 0.10 * sin(swim.x * 0.5 + hind * 1.5) * swim.y + 0.16, fold = step(side, 0.0) * smoothstep(0.0, 0.4, swim.z);
+    if (fold > 0.0) {
+      mat2 back = turn(-1.42 * fold);
+      o.y = o.y * (1.0 - 0.75 * fold) + (0.09 - 0.07 * hind) * fold;
+      o.z *= 1.0 - 0.7 * fold * (1.0 - own.z);
       o.xz = back * o.xz; n.xz = back * n.xz;
     }
-    float flap = (side > 0.0 ? mix(beat, 0.0, far) : -mix(beat, 1.88, swim.z)) - swim.y * side * 0.06 * sin(swim.x + own.z * 1.6);
+    float flap = (side > 0.0 ? mix(beat, 1.28, swim.z) : -mix(beat, 0.0, fold)) - swim.y * side * 0.06 * sin(swim.x + own.z * 1.6);
     mat2 r = turn(flap);
     o.yz = r * o.yz; n.yz = r * n.yz;
     o.x -= 0.03 * swim.y * abs(sin(swim.x * 0.5 + hind)) * own.z;
@@ -213,12 +215,12 @@ void main() { color = vec4(tint * smoothstep(1.0, mix(0.1, 0.75, vBig), length(g
  */
 export const MUD = /* glsl */`
 uniform sampler2D mudTile;
-float mudHeight(vec2 p) { return texture(mudTile, mat2(0.137, 0.052, -0.052, 0.137) * p).r + 0.20 * texture(mudTile, mat2(0.61, -0.52, 0.52, 0.61) * p + 0.4).r; }
+float mudHeight(vec2 p) { return texture(mudTile, mat2(0.137, 0.052, -0.052, 0.137) * p).r + 0.22 * texture(mudTile, mat2(0.61, -0.52, 0.52, 0.61) * p + 0.4).r; }
 /** the swells alone: on them the bones lie */
 float swell(vec2 p) { return textureLod(mudTile, mat2(0.137, 0.052, -0.052, 0.137) * p, 4.0).r; }
 vec3 mudColor(vec2 p) {
   float grain = texture(noise, mat2(0.92, 0.39, -0.39, 0.92) * p * 2.9).r * 0.55 + texture(noise, mat2(0.8, 0.6, -0.6, 0.8) * p * 6.1).g * 0.45;
-  return mix(vec3(0.200, 0.222, 0.228), vec3(0.286, 0.280, 0.264), texture(noise, mat2(0.7, 0.71, -0.71, 0.7) * p * 0.4).g) * (0.80 + 0.40 * grain);
+  return mix(vec3(0.236, 0.238, 0.234), vec3(0.274, 0.266, 0.250), texture(noise, mat2(0.7, 0.71, -0.71, 0.7) * p * 0.4).g) * (0.86 + 0.28 * grain);
 }`;
 /**
  * A bone in its place: \`loose\` 0 as in the body, 1 come apart. Gives (x, z) on the floor and the height over it; needs MUD.
@@ -295,7 +297,7 @@ float hills(vec2 p, float per, int octaves, float less) {
 void main() {
   vec2 w = vUv + 0.006 * vec2(perlin(vUv * 13.0, 13.0), perlin(vUv * 13.0 + 5.5, 13.0));
   float pits = smoothstep(0.30, 0.0, cells(w * 34.0, 34.0, 3.0).x);
-  result = vec4(0.034 * hills(w, 3.0, 3, 0.5) + 0.0075 * hills(w, 23.0, 3, 0.6) + 0.0016 * perlin(w * 180.0, 180.0) - 0.004 * pits, 0.0, 0.0, 1.0);
+  result = vec4(0.034 * hills(w, 3.0, 3, 0.5) + 0.0032 * hills(w, 23.0, 3, 0.6) + 0.0016 * perlin(w * 180.0, 180.0) - 0.004 * pits, 0.0, 0.0, 1.0);
 }`;
 /** The map of the bones gives how high they reach, m, over a level this far under the floor: 0 is no bone. */
 export const LIFT = 0.10;
@@ -307,7 +309,7 @@ out vec4 result;
 void main() {
   vec2 p = (vUv * 2.0 - 1.0) * vec2(${MAP.x.toFixed(3)}, ${MAP.y.toFixed(3)}) + vec2(${MAP.midX.toFixed(3)}, ${MAP.midY.toFixed(3)});
   float soft = 0.0, none = ${LIFT.toFixed(2)} + swell(vec2(p.x, -p.y));
-  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec2 o = vec2(float(x), float(y)); soft += max(textureLod(bones, vUv + o * vec2(0.0038, 0.0076), 1.0).r - none, 0.0) * exp(-dot(o, o) * 0.3); }
+  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec2 o = vec2(float(x), float(y)); soft += max(textureLod(bones, vUv + o * vec2(0.0038, 0.0076), 2.5).r - none, 0.0) * exp(-dot(o, o) * 0.3); }
   // the edge of the body without the steps of the mesh map
   float body = 0.0;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) body += texelFetch(source, clamp(ivec2(gl_FragCoord.xy) + ivec2(x, y), ivec2(0), textureSize(source, 0) - 1), 0).r * (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0);
@@ -494,7 +496,7 @@ export function createShared(gl: THREE.WebGLRenderer, light: boolean) {
   /** r: heights of the body as it lies on the floor, m; g: the bones, come apart, as mud drapes over them. */
   const flesh = once(async () => {
     const skin = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader: lyingVertex, fragmentShader: heightFragment, uniforms: { swim: { value: new THREE.Vector3(0, 0, 1) } }, side: THREE.DoubleSide });
-    const width = light ? 512 : 768;
+    const width = light ? 384 : 512;
     const raw = await bake(width, width / 2, [mesh(await body(), skin)], { format: THREE.RedFormat, repeat: false, depth: true });
     const { map, lay } = await bones();
     lay(1);

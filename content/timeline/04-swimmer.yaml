@@ -165,7 +165,7 @@ scene:
       sources: [tintori-2021, brack-2005, brandner-keim-2011]
     - id: ichthyosaur
       time: 241
-      lead: 1.05
+      lead: 1
       swimmer: { act: sea, at: 0.25 }
       sources: [museum-gherdeina-ge0007, naturmuseum-2025, oskin-2016, fell-2016, kuhn-schnyder-1980]
     - id: it-dies
@@ -175,8 +175,8 @@ scene:
       sources: [kuhn-schnyder-1980]
     - id: mud-settles
       time: 239
-      lead: 2.1
-      swimmer: { act: sea, at: 0.655 }
+      lead: 2.25
+      swimmer: { act: sea, at: 0.64 }
       sources: [brack-2005, keim-2008]
     - id: lava-closes
       time: 238
