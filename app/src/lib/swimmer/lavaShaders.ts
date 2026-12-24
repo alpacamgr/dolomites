@@ -40,7 +40,13 @@ vec3 film(vec3 c) {
   c = 1.0 - exp(-max(c, 0.0) * 1.25);
   return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
-vec4 last(vec3 c) { return vec4(mix(c, vec3(18.0, 21.0, 28.0) / 255.0, black) + (dither(gl_FragCoord.xy + 7.0) - 0.5) / 160.0, 1.0); }
+uniform vec2 screen;
+vec4 last(vec3 c) {
+  // the side where the card stands lies in the dark
+  vec2 middle = frame.xy * frame.zw, q = (gl_FragCoord.xy / screen * 2.0 - 1.0) * frame.zw - middle;
+  c *= 1.0 - 0.80 * smoothstep(0.25, 0.70, -dot(q, middle) / max(length(middle), 1e-4) * 0.5);
+  return vec4(mix(c, vec3(18.0, 21.0, 28.0) / 255.0, black) + (dither(gl_FragCoord.xy + 7.0) - 0.5) / 160.0, 1.0);
+}
 `;
 
 /** The same floor and light as the last picture of grave.ts, and the crack in it. */
@@ -189,7 +195,7 @@ void main() {
   gl_Position = age > 0.0 ? projectionMatrix * viewMatrix * modelMatrix * vec4(vPos, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 
-export const pillowFragment = WATER + MUD + HEAT + /* glsl */`
+export const pillowFragment = WATER + DUSK + MUD + HEAT + /* glsl */`
 in vec3 vPos, vNormal, vShape;
 in vec3 vAlong;
 flat in vec3 vOwn;
