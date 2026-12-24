@@ -80,8 +80,9 @@ export class Marker {
     this.at.copy(this.path[0]);
   }
 
-  /** Keep dot and ribbon at a constant size on screen. `perPx`: radius units per CSS pixel at distance 1. */
-  frame(camera: THREE.Camera, perPx: number) {
+  /** Keep dot and ribbon at a constant size on screen. `perPx`: radius units per CSS pixel at distance 1; `lines`: strength of the ribbon. */
+  frame(camera: THREE.Camera, perPx: number, lines: number) {
+    this.trail.material.uniforms.opacity.value = 0.95 * lines;
     this.spot.position.copy(this.at).multiplyScalar(MARKER_RADIUS);
     this.spot.quaternion.copy(camera.quaternion);
     this.visible = this.spot.visible = this.at.dot(camera.position) > 1.02;

@@ -39,6 +39,7 @@ export class Boundaries {
   private ma = Number.NaN;
   private direction: 1 | -1 = -1;
   private on = false;
+  private strength = 1;
   private readonly fade = [0, 0];
   /** Myr from the age of each set to the age shown */
   private readonly elapsed = [{ value: 0 }, { value: 0 }];
@@ -78,6 +79,13 @@ export class Boundaries {
     this.show();
   }
 
+  /** 0 to 1: how much of the lines the view can bear. */
+  setStrength(value: number) {
+    if (value === this.strength) return;
+    this.strength = value;
+    this.show();
+  }
+
   setResolution(w: number, h: number) {
     for (const set of this.materials) for (const k of BOUNDARY_KINDS) set[k].resolution.set(w, h);
   }
@@ -110,7 +118,7 @@ export class Boundaries {
     this.elapsed[(young + 1) & 1].value = w - 1;
     this.fade[young & 1] = a * end;
     this.fade[(young + 1) & 1] = b * end;
-    for (const i of [0, 1]) for (const k of BOUNDARY_KINDS) this.materials[i][k].opacity = this.fade[i] * BOUNDARY_STYLE[k].opacity;
+    for (const i of [0, 1]) for (const k of BOUNDARY_KINDS) this.materials[i][k].opacity = this.strength * this.fade[i] * BOUNDARY_STYLE[k].opacity;
   }
 
   private pump() {

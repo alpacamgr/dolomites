@@ -64,7 +64,10 @@ const MAX_RATIO = 1.5;
 const MAX_TEXEL_PX = 4;
 const TEXEL_DEG = 360 / 2048;
 /** From this age on the finer maps of the Alps are loaded, for the way down to them. */
-const ALPS_MA = 40;
+const ALPS_MA = 100;
+/** Between these distances from the centre (radius 1) the lines of the plate model fade. */
+const LINES_GONE = 1.2;
+const LINES_FULL = 1.6;
 /** Full maps on the GPU at most, 11 MB each; and while the maps of the Alps are there too. */
 const CAPACITY = 4;
 const CAPACITY_ALPS = 3;
@@ -195,7 +198,10 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       -0.62 * e[1] + 0.42 * e[5] + 0.60 * e[9],
       -0.62 * e[2] + 0.42 * e[6] + 0.60 * e[10],
     ).normalize();
-    marker?.frame(camera, (2 * HALF_TAN) / height);
+    // plate boundaries and the path are drawn for a whole globe: close to the Alps they would be ruled across the plain
+    const lines = THREE.MathUtils.smoothstep(controls.view.distance, LINES_GONE, LINES_FULL);
+    boundaries?.setStrength(lines);
+    marker?.frame(camera, (2 * HALF_TAN) / height, lines);
     if (equatorLabel) Labels.onParallel(0, controls.view.lon - 52, equatorLabel.at);
     labels?.frame(camera);
     renderer.render(scene, camera);

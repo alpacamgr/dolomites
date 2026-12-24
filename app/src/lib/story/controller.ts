@@ -210,7 +210,11 @@ export function startStory(opts: StartOptions): StoryController {
       if (em.isMounted(other.view) || f.chapter > 0) whenIdle(load);
     }
     if (coarse.matches && f.chapter >= lastGlobe + 2) em.release('globe');
-    else if (f.view === 'terrain' && f.chapter === lastGlobe + 1) whenIdle(() => { void em.warm('globe'); });
+    else if (f.view === 'terrain' && f.chapter === lastGlobe + 1) {
+      // the way back up needs today's map and the sharp Alps before the globe is seen
+      const last = track.stops.findLast((s) => s.chapter === lastGlobe)!;
+      whenIdle(() => { void em.warm('globe').then(() => em.preload(sceneState(track.sample(last.y)))); });
+    }
   }
 
   // ---- one frame ---------------------------------------------------------------------------

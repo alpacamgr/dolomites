@@ -59,7 +59,7 @@ The PaleoDEM has a map every 5 Myr. Between two maps the app carries the ground 
 
 ### 1.5 Sharper relief of today around the Alps (v2)
 
-`globe/alps/{desktop,phone}-{n}.avif`, three pictures inside one another that refine the 0 Ma map of section 1.4 on the way down to the Dolomites: Europe (14 W-40 E, 30-62 N, ETOPO 2022), the Alps (3-21 E, 41.5-51.5 N, ETOPO 2022), the Dolomites (9.4-13.9 E, 45.2-47.8 N, Copernicus GLO-30 and GLO-90 at about 230 m; sea floor ETOPO 2022). Four stacked grey planes: elevation code, shading, unused, coast field towards the 5 Ma map. Label observed. Written by `data/scripts/plates/build_alps.py`; `index.json` holds the boxes, `meta.json` the attribution, which the app shows while the maps are on screen. Loaded from 40 Ma on; every picture fades in at its edge and where the coarser one would show its cells.
+`globe/alps/{desktop,phone}-{n}.avif`, three pictures inside one another that refine the 0 Ma map of section 1.4 on the way down to the Dolomites: Europe (14 W-40 E, 30-62 N, ETOPO 2022), the Alps (3-21 E, 41.5-51.5 N, ETOPO 2022), the Dolomites (9.4-13.9 E, 45.2-47.8 N, Copernicus GLO-30 and GLO-90 at about 230 m; sea floor ETOPO 2022). Four stacked grey planes: elevation code, shading, unused, coast field towards the 5 Ma map. Label observed. Written by `data/scripts/plates/build_alps.py`; `index.json` holds the boxes, `meta.json` the attribution, which the app shows while the maps are on screen. Loaded from 100 Ma on, so that they are sharp before the globe and the terrain cross-fade, and kept while the globe rests behind the terrain; every picture fades in at its edge and where the coarser one would show its cells.
 
 ## 2. Terrain (Dolomites)
 

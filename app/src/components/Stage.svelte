@@ -78,7 +78,7 @@
     story = startStory({
       chapters, stage: stageEl, globeEl, terrainEl, threeD: gl === 'ok',
       narrative: document.querySelector<HTMLElement>('[data-narrative]')!,
-      engineOptions: { strings: uiStrings, locale, icsIntervals: ics?.intervals ?? [] },
+      engineOptions: { debug, strings: uiStrings, locale, icsIntervals: ics?.intervals ?? [] },
     });
     // the controller reuses one state object
     story.subscribe((next) => (s = { ...next }));
