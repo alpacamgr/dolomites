@@ -80,7 +80,7 @@ export const bakeVertex = /* glsl */`
 out vec2 vUv;
 void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
-const NOISE = /* glsl */`
+export const NOISE = /* glsl */`
 precision highp float;
 vec2 hash2(vec2 p) {
   uvec2 q = uvec2(ivec2(p)) * uvec2(1597334677u, 3812015801u);
