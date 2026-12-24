@@ -1,0 +1,40 @@
+id: bz-natural-monuments
+title: Natural monuments of South Tyrol, points (Landschaftsplan, Naturdenkmäler)
+provider: Provincia autonoma di Bolzano - Alto Adige
+version: "WFS snapshot 2026-12-23 (server time stamp 23:30:06 UTC), 73 points around Val Gardena"
+citation: >-
+  Provincia autonoma di Bolzano - Alto Adige. Monumenti naturali (punti) / Naturdenkmäler (Punkte),
+  WFS layer p_bz-TerritorialPlans:LandscapePlan-NaturalMonuments-Points.
+doi: ""
+landing_page: https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:TerritorialPlans:LandscapePlan-NaturalMonuments-Points/formatters/xml
+download_url: https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-TerritorialPlans:LandscapePlan-NaturalMonuments-Points&outputFormat=application/json&srsName=EPSG:25832
+download_date: 2026-12-24
+license:
+  name: CC0 1.0 Universal
+  url: https://creativecommons.org/publicdomain/zero/1.0/
+  attribution_text: "Provincia autonoma di Bolzano - Alto Adige, register of natural monuments (CC0; credit kept as a courtesy)"
+  derivatives_allowed: true
+  share_alike: false
+spatial:
+  crs: EPSG:25832
+  bbox: [11.5, 46.4, 11.9, 46.7]
+  resolution: "points; the register states no positional accuracy"
+temporal:
+  coverage: "present"
+  step: "static"
+format: GeoJSON
+size_bytes: 68536
+checksum:
+  algorithm: sha256
+  value: "c37a4e2d030ce9503e6f47e8939af4a4a1a8e62ec9d6be85fb5f912c1e0f6699"  # LandscapePlan-NaturalMonuments-Points.geojson
+honesty_label: interpreted
+caveats: |
+  - Only 033_P13 to 033_P16 are used, the four crystal sites (note "Mineralienfundstelle"). 110_P03 (bean ore) and
+    110_P01 (dolomite ruin) are not crystal sites.
+  - The ring of 100 m on the map is this project's estimate.
+  - The licence record was opened on 2026-12-24 and says CC0 1.0. The bbox above is approximate: the box of the original
+    request was not written down.
+processing:
+  - step: "Four sites as check points of the score and as rings on the map"
+    script: data/scripts/crystals/build_grid.py, data/scripts/crystals/build_finds.py
+    output: app/public/data/crystals/meta.json, app/public/data/crystals/finds.json

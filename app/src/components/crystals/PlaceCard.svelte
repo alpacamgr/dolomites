@@ -118,10 +118,10 @@
   p + p { margin-top: 6px; }
   .head { min-height: 46px; margin-bottom: 12px; }
   .swatch { float: right; width: 30px; height: 30px; margin: 4px 0 0 12px; border: 1px solid var(--line); border-radius: 8px; }
-  .c-2 { background: var(--crystal); }
-  .c-1 { background: repeating-linear-gradient(135deg, var(--crystal) 0 2px, #1f4c50 2px 7px); }
-  .c-0 { background: #6a6763; }
-  .c-none { background: repeating-linear-gradient(135deg, #85817a 0 1px, #33343a 1px 6px); }
+  .swatch.c-2 { background: var(--crystal); }
+  .swatch.c-1 { background: repeating-linear-gradient(135deg, var(--crystal) 0 2px, #1f4c50 2px 7px); }
+  .swatch.c-0 { background: #6a6763; }
+  .swatch.c-none { background: repeating-linear-gradient(135deg, #85817a 0 1px, #33343a 1px 6px); }
   .head p { font-size: 14px; line-height: 1.4; margin: 0; }
   .rock { font-weight: 600; }
   .rule { color: var(--paper-2); }

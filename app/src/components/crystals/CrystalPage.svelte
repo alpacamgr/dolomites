@@ -68,11 +68,16 @@
       : { top: 56, right: cover.right, bottom: cover.bottom + (cover.right ? 0 : rulesOpen ? 60 : rulesH), left: 0 };
   }
 
+  // an open sheet needs the room: fold the rules to their first sentence
+  $effect(() => {
+    if (!wide && (height === 'half' || height === 'full')) rulesOpen = false;
+  });
   // the sheet grew over the pin, or the panel changed: bring the place back into view
   $effect(() => {
     void [cover.bottom, cover.right, wide];
     const p = untrack(() => (view === 'place' ? place : null));
     if (p) map?.keepVisible(p.lngLat, untrack(covered));
+    else if (untrack(() => view === 'result')) map?.showAll(flags.map((f) => f.lngLat), untrack(covered));
   });
 
   function getGrid() {
@@ -206,7 +211,7 @@
     const layout = () => {
       wide = mq.matches;
       height = wide ? 'closed' : height === 'closed' ? 'peek' : height;
-      rulesOpen = wide || view === 'intro';
+      rulesOpen = wide || (view === 'intro' && window.innerHeight > 500);
     };
     layout();
     mq.addEventListener('change', layout);
@@ -372,8 +377,8 @@
   .bar a { position: absolute; left: max(12px, env(safe-area-inset-left)); display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--card); color: var(--glow); pointer-events: auto; }
   .bar h1 { margin: 0; padding: 8px 16px 9px; border-radius: 99px; background: var(--card); font: 600 17px/1.2 var(--font-serif); text-align: center; }
 
-  .note { position: absolute; left: 12px; bottom: calc(max(var(--cover), env(safe-area-inset-bottom)) + 8px); width: min(100vw - 24px, 616px); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transition: bottom 220ms cubic-bezier(0.3, 0, 0.1, 1); }
-  @media (min-width: 640px) { .note { left: calc((100vw - 616px - var(--side)) / 2); } }
+  .note { position: absolute; left: 12px; bottom: calc(max(var(--cover), env(safe-area-inset-bottom)) + 8px); width: min(100vw - 24px - var(--side), 616px); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transition: bottom 220ms cubic-bezier(0.3, 0, 0.1, 1); }
+  @media (min-width: 640px) { .note { left: max(12px, (100vw - 616px - var(--side)) / 2); } }
 
   .banner { position: absolute; top: calc(max(8px, env(safe-area-inset-top)) + 56px); left: 12px; right: calc(12px + var(--side)); max-width: 460px; margin: 0 auto; padding: 12px 16px; border-radius: 12px; background: var(--card); font: 400 15px/1.45 var(--font-sans); text-align: center; pointer-events: none; }
   .wide .banner { left: 412px; right: 76px; top: 64px; }

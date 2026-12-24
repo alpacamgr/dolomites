@@ -2,7 +2,7 @@ Crystal favourability for Val Gardena and the Seiser Alm, version 1
 
 meta.json grid.bin classes.geojson units.json zones.geojson finds.json minerals.json
 Licence: CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/
-The photos in photos/ keep their own licence and author, listed in minerals.json (CC BY-SA 3.0 and 4.0; cropped and made smaller).
+The photos in photos/ keep their own licence and author, listed in minerals.json (CC BY-SA 3.0 and 4.0; made smaller).
 
 What it is: a ranked score, interpreted, scored by this project. It is not a statement about finds.
 Made from:

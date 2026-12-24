@@ -38,7 +38,8 @@
     "area": "Gebiet, in dem das Museum einen Fund einordnet",
     "zones": "Grenze eines Naturparks, des Landschaftsplans Seiser Alm oder des Trentino",
     "relief": "Relief: gemessen. Licht und Farbe: illustrativ.",
-    "open": "Legende und Regeln"
+    "open": "Legende und Regeln",
+    "signs": "Linien und Ringe"
   },
   "by_project": "von diesem Projekt bewertet",
   "review": "Noch nicht von einer Fachperson für Geologie geprüft.",
@@ -54,7 +55,7 @@
     "title": "Kristalle von der Seiser Alm",
     "places": "Genannt bei",
     "photo": "Foto",
-    "modified": "zugeschnitten und verkleinert",
+    "modified": "verkleinert",
     "none": "Wir zeigen nur freie Fotos von Stücken, die von hier stammen.",
     "museum": "Echte Stücke zeigt das Museum Gherdëina in St. Ulrich"
   },
@@ -166,7 +167,7 @@
       "1": "Noch 1 Fahne"
     },
     "hint": "Die großen Wände von Langkofel und Schlern sind heller Dolomit. Die meisten Kristalle hier wuchsen in Lava.",
-    "undo": "Letzte Fahne zurücknehmen",
+    "undo": "Zurücknehmen",
     "stop": "Beenden",
     "result": {
       "0": "Keine von 3 auf günstigem Gestein",

@@ -38,7 +38,8 @@
     "area": "Zona in cui il museo colloca un ritrovamento",
     "zones": "Confine di un parco naturale, del piano dell'Alpe di Siusi o del Trentino",
     "relief": "Rilievo: osservato. Luce e colore: illustrativi.",
-    "open": "Legenda e regole"
+    "open": "Legenda e regole",
+    "signs": "Linee e anelli"
   },
   "by_project": "valutato da questo progetto",
   "review": "Non ancora verificato da un geologo.",
@@ -54,7 +55,7 @@
     "title": "Cristalli dell'Alpe di Siusi",
     "places": "Citata o citato a",
     "photo": "Foto",
-    "modified": "ritagliata e rimpicciolita",
+    "modified": "rimpicciolita",
     "none": "Mostriamo solo foto libere di pezzi che vengono da qui.",
     "museum": "I pezzi veri sono al Museum Gherdëina di Ortisei"
   },
@@ -166,7 +167,7 @@
       "1": "Ancora 1 bandierina"
     },
     "hint": "Le grandi pareti del Sassolungo e dello Sciliar sono di dolomia chiara. Qui la maggior parte dei cristalli è cresciuta nella lava.",
-    "undo": "Togli l'ultima bandierina",
+    "undo": "Togli",
     "stop": "Interrompi",
     "result": {
       "0": "Nessuna delle 3 su roccia favorevole",

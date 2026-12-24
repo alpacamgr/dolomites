@@ -38,7 +38,8 @@
     "area": "Area where the museum places a find",
     "zones": "Border of a nature park, the Seiser Alm plan or Trentino",
     "relief": "Relief: observed. Light and colour: illustrative.",
-    "open": "Key and rules"
+    "open": "Key and rules",
+    "signs": "Lines and rings"
   },
   "by_project": "scored by this project",
   "review": "Not yet reviewed by a geologist.",
@@ -54,7 +55,7 @@
     "title": "Crystals from the Seiser Alm",
     "places": "Named at",
     "photo": "Photo",
-    "modified": "cropped and made smaller",
+    "modified": "made smaller",
     "none": "We show a photo only when it is open and the piece comes from here.",
     "museum": "See the real pieces at Museum Gherdëina in Ortisei"
   },
@@ -166,7 +167,7 @@
       "1": "1 flag left"
     },
     "hint": "The great walls of Langkofel and Schlern are pale dolomite. Most crystals here grew in lava.",
-    "undo": "Take back the last flag",
+    "undo": "Take back",
     "stop": "Stop",
     "result": {
       "0": "None of 3 on favourable rock",

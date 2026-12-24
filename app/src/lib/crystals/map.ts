@@ -2,7 +2,7 @@
  * The map of the crystal page: the terrain engine with the crystal layers, the pin, the outline of the pressed rock
  * and the flags of the game. One MapLibre context, no globe. Unlike the story, one finger and the wheel move the map.
  */
-import { Marker, type GeoJSONSource } from 'maplibre-gl';
+import { LngLatBounds, Marker, type GeoJSONSource } from 'maplibre-gl';
 import { createTerrainEngine } from '../terrain';
 import { readTileJson } from '../terrain/data';
 import type { SceneState, TerrainCamera, ViewPadding } from '../scene-api';
@@ -148,6 +148,7 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
 
   let fade = 0;
   let level = 1;
+  const signs = ['crystal-areas', 'crystal-areas-edge', 'crystal-rings-edge', 'crystal-rings', 'crystal-names'];
   function paint(k: number) {
     level = k;
     for (const [id, v] of COLOURS) map.setPaintProperty(id, 'fill-opacity', v * k);
@@ -180,8 +181,9 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
       });
     },
 
-    /** Colours of the classes on or off, faded. */
+    /** Colours of the classes on or off, faded; the documented sites go with them, or the game would give itself away. */
     colours(on: boolean) {
+      for (const id of signs) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
       cancelAnimationFrame(fade);
       const from = level, to = on ? 1 : 0, t0 = performance.now();
       const step = () => {
@@ -213,6 +215,16 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
       const w = canvas.clientWidth, h = canvas.clientHeight, gap = 40;
       const free = at.x > cover.left + gap && at.x < w - cover.right - gap && at.y > cover.top + gap && at.y < h - cover.bottom - gap;
       if (!free) map.easeTo({ center: p, offset: offset(cover), duration: ms(500), essential: true });
+    },
+
+    showAll(points: LngLat[], cover: ViewPadding) {
+      const p = o.padding;
+      const bounds = new LngLatBounds();
+      points.forEach((q) => bounds.extend(q));
+      map.fitBounds(bounds, {
+        padding: { top: Math.max(0, cover.top - p.top) + 50, right: Math.max(0, cover.right - p.right) + 40, bottom: Math.max(0, cover.bottom - p.bottom) + 20, left: Math.max(0, cover.left - p.left) + 40 },
+        pitch: map.getPitch(), bearing: map.getBearing(), maxZoom: map.getZoom(), duration: ms(900), essential: true,
+      });
     },
 
     /** Fly to a place, in the middle of what the panels leave free. */

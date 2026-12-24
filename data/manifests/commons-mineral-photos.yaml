@@ -1,0 +1,43 @@
+id: commons-mineral-photos
+title: Five mineral specimens from the Seiser Alm (Wikimedia Commons)
+provider: "Robert M. Lavinsky (3), Kaethe17 (1), Jan Czeczotka (1), via Wikimedia Commons"
+version: "500 px versions, 2026-12-24"
+citation: >-
+  Analcime-206372.jpg, Analcime-Apophyllite-189250.jpg, Clinoptilolite-209885.jpg (Robert M. Lavinsky, CC BY-SA 3.0);
+  Stilbit.jpg (Kaethe17, CC BY-SA 4.0); Coelestin - Im großen Graben, der von der Molignonhütte herabzieht, Seiser Alm,
+  Südtirol - 380 g.jpg (Jan Czeczotka, CC BY-SA 4.0). Wikimedia Commons.
+doi: ""
+landing_page: https://commons.wikimedia.org/wiki/Category:Minerals_of_Seis_Alp
+download_url: https://commons.wikimedia.org/wiki/Category:Minerals_of_Seis_Alp
+download_date: 2026-12-24
+license:
+  name: "CC BY-SA 3.0 and CC BY-SA 4.0 (per photo)"
+  url: https://creativecommons.org/licenses/by-sa/4.0/
+  attribution_text: "Photos: Robert M. Lavinsky (CC BY-SA 3.0), Kaethe17 and Jan Czeczotka (CC BY-SA 4.0), Wikimedia Commons, made smaller"
+  derivatives_allowed: true
+  share_alike: true
+spatial:
+  crs: ""
+  bbox: []
+  resolution: "480 px wide"
+temporal:
+  coverage: "present"
+  step: "static"
+format: JPEG, served as WebP
+size_bytes: 263474
+checksum:
+  algorithm: sha256
+  value: "dbc5c3e25049f6ec5704dac975411009f69889f0b73b587efb28b8eee139e34c"  # Analcime-206372.jpg; all five below
+honesty_label: observed
+caveats: |
+  - Used because each file's own description names the Seiser Alm. For three of them the description gives no closer place.
+  - The two descriptions of Stilbit.jpg give different weights (161.4 g and 131.4 g), so the page gives none.
+  - Only 500 px versions were on hand, so there is no 960 px version. Nothing is upscaled.
+  - sha256: Analcime-Apophyllite-189250.jpg bcd1d0fa5908ad24918e5ee6805556833cc80af4894c07f1eb8c3f308dcab1b9;
+    Coelestin-Molignonhuette.jpg 8b797cf03096f92430983124ad434cc5a9875a44bc01bc1f3edabb1abcccfec5;
+    Stilbit.jpg f50d8e68fe8545a0ca05357ab6087055cacc4473f1066d2ec59ecfa0b6cb7691;
+    Clinoptilolite-209885.jpg b8ee7d99570cec64f8c60b9980c5c9eaee393aff0270efb30a66e3b1cb8905a6
+processing:
+  - step: "Resize to 480 px, WebP quality 86"
+    script: data/scripts/crystals/build_finds.py
+    output: app/public/data/crystals/photos/

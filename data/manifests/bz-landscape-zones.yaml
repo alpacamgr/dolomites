@@ -1,0 +1,38 @@
+id: bz-landscape-zones
+title: Nature parks and landscape plan limits of South Tyrol
+provider: Provincia autonoma di Bolzano - Alto Adige
+version: "WFS snapshot 2026-12-24"
+citation: >-
+  Provincia autonoma di Bolzano - Alto Adige. WFS layers p_bz-TerritorialPlans:LandscapePlan-NationalAndNaturalParks and
+  p_bz-TerritorialPlans:LandscapePlan-Limits (Delimitazioni dei piani paesaggistici / Abgrenzungen von Landschaftsplänen).
+doi: ""
+landing_page: https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:TerritorialPlans:LandscapePlan-Limits/formatters/xml
+download_url: https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-TerritorialPlans:LandscapePlan-Limits&outputFormat=application/json&srsName=EPSG:25832
+download_date: 2026-12-24
+license:
+  name: CC0 1.0 Universal
+  url: https://creativecommons.org/publicdomain/zero/1.0/
+  attribution_text: "Provincia autonoma di Bolzano - Alto Adige, nature parks and landscape plans (CC0; credit kept as a courtesy)"
+  derivatives_allowed: true
+  share_alike: false
+spatial:
+  crs: EPSG:25832
+  bbox: [11.5, 46.4, 11.9, 46.7]
+  resolution: "vector, plan scale not stated in the record"
+temporal:
+  coverage: "present"
+  step: "static"
+format: GeoJSON (two files)
+size_bytes: 1039513
+checksum:
+  algorithm: sha256
+  value: "acbc18bc54eed283960bd3cb5d14db028fe2624a79d2e57c77be4bbb62812119"  # LandscapePlan-NationalAndNaturalParks.geojson; LandscapePlan-Limits.geojson: 554b25884db12234b36fc80a7f07b3222562b1d5b0f988b0b9eabd5ad0c07cff
+honesty_label: observed
+caveats: |
+  - Used: Puez-Geisler and Schlern-Rosengarten, and the plan with TYP_NUM 7, "Seiser Alm / Alpe di Siusi".
+  - A new plan for the Seiser Alm is being drawn up. Check the boundary every year, together with the rules text.
+  - Both licence records were opened on 2026-12-24 (parks: copy fetched that day) and say CC0 1.0. The bbox is approximate.
+processing:
+  - step: "Zone per 20 m cell; outlines clipped to the area of the map and simplified to 10 m. A park wins over the plan"
+    script: data/scripts/crystals/build_grid.py
+    output: app/public/data/crystals/grid.bin, app/public/data/crystals/zones.geojson

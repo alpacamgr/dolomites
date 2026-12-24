@@ -16,7 +16,7 @@
 <p class="lead">{t('explainer')}</p>
 <p><button type="button" class="btn btn-primary wide" onclick={onplay}>{t('game.start')}</button></p>
 
-<h2>{t('layer')}</h2>
+<h2>{t(phone ? 'key.title' : 'layer')}</h2>
 <ClassKey {t} />
 <p class="note"><LabelBadge label="interpreted" {uiStrings} /> {t('by_project')}. {t('review')}</p>
 
@@ -39,7 +39,7 @@
 <h2>{t('check.title')}</h2>
 <p>{t('check.text')}</p>
 
-<h2>{t('key.title')}</h2>
+<h2>{t('key.signs')}</h2>
 <ul class="key">
   <li><i class="ring"></i>{t('key.ring')}</li>
   <li><i class="area"></i>{t('key.area')}</li>
