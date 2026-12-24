@@ -168,7 +168,7 @@ export function needleBody(): THREE.BufferGeometry {
 
 /** Start and length of growth, as shares of the reader's way through the hollow. */
 type Span = [from: number, length: number];
-export interface Body { root: THREE.Vector3; out: THREE.Vector3; spin: THREE.Quaternion; size: number; lift: number; span: Span; seed: number }
+export interface Body { root: THREE.Vector3; out: THREE.Vector3; spin: THREE.Quaternion; size: number; lift: number; span: Span; seed: number; near?: number[] }
 export interface Needle { root: THREE.Vector3; way: THREE.Vector3; length: number; width: number; span: Span; seed: number }
 
 /** Wall under the point (x, y) of the picture. */
@@ -229,6 +229,18 @@ export async function crystals(light: boolean, rest: Rest) {
     if (Math.hypot(point.x, point.y) > 0.97 * lipRadius(Math.atan2(point.y, point.x))) continue;
     const size = 0.045 + 0.075 * r() ** 2;
     analcime.push({ root: point, out, spin: turned(), size, lift: 0, span: [by.span[0] + 0.08 + 0.2 * r(), 0.25], seed: r() });
+  }
+  // the two neighbours that take most light away from each: middle and radius
+  const middles = analcime.map((c) => c.root.clone().addScaledVector(c.out, c.lift));
+  for (const [i, c] of analcime.entries()) {
+    if (i % 60 === 0) await rest();
+    let [a, b, most, second] = [i, i, 0, 0];
+    for (let j = 0; j < analcime.length; j++) {
+      if (j === i) continue;
+      const w = analcime[j].size ** 2 / middles[j].distanceToSquared(middles[i]);
+      if (w > most) { [b, second] = [a, most]; [a, most] = [j, w]; } else if (w > second) [b, second] = [j, w];
+    }
+    c.near = [a, b].flatMap((j) => [...middles[j].toArray(), j === i ? 0 : analcime[j].size]);
   }
   // nearest to the reader first: what is hidden behind them is then not computed
   analcime.sort((a, b) => b.root.z - a.root.z);

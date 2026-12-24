@@ -157,6 +157,7 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     root: { size: 3, values: list.flatMap((c) => c.root.toArray()) }, out_: { size: 3, values: list.flatMap((c) => c.out.toArray()) },
     spin: { size: 4, values: list.flatMap((c) => c.spin.toArray()) }, size: { size: 1, values: list.map((c) => c.size) },
     span: { size: 2, values: list.flatMap((c) => c.span) }, lift: { size: 1, values: list.map((c) => c.lift) }, seed: { size: 1, values: list.map((c) => c.seed) },
+    near1: { size: 4, values: list.flatMap((c) => c.near?.slice(0, 4) ?? [0, 0, 9, 0]) }, near2: { size: 4, values: list.flatMap((c) => c.near?.slice(4) ?? [0, 0, 9, 0]) },
   }, list.length);
   const firstOf = (list: { span: [number, number] }[]) => Math.min(...list.map((c) => c.span[0]));
 

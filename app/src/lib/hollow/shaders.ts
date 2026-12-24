@@ -353,12 +353,17 @@ in float size;
 in vec2 span;
 in float lift;
 in float seed;
+/** the two neighbours that stand closest: middle and radius */
+in vec4 near1;
+in vec4 near2;
 out vec3 vBody;
 out vec3 vWorld;
 flat out vec3 vFace;
 flat out vec4 vSpin;
 flat out float vSize;
 flat out float vSeed;
+flat out vec4 vNear1;
+flat out vec4 vNear2;
 out float vHeight;
 void main() {
   float k = grown(span);
@@ -371,6 +376,8 @@ void main() {
   vSize = s;
   vSeed = seed;
   vHeight = dot(p - root, out_);
+  // they grow at about the same time
+  vNear1 = vec4(near1.xyz, near1.w * k); vNear2 = vec4(near2.xyz, near2.w * k);
   gl_Position = k > 0.0 ? projectionMatrix * viewMatrix * vec4(p, 1.0) : vec4(2.0, 2.0, 2.0, 1.0);
 }`;
 
@@ -381,6 +388,8 @@ flat in vec3 vFace;
 flat in vec4 vSpin;
 flat in float vSize;
 flat in float vSeed;
+flat in vec4 vNear1;
+flat in vec4 vNear2;
 in float vHeight;
 out vec4 result;
 uniform vec3 eye;
@@ -396,6 +405,12 @@ vec3 around(vec3 d, float sharp) {
   c += COOL * 0.085 * smoothstep(0.15, 0.9, d.z);
   c += WARM * (2.6 * sharp * smoothstep(sharp, 0.985, s) + 0.3 * smoothstep(0.35, 0.95, s));
   return c;
+}
+/** Light that a neighbour takes away: darkest where the two touch. */
+float touching(vec4 b, vec3 n) {
+  vec3 d = b.xyz - vWorld;
+  float r = dot(d, d);
+  return 1.0 - clamp(0.35 + 0.65 * dot(n, d) / sqrt(r), 0.0, 1.0) * min(1.0, 1.7 * b.w * b.w / r) * 0.95;
 }
 float mirror(float c, float n) { float r = (n - 1.0) / (n + 1.0); r *= r; return r + (1.0 - r) * pow(1.0 - clamp(c, 0.0, 1.0), 5.0); }
 `;
@@ -440,15 +455,15 @@ float beside(vec3 p, out vec3 n) {
 void main() {
   float R = vSize;
   vec3 at = vBody / R;
-  // faint steps of growth on the faces
+  // the faces are smooth: only faint steps of growth
   vec3 up = abs(vFace.z) > 0.7 ? vec3(1.0, 0.0, 0.0) : vec3(0.0, 0.0, 1.0);
   vec3 tx = normalize(cross(up, vFace)), ty = cross(vFace, tx);
   vec4 skin = texture(rock, vec2(dot(vBody, tx), dot(vBody, ty)) * 0.42 + vSeed);
-  vec3 n = vFace + (tx * (skin.x - 0.5) + ty * (skin.y - 0.5)) * 0.3;
+  vec3 n = vFace + (tx * (skin.x - 0.5) + ty * (skin.y - 0.5)) * 0.06;
   vec3 next;
   float gap = beside(at, next);
-  float edge = smoothstep(max(0.012, fwidth(gap) * 1.2), 0.0, gap);
-  n = normalize(n + next * edge * 0.3);
+  float edge = smoothstep(max(0.014, fwidth(gap) * 1.3), 0.0, gap);
+  n = normalize(n + next * edge * 0.35);
   vec3 N = turn(vSpin, n);
   vec3 V = normalize(eye - vWorld);
   vec3 L = normalize(lamp - vWorld);
@@ -458,66 +473,70 @@ void main() {
   float shade = crystalShadow(vWorld, turn(vSpin, vFace));
   float lit = sun * shade;
   float sky = openness(vWorld, N);
-  float foot = smoothstep(-0.1, 0.8, vHeight / R);
+  float foot = smoothstep(-0.1, 0.8, vHeight / R) * touching(vNear1, N) * touching(vNear2, N);
 
-  // into the crystal and through it
+  // white to a pale flesh red, with rust in the veins, as on the pieces from the Seiser Alm
+  float red = smoothstep(0.45, 1.0, fract(vSeed * 3.7));
+  vec3 tone = mix(vec3(0.93, 0.96, 0.98), vec3(0.98, 0.75, 0.68), 0.8 * red);
+
+  // into the crystal and through it. What stands around it is lit too: every face shows another piece of that
   vec3 first = refract(-back(vSpin, V), vFace, 1.0 / 1.487), ray = first;
   vec3 p = at, clear = vec3(0.0);
-  float far = 0.0, left = 1.0;
+  float far = 0.0, left = 1.0, deep = 0.0;
   for (int i = 0; i < BOUNCES; i++) {
     vec3 m;
     float t = leave(p, ray, m);
+    if (i == 0) deep = t;
     p += ray * t;
     far += t;
     vec3 o = refract(ray, -m, 1.487);
     float f = dot(o, o) < 0.5 ? 1.0 : mirror(dot(o, m), 1.487);
-    clear += left * (1.0 - f) * around(turn(vSpin, o), 0.55) * exp(-far * 0.35);
+    float piece = fract(dot(m, vec3(5.3, 11.9, 17.1)) + vSeed * 11.0);
+    clear += left * (1.0 - f) * (around(turn(vSpin, o), 0.7) + (0.12 + 1.3 * piece * piece * piece * piece) * (0.1 + sun) * mix(vec3(0.42, 0.66, 0.54), vec3(0.95, 0.88, 0.78), step(0.4, piece))) * exp(-far * 0.2);
     left *= f;
     ray = reflect(ray, m);
   }
-  clear += left * vec3(0.05, 0.047, 0.04);
+  clear += left * vec3(0.1, 0.13, 0.11) * (0.2 + sun);
+  clear *= mix(vec3(1.0), tone, 0.5);
 
-  // cloudy inside: veils at three depths under the face, so they slide against each other as the camera moves
+  // cloudy inside, clear under the faces and where it is thin: veils on the way through, that slide against each other as the camera moves
   float milk = 0.0, glow = 0.0, left2 = 1.0, way0 = 0.0;
   vec3 Lb = back(vSpin, L);
-  float thick = mix(0.12, 2.8, smoothstep(0.0, 0.7, fract(vSeed * 7.31)));
+  float kind = fract(vSeed * 7.31);
+  float thick = kind < 0.24 ? 0.08 : 0.45 + 4.0 * (kind - 0.24) * kind;
   for (int i = 0; i < 3; i++) {
-    vec3 q = at + first * (0.06 + 0.24 * float(i));
+    vec3 q = at + first * deep * (0.12 + 0.24 * float(i));
     float veil = texture(rock, vec2(dot(q, tx), dot(q, ty)) * 0.5 + dot(vFace, vec3(3.1, 5.7, 1.3)) + vSeed * 3.0).b;
-    float a = 1.0 - exp(-thick * (0.3 + 2.2 * max(0.0, veil - 0.42)) * (i == 0 ? 0.5 : 1.0));
+    float a = 1.0 - exp(-thick * min(deep, 1.4) * (0.2 + 1.5 * max(0.0, veil - 0.4)) * (0.25 + 1.3 * smoothstep(1.0, 0.45, length(q))));
     // the way of the light from the face where it comes in to this veil
     vec3 m;
     float way = i < 2 ? leave(q, Lb, m) : way0;
     way0 = way + 0.2;
-    glow += left2 * a * exp(-1.5 * way);
+    glow += left2 * a * exp(-1.8 * way);
     milk += left2 * a;
     left2 *= 1.0 - a;
   }
   float white = clamp(milk, 0.0, 1.0);
   glow /= max(milk, 0.02);
-  // light wanders under the faces: they shade into each other
-  vec3 Ns = normalize(mix(N, turn(vSpin, normalize(at)), 0.3));
-  float face = pow(max(0.0, 0.08 + 0.92 * dot(Ns, L)), 1.25);
-  // cream to a pale flesh red, with rust in the veins, as on the pieces from the Seiser Alm
-  float red = smoothstep(0.35, 1.0, fract(vSeed * 3.7));
-  vec3 tone = mix(vec3(0.99, 0.97, 0.92), vec3(0.97, 0.73, 0.65), 0.9 * red);
+  float face = max(0.0, dot(N, L));
   // no two faces shine alike
-  tone *= 0.86 + 0.24 * fract(dot(vFace, vec3(7.7, 13.1, 23.3)) + vSeed * 9.0);
+  float own = 0.5 + 0.9 * fract(dot(vFace, vec3(7.7, 13.1, 23.3)) + vSeed * 9.0);
   float vein = texture(rock, vec2(dot(vBody, tx), dot(vBody, ty)) * 0.23 + vSeed * 5.0).b;
-  tone = mix(tone, vec3(0.72, 0.33, 0.2), (0.12 + 0.4 * red) * smoothstep(0.075, 0.0, abs(vein - 0.5)) * smoothstep(0.42, 0.62, skin.a));
-  tone *= 0.9 + 0.35 * (skin.b - 0.5) + 0.25 * (skin.a - 0.5);
+  tone = mix(tone, vec3(0.72, 0.33, 0.2), (0.08 + 0.4 * red) * smoothstep(0.075, 0.0, abs(vein - 0.5)) * smoothstep(0.42, 0.62, skin.a));
+  tone *= 0.95 + 0.2 * (skin.b - 0.5);
   // light goes far into them: the shadow side is warm and not black
-  vec3 deep = mix(tone, tone * tone * vec3(1.0, 0.9, 0.82), 0.6);
-  vec3 inner = tone * WARM * 0.98 * face * lit
-    + deep * (WARM * (sun * mix(0.35, 1.0, shade) * 0.62 * glow + 0.42 * bounce(vWorld, Ns)) + COOL * 0.17 * sky + vec3(0.013, 0.012, 0.012));
-  inner = max(vec3(0.0), mix(vec3(dot(inner, vec3(0.3, 0.59, 0.11))), inner, 1.3));
+  vec3 inside = mix(tone, tone * tone * vec3(1.0, 0.9, 0.82), 0.6);
+  vec3 inner = tone * WARM * own * face * face * lit * 0.8
+    + inside * (WARM * (sun * mix(0.3, 1.0, shade) * 1.7 * glow + 0.3 * bounce(vWorld, N)) + COOL * 0.17 * sky + vec3(0.013, 0.012, 0.012));
   // where they stand in the crowd it is dark
-  inner *= mix(vec3(0.1, 0.1, 0.085), vec3(1.0), foot);
+  vec3 crowd = mix(vec3(0.08, 0.085, 0.08), vec3(1.0), foot);
 
   float f = mirror(nv, 1.487);
   float h = max(0.0, dot(N, normalize(L + V)));
-  vec3 c = mix(clear * (0.3 + 0.7 * foot), inner, white) * (1.0 - f) + around(reflect(-V, N), 0.86) * min(1.0, 3.4 * f) * foot;
-  c += WARM * lit * (pow(h, 220.0) * 5.0 + pow(h, 18.0) * 0.16);
+  vec3 c = mix(clear, inner, white) * crowd * (1.0 - f) + around(reflect(-V, N), 0.93) * min(1.0, 3.6 * f) * foot;
+  c += WARM * lit * (pow(h, 900.0) * 7.0 + pow(h, 90.0) * 0.25);
+  // glass has deep darks beside bright lights
+  c *= pow(max(dot(c, vec3(0.3, 0.59, 0.11)), 1e-3) * 2.0, mix(0.15, 0.4, white) * min(1.0, 0.1 + sun));
   result = film(c);
 }`;
 
