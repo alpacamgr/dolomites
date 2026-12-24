@@ -4,7 +4,7 @@ lang: en
 ---
 
 <!-- beat:under-this-point -->
-Under this point it lies. The reefs die, the sea gets deeper, and more mud falls on them all [@brandner-keim-2011].
+The animal lies under this point of light. The reefs beside it die [@bosellini-2003], the ground sinks, and layer after layer of new sea floor is laid over them all [@brandner-keim-2011].
 
 <!-- beat:sea-floor-rises -->
-Then Africa's side pushes into Europe, and the sea floor begins to rise [@lebreton-2021].
+Then the piece of crust that carries it is pushed into Europe [@lebreton-2021]. And the sea floor begins to rise.

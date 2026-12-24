@@ -1,6 +1,6 @@
 {
   "site_title": "Dolomiti, tempo profondo",
-  "site_tagline": "Queste montagne sono cresciute in un mare. 300 milioni di anni di Dolomiti in un solo viaggio, dal pianeta intero fino a un cristallo. Raccontati con i dati.",
+  "site_tagline": "Nel 1968 due uomini trovarono un animale del mare vicino alla cima del Seceda. Scorri 300 milioni di anni di Dolomiti: come viveva, e come è finito su una montagna?",
   "language": {
     "en": "Inglese",
     "de": "Tedesco",
@@ -99,7 +99,9 @@
   },
   "alt_globe": "Globo con terre, mari e placche dell'epoca scelta. Un punto di luce segna le Dolomiti.",
   "alt_terrain": "Rilievo tridimensionale delle Dolomiti con i nomi delle cime e i livelli di questo capitolo.",
-  "alt_swimmer": "Disegno del mare tra le scogliere: un lungo animale scuro nuota nella luce dall'alto, affonda, e viene ritrovato come ossa nella roccia.",
+  "alt_dying": "Disegno di un fondale basso pieno di conchiglie. Una dopo l'altra si spengono, finché restano solo fango nudo e un tipo di piccole conchiglie.",
+  "alt_animal": "Disegno visto dal basso, nel mare tra le scogliere: piccoli pesci, poi la sagoma scura di un ittiosauro contro la luce. Muore e affonda, il fango ne copre le ossa e la lava si stende sul fondale.",
+  "alt_find": "Disegno di un blocco di pietra grigia con file di vertebre e pezzi di costole. Per un attimo la luce completa il corpo dell'animale, poi resta solo la pietra.",
   "alt_hollow": "Disegno di una cavità nella lava scura. Si stende uno strato verde, poi crescono cristalli bianchi, aghi e lamine sottili.",
   "credits_title": "Dati e crediti",
   "rail": {

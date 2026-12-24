@@ -1,8 +1,8 @@
 id: collision-uplift
 title:
-  en: "Lifted, not crumpled"
-  de: "Gehoben, nicht zerknittert"
-  it: "Sollevate, non accartocciate"
+  en: "From sea floor to sky"
+  de: "Vom Meeresgrund in den Himmel"
+  it: "Dal fondo del mare al cielo"
 age_start_ma: 0.0
 age_end_ma: 0.0
 subject_age_start_ma: 35.0
@@ -36,9 +36,9 @@ facts:
     confidence: established
   - beat: strongest-lift
     text:
-      en: "The phase is on p. 92, the 4 km on p. 80 (both after earlier papers by Castellarin and colleagues). Erosion has removed part of the lifted rock since. The reefs, at least 237 million years old today, were then at least 224."
-      de: "Die Phase steht auf S. 92, die 4 km auf S. 80 (beides nach älteren Arbeiten von Castellarin und Kollegen). Ein Teil des gehobenen Gesteins ist seither abgetragen. Die Riffe, heute mindestens 237 Millionen Jahre alt, waren damals mindestens 224."
-      it: "La fase è a p. 92, i 4 km a p. 80 (entrambi da lavori precedenti di Castellarin e colleghi). Da allora l'erosione ha asportato parte della roccia sollevata. Le scogliere, che oggi hanno almeno 237 milioni di anni, allora ne avevano almeno 224."
+      en: "The break is the Valsugana fault. The phase is on p. 92, the 4 km on p. 80 (both after earlier papers by Castellarin and colleagues). Erosion has removed part of the lifted rock since."
+      de: "Der Bruch ist die Valsugana-Störung. Die Phase steht auf S. 92, die 4 km auf S. 80 (beides nach älteren Arbeiten von Castellarin und Kollegen). Ein Teil des gehobenen Gesteins ist seither abgetragen."
+      it: "La frattura è la faglia della Valsugana. La fase è a p. 92, i 4 km a p. 80 (entrambi da lavori precedenti di Castellarin e colleghi). Da allora l'erosione ha asportato parte della roccia sollevata."
     value:
       en: "13 to 7 million years ago; about 4 km"
       de: "vor 13 bis 7 Millionen Jahren; rund 4 km"
@@ -75,7 +75,7 @@ scene:
       lead: 1.5
       camera: { lon: 11.99, lat: 46.585, zoom: 11.3, pitch: 72, bearing: 248 }
       camera_phone: { lon: 11.98, lat: 46.58, zoom: 10.3, pitch: 66, bearing: 245 }
-      sources: [brandner-keim-2011, ics-2026]
+      sources: [ics-2026, brandner-keim-2011]
     - id: strongest-lift
       subject_age_ma: [13, 7]
       lead: 2.75

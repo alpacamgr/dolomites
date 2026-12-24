@@ -4,7 +4,7 @@ lang: it
 ---
 
 <!-- beat:under-this-point -->
-È sotto questo punto. Le scogliere muoiono, il mare si fa più profondo e su tutto cade altro fango [@brandner-keim-2011].
+L'animale è sepolto sotto questo punto di luce. Le scogliere accanto muoiono [@bosellini-2003], il suolo sprofonda, e strato dopo strato un nuovo fondale ricopre ogni cosa [@brandner-keim-2011].
 
 <!-- beat:sea-floor-rises -->
-Poi il lato dell'Africa spinge dentro l'Europa, e il fondale comincia a salire [@lebreton-2021].
+Poi il pezzo di crosta che lo porta viene spinto contro l'Europa [@lebreton-2021]. E il fondo del mare comincia a salire.

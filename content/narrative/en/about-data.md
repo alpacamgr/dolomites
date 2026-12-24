@@ -5,7 +5,13 @@ lang: en
 
 Every claim in this story has a source. The Source button on each card opens it, with the exact number and how sure it is. Four words tell you what you are looking at.
 
-**Observed** was measured: the relief, the outline of a glacier. **Modelled** was calculated by a published model: the ice, the path of a continent. **Interpreted** was worked out by researchers from rocks and landforms: a geological map, the depth of a vanished sea. **Illustrative** was chosen or drawn by us: the light and the colours, the sea around today's mountains, the hollow with its crystals.
+**Observed** was measured: the relief, the outline of a glacier. **Modelled** was calculated by a published model: the ice, the path of a continent. **Interpreted** was worked out by researchers from rocks and landforms: a geological map, the depth of a vanished sea. **Illustrative** was chosen or drawn by us: the light and the colours, the sea around today's mountains, the living animal, the hollow with its crystals.
+
+## The animal
+
+The bones are real. What was found: two dozen vertebrae, many pieces of rib and parts of a hind leg, loose in the scree below the north face of the Seceda [@kuhn-schnyder-1980]. There is no head, and there are no front flippers. Everything else you see of the animal is drawn after its relatives.
+
+Its kind is not certain, and nor is its length: one museum says about five metres [@museum-gherdeina-ge0007], another six to ten [@naturmuseum-2025]. Its sea, its death and the way it sinks are drawn as well. The layers are real: on the Seceda, volcanic rock lies above the beds it came from [@tintori-2021]. That lava ran over this very animal is not shown.
 
 ## The mountains
 
@@ -25,7 +31,7 @@ The ice is one run of a computer model, in steps of 1,000 years and squares of o
 
 ## What we worked out ourselves
 
-Some numbers are our own sums with published data, for example the latitudes for 240 million years ago, or how deep an eruption would cover South Tyrol. The source note says so each time.
+Some numbers are our own sums with published data, for example how long mud fell on the animal's sea floor before the lava came, or how deep an eruption would cover South Tyrol. The source note says so each time.
 
 ## What is still missing
 

@@ -1,8 +1,8 @@
 id: evening
 title:
-  en: "The mountain in the evening"
-  de: "Der Berg am Abend"
-  it: "La montagna la sera"
+  en: "The same mountains"
+  de: "Dieselben Berge"
+  it: "Le stesse montagne"
 age_start_ma: 0.0
 age_end_ma: 0.0
 ics_stage: Meghalayan
@@ -10,15 +10,23 @@ ics_chart_version: "ICS 2026/06"
 facts:
   - beat: same-view
     text:
-      en: "Uplift in the grid cell nearest to the Dolomites (46.4° N, 11.8° E) of the deformation model ALPS2017, calculated from satellite receivers. The paper gives 1.0 to 1.5 mm for the southern part of the Eastern Alps."
-      de: "Hebung in der Gitterzelle des Deformationsmodells ALPS2017, die den Dolomiten am nächsten liegt (46,4° N, 11,8° O), berechnet aus Satellitenempfängern. Die Studie nennt 1,0 bis 1,5 mm für den südlichen Teil der Ostalpen."
-      it: "Sollevamento nella cella più vicina alle Dolomiti (46,4° N, 11,8° E) del modello di deformazione ALPS2017, calcolato da ricevitori satellitari. Lo studio indica da 1,0 a 1,5 mm per la parte meridionale delle Alpi Orientali."
+      en: "Museum Gherdëina in Ortisei. The museum dates the animal to the Early Ladinian."
+      de: "Museum Gherdëina in St. Ulrich. Das Museum stellt das Tier ins frühe Ladinium."
+      it: "Museum Gherdëina a Ortisei. Il museo colloca l'animale nel Ladinico inferiore."
     value:
-      en: "1.6 ± 0.5 mm a year"
-      de: "1,6 ± 0,5 mm pro Jahr"
-      it: "1,6 ± 0,5 mm all'anno"
-    label: modeled
-    source_ref: sanchez-2018
+      en: "241 to 240 million years old"
+      de: "241 bis 240 Millionen Jahre alt"
+      it: "da 241 a 240 milioni di anni"
+    label: observed
+    source_ref: museum-gherdeina-ge0007
+    confidence: established
+  - beat: same-view
+    text:
+      en: "The glow of the rock in the evening has a Ladin name: Enrosadira."
+      de: "Das Glühen der Felsen am Abend hat einen ladinischen Namen: Enrosadira."
+      it: "La luce rossa delle rocce alla sera ha un nome ladino: Enrosadira."
+    label: interpreted
+    source_ref: altabadia-enrosadira
     confidence: established
   - beat: lava-meadow
     text:
@@ -48,6 +56,14 @@ facts:
     label: interpreted
     source_ref: himmelbauer-1910
     confidence: established
+  - beat: your-turn
+    text:
+      en: "Hollows with zeolites are known from this lava (p. 46). This one, its place and its size are invented."
+      de: "Hohlräume mit Zeolithen sind aus dieser Lava bekannt (S. 46). Dieser hier, sein Ort und seine Größe sind erfunden."
+      it: "Cavità con zeoliti sono note da questa lava (p. 46). Questa, il suo posto e la sua grandezza sono inventati."
+    label: illustrative
+    source_ref: brandner-2016
+    confidence: established
 review:
   reviewer: ""
   date: ""
@@ -70,7 +86,7 @@ scene:
       labels: [seceda, langkofel, marmolada]
       layers:
         - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
-      sources: [sanchez-2018, altabadia-enrosadira]
+      sources: [museum-gherdeina-ge0007, altabadia-enrosadira]
     # a place inside the mapped lava with bubbles (unit VABa of the Province's geological map), on the way down to it
     - id: lava-meadow
       camera: { lon: 11.615, lat: 46.5597, zoom: 12.35, pitch: 50, bearing: 150 }

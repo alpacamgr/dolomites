@@ -5,7 +5,13 @@ lang: it
 
 Ogni affermazione di questa storia ha una fonte. Il pulsante «Fonte» su ogni scheda la apre, con il valore esatto e la sua incertezza. Quattro parole ti dicono che cosa stai guardando.
 
-**Osservato** vuol dire misurato: il rilievo, il contorno di un ghiacciaio. **Modellato** vuol dire calcolato da un modello pubblicato: il ghiaccio, il percorso di un continente. **Interpretato** vuol dire ricavato dai ricercatori studiando rocce e forme del terreno: una carta geologica, la profondità di un mare scomparso. **Illustrativo** vuol dire scelto o disegnato da noi: la luce e i colori, il mare intorno alle montagne di oggi, la cavità con i suoi cristalli.
+**Osservato** vuol dire misurato: il rilievo, il contorno di un ghiacciaio. **Modellato** vuol dire calcolato da un modello pubblicato: il ghiaccio, il percorso di un continente. **Interpretato** vuol dire ricavato dai ricercatori studiando rocce e forme del terreno: una carta geologica, la profondità di un mare scomparso. **Illustrativo** vuol dire scelto o disegnato da noi: la luce e i colori, il mare intorno alle montagne di oggi, l'animale vivo, la cavità con i suoi cristalli.
+
+## L'animale
+
+Le ossa sono vere. Sono state trovate due dozzine di vertebre, molti pezzi di costole e parti di un arto posteriore, sciolti nel ghiaione sotto la parete nord del Seceda [@kuhn-schnyder-1980]. La testa non c'è, le pinne anteriori nemmeno. Tutto il resto che vedi dell'animale è disegnato sul modello dei suoi parenti.
+
+La sua specie non è certa, e nemmeno la sua lunghezza: un museo dice circa cinque metri [@museum-gherdeina-ge0007], un altro da sei a dieci [@naturmuseum-2025]. Anche il suo mare, la sua morte e il modo in cui affonda sono disegnati. Gli strati sono veri: sul Seceda le rocce vulcaniche stanno sopra i livelli da cui viene [@tintori-2021]. Che la lava sia passata proprio su questo animale non è dimostrato.
 
 ## Le montagne
 
@@ -25,7 +31,7 @@ Il ghiaccio è una simulazione di un modello al computer, a passi di 1000 anni e
 
 ## Che cosa abbiamo calcolato noi
 
-Alcuni numeri sono conti nostri su dati pubblicati, per esempio le latitudini di 240 milioni di anni fa, o quanto sarebbe spesso lo strato con cui un'eruzione coprirebbe l'Alto Adige. La nota della fonte lo dice ogni volta.
+Alcuni numeri sono conti nostri su dati pubblicati, per esempio per quanto tempo il fango si posò sul fondale dell'animale prima che arrivasse la lava, o quanto sarebbe spesso lo strato con cui un'eruzione coprirebbe l'Alto Adige. La nota della fonte lo dice ogni volta.
 
 ## Che cosa manca ancora
 

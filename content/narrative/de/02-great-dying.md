@@ -4,7 +4,7 @@ lang: de
 ---
 
 <!-- beat:sea-arrives -->
-Ein warmes, flaches Meer kommt von Osten herein. Sein Boden ist voller Leben [@bosellini-2003].
+Von Osten schiebt sich ein flaches Meer herein [@bosellini-2003]. Sein Boden füllt sich mit Leben. Manche Schalen werden fast so groß wie deine Hand [@posenato-2019].
 
 <!-- beat:great-dying -->
-Dann stirbt fast alles. Es ist das schlimmste Sterben, das wir kennen. Die Schicht, die es aufzeichnete, liegt an der alten Straße nach Pufels über Gröden. Du kannst deine Hand darauf legen.
+Dann, in wenigen Jahrtausenden, wird der Meeresboden fast leer [@posenato-2019]. Es ist das schlimmste Sterben, das wir kennen [@kustatscher-2019]. Die Schicht liegt an der alten Straße nach Pufels, über Gröden [@brandner-2009]. Du kannst deine Hand darauf legen.

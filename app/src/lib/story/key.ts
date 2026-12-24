@@ -24,9 +24,12 @@ const LAYERS: Record<string, Pick<KeyEntry, 'id' | 'kind' | 'color' | 'note' | '
   'reinthaler-paul-2025-lia': { id: 'glaciers_1850', says: 'colour', kind: 'dash', color: '#f2fbff' },
   'scotese-paleodem-2018-v2': { id: 'globe', says: 'words', kind: 'relief', color: '', note: true },
   'scotese-wright-2018-model': { id: 'plates', kind: 'line', color: '#f3a58f', note: true },
-  'swimmer-scene': { id: 'swimmer', says: 'words', kind: 'fill', color: '#2f6f80', note: true },
   'lava-hollow': { id: 'hollow', says: 'words', kind: 'fill', color: '#5b7f6b', note: true },
 };
+
+/** The three acts of lib/swimmer: they differ in what of them is real. */
+export const ACT_WORDS = { dying: 'dying', sea: 'animal', find: 'find' };
+const ACT_COLOURS = { dying: '#4f93a8', sea: '#2f6f80', find: '#77736a' };
 
 export function keyEntries(shot: Shot): KeyEntry[] {
   const geology = shot.layers.find((l) => l.id.startsWith('geology-'));
@@ -43,6 +46,8 @@ export function keyEntries(shot: Shot): KeyEntry[] {
     const layer = shot.layers.find((l) => l.id === id);
     if (layer) out.push({ ...entry, label: layer.label, cites: layer.cites });
   }
+  const scene = shot.swimmer && shot.layers.find((l) => l.id === 'swimmer-scene');
+  if (scene) out.push({ id: ACT_WORDS[shot.swimmer!.act], says: 'words', kind: 'fill', color: ACT_COLOURS[shot.swimmer!.act], note: true, label: scene.label, cites: scene.cites });
   // the marker rides on the plate model
   const plates = shot.layers.find((l) => l.id === 'scotese-wright-2018-model');
   if (plates) out.unshift({ id: 'marker', kind: 'glow', color: '#ffd9a8', note: true, label: plates.label, cites: plates.cites });

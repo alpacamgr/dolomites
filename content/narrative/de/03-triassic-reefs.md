@@ -4,7 +4,7 @@ lang: de
 ---
 
 <!-- beat:reefs-return -->
-Millionen Jahre lang baut hier niemand ein Riff. Dann wachsen diese aus der Tiefe: Schlern, Rosengarten, Latemar, Marmolada [@bosellini-2003].
+Millionen Jahre lang wächst in den Meeren kaum noch ein Riff [@stefani-2004]. Dann steigen diese hier aus der Tiefe: Schlern, Rosengarten, Latemar, Marmolada [@bosellini-2003].
 
 <!-- beat:reef-rock -->
-Alles Rote ist Riff aus dieser Zeit. Mikroben und Algen haben es gebaut [@preto-2021], weniger als einen Millimeter im Jahr [@spahn-2013]. Drück auf einen Hang und frag nach seinem Gestein.
+Alles, was rot leuchtet, ist Riff aus jener Zeit. Mikroben und Algen haben viel davon gebaut [@preto-2021; @bosellini-2003], weniger als einen Millimeter im Jahr [@bosellini-2003]. Drück auf einen Hang und frag ihn, woraus er ist.

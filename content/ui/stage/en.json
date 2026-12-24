@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "These mountains grew in a sea.",
-    "line": "In 1968, two men found a creature of the sea near the top of the Seceda. Scroll back to when it was alive.",
+    "line": "In 1968, two men found the bones of a sea creature near the top of the Seceda. Scroll back to when it was alive.",
     "start": "Start the story",
     "crystals": "Crystals of Val Gardena"
   },
@@ -44,12 +44,18 @@
     "glaciers_1850": "Around 1850, reconstructed",
     "faults": "Faults, as researchers see them",
     "globe": "Reconstructed globe",
-    "swimmer": "Invented scene, real find",
-    "hollow": "Invented hollow, crystals after a study from 1910"
+    "hollow": "Invented hollow, crystals after a study from 1910",
+    "dying": "Invented sea floor, real layer",
+    "animal": "Invented scene, real find",
+    "find": "Drawn after the real bones"
   },
   "key": {
-    "swimmer": "Life in the sea and the find",
-    "swimmer_note": "The sea, the sea floor, the animal's path, its death and the lava over it are invented. Which bones lie in the rock follows the find.",
+    "dying": "The sea floor of about 252 million years ago",
+    "dying_note": "Real are the layer beside the old road to Pufels, the big shells in it, and the loss: about two thirds of the genera of the Dolomites. This sea floor, the place of every shell and the order in which they go are drawn. A few small kinds lived on; the picture keeps one.",
+    "animal": "The animal and its sea",
+    "animal_note": "Real are the bones, the fish scales, and the layers of mud and lava. The water, the light, the animal's head, flippers and tail, and the way it swims and sinks are drawn, after its relatives. That the lava ran over this very animal is not shown.",
+    "find": "The bones of the Seceda",
+    "find_note": "The bones follow the first study of the find, from 1980: rows of vertebrae, pieces of rib, parts of a hind leg. The stone, its light and the place of each bone in it are drawn. What completes the body is light, not bone.",
     "hollow": "Hollow in the lava",
     "hollow_note": "The ground and rock on the way down, this hollow, its size, its light and the place of every crystal are invented. The shapes of the crystals and the order in which they grow follow the source.",
     "open": "About this picture",
@@ -57,7 +63,7 @@
     "relief": "Relief: observed. Light and colour: illustrative.",
     "relief_note": "Heights: a 2.5 m model around Val Gardena and the Seiser Alm, a 10 m model on the Trentino side and in the rest of Italy.",
     "sea": "The sea of about 240 million years ago",
-    "sea_note": "Today's mountains, with the sea of that time drawn in. At its highest the shore lies at 2,480 m on today's mountains: a level chosen so that the named reefs stand in it as islands and banks. For the lava it draws back.",
+    "sea_note": "Today's mountains, with the sea of that time drawn in. At its highest the shore lies at 2,480 m on today's mountains: a level chosen so that the named reefs stand in it as islands and banks.",
     "rise": "Land rising out of the sea",
     "rise_note": "Illustration on today's relief. The peaks were carved while the land rose and never lay this low in today's shape. Sea, shore and pace of the rise are drawn, not measured.",
     "reefs": "Reef rock of the Middle Triassic",

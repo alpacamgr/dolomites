@@ -20,7 +20,7 @@
   import { closeStill, coverOf } from '@/lib/story/closeSlot';
   import { startStory, type StoryController, type StoryState } from '@/lib/story/controller';
   import type { GeologyKeyData } from '@/lib/story/geologyKey';
-  import { keyEntries } from '@/lib/story/key';
+  import { ACT_WORDS, keyEntries } from '@/lib/story/key';
   import type { LicenseLink } from '@/lib/story/licenseText';
   import { start3d } from '@/lib/story/start3d';
   import { axisSpec } from '@/lib/story/timeAxis';
@@ -153,7 +153,7 @@
   </div>
   <div bind:this={globeEl} class="slot" aria-label={t('alt_globe')} aria-hidden={view !== 'globe'} inert={view !== 'globe'} role="group"></div>
   <div bind:this={terrainEl} class="slot" aria-label={t('alt_terrain')} aria-hidden={view !== 'terrain' || inside} inert={view !== 'terrain' || inside} role="group"></div>
-  <div bind:this={closeEl} class="slot" aria-label={t(s?.frame.swimmer ? 'alt_swimmer' : 'alt_hollow')} aria-hidden={!inside} role="img"></div>
+  <div bind:this={closeEl} class="slot" aria-label={t(`alt_${s?.frame.swimmer ? ACT_WORDS[s.frame.swimmer.act] : 'hollow'}`)} aria-hidden={!inside} role="img"></div>
   {#if reason}
     <PosterFallback chapter={inside ? closeStill(s!.frame) : evening ? chapters[0].id : chapters[chapter].id} {opening} {reason} {uiStrings} onretry={retry} />
   {/if}

@@ -1,8 +1,8 @@
 id: today
 title:
-  en: "Still moving"
-  de: "Immer noch in Bewegung"
-  it: "Ancora in movimento"
+  en: "What is left of the ice"
+  de: "Was vom Eis übrig ist"
+  it: "Quel che resta del ghiaccio"
 age_start_ma: 0.0
 age_end_ma: 0.0
 ics_stage: Meghalayan
@@ -32,6 +32,18 @@ facts:
     label: observed
     source_ref: rgi-7
     confidence: established
+  - beat: glaciers-then-and-now
+    text:
+      en: "Nine glaciers, mapped by hand on aerial photos from the 1980s to 2023. The start year differs from glacier to glacier. Their surface sank by 28.7 ± 2.6 m on average. Two thirds of the lost volume was Marmolada ice. The count of 33 comes from the Italian inventory of the late 1950s, which gives 8.19 km² for all of them. How many still count as mountain glaciers: the study gives nine in its conclusion and twelve in its abstract."
+      de: "Neun Gletscher, von Hand auf Luftbildern von den 1980er-Jahren bis 2023 kartiert. Das Anfangsjahr ist von Gletscher zu Gletscher verschieden. Ihre Oberfläche sank im Mittel um 28,7 ± 2,6 m. Zwei Drittel des verlorenen Volumens waren Eis der Marmolada. Die Zahl 33 stammt aus dem italienischen Inventar der späten 1950er-Jahre, das für alle zusammen 8,19 km² nennt. Wie viele noch als Gebirgsgletscher gelten: Die Studie nennt neun im Fazit und zwölf in der Zusammenfassung."
+      it: "Nove ghiacciai, cartografati a mano su foto aeree dagli anni Ottanta al 2023. L'anno iniziale cambia da ghiacciaio a ghiacciaio. In media la superficie si è abbassata di 28,7 ± 2,6 m. Due terzi del volume perso erano ghiaccio della Marmolada. Il numero 33 viene dal catasto italiano della fine degli anni Cinquanta, che indica 8,19 km² in tutto. Quanti sono ancora considerati ghiacciai montani: lo studio ne indica nove nelle conclusioni e dodici nel riassunto."
+    value:
+      en: "4.11 to 1.81 km², minus 56 %"
+      de: "4,11 auf 1,81 km², minus 56 %"
+      it: "da 4,11 a 1,81 km², meno 56 %"
+    label: observed
+    source_ref: securo-2025
+    confidence: established
 review:
   reviewer: ""
   date: ""
@@ -53,4 +65,4 @@ scene:
         - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
         - { id: rgi7-region11, label: observed, source_ref: rgi-7 }
         - { id: reinthaler-paul-2025-lia, label: interpreted, source_ref: reinthaler-paul-2025 }
-      sources: [reinthaler-paul-2025, rgi-7]
+      sources: [reinthaler-paul-2025, rgi-7, securo-2025]

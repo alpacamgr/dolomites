@@ -4,16 +4,16 @@ lang: it
 ---
 
 <!-- beat:same-view -->
-Ora sai che cosa stai guardando. L'animale è nel museo di Ortisei, giù nella valle.
+Adesso sai che cosa stai guardando. E l'animale? Le sue ossa sono nel museo di Ortisei, giù nella valle [@museum-gherdeina-ge0007].
 
 <!-- beat:lava-meadow -->
-La lava che si distese sul fondale è ancora qui, sull'Alpe di Siusi [@brandner-2016]. Il gas vi ha lasciato delle bolle. Entriamo in una.
+La lava che si riversò sul fondale è ancora qui, sull'Alpe di Siusi. Il gas vi ha lasciato delle bolle [@brandner-2016]. Entriamo in una.
 
 <!-- beat:lining-and-analcime -->
-All'inizio la bolla è vuota. All'Alpe di Siusi uno strato verde può coprirne la parete. L'analcime, con 24 facce, è tra i primi cristalli a crescerci sopra [@himmelbauer-1910].
+All'inizio la bolla è vuota. Uno strato verde ne ricopre la parete. Poi cresce l'analcime, ogni cristallo con 24 facce [@himmelbauer-1910].
 
 <!-- beat:needles-and-plates -->
-Poi viene la natrolite, in ciuffi di aghi sottili, e per ultime le lamine di apofillite. Uno studioso lesse quest'ordine nel 1910 su campioni dell'Alpe di Siusi [@himmelbauer-1910].
+Poi la natrolite, in ciuffi di aghi sottili. Per ultime, le lamine di apofillite. Uno studioso lesse quest'ordine nel 1910 su pietre dell'Alpe di Siusi [@himmelbauer-1910].
 
 <!-- beat:your-turn -->
-La lava esiste davvero, e ci puoi camminare [@brandner-2016]. La mappa ti mostra dove.
+Su questa lava puoi camminare [@brandner-2016]. Forse una cavità come questa è proprio sotto i tuoi piedi. La mappa ti mostra dove potrebbero essere cresciuti dei cristalli.

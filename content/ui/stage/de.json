@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "Diese Berge wuchsen in einem Meer.",
-    "line": "1968 fanden zwei Männer nahe dem Gipfel der Seceda ein Tier aus dem Meer. Scrolle zurück in die Zeit, als es lebte.",
+    "line": "1968 fanden zwei Männer nahe dem Gipfel der Seceda die Knochen eines Meerestiers. Scrolle zurück in die Zeit, als es lebte.",
     "start": "Geschichte starten",
     "crystals": "Kristalle in Gröden"
   },
@@ -44,12 +44,18 @@
     "glaciers_1850": "Um 1850, rekonstruiert",
     "faults": "Störungen, wie Forschende sie sehen",
     "globe": "Rekonstruierter Globus",
-    "swimmer": "Szene erfunden, Fund echt",
-    "hollow": "Hohlraum erfunden, Kristalle nach einer Studie von 1910"
+    "hollow": "Hohlraum erfunden, Kristalle nach einer Studie von 1910",
+    "dying": "Meeresboden erfunden, Schicht echt",
+    "animal": "Szene erfunden, Fund echt",
+    "find": "Nach den echten Knochen gezeichnet"
   },
   "key": {
-    "swimmer": "Leben im Meer und der Fund",
-    "swimmer_note": "Das Meer, der Meeresboden, der Weg des Tieres, sein Tod und die Lava darüber sind erfunden. Welche Knochen im Gestein liegen, folgt dem Fund.",
+    "dying": "Der Meeresboden vor rund 252 Millionen Jahren",
+    "dying_note": "Echt sind die Schicht an der alten Straße nach Pufels, die großen Schalen darin und der Verlust: rund zwei Drittel der Gattungen in den Dolomiten. Dieser Meeresboden, der Platz jeder Schale und die Reihenfolge, in der sie verschwinden, sind gezeichnet. Einige kleine Arten lebten weiter; das Bild behält eine.",
+    "animal": "Das Tier und sein Meer",
+    "animal_note": "Echt sind die Knochen, die Fischschuppen und die Schichten aus Schlamm und Lava. Das Wasser, das Licht, Kopf, Flossen und Schwanz des Tieres und wie es schwimmt und sinkt, sind nach seinen Verwandten gezeichnet. Dass die Lava genau über dieses Tier floss, ist nicht belegt.",
+    "find": "Die Knochen der Seceda",
+    "find_note": "Die Knochen folgen der ersten Studie über den Fund, von 1980: Reihen von Wirbeln, Stücke von Rippen, Teile eines Hinterbeins. Der Stein, sein Licht und der Platz jedes Knochens darin sind gezeichnet. Was den Körper ergänzt, ist Licht, kein Knochen.",
     "hollow": "Hohlraum in der Lava",
     "hollow_note": "Boden und Gestein auf dem Weg hinunter, dieser Hohlraum, seine Größe, sein Licht und der Platz jedes Kristalls sind erfunden. Die Formen der Kristalle und die Reihenfolge, in der sie wachsen, folgen der Quelle.",
     "open": "Über dieses Bild",
@@ -57,7 +63,7 @@
     "relief": "Relief: gemessen. Licht und Farbe: illustrativ.",
     "relief_note": "Höhen: ein 2,5-m-Modell rund um Gröden und die Seiser Alm, ein 10-m-Modell auf der Trentiner Seite und im übrigen Italien.",
     "sea": "Das Meer vor rund 240 Millionen Jahren",
-    "sea_note": "Die Berge von heute, das Meer von damals hineingezeichnet. Am höchsten Stand liegt die Küste auf 2480 m an den heutigen Bergen: eine Höhe, die so gewählt ist, dass die genannten Riffe als Inseln und Bänke darin stehen. Für die Lava zieht sich das Meer zurück.",
+    "sea_note": "Die Berge von heute, das Meer von damals hineingezeichnet. Am höchsten Stand liegt die Küste auf 2480 m an den heutigen Bergen: eine Höhe, die so gewählt ist, dass die genannten Riffe als Inseln und Bänke darin stehen.",
     "rise": "Land, das aus dem Meer steigt",
     "rise_note": "Illustration auf dem heutigen Relief. Die Gipfel wurden herausgeschnitten, während sich das Land hob, und lagen nie in heutiger Form so tief. Meer, Küste und Tempo der Hebung sind gezeichnet, nicht gemessen.",
     "reefs": "Riffgestein der Mitteltrias",

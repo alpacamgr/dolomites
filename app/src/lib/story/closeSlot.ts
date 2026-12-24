@@ -130,8 +130,7 @@ export function createCloseSlot(el: HTMLElement, { light, reduced, onState }: { 
       const hollow = (await importWithReload(() => import('@/lib/hollow'))).createHollow({ light });
       return { ...hollow, frame: (f) => { if (f.hollow?.cover) hollow.frame(f.hollow); }, warm: async () => {} };
     }
-    // the real scenes: import('@/lib/swimmer')
-    const swimmer = (await importWithReload(() => import('./swimmerStandIn'))).createSwimmer({ light, reduced });
+    const swimmer = (await importWithReload(() => import('@/lib/swimmer'))).createSwimmer({ light, reduced });
     return { ...swimmer, frame: (f) => { if (f.swimmer) swimmer.frame(f.swimmer); }, warm: (n) => (n.kind === 'swimmer' ? swimmer.warm(n.act) : Promise.resolve()) };
   }
   function fail(what: CloseKind) {

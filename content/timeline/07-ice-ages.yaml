@@ -24,9 +24,9 @@ facts:
     confidence: established
   - beat: ice-above-bolzano
     text:
-      en: "Thickest value for the 1 km cell that holds Bolzano. The authors give no error margin and stress that sliding and ice stiffness are uncertain."
-      de: "Größter Wert der 1-km-Zelle, in der Bozen liegt. Die Autoren nennen keine Fehlerspanne und betonen, dass Gleiten und Steifigkeit des Eises unsicher sind."
-      it: "Valore massimo della cella di 1 km in cui si trova Bolzano. Gli autori non danno un margine d'errore e sottolineano che scorrimento e rigidità del ghiaccio sono incerti."
+      en: "Nobody measured this ice: it is the thickest value for the 1 km cell that holds Bolzano. The authors give no error margin and stress that sliding and ice stiffness are uncertain."
+      de: "Gemessen hat dieses Eis niemand: Es ist der größte Wert der 1-km-Zelle, in der Bozen liegt. Die Autoren nennen keine Fehlerspanne und betonen, dass Gleiten und Steifigkeit des Eises unsicher sind."
+      it: "Nessuno ha misurato questo ghiaccio: è il valore massimo della cella di 1 km in cui si trova Bolzano. Gli autori non danno un margine d'errore e sottolineano che scorrimento e rigidità del ghiaccio sono incerti."
     value:
       en: "2,158 m in the step 24,000 years ago"
       de: "2158 m im Schritt vor 24.000 Jahren"

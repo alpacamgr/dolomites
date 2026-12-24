@@ -4,16 +4,16 @@ lang: en
 ---
 
 <!-- beat:same-view -->
-You know now what you are looking at. The animal is in the museum in Ortisei, down in the valley.
+Now you know what you are looking at. And the animal? Its bones are in the museum in Ortisei, down in the valley [@museum-gherdeina-ge0007].
 
 <!-- beat:lava-meadow -->
-The lava that ran over the sea floor is still here, on the Seiser Alm [@brandner-2016]. Gas left bubbles in it. Follow us into one.
+The lava that poured over the sea floor is still here, on the Seiser Alm. Gas left bubbles in it [@brandner-2016]. Follow us into one.
 
 <!-- beat:lining-and-analcime -->
-At first the bubble is empty. On the Seiser Alm a green lining can cover its wall. Analcime, with 24 faces, is one of the first crystals to grow on it [@himmelbauer-1910].
+At first the bubble is empty. A green lining creeps over the wall. Then analcime grows, each crystal with 24 faces [@himmelbauer-1910].
 
 <!-- beat:needles-and-plates -->
-Then comes natrolite, in bunches of fine needles, and last of all thin plates of apophyllite. A researcher read this order from pieces from the Seiser Alm in 1910 [@himmelbauer-1910].
+Then natrolite, in bunches of fine needles. Last of all, thin plates of apophyllite. A researcher read this order from stones of the Seiser Alm in 1910 [@himmelbauer-1910].
 
 <!-- beat:your-turn -->
-The lava is real, and you can walk on it [@brandner-2016]. The map shows you where.
+You can walk on this lava [@brandner-2016]. Perhaps there is a hollow like this one right under your feet. The map shows you where crystals could have grown.

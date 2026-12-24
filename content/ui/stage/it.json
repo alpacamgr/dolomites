@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "Queste montagne sono cresciute in un mare.",
-    "line": "Nel 1968 due uomini trovarono vicino alla cima del Seceda una creatura del mare. Scorri indietro fino a quando era viva.",
+    "line": "Nel 1968 due uomini trovarono le ossa di un animale marino vicino alla cima del Seceda. Scorri indietro, fino a quando era vivo.",
     "start": "Inizia la storia",
     "crystals": "Cristalli della Val Gardena"
   },
@@ -44,12 +44,18 @@
     "glaciers_1850": "Intorno al 1850, ricostruiti",
     "faults": "Faglie secondo i ricercatori",
     "globe": "Globo ricostruito",
-    "swimmer": "Scena inventata, ritrovamento vero",
-    "hollow": "Cavità inventata, cristalli secondo uno studio del 1910"
+    "hollow": "Cavità inventata, cristalli secondo uno studio del 1910",
+    "dying": "Fondale inventato, strato vero",
+    "animal": "Scena inventata, ritrovamento vero",
+    "find": "Disegnato dalle ossa vere"
   },
   "key": {
-    "swimmer": "La vita nel mare e il ritrovamento",
-    "swimmer_note": "Il mare, il fondale, il percorso dell'animale, la sua morte e la lava che lo copre sono inventati. Quali ossa si trovano nella roccia segue il ritrovamento.",
+    "dying": "Il fondale di circa 252 milioni di anni fa",
+    "dying_note": "Veri sono lo strato lungo la vecchia strada per Bulla, le grandi conchiglie che contiene e la perdita: circa due terzi dei generi delle Dolomiti. Questo fondale, il posto di ogni conchiglia e l'ordine in cui spariscono sono disegnati. Alcune forme piccole sopravvissero; l'immagine ne tiene una.",
+    "animal": "L'animale e il suo mare",
+    "animal_note": "Vere sono le ossa, le squame dei pesci e gli strati di fango e di lava. L'acqua, la luce, la testa, le pinne e la coda dell'animale e il modo in cui nuota e affonda sono disegnati sul modello dei suoi parenti. Che la lava sia passata proprio su questo animale non è dimostrato.",
+    "find": "Le ossa del Seceda",
+    "find_note": "Le ossa seguono il primo studio sul ritrovamento, del 1980: file di vertebre, pezzi di costole, parti di un arto posteriore. La pietra, la sua luce e il posto di ogni osso sono disegnati. Quello che completa il corpo è luce, non osso.",
     "hollow": "Cavità nella lava",
     "hollow_note": "Il terreno e la roccia lungo la discesa, questa cavità, la sua grandezza, la luce e il posto di ogni cristallo sono inventati. Le forme dei cristalli e l'ordine in cui crescono seguono la fonte.",
     "open": "Su questa immagine",
@@ -57,7 +63,7 @@
     "relief": "Rilievo: osservato. Luce e colore: illustrativi.",
     "relief_note": "Quote: un modello a 2,5 m intorno alla Val Gardena e all'Alpe di Siusi, uno a 10 m sul lato trentino e nel resto d'Italia.",
     "sea": "Il mare di circa 240 milioni di anni fa",
-    "sea_note": "Le montagne di oggi, con il mare di allora disegnato intorno. Al massimo la riva arriva a 2480 m sulle montagne attuali: una quota scelta perché le scogliere citate vi stiano come isole e banchi. Per la lava il mare si ritira.",
+    "sea_note": "Le montagne di oggi, con il mare di allora disegnato intorno. Al massimo la riva arriva a 2480 m sulle montagne attuali: una quota scelta perché le scogliere citate vi stiano come isole e banchi.",
     "rise": "Terra che sale dal mare",
     "rise_note": "Illustrazione sul rilievo di oggi. Le cime furono scolpite mentre la terra saliva e non furono mai così basse con la forma attuale. Mare, riva e ritmo del sollevamento sono disegnati, non misurati.",
     "reefs": "Roccia di scogliera del Triassico medio",
