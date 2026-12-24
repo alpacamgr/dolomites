@@ -105,8 +105,8 @@ const ROCK = [12.7, 15.2];
 const PLUNGE = [0.2, 0.4, 0.6, 0.8];
 /** The opening's view again: waypoints on both sides, by share of the shorter gap, moved by this share of the way between the neighbours. */
 const PASS = { at: 0.36, move: 0.13 };
-/** Evening light at and around that view, from dusk over the last glow to night. */
-const EVENING = { before: 0.04, at: 0.5, after: 0.66, land: 0.86 };
+/** Evening light on the way out of the rock of the find, at and around that view, from dusk over the last glow to night. */
+const EVENING = { find: 0.04, rise: 0.16, before: 0.3, at: 0.5, after: 0.66, land: 0.86 };
 /**
  * Where the scenes under water come over the picture and go again, by share of the way from the card before and to the card
  * after them. `find` has only the way of its own camera: it comes and goes with the scale.
@@ -304,7 +304,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     if (scene && i > scene.first) return;
     if (scene?.act === 'find') {
       const [y0, , , y3] = scene.y;
-      const [down, up] = [{ ...strengthsOf(s.shot), evening: 0, grow: 0 }, { ...strengthsOf(stops[i + 1].shot), evening: EVENING.before, grow: 0 }];
+      const [down, up] = [{ ...strengthsOf(s.shot), evening: 0, grow: 0 }, { ...strengthsOf(stops[i + 1].shot), evening: EVENING.find, grow: 0 }];
       // beside its end a path has the place and the speed of the find's own camera
       const beside = (y: number, side: number, way: number, rest: Pose) => {
         const [p, q] = [findPose(scene.at(y)), findPose(scene.at(y - side))];
@@ -312,7 +312,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       };
       nodes.push(beside(y0, -1, 0.35 * (y0 - before.y), down), { y: y0, pose: { ...findPose(0), ...down } });
       endPath(scene.mid);
-      nodes.push({ y: y3, pose: { ...findPose(1), ...up } }, beside(y3, 1, 0.3 * (stops[i + 1].y - y3), up));
+      nodes.push({ y: y3, pose: { ...findPose(1), ...up } }, beside(y3, 1, 0.3 * (stops[i + 1].y - y3), { ...up, evening: EVENING.rise }));
       return;
     }
     const pose = poseOf(s);
@@ -461,6 +461,8 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const pose = still && !scene ? poseOf(stops[i]) : poseAt(y);
     const rock = y > again && pose.scale < rockFrom ? rockAt(pose.scale) : 0;
     const water = !scene ? 0 : scene.act === 'find' ? rockAt(findPose(scene.at(y)).scale) : ramp(scene.y[0], scene.y[1], y) * (1 - ramp(scene.y[2], scene.y[3], y));
+    /** where the rock of the find covers the map, the map stands still too */
+    const under = scene?.act === 'find' && water === 1 && poseAt(scene.y[y < scene.mid ? 1 : 2]);
     let alpha = 1;
     let space = 0;
     const cameras: Frame['cameras'] = {};
@@ -490,7 +492,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       else stop = water > 0.5 === !!here ? i : i + 1;
       const { view } = stops[map];
       alpha = view === 'terrain' ? 1 : 0;
-      cameras[view] = (view === 'globe' ? globeCamera(pose) : terrainCamera(rock === 1 ? (covered ??= poseAt(crossing(again, stops.at(-1)!.y, (y) => poseAt(y).scale < rockTo))) : pose)) as never;
+      cameras[view] = (view === 'globe' ? globeCamera(pose) : terrainCamera(rock === 1 ? (covered ??= poseAt(crossing(again, stops.at(-1)!.y, (y) => poseAt(y).scale < rockTo))) : under || pose)) as never;
       states[view] = map;
     }
     const { chapter, shot } = stops[stop];

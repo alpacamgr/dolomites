@@ -43,10 +43,10 @@ export const coverOf = ({ hollow, swimmer }: Close) => swimmer?.cover ?? hollow?
 export const needOf = ({ hollow, swimmer }: Close): Next | null => (swimmer ? { kind: 'swimmer', act: swimmer.act } : hollow && { kind: 'hollow' });
 const nameOf = (n: Next) => (n.kind === 'swimmer' ? n.act : n.kind);
 
-/** The still picture that goes with a frame: the bubble at its first card and at its last, the sea in its three parts. */
+/** The still picture that goes with a frame: the bubble at its first card and at its last, the sea in its four parts. */
 export function closeStill({ hollow, swimmer }: Close): string {
   if (!swimmer) return (hollow?.grow ?? 0) < 0.45 ? 'hollow-empty' : 'hollow';
-  return swimmer.act !== 'sea' ? swimmer.act : swimmer.at < 0.35 ? 'sea' : swimmer.at < 0.72 ? 'grave' : 'lava';
+  return swimmer.act !== 'sea' ? swimmer.act : swimmer.at < 0.12 ? 'sea' : swimmer.at < 0.45 ? 'animal' : swimmer.at < 0.72 ? 'grave' : 'lava';
 }
 /** Where a still picture may be shown instead of the scene. The crystals grow only while the camera is at the bubble. */
 const inPicture = (f: Close) => (f.swimmer ? f.swimmer.cover > 0.5 : (f.hollow?.grow ?? 0) > 0.25);

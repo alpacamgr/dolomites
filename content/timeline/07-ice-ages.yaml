@@ -81,9 +81,9 @@ scene:
     end: 0
     # nearly all the ice of the model melts between 17 and 14 ka, and nothing is left to melt after it
     tail:
-      - { time: 14, scroll: 19 }
-      - { time: 11, scroll: 5 }
-      - { time: 0, scroll: 9 }
+      - { time: 14, scroll: 28 }
+      - { time: 11, scroll: 6 }
+      - { time: 0, scroll: 10 }
   look: day
   camera:
     terrain: { lon: 11.6, lat: 46.47, zoom: 9.3, pitch: 56, bearing: 20 }
