@@ -122,7 +122,7 @@ vec3 pose(inout vec3 n) {
   n = normal;
   if (own.y != 0.0) {
     float side = sign(own.y), hind = abs(own.y) - 1.0;
-    float flap = mix(0.10 * sin(swim.x * 0.5 + hind * 1.5) + 0.16, 1.58 + 0.12 * side, swim.z) * side - swim.y * side * 0.06 * sin(swim.x + own.z * 1.6);
+    float flap = mix(0.10 * sin(swim.x * 0.5 + hind * 1.5) + 0.16, 1.70 - 0.18 * side, swim.z) * side - swim.y * side * 0.06 * sin(swim.x + own.z * 1.6);
     mat2 r = turn(flap);
     o.yz = r * o.yz; n.yz = r * n.yz;
     o.x -= abs(mix(0.12 * sin(swim.x * 0.5 + hind) * swim.y, 0.1 + 0.16 * side, swim.z)) * own.z * 0.25;

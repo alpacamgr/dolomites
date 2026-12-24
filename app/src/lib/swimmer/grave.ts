@@ -30,7 +30,9 @@ float boneAt(vec2 p, float lod) { vec2 q = mapped(p); return outside(q) ? 0.0 : 
 /** What is left of the flesh: it sinks between the ribs first. */
 float left(vec2 p) {
   if (front > 1.4) return 0.0;
-  float u = (p.x + 2.1) / 5.0 + (textureLod(noise, p * 0.9 + 0.2, 0.0).r - 0.5) * 0.16 + (textureLod(noise, p * 3.7, 0.0).a - 0.5) * 0.05;
+  float u = (p.x + 2.1) / 5.0;
+  if (abs(u - front + 0.07) > 0.21) return step(front, u);
+  u += (textureLod(noise, p * 0.9 + 0.2, 0.0).r - 0.5) * 0.16 + (textureLod(noise, p * 3.7, 0.0).a - 0.5) * 0.05;
   return smoothstep(front - 0.17, front + 0.03, u);
 }
 /** x: mud, y: bone, z: flesh */
@@ -39,6 +41,7 @@ vec3 heights(vec2 p, float lod) {
   float bed = mudHeight(p) + mud;
   if (outside(q)) return vec3(bed, -1.0, -1.0);
   vec2 f = textureLod(flesh, q, 0.0).rg;
+  if (f.r + f.g < 0.0005) return vec3(bed, -1.0, -1.0);
   float stays = lift > 0.004 ? 1.0 : left(p), body = lift > 0.004 ? 0.0 : f.r * stays, bone = textureLod(bones, q, lod).r;
   if (bone > 0.0015) bone -= 0.11 * smoothstep(0.25, 0.7, stays);
   // mud lies thicker against what it meets, and keeps a trace of what is under it
