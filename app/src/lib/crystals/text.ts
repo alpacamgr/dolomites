@@ -4,7 +4,7 @@ import type { Lang } from './types';
 export type Strings = Record<string, string>;
 export type T = (key: string, vars?: Record<string, string | number>, fallback?: string) => string;
 
-/** t('place.rank', { n: 1, total: 26 }) reads `crystals.place.rank`. */
+/** t('place.more_finds', { n: 2 }) reads `crystals.place.more_finds`. */
 export const makeT = (strings: Strings): T => (key, vars = {}, fallback = key) =>
   (strings[`crystals.${key}`] ?? fallback).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 

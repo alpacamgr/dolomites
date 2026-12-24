@@ -55,8 +55,7 @@
 
 {#if searching}
   <div class="search">
-    <!-- svelte-ignore a11y_autofocus -->
-    <input type="search" aria-label={t('places.search')} placeholder={t('places.search')} autocomplete="off" spellcheck="false" autofocus bind:value={query} oninput={search} />
+    <input type="search" aria-label={t('places.search')} placeholder={t('places.search')} autocomplete="off" spellcheck="false" bind:value={query} oninput={search} />
   </div>
 {/if}
 

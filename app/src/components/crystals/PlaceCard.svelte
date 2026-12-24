@@ -95,7 +95,7 @@
 <style>
   p { margin: 0 0 8px; font: 400 16px/1.5 var(--font-sans); }
   h3 { margin: 26px 0 4px; font: 600 16px/1.4 var(--font-serif); }
-  :global(details) + h3 { margin-top: 12px; }
+  :global(details:not([open])) + h3 { margin-top: 12px; }
   b { font-weight: 600; }
   .heads, .kind { display: grid; grid-template-columns: 1fr 46px 48px; align-items: baseline; }
   .heads span { font: var(--type-note); color: var(--paper-2); text-align: right; }

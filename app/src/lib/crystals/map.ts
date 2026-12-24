@@ -203,14 +203,18 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
     for (const s of seen) {
       if (first(s.m) === 2 && s.i >= NAMES) continue;
       const { x, y } = s.at, right: Box = [x - 15, y - 13, x + 24 + s.m.width, y + 13], left: Box = [x - 24 - s.m.width, y - 13, x + 15, y + 13];
-      const flip = !free(right, s.box) && (free(left, s.box) || (first(s.m) < 2 && right[2] > w - pad.right));
+      // the open one shows its name even over others, but never cut off: the card says it too
+      const whole = right[2] < w - pad.right;
+      const flip = !free(right, s.box) && (free(left, s.box) || (first(s.m) < 2 && !whole));
+      if (flip ? left[0] < pad.left : !whole) continue;
       if (first(s.m) === 2 && !free(flip ? left : right, s.box)) continue;
       s.as = flip ? 'named flip' : 'named';
       taken.push(flip ? left : right);
     }
     for (const { m, at, as } of seen) {
       m.el.style.transform = `translate(${at.x - 22}px, ${at.y - 22}px)`;
-      const under = m.id !== open && at.y > h - pad.bottom; // behind the lines of the page
+      // behind the lines of the page, or behind the way back on a phone
+      const under = m.id !== open && (at.y > h - pad.bottom || (!pad.left && at.x < 64 && at.y < 64));
       const look = `crystal-mark ${as}${m.id === open ? ' open' : ''}${under ? ' under' : ''}`;
       if (look !== m.look) m.el.className = m.look = look;
     }

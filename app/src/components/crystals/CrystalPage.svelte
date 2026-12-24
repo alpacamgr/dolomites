@@ -210,7 +210,8 @@
     searching = !searching;
     if (!searching) query = '';
     if (!wide) height = searching ? 'full' : 'half';
-    fromTop();
+    if (searching) void tick().then(() => document.querySelector<HTMLElement>('[type=search]')?.focus());
+    else fromTop();
   }
 
   function home() {
@@ -443,12 +444,14 @@
 
   /* the lines on the map: no box, a soft darkness that ends above them */
   .foot {
-    position: absolute; left: 0; right: var(--side); bottom: 0; padding: 40px var(--pad) 8px;
+    position: absolute; left: 0; right: var(--side); bottom: 0; padding: 48px var(--pad) 8px;
     display: grid; justify-items: start; gap: 2px;
-    background: linear-gradient(to top, rgba(18, 21, 28, 0.88), rgba(18, 21, 28, 0.78) 45%, rgba(18, 21, 28, 0.42) 75%, transparent);
+    background: linear-gradient(to top, rgba(18, 21, 28, 0.88), rgba(18, 21, 28, 0.8) 60%, rgba(18, 21, 28, 0.4) 80%, transparent);
     font: var(--type-note); color: var(--paper); pointer-events: none;
     transform: translateY(calc(-1 * max(var(--cover), env(safe-area-inset-bottom)))); transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1);
   }
+  /* and beside the sheet, where it is narrower than the window */
+  .foot::after { content: ""; position: absolute; inset: 100% 0 auto; height: var(--cover); background: rgba(18, 21, 28, 0.88); }
   .wide .foot { left: var(--panel); padding: 48px 24px 20px; grid-template-columns: 1fr auto; align-items: end; gap: 2px 32px; }
   .wide .look { grid-row: 1 / 3; }
   .wide .key, .wide .credit { justify-self: end; }
@@ -456,8 +459,7 @@
   .foot strong { margin: 0 12px 0 8px; font-weight: 600; }
   .foot button { min-width: 44px; min-height: 44px; margin: -13px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: rgba(244, 237, 226, 0.5); text-underline-offset: 4px; cursor: pointer; pointer-events: auto; }
   .foot button:hover { text-decoration-color: currentColor; }
-  .credit button { margin-left: 12px; }
-  .wide .credit button { min-width: 0; }
+  .credit button { margin-left: 2px; text-align: right; }
   .key i { forced-color-adjust: none; width: 10px; height: 10px; margin: 0 6px 0 10px; border-radius: 3px; }
   .key .good { background: var(--crystal); }
   .key .possible { background: #397370; }

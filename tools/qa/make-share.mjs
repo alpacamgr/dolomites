@@ -36,7 +36,7 @@ const PAGES = {
     view: { width: 1200, height: 630 }, crop: { left: 0, top: 0, width: 1200, height: 630 },
     css: `.map canvas { visibility: visible !important; }
       .panel { visibility: visible !important; inset: 0 !important; width: auto !important; border: 0 !important; border-radius: 0 !important; background: linear-gradient(90deg, rgba(18,21,28,.86) 30%, transparent 62%) !important; }
-      .top { mask-image: none !important; } .panel h1 { ${TITLE} top: 315px; max-width: 5em; font-size: 103px !important; }`,
+      .panel h1 { ${TITLE} top: 315px; max-width: 5em; font-size: 103px !important; }`,
     ready: `document.querySelector('.map.ready')`,
   },
 };
