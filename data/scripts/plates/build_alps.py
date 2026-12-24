@@ -3,11 +3,11 @@
 Three pictures inside one another, each finer than the one around it. They refine the 0 Ma map of build_motion.py
 and hold the same planes (height code, shading, coast field towards the 5 Ma map), so the app reads them in the same way.
 
-  0  Europe      14 W - 40 E, 30 - 62 N     ETOPO 2022, 2 arc minutes
+  0  Europe      14 W - 40 E, 30 - 62 N     ETOPO 2022, 3 arc minutes
   1  Alps         3 - 21 E, 41.5 - 51.5 N   ETOPO 2022, 1 arc minute
-  2  Dolomites    9 - 14 E, 45 - 48 N       Copernicus GLO-30 and GLO-90, about 220 m; the sea floor from ETOPO 2022
+  2  Dolomites    9.4 - 13.9 E, 45.2 - 47.8 N  Copernicus GLO-30 and GLO-90, about 220 m; the sea floor from ETOPO 2022
 
-Output: app/public/data/globe/alps/{desktop,phone}-{n}.webp, index.json and meta.json (contract: docs/04 section 1.5).
+Output: app/public/data/globe/alps/{desktop,phone}-{n}.avif, index.json and meta.json (contract: docs/04 section 1.5).
 Run build_motion.py first: it leaves the movement between 0 and 5 Ma in data/processed/motion.
 
   python build_alps.py
@@ -29,10 +29,10 @@ from build_motion import (COAST_KM, ETOPO, GRID, OUT, RAW, STEP, TMP, EPS, coast
 
 DIR = OUT.parent / "alps"
 #        west, south, east, north; columns and rows for desktop and phone
-BOXES = [((-14, 30, 40, 62), (1620, 960), (1080, 640)),
+BOXES = [((-14, 30, 40, 62), (1080, 640), (1080, 640)),
          ((3, 41.5, 21, 51.5), (1080, 600), (1080, 600)),
-         ((9, 45, 14, 48), (1800, 1440), (1200, 960))]
-QUALITY = {"desktop": 70, "phone": 55}
+         ((9.4, 45.2, 13.9, 47.8), (1620, 1248), (1080, 832))]
+QUALITY = {"desktop": 55, "phone": 48}
 
 
 def etopo_window(box) -> np.ndarray:
@@ -95,9 +95,9 @@ def main() -> None:
             k = 28 * (cell * 6371 / 19.5) ** 0.55
             code = np.round(128 + 127 * np.arcsinh(phi / EPS) / np.arcsinh(1 / EPS)).astype(np.uint8)
             planes = [encode(z), shading(z, lat, (e - w) / size[0], k), np.full_like(code, 128), code]
-            print(name, n, size, f"k {k:.1f}", save(DIR / f"{name}-{n}.webp", Image.fromarray(np.vstack(planes)), quality=QUALITY[name]), flush=True)
+            print(name, n, size, f"k {k:.1f}", save(DIR / f"{name}-{n}.avif", Image.fromarray(np.vstack(planes)), quality=QUALITY[name]), flush=True)
     save(DIR / "index.json", json.dumps({
-        "pattern": "globe/alps/{size}-{n}.webp", "sizes": ["desktop", "phone"],
+        "pattern": "globe/alps/{size}-{n}.avif", "sizes": ["desktop", "phone"],
         "boxes": [box for box, *_ in BOXES]}).encode())
     save(DIR / "meta.json", json.dumps({
         "dataset_id": "copernicus-dem-glo30",

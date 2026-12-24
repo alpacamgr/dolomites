@@ -70,8 +70,8 @@
  "overview": {
   "pattern": "globe/motion/overview/{n}.avif",
   "size": [
-   384,
-   192
+   320,
+   160
   ],
   "ages_per_file": 8
  },
@@ -252,7 +252,7 @@
   "scale": "square root"
  },
  "alps": {
-  "pattern": "globe/alps/{size}-{n}.webp",
+  "pattern": "globe/alps/{size}-{n}.avif",
   "sizes": [
    "desktop",
    "phone"
@@ -271,10 +271,10 @@
     51.5
    ],
    [
-    9,
-    45,
-    14,
-    48
+    9.4,
+    45.2,
+    13.9,
+    47.8
    ]
   ]
  }

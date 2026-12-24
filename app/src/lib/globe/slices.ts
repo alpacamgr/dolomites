@@ -1,7 +1,7 @@
 /**
  * The 5 Myr maps on the GPU, one RGBA texture each (slices.worker.ts), and a small version of all of them in one
  * texture array. The small ones are loaded once, nearest first, and stay: a reader who scrolls faster than
- * the full maps come sees the right ground, only softer. The full maps are kept in a small LRU.
+ * the full maps come sees the right ground, only softer. Of the full maps only those around the reader are kept.
  * Files are fetched and decoded in a worker; one texture is uploaded per frame.
  */
 import * as THREE from 'three';
@@ -31,7 +31,6 @@ interface Item {
   /** 0 = the coarser map is drawn, 1 = this one */
   sharp: number;
   bytes: number;
-  lastUsed: number;
   attempts: number;
   retryAt: number;
   job: number;
@@ -57,7 +56,6 @@ export class SliceStore {
   readonly overview: THREE.DataArrayTexture;
   private readonly small: number[];
   private jobId = 0;
-  private clock = 0;
   private retryTimer = 0;
   uploads = 0;
   maxUploadMs = 0;
@@ -65,7 +63,6 @@ export class SliceStore {
   constructor(
     private readonly dataBase: string,
     private readonly index: MotionIndex,
-    private readonly capacity: number,
     private readonly anisotropy: number,
     private readonly alpsSize: 'desktop' | 'phone',
     /** a decoded map waits for its upload: draw a frame */
@@ -113,18 +110,11 @@ export class SliceStore {
     return n;
   }
 
-  /** Full maps the engine wants, most important first. Downloads and retries that dropped off the list stop. */
+  /** Full maps the engine wants, most important first. The others go, and so do their downloads and retries. */
   setWanted(ages: number[]): void {
     this.wanted = ages;
-    for (let i = ages.length - 1; i >= 0; i--) {
-      const s = this.items.get(ages[i]);
-      if (s) s.lastUsed = ++this.clock;
-    }
-    for (const s of this.items.values()) {
-      if (isFull(s) && (s.state === 'loading' || s.state === 'error') && !ages.includes(s.key)) this.drop(s);
-    }
-    this.pump();
     this.evict();
+    this.pump();
   }
 
   /** The maps on screen are never evicted. */
@@ -165,13 +155,13 @@ export class SliceStore {
     this.maxUploadMs = Math.max(this.maxUploadMs, performance.now() - t0);
     this.uploads++;
     item.state = 'ready';
-    item.lastUsed = ++this.clock;
     this.evict();
     this.onSettled();
   }
 
-  /** Free the full maps that are not on screen; with `all`, everything (lost context, dispose). */
+  /** Free the maps of the Alps and the full maps that are not on screen; with `all`, everything (lost context, dispose). */
   release(all = false): void {
+    this.setAlps(false);
     for (const s of [...this.items.values()]) if (all || (isFull(s) && !this.shown.includes(s.key))) this.drop(s);
     if (all) this.overview.dispose();
     this.retryLater();
@@ -200,7 +190,7 @@ export class SliceStore {
       const s = this.items.get(key);
       if (s && (s.state !== 'error' || now < s.retryAt)) continue;
       const next: Item = s ?? {
-        key, state: 'loading', texture: null, sharp: 1, bytes: 0, lastUsed: ++this.clock, attempts: 0, retryAt: 0, job: 0,
+        key, state: 'loading', texture: null, sharp: 1, bytes: 0, attempts: 0, retryAt: 0, job: 0,
       };
       next.state = 'loading';
       next.job = ++this.jobId;
@@ -239,14 +229,9 @@ export class SliceStore {
     this.pump();
   }
 
+  /** Only what is wanted or on screen stays. */
   private evict(): void {
-    const held = [...this.items.values()].filter((s) => isFull(s) && s.state !== 'loading' && s.state !== 'error' && !this.shown.includes(s.key))
-      .sort((a, b) => a.lastUsed - b.lastUsed);
-    let excess = held.length + this.shown.length - this.capacity;
-    for (const s of held) {
-      if (excess-- <= 0) return;
-      this.drop(s);
-    }
+    for (const s of [...this.items.values()]) if (isFull(s) && !this.wanted.includes(s.key) && !this.shown.includes(s.key)) this.drop(s);
   }
 
   private drop(s: Item): void {

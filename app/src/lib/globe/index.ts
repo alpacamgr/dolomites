@@ -72,6 +72,9 @@ const MAX_TEXEL_PX = 4;
 const TEXEL_DEG = 360 / 2048;
 /** From this age on the finer maps of the Alps are loaded, for the way down to them. */
 const ALPS_MA = 40;
+/** Full maps on the GPU at most, 11 MB each; and while the maps of the Alps are there too. */
+const CAPACITY = 4;
+const CAPACITY_ALPS = 3;
 /** A late map sharpens over its small version in this time. */
 const SHARPEN_MS = 400;
 /** If not even the small maps are here, the last relief stays this long; then the globe is plain. */
@@ -86,7 +89,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   const dataBase = (options.dataBase ?? '/data').replace(/\/+$/, '');
   const text = (k: string, fallback: string) => options.strings?.[`play.${k}`] ?? fallback;
   const phone = window.matchMedia('(pointer: coarse)').matches;
-  const capacity = phone ? 4 : 5;
 
   let container: HTMLElement | null = null;
   let renderer: THREE.WebGLRenderer | null = null;
@@ -213,15 +215,17 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     if (!globe) return false;
     const u = globe.uniforms;
     let moving = false;
-    for (const s of shown ? [store?.get(shown[0]), store?.get(shown[1]), ...[0, 1, 2].map((n) => store?.getAlps(n))] : []) {
+    const alps = [0, 1, 2].map((n) => store?.getAlps(n));
+    for (const s of shown ? [store?.get(shown[0]), store?.get(shown[1]), ...alps] : []) {
       if (!s || s.sharp === 1) continue;
       s.sharp = Math.min(1, s.sharp + dt / SHARPEN_MS);
       moving = true;
     }
     if (shown) {
       u.sharp.value.fromArray(shown.map((age) => store?.get(age)?.sharp ?? 0));
-      u.alpsOn.value.fromArray([0, 1, 2].map((n) => store?.getAlps(n)?.sharp ?? 0));
     }
+    alps.forEach((s, n) => { u[`alps${n}`].value = s?.texture ?? blank; });
+    u.alpsOn.value.fromArray(alps.map((s) => s?.sharp ?? 0));
     if (shown && ready < 1) {
       ready = Math.min(1, ready + dt / 500);
       u.ready.value = ready * ready * (3 - 2 * ready);
@@ -276,8 +280,9 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     wantedKey = key;
     const ahead = direction < 0 ? [a - SLICE_MA, a - 2 * SLICE_MA, b + SLICE_MA] : [b + SLICE_MA, b + 2 * SLICE_MA, a - SLICE_MA];
     const list = [a, b, ...(preloadMa === null ? [] : needed(preloadMa)), ...ahead];
-    store.setAlps(Math.min(ma, preloadMa ?? ma) <= ALPS_MA);
-    store.setWanted([...new Set(list)].filter((x) => index!.ages_ma.includes(x)).slice(0, capacity));
+    const alps = Math.min(ma, preloadMa ?? ma) <= ALPS_MA;
+    store.setAlps(alps);
+    store.setWanted([...new Set(list)].filter((x) => index!.ages_ma.includes(x)).slice(0, alps ? CAPACITY_ALPS : CAPACITY));
   }
 
   /** Bind the two maps around the current time and the movement between them. */
@@ -298,7 +303,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     u.mapB.value = store.get(b)?.texture ?? blank;
     u.layer.value.set(index.ages_ma.indexOf(a), index.ages_ma.indexOf(b));
     u.today.value = a === 0 ? 1 : 0;
-    for (let n = 0; n < 3; n++) u[`alps${n}`].value = store.getAlps(n)?.texture ?? blank;
     u.share.value = share;
   }
 
@@ -391,7 +395,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
 
   function startStore() {
     if (!index || !renderer) return;
-    store = new SliceStore(dataBase, index, capacity, Math.min(8, renderer.capabilities.getMaxAnisotropy()), phone ? 'phone' : 'desktop', schedule, () => {
+    store = new SliceStore(dataBase, index, Math.min(8, renderer.capabilities.getMaxAnisotropy()), phone ? 'phone' : 'desktop', schedule, () => {
       markDirty();
       refreshStatus();
     });

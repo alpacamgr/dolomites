@@ -8,7 +8,7 @@ Output, app/public/data/globe/motion/ (contract: docs/04 section 1.4):
   relief/{age}.avif   lossy grey AVIF, four planes stacked: elevation code, shading, and the coast fields towards the
                       next younger and the next older map as their mean and their difference (older - younger + 128)
   overview/{n}.avif   the same four planes, small, eight maps to a file: what the globe shows until the full map is here
-  flow.bin            gzip Int16: where the ground of every map lies one map later, on a 2 degree grid
+  flow.bin            gzip: where the ground of every map lies one map later, on a 2 degree grid
   ice.webp            grey WebP, share of ice-covered ground at 0 Ma (ETOPO 2022)
   rotations.bin       gzip Int16 quaternions of every plate, one per map
   index.json, meta.json
@@ -69,7 +69,7 @@ AGES = list(range(0, 301, STEP))
 # All grids. Coarser than the 0.1 degree source on purpose: its single-cell speckle averages out, a slice is
 # about 100 kB, and the app draws the coast as a sharp line between the cells at any zoom.
 GRID = (2048, 1024)
-QUALITY = 36              # AVIF
+QUALITY = 34              # AVIF
 
 # Elevation code: sea 0..SEA_TOP, land LAND_LOW..255. The gap keeps the noise of the lossy files and texture
 # filtering from moving ground across sea level; the app draws the coast at COAST.
@@ -86,7 +86,7 @@ SMOOTH_DEG = 1.5
 COAST_KM = 60.0           # L
 EPS = 0.02                # phi is stored as asinh(phi / EPS): exact near the coast, coarse far from it
 
-OVERVIEW = (384, 192)
+OVERVIEW = (320, 160)
 OVERVIEW_AGES = 8
 
 
@@ -524,8 +524,12 @@ def build_coast(age: int) -> str:
 def build_flow() -> None:
     d = np.stack([np.load(TMP / f"flow-{a}.npy") for a in AGES[:-1]])
     i = np.moveaxis(np.round(d * FLOW_UNIT).astype(np.int32), -1, 1)     # step, component, row, column
-    i = np.diff(i, n=2, axis=-1, prepend=np.zeros((*i.shape[:-1], 2), np.int32))
-    print("flow", save(OUT / "flow.bin", gzip.compress(i.astype("<i2").tobytes(), 9, mtime=0)))
+    for axis in (-1, -2):
+        i = np.diff(i, axis=axis, prepend=0)
+    # small numbers without a sign, all low bytes before all high bytes: compresses best
+    i = np.where(i < 0, -2 * i - 1, 2 * i)
+    assert i.max() < 65536
+    print("flow", save(OUT / "flow.bin", gzip.compress((i & 255).astype(np.uint8).tobytes() + (i >> 8).astype(np.uint8).tobytes(), 9, mtime=0)))
 
 
 # ------------------------------------------------------------------ main
