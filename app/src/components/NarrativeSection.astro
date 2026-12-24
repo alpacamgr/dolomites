@@ -26,7 +26,8 @@ const flight = next && next.scene.view !== chapter.scene.view;
 const times = [start, ...beats.map((b) => b.time), end];
 const legs = times.slice(1).map((t, i) => {
   if (flight && i === beats.length) return '--d: var(--flight)';
-  if (beats[i]?.lead) return `--d: ${beats[i].lead! * 100}svh`;
+  const lead = i === beats.length ? next?.scene.lead : beats[i].lead;
+  if (lead) return `--d: ${lead * 100}svh`;
   return start === end || t === null || times[i] === null ? undefined : `--d: calc(${times[i] - t} * var(--${unit}))`;
 });
 ---

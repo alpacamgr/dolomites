@@ -199,7 +199,7 @@ scene:
     - { id: "earthbyte-muller2019", label: modeled, source_ref: "muller-2019", style: "boundaries" }
 ```
 
-**v2:** `scene.look: day | dusk` sets the terrain light of the chapter. `scene.emphasis` is deprecated; beats use `highlight`.
+**v2:** `scene.look: day | dusk` sets the terrain light of the chapter. `scene.lead` is the least way to its title from the last card of the chapter before, in screens (see `lead` in 5.2). `scene.emphasis` is deprecated; beats use `highlight`.
 
 Optional `emphasis` (added 2026-09-12): `emphasis: { age_start_ma: 247.0, age_end_ma: 237.0 }` (older bound first). The terrain view emphasises geological units whose mapped age range (`age_min_ma`..`age_max_ma`) lies entirely within the interval and dims the rest; the geology key names it "Rocks mapped as <interval>". Containment, not overlap, is deliberate: units with very wide envelopes (for example "Paleozoico (?) - Mesozoico (?)", 66-538.8 Ma) overlap almost any interval and would otherwise be painted as rocks of that age. Engines without age-coloured data ignore it.
 

@@ -27,7 +27,7 @@ const KEYS: Key[] = [
   { card: 'collision-uplift', level: 2400, relief: 0.3, dark: 0.3 },
   { card: 'shore-in-the-sky', level: SHORE, relief: LOW, dark: 0 },
   { card: 'strongest-lift', level: 900, relief: 0.72 },
-  { card: 'strongest-lift', way: 0.3, level: DRY, relief: 1 },
+  { card: 'strongest-lift', way: 0.42, level: DRY, relief: 1 },
 ];
 
 /** Which drawn scene a card stands in, for the key. */
@@ -50,7 +50,7 @@ export const WAYS: { after: string; way: number; camera: TerrainCamera; phone?: 
   // the Latemar stays in the middle of its card before the camera turns back to the lava
   { after: 'pace-of-the-latemar', way: 0.36, camera: { lon: 11.585, lat: 46.4, zoom: 12.1, pitch: 69, bearing: 190, elevation: REEF_SEA }, phone: { bearing: 182, zoom: 11.4 } },
   // the peaks stand: from low down, before the camera draws back
-  { after: 'strongest-lift', way: 0.34, camera: { lon: 11.71, lat: 46.49, zoom: 11.3, pitch: 70, bearing: 332 }, phone: { zoom: 10.4, pitch: 66 } },
+  { after: 'strongest-lift', way: 0.46, camera: { lon: 11.71, lat: 46.49, zoom: 11.3, pitch: 70, bearing: 332 }, phone: { zoom: 10.4, pitch: 66 } },
 ];
 
 type Curve = (y: number) => number;

@@ -86,6 +86,8 @@ const sceneSchema = z.object({
   layers: z.array(layerRefSchema).min(1),
   /** terrain light for the chapter; a beat can change it */
   look: z.enum(['day', 'dusk']).optional(),
+  /** as in a beat: least way from the last card of the chapter before to this chapter's title */
+  lead: z.number().positive().optional(),
   beats: z.array(beatSchema).min(1).optional(),
   /** deprecated, replaced by a beat's `highlight`. Optional: emphasise geological units whose mapped age range lies within this interval */
   emphasis: z
