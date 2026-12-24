@@ -145,8 +145,8 @@ float shafts(vec3 d, float far) {
   for (int i = 0; i < SHAFTS; i++) {
     float t = end * (float(i) + grain) / float(SHAFTS);
     vec3 p = vec3(0., 0., u_camera.x) + d * t;
-    vec2 at = (p.xy + u_origin + lean * p.z) / 1500.;
-    float v = textureLod(u_waves, at + u_drift.xy * .05, 3.).b + textureLod(u_waves, at.yx * 1.3 - u_drift.zw * .05, 3.).b - 1.;
+    vec2 at = (p.xy + u_origin + lean * p.z) / 2400.;
+    float v = textureLod(u_waves, at + u_drift.xy * .05, 1.).b + textureLod(u_waves, at.yx * 1.3 - u_drift.zw * .05, 1.).b - 1.;
     sum += smoothstep(.12, .6, v) * exp(-t / 2200.) * exp(min(p.z, 0.) / 300.);
   }
   return sum / float(SHAFTS);
@@ -267,6 +267,8 @@ void main() {
     float t = clamp(u_camera.x / max(-v_at.z, .001), 0., 1.);
     float deep = max(depth, 0.);
     vec3 bed = mix(c, u_bed * (.62 + .5 * dot(c, vec3(.33))), .5 * (1. - u_mood.y) * exp(-deep * .012));
+    // water scatters light into the shade: no dark gullies below the surface
+    bed += vec3(.95, .72, .66) * max(.5 - dot(bed, vec3(.33)), 0.) * smoothstep(0., 40., deep);
     vec3 sea = above(d, v_at.xy * t, distance * t, bed, deep);
     // a thin line of light where the water meets the rock; from far away the coast is all line, so it fades there
     float px = depth / blur;

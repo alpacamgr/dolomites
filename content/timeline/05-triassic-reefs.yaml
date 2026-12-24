@@ -134,9 +134,9 @@ scene:
     - id: depth-beside-the-schlern
       # below the surface; the way down and up again is in app/src/lib/story/sea.ts
       lead: 4.5
-      camera: { lon: 11.589, lat: 46.514, zoom: 14.5, pitch: 85, bearing: 190, elevation: 2030 }
+      camera: { lon: 11.589, lat: 46.514, zoom: 14.5, pitch: 85, bearing: 204, elevation: 2030 }
       camera_phone: { lon: 11.589, lat: 46.514, zoom: 14.5, pitch: 85, bearing: 190, elevation: 2030 }
-      labels: []
+      labels: [schlern]
       sources: [brandner-keim-2011]
     - id: pace-of-the-latemar
       lead: 4
