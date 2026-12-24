@@ -1,0 +1,43 @@
+---
+/** Crystals of Val Gardena: brief section 8, ADR 0007. */
+import fs from 'node:fs';
+import path from 'node:path';
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteHeader from '@/components/ui/SiteHeader.astro';
+import CrystalPage from '@/components/crystals/CrystalPage.svelte';
+import FindsList from '@/components/crystals/FindsList.astro';
+import { PUBLIC_DATA_DIR } from '@/lib/content/paths';
+import { loadUi, pickUi } from '@/lib/content/ui-strings';
+import type { Find, Mineral } from '@/lib/crystals/types';
+import { LOCALES, type Locale } from '@/lib/i18n';
+
+export function getStaticPaths() {
+  return LOCALES.map((lang) => ({ params: { lang } }));
+}
+
+const locale = Astro.params.lang as Locale;
+// the badges need the four words only, not their definitions
+const strings = Object.fromEntries(
+  Object.entries(pickUi(loadUi(locale), ['crystals.', 'sheet.', 'label.'])).filter(([k]) => !k.endsWith('.desc')),
+);
+const read = (f: string) => JSON.parse(fs.readFileSync(path.join(PUBLIC_DATA_DIR, 'crystals', f), 'utf8'));
+const finds = read('finds.json') as Find[];
+const minerals = read('minerals.json') as Mineral[];
+---
+<BaseLayout locale={locale} title={strings['crystals.page_title']} description={strings['crystals.description']}>
+  <script is:inline>document.documentElement.classList.add('js');</script>
+  <button type="button" class="skip" data-list-open>{strings['crystals.list.open']}</button>
+  <SiteHeader locale={locale} path="/crystals/" phone={false} />
+  <main>
+    <CrystalPage client:load lang={locale} uiStrings={strings} finds={finds} minerals={minerals} />
+    <noscript><p class="no-js">{strings['crystals.no_js']}</p></noscript>
+    <FindsList lang={locale} uiStrings={strings} finds={finds} minerals={minerals} />
+  </main>
+</BaseLayout>
+
+<style>
+  :global(body) { background: var(--ink); }
+  .skip { position: fixed; left: 12px; top: -60px; z-index: 70; min-height: 44px; padding: 8px 16px; border: 0; border-radius: var(--r-btn); background: var(--glow); color: var(--ink); font: var(--type-control); }
+  .skip:focus { top: 12px; }
+  .no-js { max-width: 672px; margin: 0 auto; padding: 16px 24px; color: var(--paper); font: var(--type-beat); }
+</style>

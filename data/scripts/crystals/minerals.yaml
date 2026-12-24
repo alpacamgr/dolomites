@@ -1,0 +1,167 @@
+# Minerals named in the 24 local records. Photos: only specimens whose own description names a place on the Seiser Alm.
+# Formulas checked 2026-12-24 on the Wikipedia page of each mineral (dachiardite: webmineral.com); common ones are textbook values.
+# `from`: how the occurrence file spells it, when that differs from the id. Notes say only what the records or the photo page say.
+- id: analcime
+  name: { en: Analcime, de: Analcim, it: Analcime }
+  formula: "NaAlSi₂O₆·H₂O"
+  photo: { file: Analcime-206372.jpg, author: Robert M. Lavinsky, license: CC BY-SA 3.0, url: "https://commons.wikimedia.org/wiki/File:Analcime-206372.jpg" }
+  note:
+    en: "Pale, many-sided balls that sit in holes in the lava. No other mineral is named at more places here. This old piece is 12 cm wide. We only know that it comes from the Seiser Alm."
+    de: "Helle, vielflächige Kugeln in den Hohlräumen der Lava. Kein anderes Mineral wird hier an mehr Orten genannt. Dieses alte Stück ist 12 cm breit; als Fundort kennen wir nur die Seiser Alm."
+    it: "Sfere chiare a molte facce, dentro le cavità della lava. Nessun altro minerale è citato in più luoghi qui. Questo vecchio pezzo è largo 12 cm; sappiamo solo che viene dall'Alpe di Siusi."
+- id: apophyllite
+  name: { en: Apophyllite, de: Apophyllit, it: Apofillite }
+  formula: "KCa₄Si₈O₂₀(F,OH)·8H₂O"
+  photo: { file: Analcime-Apophyllite-189250.jpg, author: Robert M. Lavinsky, license: CC BY-SA 3.0, url: "https://commons.wikimedia.org/wiki/File:Analcime-Apophyllite-189250.jpg" }
+  note:
+    en: "Often found together with analcime, as in this 8 cm piece from the Seiser Alm."
+    de: "Kommt oft zusammen mit Analcim vor, wie in diesem 8 cm großen Stück von der Seiser Alm."
+    it: "Si trova spesso insieme all'analcime, come in questo pezzo di 8 cm dell'Alpe di Siusi."
+- id: stilbite
+  from: ['stilbite ("Puflerit")', stilbite]
+  name: { en: Stilbite, de: Stilbit, it: Stilbite }
+  formula: "NaCa₄(Si₂₇Al₉)O₇₂·28H₂O"
+  photo: { file: Stilbit.jpg, author: Kaethe17, license: CC BY-SA 4.0, url: "https://commons.wikimedia.org/wiki/File:Stilbit.jpg" }
+  note:
+    en: "From the Pufler Loch, where it was once called \"Puflerite\"."
+    de: "Vom Pufler Loch. Früher nannte man ihn dort „Puflerit“."
+    it: "Dal Pufler Loch, dove un tempo era chiamata \"puflerite\"."
+- id: clinoptilolite
+  name: { en: Clinoptilolite, de: Klinoptilolith, it: Clinoptilolite }
+  formula: "(Na,K,Ca)₂₋₃Al₃(Al,Si)₂Si₁₃O₃₆·12H₂O"
+  photo: { file: Clinoptilolite-209885.jpg, author: Robert M. Lavinsky, license: CC BY-SA 3.0, url: "https://commons.wikimedia.org/wiki/File:Clinoptilolite-209885.jpg" }
+  note:
+    en: "Red fans on dark lava. This piece from the Seiser Alm is only 4 cm wide."
+    de: "Rote Fächer auf dunkler Lava. Dieses Stück von der Seiser Alm ist nur 4 cm breit."
+    it: "Ventagli rossi su lava scura. Questo pezzo dell'Alpe di Siusi è largo solo 4 cm."
+- id: celestine
+  name: { en: Celestine, de: Coelestin, it: Celestina }
+  formula: "SrSO₄"
+  photo: { file: Coelestin-Molignonhuette.jpg, author: Jan Czeczotka, license: CC BY-SA 4.0, url: "https://commons.wikimedia.org/wiki/File:Coelestin_-_Im_gro%C3%9Fen_Graben,_der_von_der_Molignonh%C3%BCtte_herabzieht,_Seiser_Alm,_S%C3%BCdtirol_-_380_g.jpg" }
+  note:
+    en: "The photographer's piece comes from the ditch below the Molignon hut. The old record on our list is from Cipit, in limestone, not lava."
+    de: "Das Stück des Fotografen stammt aus dem Graben unter der Molignonhütte. Der alte Eintrag in unserer Liste stammt von Cipit, aus Kalkstein, nicht aus Lava."
+    it: "Il pezzo del fotografo viene dal fosso sotto il rifugio Molignon. La vecchia segnalazione della nostra lista è di Cipit, nel calcare, non nella lava."
+- id: natrolite
+  name: { en: Natrolite, de: Natrolith, it: Natrolite }
+  formula: "Na₂Al₂Si₃O₁₀·2H₂O"
+  note:
+    en: "Reported in 1857 as balls with a core of analcime."
+    de: "1857 als Kugeln mit einem Kern aus Analcim beschrieben."
+    it: "Descritta nel 1857 come sfere con un nucleo di analcime."
+- id: quartz
+  from: [quartz, smoky quartz]
+  name: { en: Quartz, de: Quarz, it: Quarzo }
+  formula: "SiO₂"
+  note:
+    en: "Clear, coloured or smoky, often inside round geodes. Most reports come from the south edge of the alm."
+    de: "Klar, farbig oder rauchig, oft im Inneren runder Geoden. Die meisten Berichte stammen vom Südrand der Alm."
+    it: "Limpido, colorato o affumicato, spesso dentro geodi rotondi. La maggior parte delle segnalazioni viene dal bordo sud dell'alpe."
+- id: agate
+  name: { en: Agate, de: Achat, it: Agata }
+  formula: "SiO₂"
+  note:
+    en: "Fine rings of quartz that filled a hollow from the outside in."
+    de: "Feine Ringe aus Quarz, die einen Hohlraum von außen nach innen gefüllt haben."
+    it: "Anelli sottili di quarzo che hanno riempito una cavità dall'esterno verso l'interno."
+- id: calcite
+  name: { en: Calcite, de: Kalzit, it: Calcite }
+  formula: "CaCO₃"
+  note:
+    en: "In lava, in tuff and in dolomite. The museum tells of crystals up to 50 cm long in a cavity of the Molignon."
+    de: "In Lava, in Tuff und in Dolomit. Das Museum berichtet von bis zu 50 cm langen Kristallen in einem Hohlraum am Molignon."
+    it: "Nella lava, nel tufo e nella dolomia. Il museo parla di cristalli lunghi fino a 50 cm in una cavità del Molignon."
+- id: chabazite
+  name: { en: Chabazite, de: Chabasit, it: Cabasite }
+  formula: "(Ca,Na₂,K₂)[Al₂Si₄O₁₂]·6H₂O"
+  note:
+    en: "Small slanted cubes, reported from the Pufler Loch and from Cipit."
+    de: "Kleine schiefe Würfel, gemeldet vom Pufler Loch und von Cipit."
+    it: "Piccoli cubi inclinati, segnalati al Pufler Loch e a Cipit."
+- id: thomsonite
+  name: { en: Thomsonite, de: Thomsonit, it: Thomsonite }
+  formula: "NaCa₂Al₅Si₅O₂₀·6H₂O"
+  note:
+    en: "Bundles like sheaves of straw, from the Puflatsch."
+    de: "Büschel wie Strohgarben, vom Puflatsch."
+    it: "Ciuffi come covoni di paglia, dalla Bullaccia."
+- id: heulandite
+  name: { en: Heulandite, de: Heulandit, it: Heulandite }
+  formula: "(Ca,Na)₅(Si₂₇Al₉)O₇₂·26H₂O"
+  note:
+    en: "Named at the Pufler Loch. The red leafy \"stilbite\" of 1857 may be this mineral."
+    de: "Vom Pufler Loch genannt. Der rote, blättrige „Stilbit“ von 1857 könnte dieses Mineral sein."
+    it: "Citata al Pufler Loch. La \"stilbite\" rossa e lamellare del 1857 potrebbe essere questo minerale."
+- id: datolite
+  name: { en: Datolite, de: Datolith, it: Datolite }
+  formula: "CaBSiO₄(OH)"
+  note:
+    en: "Found before 1900 near the Jender stream. That site is worked out."
+    de: "Vor 1900 am Jenderbach gefunden. Diese Stelle ist ausgeräumt."
+    it: "Trovata prima del 1900 presso il rio Jender. Quel sito è esaurito."
+- id: prehnite
+  from: [prehnite (disputed), prehnite]
+  name: { en: Prehnite, de: Prehnit, it: Prehnite }
+  formula: "Ca₂Al(AlSi₃O₁₀)(OH)₂"
+  note:
+    en: "Reported from Saltaria. At the Pufler Loch the old name most likely meant stilbite."
+    de: "Von Saltaria gemeldet. Am Pufler Loch war mit dem alten Namen höchstwahrscheinlich Stilbit gemeint."
+    it: "Segnalata a Saltaria. Al Pufler Loch il vecchio nome indicava molto probabilmente la stilbite."
+- id: celadonite
+  name: { en: Celadonite, de: Seladonit, it: Celadonite }
+  formula: "K(Mg,Fe³⁺)(Si₄O₁₀)(OH)₂"
+  note:
+    en: "A green, earthy lining in the hollows. Older books call it green earth."
+    de: "Ein grüner, erdiger Belag in den Hohlräumen. Alte Bücher nennen ihn Grünerde."
+    it: "Un rivestimento verde e terroso nelle cavità. I vecchi libri la chiamano terra verde."
+- id: goethite
+  name: { en: Goethite, de: Goethit, it: Goethite }
+  formula: "FeO(OH)"
+  note:
+    en: "A brown iron mineral inside two quartz geodes in the museum."
+    de: "Ein braunes Eisenmineral in zwei Quarzgeoden des Museums."
+    it: "Un minerale di ferro bruno dentro due geodi di quarzo del museo."
+- id: baryte
+  name: { en: Baryte, de: Baryt, it: Baritina }
+  formula: "BaSO₄"
+  note:
+    en: "Small plates, reported once, in 1853."
+    de: "Kleine Tafeln, einmal gemeldet, 1853."
+    it: "Piccole lamine, segnalate una volta, nel 1853."
+- id: dolomite
+  name: { en: Dolomite, de: Dolomit, it: Dolomite }
+  formula: "CaMg(CO₃)₂"
+  note:
+    en: "Small white crystals in hollows of the pale rock that is named after the same mineral."
+    de: "Kleine weiße Kristalle in Hohlräumen des hellen Gesteins, das nach demselben Mineral heißt."
+    it: "Piccoli cristalli bianchi nelle cavità della roccia chiara che prende il nome dallo stesso minerale."
+- id: talc
+  name: { en: Talc, de: Talk, it: Talco }
+  formula: "Mg₃Si₄O₁₀(OH)₂"
+  note:
+    en: "A single remark in the report of 1857."
+    de: "Eine einzige Bemerkung im Bericht von 1857."
+    it: "Una sola osservazione nel resoconto del 1857."
+- id: mesolite
+  name: { en: Mesolite, de: Mesolith, it: Mesolite }
+  formula: "Na₂Ca₂Al₆Si₉O₃₀·8H₂O"
+  note: &z1975
+    en: "One of the ten zeolites in a study of 1975."
+    de: "Einer der zehn Zeolithe in einer Studie von 1975."
+    it: "Una delle dieci zeoliti di uno studio del 1975."
+- id: mordenite
+  name: { en: Mordenite, de: Mordenit, it: Mordenite }
+  formula: "(Na₂,Ca,K₂)₄(Al₈Si₄₀)O₉₆·28H₂O"
+  note: *z1975
+- id: laumontite
+  name: { en: Laumontite, de: Laumontit, it: Laumontite }
+  formula: "CaAl₂Si₄O₁₂·4H₂O"
+  note: *z1975
+- id: dachiardite
+  from: [dachiardite, dachiardite-Na]
+  name: { en: Dachiardite, de: Dachiardit, it: Dachiardite }
+  formula: "(Na₂,Ca,K₂)₄Al₄Si₂₀O₄₈·13H₂O"
+  note:
+    en: "Thin fibres in the lava, described in 1975."
+    de: "Dünne Fasern in der Lava, 1975 beschrieben."
+    it: "Fibre sottili nella lava, descritte nel 1975."

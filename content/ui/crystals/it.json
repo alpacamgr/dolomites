@@ -1,0 +1,237 @@
+{
+  "page_title": "Cristalli della Val Gardena",
+  "description": "Una mappa della Val Gardena e dell'Alpe di Siusi: dove potrebbero essere cresciuti i cristalli, perché, e che cosa nessuno sa.",
+  "back": "Torna alla storia",
+  "question": "Dove potrebbero essere cresciuti i cristalli?",
+  "explainer": "Molto tempo fa qui la lava si raffreddò sotto un mare. Il gas vi lasciò delle bolle, e in alcune crebbero cristalli. Premi un pendio per vedere la sua roccia.",
+  "press": "Premi un pendio per vedere la sua roccia.",
+  "map_label": "Mappa della Val Gardena e dell'Alpe di Siusi. Le frecce spostano la mappa, più e meno cambiano lo zoom, Invio sceglie il punto sotto la croce.",
+  "map_keys": "Frecce per spostarsi, Invio per scegliere",
+  "loading": "Caricamento delle montagne …",
+  "no_map": "La mappa 3D non parte su questo dispositivo. L'elenco dei ritrovamenti riporta luoghi, minerali e fonti in forma di testo.",
+  "lost": "La vista 3D si è fermata.",
+  "reload": "Ricarica la vista 3D",
+  "no_js": "La mappa ha bisogno di JavaScript. Le regole e l'elenco dei ritrovamenti qui sotto funzionano anche senza.",
+  "layer": "Rocce favorevoli ai cristalli",
+  "class": {
+    "2": {
+      "name": "Favorevole",
+      "text": "La roccia giusta, in un punto dove probabilmente affiora."
+    },
+    "1": {
+      "name": "Possibile",
+      "text": "Roccia giusta ma per lo più coperta, o un candidato più debole. Potrebbe salire o scendere."
+    },
+    "0": {
+      "name": "Nessun indizio noto",
+      "text": "La carta non segnala cavità con cristalli in questa roccia. Non prova che non ce ne siano."
+    },
+    "none": {
+      "name": "Non valutato",
+      "text": "Qui manca una carta geologica aperta e dettagliata."
+    }
+  },
+  "key": {
+    "title": "Che cosa indicano i colori",
+    "no_colour": "nessun colore",
+    "ring": "Sito di cristalli protetto. L'anello di 100 m è una nostra stima: il registro non dice quanto sia esatto il suo punto.",
+    "area": "Zona in cui il museo colloca un ritrovamento",
+    "zones": "Confine di un parco naturale, del piano dell'Alpe di Siusi o del Trentino",
+    "relief": "Rilievo: osservato. Luce e colore: illustrativi.",
+    "open": "Legenda e regole",
+    "signs": "Linee e anelli"
+  },
+  "by_project": "valutato da questo progetto",
+  "review": "Non ancora verificato da un geologo.",
+  "likely": {
+    "title": "Quanto è probabile?",
+    "text": "Nessuno può dare una percentuale onesta. I ritrovamenti sono stati annotati, le ricerche a vuoto no. Questa mappa quindi ordina il terreno: circa il 5 % è nella classe più alta, perché in quel tipo di roccia i geologi descrivono cavità con cristalli e il pendio probabilmente la mostra. Non dice che ne troverai."
+  },
+  "check": {
+    "title": "L'abbiamo controllata?",
+    "text": "I tipi di roccia sono stati scelti in base alle descrizioni dei geologi. Poi abbiamo guardato 4 siti di cristalli protetti: 3 hanno terreno favorevole entro 100 m, 1 no. Alcune di quelle descrizioni vengono dagli stessi luoghi, quindi questo non è un test della mappa."
+  },
+  "minerals": {
+    "title": "Cristalli dell'Alpe di Siusi",
+    "places": "Luoghi citati",
+    "photo": "Foto",
+    "modified": "rimpicciolita",
+    "none": "Mostriamo solo foto libere di pezzi che vengono da qui.",
+    "museum": "I pezzi veri sono al Museum Gherdëina di Ortisei"
+  },
+  "place": {
+    "back": "Indietro",
+    "site_title": "Sito di cristalli documentato",
+    "site_at": "È un monumento naturale ufficiale.",
+    "site_near": "A {m} m da qui c'è un monumento naturale ufficiale.",
+    "site_low": "Qui la mappa dà un valore basso, anche se i cristalli sono documentati. La mappa può sbagliare: i confini delle rocce e i punti dei siti sono entrambi un po' spostati.",
+    "map_score": "Valutazione della mappa",
+    "rock": "Roccia",
+    "ground": "Terreno",
+    "nearby": "Nei dintorni",
+    "unknown": "Non lo sappiamo",
+    "rule": "Regola qui",
+    "danger": "Pericolo",
+    "sum": "Come si calcola",
+    "quote": "La carta provinciale dice",
+    "translated": "nostra traduzione",
+    "no_rock": "Nessuna carta geologica aperta copre questo punto.",
+    "uphill": {
+      "much": "A monte c'è molta lava, roccia che può contenere cavità con cristalli.",
+      "some": "A monte c'è un po' di roccia vulcanica del tipo giusto.",
+      "none": "A monte non c'è roccia del tipo giusto."
+    },
+    "slope": "Pendenza circa {deg}°",
+    "stream": "accanto a un ruscello",
+    "solid": "roccia in posto secondo la carta",
+    "loose": "terreno sciolto secondo la carta",
+    "loose_note": "Sul terreno sciolto un pendio ripido mostra pietre mobili, non roccia in posto.",
+    "meter_rock": "Roccia giusta",
+    "meter_ground": "Roccia probabilmente visibile",
+    "meter": {
+      "strong": "forte",
+      "medium": "media",
+      "weak": "debole",
+      "none": "no"
+    },
+    "find_at": "{name}: a circa {m} m",
+    "find_in": "{name}: questo punto è dentro la zona",
+    "favourable_near": "Il terreno favorevole comincia a circa {m} m da qui.",
+    "lava_near": "La carta segna lava a circa {m} m da qui.",
+    "nothing_near": "Nessun sito documentato entro 500 m.",
+    "unknown_text": "Se oggi qui ci siano cristalli. Molti vecchi siti sono esauriti.",
+    "outside": "Fuori da questa mappa",
+    "outside_text": "La mappa copre l'area tra lo Sciliar, il Sella e la Val Gardena.",
+    "loading": "Lettura della roccia …",
+    "failed": "Non è stato possibile caricare i dati delle rocce. Controlla la connessione e premi di nuovo.",
+    "sum_solid": "Valore della roccia {host} per questo tipo di roccia.",
+    "sum_loose": "Terreno sciolto: 0,6 × {share}, il valore medio delle rocce a monte = {host}.",
+    "sum_exposure": "Valore del terreno {x}: 0 fino a 15° di pendenza, 1 da 35°, e 1 accanto a un ruscello.",
+    "sum_score": "{host} × (0,4 + 0,6 × {x}) = {score}",
+    "sum_cuts": "Favorevole da 0,45, possibile da 0,20. Il valore è una graduatoria, non una percentuale.",
+    "visible": {
+      "strong": "sì",
+      "medium": "in parte",
+      "weak": "poco",
+      "none": "no"
+    },
+    "in_area": "In questa zona il museo colloca un ritrovamento: {name}."
+  },
+  "kind": {
+    "lava": "Lava raffreddata sotto il mare. Il gas vi lasciò delle bolle, e in quelle cavità crebbero poi dei minerali.",
+    "breccia": "Cuscini di lava rotti e poi saldati di nuovo. La carta non cita cristalli, ma è una parente stretta della lava con le bolle.",
+    "tuff": "Sabbia e polvere vulcanica diventate pietra. Un candidato debole: la carta non cita cavità.",
+    "dyke": "Roccia fusa entrata nelle fessure e poi indurita. È compatta, quindi resta poco spazio per i cristalli.",
+    "conglomerate": "Vecchi detriti saldati insieme. Possono contenere pezzi di lava, ma la carta non vi cita cristalli.",
+    "layers": "Strati di fango, calcare e sabbia antichi. La carta non vi cita cavità con cristalli. I fossili restano dove sono.",
+    "dolomite": "Roccia chiara nata in un mare caldo e basso. Vecchi resoconti parlano di piccoli cristalli bianchi nelle sue cavità, ma la carta non può dire dove.",
+    "permian": "Roccia di vulcani molto più antichi delle scogliere. Qui la carta non vi cita cavità con cristalli.",
+    "phyllite": "Roccia antichissima, schiacciata in fogli sottili e lucidi. Le vene di quarzo bianco sono comuni, i cristalli limpidi non sono segnalati.",
+    "scree": "Pietre sciolte cadute dalle rocce sovrastanti.",
+    "stream": "Ghiaia e sabbia portate dall'acqua.",
+    "slide": "Terreno scivolato giù dal pendio.",
+    "soil": "Terra fine e pietre dilavate lungo il pendio.",
+    "moraine": "Detriti lasciati da un ghiacciaio.",
+    "wet": "Terreno umido e paludoso.",
+    "made": "Terreno riportato dall'uomo.",
+    "tufa": "Calcare tenero depositato da una sorgente.",
+    "water": "Lago o ghiaccio. Qui non si vede roccia."
+  },
+  "rules": {
+    "title": "Guardare, non prendere.",
+    "text": "In Alto Adige non si possono raccogliere fossili e per i minerali serve un'autorizzazione personale. Nei parchi naturali e sull'Alpe di Siusi i collezionisti non possono ottenerla. La maggior parte del terreno favorevole di questa mappa è lì. Oltre il confine, in Trentino, valgono altre regole.",
+    "danger_title": "Terreno ripido, caduta sassi.",
+    "danger_text": "Questa mappa mostra rocce, non percorsi sicuri. Resta sui sentieri segnati. In caso di emergenza chiama il 112.",
+    "checked": "Regole controllate: 24 dicembre 2026.",
+    "law_bz": "Legge provinciale 6/2010, art. 23-25",
+    "law_bz_copy": "copia di aprile 2024",
+    "law_park": "Regole dei parchi naturali",
+    "law_tn": "Legge trentina 37/1983",
+    "source_112": "Numero di emergenza 112",
+    "more": "Mostra le regole",
+    "less": "Riduci le regole",
+    "zone": {
+      "protected": "Area protetta. Qui non si raccoglie.",
+      "south-tyrol": "Serve l'autorizzazione, e il proprietario può vietarlo.",
+      "trentino": "Altre regole: fino a 5 kg al giorno di pezzi sciolti in superficie, tranne nelle aree protette. Per scavare serve un'autorizzazione.",
+      "veneto": "Altre regole. Chiedi prima al comune o al parco.",
+      "general": "Per i minerali serve un'autorizzazione personale. Sull'Alpe di Siusi e nei parchi naturali i collezionisti non possono ottenerla."
+    }
+  },
+  "game": {
+    "title": "Dove sono cresciuti i cristalli?",
+    "start": "Gioca: dove sono cresciuti i cristalli?",
+    "intro": "I colori sono spariti. Metti tre bandierine dove pensi che siano cresciuti cristalli.",
+    "left": {
+      "3": "Metti 3 bandierine",
+      "2": "Ancora 2 bandierine",
+      "1": "Ancora 1 bandierina"
+    },
+    "hint": "Le grandi pareti del Sassolungo e dello Sciliar sono di dolomia chiara. Qui la maggior parte dei cristalli è cresciuta nella lava.",
+    "undo": "Togli",
+    "stop": "Interrompi",
+    "result": {
+      "0": "Nessuna delle 3 su roccia favorevole",
+      "1": "1 su 3 su roccia favorevole",
+      "2": "2 su 3 su roccia favorevole",
+      "3": "3 su 3 su roccia favorevole"
+    },
+    "flag": "Bandierina {n}",
+    "site": "A {m} m c'è un sito di cristalli documentato.",
+    "end": "I colori sono tornati. Una bandierina su roccia favorevole non vuol dire che lì ci sia un cristallo.",
+    "again": "Gioca ancora",
+    "done": "Torna alla mappa"
+  },
+  "controls": {
+    "group": "Comandi della mappa",
+    "in": "Avvicina",
+    "out": "Allontana",
+    "flat": "Mappa piatta, nord in alto",
+    "tilted": "Vista inclinata",
+    "photo_on": "Mostra la foto aerea del 2023",
+    "photo_off": "Mostra il rilievo"
+  },
+  "list": {
+    "open": "Tutti i ritrovamenti in elenco",
+    "close": "Torna alla mappa",
+    "title": "Ritrovamenti documentati, luogo per luogo",
+    "intro": "24 segnalazioni da un registro ufficiale, un museo e studi vecchi e nuovi. Sulla mappa ci sono solo i quattro monumenti naturali e quattro zone del museo: per gli altri non conosciamo abbastanza bene il luogo.",
+    "minerals": "Minerali",
+    "source": "Fonte",
+    "rule": "Regola",
+    "show": "Mostra sulla mappa",
+    "stated": "La fonte indica la roccia.",
+    "inferred": "La fonte non indica la roccia.",
+    "all_minerals": "Minerali per nome",
+    "place": {
+      "frommer": "Frommer e Frombach",
+      "cipit": "Cipit e Ciapit",
+      "puflatsch": "Bullaccia e Pufler Loch",
+      "jender": "Valle Jender e Saltaria",
+      "molignon": "Molignon, Dialer e Schwarze Hänge",
+      "palaccia": "La Palaccia",
+      "alm": "Alpe di Siusi in generale",
+      "dolomite": "Nella dolomia e nel calcare"
+    }
+  },
+  "source": {
+    "carg": "Carta geologica, Provincia autonoma di Bolzano",
+    "relief": "Rilievo TINITALY 10 m, pendenza calcolata da questo progetto",
+    "register": "Registro dei monumenti naturali, Provincia autonoma di Bolzano",
+    "bz-natural-monuments": "Registro dei monumenti naturali, Provincia autonoma di Bolzano",
+    "museum-gherdeina": "Museum Gherdëina, Ortisei",
+    "richthofen-1857": "Richthofen 1857",
+    "zepharovich-1859": "Zepharovich 1859",
+    "vezzalini-alberti-1975": "Vezzalini & Alberti 1975, riassunto",
+    "webmineral-dachiardite-na": "Webmineral",
+    "brandner-2016": "Brandner et al. 2016",
+    "coro-2010-thesis": "Corò 2010, tesi",
+    "score": "valutato da questo progetto con carta delle rocce e rilievo"
+  },
+  "credits": {
+    "title": "Dati e licenze",
+    "text": "Rocce: carta geologica CARG, Ufficio Geologia e prove materiali, Provincia autonoma di Bolzano (CC BY-SA 3.0, modificata). Rilievo per la valutazione: TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0). Zone e monumenti: Provincia autonoma di Bolzano (CC0). Confine del Trentino: carta geologica, Provincia autonoma di Trento (CC BY 4.0). I nostri file dei cristalli: CC BY-SA 4.0.",
+    "download": "Scarica i dati dei cristalli",
+    "photo": "Foto aerea 2023: Provincia autonoma di Bolzano, CC BY 4.0 (modificata)"
+  }
+}

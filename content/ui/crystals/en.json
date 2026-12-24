@@ -1,0 +1,237 @@
+{
+  "page_title": "Crystals of Val Gardena",
+  "description": "A map of Val Gardena and the Seiser Alm that shows where crystals could have grown, why, and what nobody knows.",
+  "back": "Back to the story",
+  "question": "Where could crystals have grown?",
+  "explainer": "Long ago, lava cooled under a sea here. Gas left bubbles in it, and in some of them crystals grew. Press any slope to see its rock.",
+  "press": "Press a slope to see its rock.",
+  "map_label": "Map of Val Gardena and the Seiser Alm. Arrow keys move the map, plus and minus zoom, Enter picks the place under the cross.",
+  "map_keys": "Arrow keys move, Enter picks",
+  "loading": "Loading the mountains …",
+  "no_map": "The 3D map cannot start on this device. The list of finds has the places, minerals and sources as text.",
+  "lost": "The 3D view stopped.",
+  "reload": "Reload the 3D view",
+  "no_js": "The map needs JavaScript. The rules and the list of finds below work without it.",
+  "layer": "Crystal favourability",
+  "class": {
+    "2": {
+      "name": "Favourable",
+      "text": "The right kind of rock, on ground where it probably shows."
+    },
+    "1": {
+      "name": "Possible",
+      "text": "Right rock but mostly covered, or a weaker candidate. Could move up or down."
+    },
+    "0": {
+      "name": "No known reason",
+      "text": "The map gives no hint of crystal cavities in this rock. That is not proof there are none."
+    },
+    "none": {
+      "name": "Not assessed",
+      "text": "No detailed open geological map here."
+    }
+  },
+  "key": {
+    "title": "What the colours mean",
+    "no_colour": "no colour",
+    "ring": "Protected crystal site. The ring of 100 m is our estimate, the register does not say how exact its point is.",
+    "area": "Area where the museum places a find",
+    "zones": "Border of a nature park, the Seiser Alm plan or Trentino",
+    "relief": "Relief: observed. Light and colour: illustrative.",
+    "open": "Key and rules",
+    "signs": "Lines and rings"
+  },
+  "by_project": "scored by this project",
+  "review": "Not yet reviewed by a geologist.",
+  "likely": {
+    "title": "How likely is it?",
+    "text": "Nobody can give an honest percentage. Finds were written down, but nobody wrote down where they looked and found nothing. So this map ranks the ground instead: about 5 % of it is in the top class, because geologists describe crystal-lined cavities in that kind of rock and the slope probably shows it. It does not promise you any."
+  },
+  "check": {
+    "title": "Did we check it?",
+    "text": "The rock types were chosen from geologists' descriptions. We then looked at 4 protected crystal sites: 3 have favourable ground within 100 m, 1 does not. Some of those descriptions come from the same places, so this is not a test of the map."
+  },
+  "minerals": {
+    "title": "Crystals from the Seiser Alm",
+    "places": "Named at",
+    "photo": "Photo",
+    "modified": "made smaller",
+    "none": "We show a photo only when it is open and the piece comes from here.",
+    "museum": "See the real pieces at Museum Gherdëina in Ortisei"
+  },
+  "place": {
+    "back": "Back",
+    "site_title": "Documented crystal site",
+    "site_at": "This is an official natural monument.",
+    "site_near": "An official natural monument is {m} m from here.",
+    "site_low": "The map score is low here, although crystals are documented. The map can be wrong: rock borders and site points are both a little off.",
+    "map_score": "Map score",
+    "rock": "Rock",
+    "ground": "Ground",
+    "nearby": "Nearby",
+    "unknown": "We don't know",
+    "rule": "Rule here",
+    "danger": "Danger",
+    "sum": "How this is calculated",
+    "quote": "The provincial map says",
+    "translated": "our translation",
+    "no_rock": "No open geological map covers this spot.",
+    "uphill": {
+      "much": "Uphill lies a lot of crystal-bearing lava rock.",
+      "some": "Uphill lies some volcanic rock of the right kind.",
+      "none": "None of the right rock lies uphill."
+    },
+    "slope": "Slope about {deg}°",
+    "stream": "beside a stream",
+    "solid": "solid rock on the map",
+    "loose": "loose ground on the map",
+    "loose_note": "On loose ground a steep slope shows loose stones, not solid rock.",
+    "meter_rock": "Right kind of rock",
+    "meter_ground": "Rock likely visible",
+    "meter": {
+      "strong": "strong",
+      "medium": "medium",
+      "weak": "weak",
+      "none": "none"
+    },
+    "find_at": "{name}: about {m} m away",
+    "find_in": "{name}: this spot is inside the area",
+    "favourable_near": "Favourable ground starts about {m} m from here.",
+    "lava_near": "Lava is mapped about {m} m from here.",
+    "nothing_near": "No documented site within 500 m.",
+    "unknown_text": "Whether crystals are here now. Many old sites are worked out.",
+    "outside": "Not part of this map",
+    "outside_text": "The map covers the land between the Schlern, the Sella and Val Gardena.",
+    "loading": "Reading the rock …",
+    "failed": "The rock data could not be loaded. Check your connection and press again.",
+    "sum_solid": "Rock value {host} for this kind of rock.",
+    "sum_loose": "Loose ground: 0.6 × {share}, the mean rock value of the ground uphill = {host}.",
+    "sum_exposure": "Ground value {x}: 0 up to 15° slope, 1 from 35°, and 1 beside a stream.",
+    "sum_score": "{host} × (0.4 + 0.6 × {x}) = {score}",
+    "sum_cuts": "Favourable from 0.45, possible from 0.20. A score is a ranking, not a percentage.",
+    "visible": {
+      "strong": "yes",
+      "medium": "partly",
+      "weak": "hardly",
+      "none": "no"
+    },
+    "in_area": "The museum places a find in this area: {name}."
+  },
+  "kind": {
+    "lava": "Lava that cooled under the sea. Gas left bubbles in it, and minerals later grew in those hollows.",
+    "breccia": "Broken pillows of lava, stuck together again. The map names no crystals here, but it is a close relative of the bubbly lava.",
+    "tuff": "Volcanic sand and dust, turned to stone. A weak candidate: the map names no hollows.",
+    "dyke": "Melted rock that squeezed into cracks and set hard. It is compact, so there is little room for crystals.",
+    "conglomerate": "Old rubble, stuck together. It can carry pieces of lava, but the map names no crystals in it.",
+    "layers": "Layers of old mud, lime and sand. The map names no crystal hollows in them. Fossils stay where they are.",
+    "dolomite": "Pale rock made in a warm, shallow sea. Old reports tell of small white crystals in its hollows, but the map cannot say where.",
+    "permian": "Rock from volcanoes much older than the reefs. The map names no crystal hollows in it here.",
+    "phyllite": "Very old rock, pressed into thin shiny sheets. White quartz veins are common, clear crystals are not reported.",
+    "scree": "Loose stones that fell from the rocks above.",
+    "stream": "Gravel and sand carried here by water.",
+    "slide": "Ground that slid down the slope.",
+    "soil": "Fine soil and stones washed down the slope.",
+    "moraine": "Rubble left behind by a glacier.",
+    "wet": "Wet, boggy ground.",
+    "made": "Ground moved here by people.",
+    "tufa": "Soft limestone left by a spring.",
+    "water": "Lake or ice. There is no rock to see."
+  },
+  "rules": {
+    "title": "Look, don't take.",
+    "text": "In South Tyrol fossils may not be collected, and minerals need a personal permit. In the nature parks and on the Seiser Alm, collectors cannot get one. Most of the favourable ground on this map is there. Other rules apply across the border in Trentino.",
+    "danger_title": "Steep ground, falling rock.",
+    "danger_text": "This map shows rock, not safe routes. Stay on marked paths. In an emergency call 112.",
+    "checked": "Rules checked: 24 December 2026.",
+    "law_bz": "Provincial Law 6/2010, Art. 23-25",
+    "law_bz_copy": "copy of April 2024",
+    "law_park": "Nature-park code",
+    "law_tn": "Trentino Law 37/1983",
+    "source_112": "Emergency number 112",
+    "more": "Show the rules",
+    "less": "Hide the rules",
+    "zone": {
+      "protected": "Protected. No collecting here.",
+      "south-tyrol": "Permit needed, and the landowner may refuse.",
+      "trentino": "Other rules: up to 5 kg a day of loose surface pieces, except in protected areas. Digging needs a permit.",
+      "veneto": "Other rules. Ask the municipality or the park first.",
+      "general": "Minerals need a personal permit. On the Seiser Alm and in the nature parks, collectors cannot get one."
+    }
+  },
+  "game": {
+    "title": "Where did crystals grow?",
+    "start": "Play: where did crystals grow?",
+    "intro": "The colours are gone. Place three flags where you think crystals grew.",
+    "left": {
+      "3": "Place 3 flags",
+      "2": "2 flags left",
+      "1": "1 flag left"
+    },
+    "hint": "The great walls of Langkofel and Schlern are pale dolomite. Most crystals here grew in lava.",
+    "undo": "Take back",
+    "stop": "Stop",
+    "result": {
+      "0": "None of 3 on favourable rock",
+      "1": "1 of 3 on favourable rock",
+      "2": "2 of 3 on favourable rock",
+      "3": "3 of 3 on favourable rock"
+    },
+    "flag": "Flag {n}",
+    "site": "A documented crystal site is {m} m away.",
+    "end": "The colours are back. A flag on favourable rock does not mean a crystal lies there.",
+    "again": "Play again",
+    "done": "Back to the map"
+  },
+  "controls": {
+    "group": "Map controls",
+    "in": "Zoom in",
+    "out": "Zoom out",
+    "flat": "Flat map, north up",
+    "tilted": "Tilted view",
+    "photo_on": "Show the aerial photo of 2023",
+    "photo_off": "Show the relief"
+  },
+  "list": {
+    "open": "All finds as a list",
+    "close": "Back to the map",
+    "title": "Documented finds, place by place",
+    "intro": "24 records from an official register, a museum and old and new studies. Only the four monuments and four museum areas are on the map: for the others we do not know the place well enough.",
+    "minerals": "Minerals",
+    "source": "Source",
+    "rule": "Rule",
+    "show": "Show on the map",
+    "stated": "The source names the rock.",
+    "inferred": "The source names no rock.",
+    "all_minerals": "Minerals by name",
+    "place": {
+      "frommer": "Frommer and Frombach",
+      "cipit": "Cipit and Tschapit",
+      "puflatsch": "Puflatsch and Pufler Loch",
+      "jender": "Jender valley and Saltaria",
+      "molignon": "Molignon, Dialer and Schwarze Hänge",
+      "palaccia": "La Palaccia",
+      "alm": "Seiser Alm in general",
+      "dolomite": "In dolomite and limestone"
+    }
+  },
+  "source": {
+    "carg": "Geological map, Province of Bolzano",
+    "relief": "Relief TINITALY 10 m, slope worked out by this project",
+    "register": "Register of natural monuments, Province of Bolzano",
+    "bz-natural-monuments": "Register of natural monuments, Province of Bolzano",
+    "museum-gherdeina": "Museum Gherdëina, Ortisei",
+    "richthofen-1857": "Richthofen 1857",
+    "zepharovich-1859": "Zepharovich 1859",
+    "vezzalini-alberti-1975": "Vezzalini & Alberti 1975, abstract",
+    "webmineral-dachiardite-na": "Webmineral",
+    "brandner-2016": "Brandner et al. 2016",
+    "coro-2010-thesis": "Corò 2010, thesis",
+    "score": "scored by this project from rock map and relief"
+  },
+  "credits": {
+    "title": "Data and licences",
+    "text": "Rock: geological map CARG, Ufficio Geologia e prove materiali, Autonomous Province of Bolzano (CC BY-SA 3.0, modified). Relief for the score: TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0). Zones and monuments: Autonomous Province of Bolzano (CC0). Trentino border: geological map, Autonomous Province of Trento (CC BY 4.0). Our crystal files are CC BY-SA 4.0.",
+    "download": "Download the crystal data",
+    "photo": "Aerial photo 2023: Autonomous Province of Bolzano, CC BY 4.0 (modified)"
+  }
+}

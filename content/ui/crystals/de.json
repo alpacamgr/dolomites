@@ -1,0 +1,237 @@
+{
+  "page_title": "Kristalle in Gröden",
+  "description": "Eine Karte von Gröden und der Seiser Alm: wo Kristalle gewachsen sein könnten, warum, und was niemand weiß.",
+  "back": "Zurück zur Geschichte",
+  "question": "Wo könnten Kristalle gewachsen sein?",
+  "explainer": "Vor langer Zeit kühlte hier Lava unter einem Meer ab. Gas hinterließ Blasen darin, und in manchen wuchsen Kristalle. Drück auf einen Hang, um sein Gestein zu sehen.",
+  "press": "Drück auf einen Hang, um sein Gestein zu sehen.",
+  "map_label": "Karte von Gröden und der Seiser Alm. Pfeiltasten bewegen die Karte, Plus und Minus zoomen, Enter wählt den Ort unter dem Kreuz.",
+  "map_keys": "Pfeiltasten bewegen, Enter wählt",
+  "loading": "Die Berge werden geladen …",
+  "no_map": "Die 3D-Karte startet auf diesem Gerät nicht. Die Fundliste nennt Orte, Minerale und Quellen als Text.",
+  "lost": "Die 3D-Ansicht wurde angehalten.",
+  "reload": "3D-Ansicht neu laden",
+  "no_js": "Die Karte braucht JavaScript. Die Regeln und die Fundliste unten gehen auch ohne.",
+  "layer": "Günstiges Gestein für Kristalle",
+  "class": {
+    "2": {
+      "name": "Günstig",
+      "text": "Passendes Gestein, das hier wahrscheinlich sichtbar ist."
+    },
+    "1": {
+      "name": "Möglich",
+      "text": "Passendes, aber meist bedecktes Gestein, oder ein schwächerer Kandidat. Kann höher oder tiefer liegen."
+    },
+    "0": {
+      "name": "Kein bekannter Hinweis",
+      "text": "Die Karte nennt keine Kristallhohlräume in diesem Gestein. Das beweist nicht, dass es keine gibt."
+    },
+    "none": {
+      "name": "Nicht bewertet",
+      "text": "Hier fehlt eine detaillierte offene geologische Karte."
+    }
+  },
+  "key": {
+    "title": "Was die Farben bedeuten",
+    "no_colour": "ohne Farbe",
+    "ring": "Geschützte Kristallfundstelle. Der Ring von 100 m ist unsere Schätzung, das Verzeichnis sagt nicht, wie exakt sein Punkt ist.",
+    "area": "Gebiet, in dem das Museum einen Fund einordnet",
+    "zones": "Grenze eines Naturparks, des Landschaftsplans Seiser Alm oder des Trentino",
+    "relief": "Relief: gemessen. Licht und Farbe: illustrativ.",
+    "open": "Legende und Regeln",
+    "signs": "Linien und Ringe"
+  },
+  "by_project": "von diesem Projekt bewertet",
+  "review": "Noch nicht von einer Fachperson für Geologie geprüft.",
+  "likely": {
+    "title": "Wie wahrscheinlich ist es?",
+    "text": "Eine ehrliche Prozentzahl kann niemand nennen. Funde wurden notiert, vergebliche Suchen nicht. Diese Karte ordnet deshalb das Gelände: Rund 5 % liegen in der obersten Klasse, weil Geologen in solchem Gestein Hohlräume mit Kristallen beschreiben und es am Hang wahrscheinlich sichtbar ist. Sie sagt nicht, dass du welche findest."
+  },
+  "check": {
+    "title": "Haben wir das überprüft?",
+    "text": "Die Gesteine wurden nach den Beschreibungen von Geologen ausgewählt. Danach haben wir 4 geschützte Kristallfundstellen angesehen: Bei 3 liegt günstiges Gelände im Umkreis von 100 m, bei 1 nicht. Einige der Beschreibungen stammen von denselben Orten, darum ist das kein Test der Karte."
+  },
+  "minerals": {
+    "title": "Kristalle von der Seiser Alm",
+    "places": "Genannt bei",
+    "photo": "Foto",
+    "modified": "verkleinert",
+    "none": "Wir zeigen nur freie Fotos von Stücken, die von hier stammen.",
+    "museum": "Echte Stücke zeigt das Museum Gherdëina in St. Ulrich"
+  },
+  "place": {
+    "back": "Zurück",
+    "site_title": "Bekannte Kristallfundstelle",
+    "site_at": "Das ist ein offizielles Naturdenkmal.",
+    "site_near": "{m} m von hier liegt ein offizielles Naturdenkmal.",
+    "site_low": "Die Karte bewertet diese Stelle niedrig, obwohl hier Kristalle belegt sind. Die Karte kann sich irren: Gesteinsgrenzen und Fundpunkte liegen beide etwas daneben.",
+    "map_score": "Bewertung der Karte",
+    "rock": "Gestein",
+    "ground": "Gelände",
+    "nearby": "In der Nähe",
+    "unknown": "Wissen wir nicht",
+    "rule": "Regel hier",
+    "danger": "Gefahr",
+    "sum": "So wird gerechnet",
+    "quote": "Die Landeskarte sagt",
+    "translated": "unsere Übersetzung",
+    "no_rock": "Für diese Stelle gibt es keine offene geologische Karte.",
+    "uphill": {
+      "much": "Hangaufwärts liegt viel Lava, in der es Kristallhohlräume geben kann.",
+      "some": "Hangaufwärts liegt etwas passendes Vulkangestein.",
+      "none": "Hangaufwärts liegt kein passendes Gestein."
+    },
+    "slope": "Neigung etwa {deg}°",
+    "stream": "an einem Bach",
+    "solid": "laut Karte fester Fels",
+    "loose": "laut Karte lockerer Boden",
+    "loose_note": "Auf lockerem Boden zeigt ein steiler Hang lose Steine, keinen festen Fels.",
+    "meter_rock": "Passendes Gestein",
+    "meter_ground": "Fels wahrscheinlich sichtbar",
+    "meter": {
+      "strong": "stark",
+      "medium": "mittel",
+      "weak": "schwach",
+      "none": "nein"
+    },
+    "find_at": "{name}: etwa {m} m entfernt",
+    "find_in": "{name}: Diese Stelle liegt in dem Gebiet",
+    "favourable_near": "Günstiges Gelände beginnt etwa {m} m von hier.",
+    "lava_near": "Etwa {m} m von hier ist Lava kartiert.",
+    "nothing_near": "Keine bekannte Fundstelle im Umkreis von 500 m.",
+    "unknown_text": "Ob hier heute Kristalle sind. Viele alte Fundstellen sind ausgeräumt.",
+    "outside": "Nicht Teil dieser Karte",
+    "outside_text": "Die Karte zeigt das Gebiet zwischen Schlern, Sella und Gröden.",
+    "loading": "Das Gestein wird gelesen …",
+    "failed": "Die Gesteinsdaten konnten nicht geladen werden. Prüf die Verbindung und drück noch einmal.",
+    "sum_solid": "Gesteinswert {host} für diese Art von Gestein.",
+    "sum_loose": "Lockerer Boden: 0,6 × {share}, der mittlere Gesteinswert hangaufwärts = {host}.",
+    "sum_exposure": "Geländewert {x}: 0 bis 15° Neigung, 1 ab 35°, und 1 an einem Bach.",
+    "sum_score": "{host} × (0,4 + 0,6 × {x}) = {score}",
+    "sum_cuts": "Günstig ab 0,45, möglich ab 0,20. Der Wert ist eine Rangfolge, keine Prozentzahl.",
+    "visible": {
+      "strong": "ja",
+      "medium": "teilweise",
+      "weak": "kaum",
+      "none": "nein"
+    },
+    "in_area": "In diesem Gebiet ordnet das Museum einen Fund ein: {name}."
+  },
+  "kind": {
+    "lava": "Lava, die unter dem Meer abkühlte. Gas hinterließ Blasen, und in diesen Hohlräumen wuchsen später Minerale.",
+    "breccia": "Zerbrochene Lavakissen, wieder zusammengebacken. Die Karte nennt hier keine Kristalle, aber das Gestein ist eng mit der Blasenlava verwandt.",
+    "tuff": "Vulkanischer Sand und Staub, zu Stein geworden. Ein schwacher Kandidat: Die Karte nennt keine Hohlräume.",
+    "dyke": "Geschmolzenes Gestein, das in Spalten drang und fest wurde. Es ist kompakt, für Kristalle bleibt wenig Platz.",
+    "conglomerate": "Alter Schutt, fest verbacken. Er kann Lavastücke enthalten, aber die Karte nennt darin keine Kristalle.",
+    "layers": "Schichten aus altem Schlamm, Kalk und Sand. Die Karte nennt darin keine Kristallhohlräume. Fossilien bleiben, wo sie sind.",
+    "dolomite": "Helles Gestein aus einem warmen, flachen Meer. Alte Berichte nennen kleine weiße Kristalle in seinen Hohlräumen, aber die Karte kann nicht sagen, wo.",
+    "permian": "Gestein aus Vulkanen, die viel älter sind als die Riffe. Die Karte nennt darin hier keine Kristallhohlräume.",
+    "phyllite": "Sehr altes Gestein, zu dünnen, glänzenden Blättern gepresst. Weiße Quarzadern sind häufig, klare Kristalle nicht gemeldet.",
+    "scree": "Lose Steine, die von den Felsen darüber gefallen sind.",
+    "stream": "Kies und Sand, vom Wasser hergebracht.",
+    "slide": "Boden, der den Hang hinuntergerutscht ist.",
+    "soil": "Feiner Boden und Steine, den Hang hinuntergespült.",
+    "moraine": "Schutt, den ein Gletscher liegen ließ.",
+    "wet": "Nasser, mooriger Boden.",
+    "made": "Boden, den Menschen aufgeschüttet haben.",
+    "tufa": "Weicher Kalk, den eine Quelle abgesetzt hat.",
+    "water": "See oder Eis. Hier ist kein Gestein zu sehen."
+  },
+  "rules": {
+    "title": "Schauen, nicht mitnehmen.",
+    "text": "In Südtirol dürfen Fossilien nicht gesammelt werden, für Mineralien braucht es eine persönliche Ermächtigung. In den Naturparks und auf der Seiser Alm bekommen Sammler keine. Der größte Teil des günstigen Geländes auf dieser Karte liegt dort. Jenseits der Grenze im Trentino gelten andere Regeln.",
+    "danger_title": "Steiles Gelände, Steinschlag.",
+    "danger_text": "Diese Karte zeigt Gestein, keine sicheren Wege. Bleib auf markierten Wegen. Im Notfall: 112.",
+    "checked": "Regeln geprüft: 24. Dezember 2026.",
+    "law_bz": "Landesgesetz 6/2010, Art. 23-25",
+    "law_bz_copy": "Kopie von April 2024",
+    "law_park": "Regeln der Naturparks",
+    "law_tn": "Trentiner Gesetz 37/1983",
+    "source_112": "Notrufnummer 112",
+    "more": "Regeln zeigen",
+    "less": "Regeln einklappen",
+    "zone": {
+      "protected": "Geschützt. Hier darf nicht gesammelt werden.",
+      "south-tyrol": "Ermächtigung nötig, und der Grundeigentümer kann es verbieten.",
+      "trentino": "Andere Regeln: bis 5 kg lose Stücke pro Tag, außer in Schutzgebieten. Graben braucht eine Bewilligung.",
+      "veneto": "Andere Regeln. Frag zuerst die Gemeinde oder den Park.",
+      "general": "Für Mineralien braucht es eine persönliche Ermächtigung. Auf der Seiser Alm und in den Naturparks bekommen Sammler keine."
+    }
+  },
+  "game": {
+    "title": "Wo wuchsen Kristalle?",
+    "start": "Spiel: Wo wuchsen Kristalle?",
+    "intro": "Die Farben sind weg. Setz drei Fahnen dorthin, wo deiner Meinung nach Kristalle wuchsen.",
+    "left": {
+      "3": "Setz 3 Fahnen",
+      "2": "Noch 2 Fahnen",
+      "1": "Noch 1 Fahne"
+    },
+    "hint": "Die großen Wände von Langkofel und Schlern sind heller Dolomit. Die meisten Kristalle hier wuchsen in Lava.",
+    "undo": "Zurücknehmen",
+    "stop": "Beenden",
+    "result": {
+      "0": "Keine von 3 auf günstigem Gestein",
+      "1": "1 von 3 auf günstigem Gestein",
+      "2": "2 von 3 auf günstigem Gestein",
+      "3": "3 von 3 auf günstigem Gestein"
+    },
+    "flag": "Fahne {n}",
+    "site": "{m} m entfernt liegt eine bekannte Kristallfundstelle.",
+    "end": "Die Farben sind wieder da. Eine Fahne auf günstigem Gestein heißt nicht, dass dort ein Kristall liegt.",
+    "again": "Noch einmal",
+    "done": "Zurück zur Karte"
+  },
+  "controls": {
+    "group": "Kartensteuerung",
+    "in": "Näher",
+    "out": "Weiter weg",
+    "flat": "Flache Karte, Norden oben",
+    "tilted": "Schräge Ansicht",
+    "photo_on": "Luftbild von 2023 zeigen",
+    "photo_off": "Relief zeigen"
+  },
+  "list": {
+    "open": "Alle Funde als Liste",
+    "close": "Zurück zur Karte",
+    "title": "Belegte Funde, Ort für Ort",
+    "intro": "24 Einträge aus einem amtlichen Verzeichnis, einem Museum und alten und neuen Studien. Auf der Karte stehen nur die vier Naturdenkmäler und vier Gebiete des Museums: Bei den anderen kennen wir den Ort nicht gut genug.",
+    "minerals": "Minerale",
+    "source": "Quelle",
+    "rule": "Regel",
+    "show": "Auf der Karte zeigen",
+    "stated": "Die Quelle nennt das Gestein.",
+    "inferred": "Die Quelle nennt kein Gestein.",
+    "all_minerals": "Minerale nach Namen",
+    "place": {
+      "frommer": "Frommer und Frombach",
+      "cipit": "Cipit und Tschapit",
+      "puflatsch": "Puflatsch und Pufler Loch",
+      "jender": "Jendertal und Saltaria",
+      "molignon": "Molignon, Dialer und Schwarze Hänge",
+      "palaccia": "Palatsch",
+      "alm": "Seiser Alm allgemein",
+      "dolomite": "In Dolomit und Kalkstein"
+    }
+  },
+  "source": {
+    "carg": "Geologische Karte, Autonome Provinz Bozen",
+    "relief": "Relief TINITALY 10 m, Neigung von diesem Projekt berechnet",
+    "register": "Verzeichnis der Naturdenkmäler, Autonome Provinz Bozen",
+    "bz-natural-monuments": "Verzeichnis der Naturdenkmäler, Autonome Provinz Bozen",
+    "museum-gherdeina": "Museum Gherdëina, St. Ulrich",
+    "richthofen-1857": "Richthofen 1857",
+    "zepharovich-1859": "Zepharovich 1859",
+    "vezzalini-alberti-1975": "Vezzalini & Alberti 1975, Kurzfassung",
+    "webmineral-dachiardite-na": "Webmineral",
+    "brandner-2016": "Brandner et al. 2016",
+    "coro-2010-thesis": "Corò 2010, Bachelorarbeit",
+    "score": "von diesem Projekt aus Gesteinskarte und Relief bewertet"
+  },
+  "credits": {
+    "title": "Daten und Lizenzen",
+    "text": "Gestein: geologische Karte CARG, Amt für Geologie und Baustoffprüfung, Autonome Provinz Bozen (CC BY-SA 3.0, verändert). Relief für die Bewertung: TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0). Zonen und Naturdenkmäler: Autonome Provinz Bozen (CC0). Grenze des Trentino: geologische Karte, Autonome Provinz Trient (CC BY 4.0). Unsere Kristalldateien: CC BY-SA 4.0.",
+    "download": "Kristalldaten herunterladen",
+    "photo": "Luftbild 2023: Autonome Provinz Bozen, CC BY 4.0 (verändert)"
+  }
+}
