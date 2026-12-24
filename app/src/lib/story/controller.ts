@@ -227,6 +227,7 @@ export function startStory(opts: StartOptions): StoryController {
       em.frame(f);
       for (const view of ['globe', 'terrain'] as const) {
         if (f.stops[view] === undefined || f.stops[view] === shown[view]) continue;
+        if (view !== f.view && !state.live) continue; // the first picture comes first
         shown[view] = f.stops[view];
         const job = em.apply(sceneState(f, view));
         if (view !== f.view) continue;
