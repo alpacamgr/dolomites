@@ -69,8 +69,9 @@ export function rockGeometry(around: number, inner: number, outer: number): THRE
         const u = (i - inner) / outer;
         const r = lipRadius(a) * (1 + 0.05 * u + (Math.exp(15.2 * u ** 1.5) - 1) * 0.35);
         p.set(Math.cos(a) * r, Math.sin(a) * r, 0);
-        const near = 1 / (1 + (r / 30) ** 2);
-        p.z = 0.2 * near * bumps(p.x, p.y, 0) + 0.12 * near * (1 - Math.exp(-(r / lipRadius(a) - 1) * 9));
+        // bumps only as far as the rings are close enough to draw them
+        const near = Math.exp(-((r / 9) ** 2));
+        p.z = 0.2 * near * bumps(p.x, p.y, 0) + 0.12 * (1 / (1 + (r / 30) ** 2)) * (1 - Math.exp(-(r / lipRadius(a) - 1) * 9));
       }
       position.set([p.x, p.y, p.z], at * 3);
       if (i === 0) continue;
@@ -123,7 +124,7 @@ const all = (x: number, y: number, z: number, d: number): [THREE.Vector3, number
 export const analcimeBody = () => { const d = 2 / Math.sqrt(6); return polyhedron([...all(2, 1, 1, d), ...all(1, 2, 1, d), ...all(1, 1, 2, d)]); };
 
 /** share of the corner that the pyramid leaves of an apophyllite plate */
-export const CUT = 0.76;
+export const CUT = 0.88;
 /** Apophyllite: a square prism with a flat base, its corners cut by a pyramid that stands at 45 degrees to it. */
 export const apophylliteBody = (flatness: number) => polyhedron([
   ...signs.flatMap((s): [THREE.Vector3, number][] => [[new THREE.Vector3(s, 0, 0), 1], [new THREE.Vector3(0, s, 0), 1], [new THREE.Vector3(0, 0, s), flatness]]),
@@ -215,8 +216,9 @@ export function crystals(light: boolean) {
     });
   });
 
-  const plates: (Body & { flat: number })[] = PLATES.map(([x, y, size, from, flat]) => {
+  const plates: (Body & { flat: number })[] = PLATES.map(([x, y, radius, from, flat]) => {
     const { point, out } = under(x, y);
+    const size = 1.15 * radius;
     // they stand askew, half on an edge
     const side = around(out, 0.4).cross(around(new THREE.Vector3(0, 0, 1), 1)).normalize().addScaledVector(out, 0.35 + 0.75 * r()).normalize();
     const spin = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), side).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), r() * 1.57));

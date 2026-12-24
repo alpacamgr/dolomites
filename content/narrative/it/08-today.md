@@ -22,4 +22,4 @@ All'inizio la bolla è vuota. Poi i minerali si depositano sulla parete. All'Alp
 Poi viene la natrolite, in ciuffi di aghi sottili, e per ultime le lamine di apofillite. Uno studioso lesse quest'ordine nel 1910 su campioni dell'Alpe di Siusi [@himmelbauer-1910]. La lava è datata [@brandner-2016]. Per i cristalli non abbiamo trovato un'età.
 
 <!-- beat:your-turn -->
-Questa cavità l'abbiamo inventata. La lava intorno è vera, e ci puoi camminare [@brandner-2016]. Dove potrebbero essere cresciuti i cristalli in Val Gardena?
+Questa cavità l'abbiamo inventata. La lava intorno è vera, e ci puoi camminare [@brandner-2016]. La mappa ti mostra dove.

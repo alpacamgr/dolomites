@@ -173,7 +173,7 @@
     {#if s}
       <TimeRail
         {chapters} {chapter} {ics} {locale} {uiStrings}
-        shownMa={s.shownMa} interval={s.ink ? null : s.frame.interval} undated={inside}
+        shownMa={s.shownMa} interval={s.ink ? null : s.frame.interval} undated={(s.frame.hollow?.camera.grow ?? 0) > 0.03}
         onjump={jump} onstep={(delta) => story?.step(delta)}
       />
     {/if}

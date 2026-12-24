@@ -259,7 +259,8 @@ void main() {
   float reach = length(L);
   L /= reach;
   vec3 V = normalize(eye - vPos);
-  float lit = lampAt(vPos) * mix(1.0, throughLip(vPos), vInside);
+  // From afar the pool of light keeps the size of a small lamp on the mountain: that is where the way leads.
+  float lit = lampAt(vec3(vPos.xy / (1.0 + 9.0 * pow(4.0, zoom)), vPos.z)) * mix(1.0, throughLip(vPos), vInside) * (1.0 - smoothstep(2.6, 4.0, zoom)) * (1.0 + 2.2 * smoothstep(-2.6, 0.5, zoom));
   if (vInside > 0.0 && lit > 0.01) lit *= crystalShadow(vPos, N);
   float diffuse = max(0.0, dot(n, L));
   float sky = mix(1.0, openness(vPos, n), vInside);
@@ -272,7 +273,7 @@ void main() {
   c += albedo * vec3(0.95, 0.8, 0.62) * vInside * cavity * 0.2;
   // the mountain by night: a low cool light over the slopes
   vec3 M = normalize(vec3(-0.75, 0.35, 0.62));
-  c += night * mix(vec3(0.0135, 0.0185, 0.031), vec3(0.03, 0.039, 0.06), clamp(0.5 + hv.y * 0.6, 0.0, 1.0)) * (0.35 + 1.5 * max(0.0, dot(n, M))) * cavity;
+  c += night * mix(vec3(0.0095, 0.0145, 0.027), vec3(0.021, 0.0295, 0.05), clamp(0.5 + hv.y * 0.6, 0.0, 1.0)) * (0.35 + 1.5 * max(0.0, dot(n, M))) * cavity;
   result = film(c);
 }`;
 
@@ -512,7 +513,7 @@ void main() {
     ray = reflect(ray, m);
   }
   c += left * vec3(0.06, 0.055, 0.05);
-  float haze = 1.0 - exp(-far * mix(0.08, 0.45, fract(vSeed * 5.3)));
+  float haze = 1.0 - exp(-min(far, 0.7) * mix(0.15, 0.7, fract(vSeed * 5.3)));
   vec3 tone = mix(vec3(0.97, 0.98, 0.98), vec3(0.98, 0.87, 0.82), 0.7 * fract(vSeed * 2.9));
   float through = 0.5 + 0.5 * abs(dot(N, L));
   vec3 inner = tone * (WARM * lit * 0.5 * through + COOL * 0.12 * openness(vWorld, N) + 0.015);
@@ -521,6 +522,11 @@ void main() {
   float f = mirror(nv, 1.535);
   vec3 H = normalize(L + V);
   float h = max(0.0, dot(N, H));
+  // the light that runs along the edges of a clear plate
+  vec3 q = abs(vBody / vSize);
+  float rim = base ? max(smoothstep(0.965, 1.0, max(q.x, q.y)), smoothstep(CUT * 1.95, CUT * 2.0, q.x + q.y)) : 0.0;
+  c += tone * rim * (WARM * lit * 0.3 + COOL * 0.06);
+  if (!base) c += tone * WARM * lit * 0.13;
   vec3 pearl = base ? vec3(0.9, 0.95, 1.0) * pow(h, 26.0) * 0.34 * lit : vec3(0.0);
   c = c * (1.0 - f) + around(reflect(-V, N), 0.88) * f * 1.6 + pearl + WARM * pow(h, 520.0) * 9.0 * lit;
   result = film(c * smoothstep(-0.25, 0.35, vHeight / vSize));
