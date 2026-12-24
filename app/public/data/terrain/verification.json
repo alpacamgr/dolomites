@@ -8,13 +8,13 @@
         10.548248291015625,
         46.557916007595786
       ],
-      "tile_height_center_m": 2184.0,
+      "tile_height_center_m": 2190.0,
       "tinitaly_at_center_m": 2203.56494140625,
       "glo30_at_center_m": 2208.93505859375,
-      "diff_vs_tinitaly_m": -19.56494140625,
-      "diff_vs_glo30_m": -24.93505859375,
-      "tile_min_m": 190.5,
-      "tile_max_m": 3905.800000000001
+      "diff_vs_tinitaly_m": -13.56494140625,
+      "diff_vs_glo30_m": -18.93505859375,
+      "tile_min_m": 190.0,
+      "tile_max_m": 3906.0
     },
     {
       "z": 10,
@@ -24,13 +24,13 @@
         11.426124572753903,
         46.67935891910968
       ],
-      "tile_height_center_m": 1786.7000000000007,
+      "tile_height_center_m": 1786.5,
       "tinitaly_at_center_m": 1786.4849853515625,
       "glo30_at_center_m": 1795.38623046875,
-      "diff_vs_tinitaly_m": 0.2150146484382276,
-      "diff_vs_glo30_m": -8.686230468749272,
-      "tile_min_m": 418.7000000000007,
-      "tile_max_m": 2760.7000000000007
+      "diff_vs_tinitaly_m": 0.0150146484375,
+      "diff_vs_glo30_m": -8.88623046875,
+      "tile_min_m": 414.0,
+      "tile_max_m": 2760.5
     },
     {
       "z": 12,
@@ -40,12 +40,12 @@
         11.469812393188468,
         46.528575644415156
       ],
-      "tile_height_center_m": 905.5,
+      "tile_height_center_m": 904.1000000000004,
       "tinitaly_at_center_m": 901.7548828125,
       "glo30_at_center_m": 903.6041259765625,
-      "diff_vs_tinitaly_m": 3.7451171875,
-      "diff_vs_glo30_m": 1.8958740234375,
-      "tile_min_m": 309.40000000000146,
+      "diff_vs_tinitaly_m": 2.345117187500364,
+      "diff_vs_glo30_m": 0.4958740234378638,
+      "tile_min_m": 309.5,
       "tile_max_m": 1454.6000000000004
     }
   ],
@@ -105,10 +105,10 @@
       "px": 423,
       "py": 493,
       "expected_source": "tinitaly",
-      "tile_height_m": 2889.9000000000015,
+      "tile_height_m": 2890.4000000000015,
       "tinitaly_at_point_m": 2893.537109375,
       "glo30_at_point_m": 2886.947021484375,
-      "diff_vs_expected_m": -3.637109374998545
+      "diff_vs_expected_m": -3.137109374998545
     },
     {
       "name": "Italy: Cortina d'Ampezzo",
@@ -120,10 +120,10 @@
       "px": 64,
       "py": 159,
       "expected_source": "tinitaly",
-      "tile_height_m": 1248.4000000000015,
+      "tile_height_m": 1248.7000000000007,
       "tinitaly_at_point_m": 1247.6929931640625,
       "glo30_at_point_m": 1248.6119384765625,
-      "diff_vs_expected_m": 0.7070068359389552
+      "diff_vs_expected_m": 1.0070068359382276
     },
     {
       "name": "Italy: Bolzano",

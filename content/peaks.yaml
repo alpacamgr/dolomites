@@ -1,0 +1,350 @@
+# Summit names for the terrain map (docs/04-data-contracts.md section 2.6). Built into terrain/peaks.geojson by
+# data/scripts/content/build_peaks.py.
+# Main source: the official names list of the Province of Bolzano (layer p_bz-GeographicalNames:Points, CC0 1.0),
+# downloaded 2026-12-24 by data/scripts/content/fetch_names_bz.py. Coordinates and official heights are copied from
+# it; `source_url` opens the entry. The list holds abbreviations, gaps and typing errors, so names are written out by
+# hand; `note` says what was changed and where the other form comes from. `wikidata` is the item that was compared.
+# `name_lld` is filled only in and around Val Gardena, and only if the Ladin name is a different one.
+# Where the point comes from Wikidata, `source_url` is that item and `ele_source_url` the entry of the list.
+# `ele_official_m` is not what the map prints: the build compares it with the terrain model first.
+# `rank`: 1 = most important.
+
+peaks:
+  - id: langkofel
+    name_de: "Langkofel"
+    name_it: "Sassolungo"
+    name_lld: "Sas Lonch"
+    lat: 46.5249
+    lon: 11.7352
+    ele_official_m: 3181
+    rank: 1
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061954"
+    wikidata: Q1805312
+    verified: "2026-12-24"
+    note: "List: \"Sasso Lungo\"; written \"Sassolungo\" as in the list's own \"Forc. Sassolungo\"."
+
+  - id: schlern
+    name_de: "Schlern"
+    name_it: "Sciliar"
+    name_lld: null
+    lat: 46.5119
+    lon: 11.575
+    ele_official_m: 2563
+    rank: 1
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061912"
+    wikidata: Q264772
+    verified: "2026-12-24"
+    note: "Point and height of its highest summit, \"Petz / M. Pez\" in the list."
+
+  - id: rosengarten
+    name_de: "Rosengartenspitze"
+    name_it: "Cima Catinaccio"
+    name_lld: null
+    lat: 46.454185
+    lon: 11.621637
+    ele_official_m: 2919
+    rank: 1
+    source_url: "https://www.wikidata.org/wiki/Q2167131"
+    ele_source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061911"
+    wikidata: Q2167131
+    verified: "2026-12-24"
+    note: "List: \"Rosengarten Sp\". The point of the list lies about 90 m beside the summit and its height is that of the lower point, so the point is from Wikidata."
+
+  - id: marmolada
+    name_de: "Marmolada"
+    name_it: "Marmolada"
+    name_lld: null
+    lat: 46.4344
+    lon: 11.8496
+    ele_official_m: 3343
+    rank: 1
+    source_url: "https://www.wikidata.org/wiki/Q3925700"
+    wikidata: Q3925700
+    verified: "2026-12-24"
+    note: "Outside the list. Point and height of its highest summit, Punta Penia, from Wikidata."
+
+  - id: latemar
+    name_de: "Latemar"
+    name_it: "Latemar"
+    name_lld: null
+    lat: 46.3811
+    lon: 11.5747
+    ele_official_m: 2842
+    rank: 1
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6062021"
+    verified: "2026-12-24"
+    note: "Point and height of its highest summit in the list, the eastern Latemar tower."
+
+  - id: piz-boe
+    name_de: "Piz Boè"
+    name_it: "Piz Boè"
+    name_lld: null
+    lat: 46.5089
+    lon: 11.8283
+    ele_official_m: 3152
+    rank: 2
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6062014"
+    wikidata: Q1478439
+    verified: "2026-12-24"
+    note: "List: Ladin only, \"Piz Boe\". Accent from Wikidata. Ladin name the same, so left out."
+
+  - id: sass-rigais
+    name_de: "Sass Rigais"
+    name_it: "Sass Rigais"
+    name_lld: null
+    lat: 46.6094
+    lon: 11.7667
+    ele_official_m: 3025
+    rank: 2
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061775"
+    wikidata: Q1935898
+    verified: "2026-12-24"
+    note: "List: \"Sas Rigais\", the Ladin spelling. Differs only in one letter, so left out."
+
+  - id: seceda
+    name_de: "Seceda"
+    name_it: "Seceda"
+    name_lld: null
+    lat: 46.6007
+    lon: 11.7258
+    ele_official_m: 2518
+    rank: 2
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061774"
+    wikidata: Q2263528
+    verified: "2026-12-24"
+    note: "List: Italian \"M. Seceda\". Ladin name the same, so left out."
+
+  - id: plattkofel
+    name_de: "Plattkofel"
+    name_it: "Sassopiatto"
+    name_lld: "Sasplat"
+    lat: 46.5131
+    lon: 11.7161
+    ele_official_m: 2958
+    rank: 2
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6062008"
+    wikidata: Q365711
+    verified: "2026-12-24"
+    note: "List: \"Sasso piatto\"; written \"Sassopiatto\" as in the list's own \"Torri del Sassopiatto\"."
+
+  - id: santnerspitze
+    name_de: "Santnerspitze"
+    name_it: "Punta Santner"
+    name_lld: null
+    lat: 46.5251
+    lon: 11.5716
+    ele_official_m: 2413
+    rank: 2
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061913"
+    wikidata: Q28668217
+    verified: "2026-12-24"
+    note: "List: \"Santner / P.ta di Santner\"."
+
+  - id: furchetta
+    name_de: "Furchetta"
+    name_it: "Furchetta"
+    name_lld: null
+    lat: 46.612806
+    lon: 11.7735
+    ele_official_m: 2942
+    rank: 2
+    source_url: "https://www.wikidata.org/wiki/Q626693"
+    ele_source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061776"
+    wikidata: Q626693
+    verified: "2026-12-24"
+    note: "List: Italian \"Forchetta\", Ladin \"Furcheta\". Italian from Wikidata; Ladin differs only in one letter, so left out. Point and height of the list belong to a place about 240 m beside the summit, so the point is from Wikidata."
+
+  - id: peitlerkofel
+    name_de: "Peitlerkofel"
+    name_it: "Sass de Putia"
+    name_lld: null
+    lat: 46.6588
+    lon: 11.8204
+    ele_official_m: 2875
+    rank: 2
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061780"
+    wikidata: Q2067685
+    verified: "2026-12-24"
+    note: "List: Italian \"Putia\". Full form from Wikidata."
+
+  - id: vajolettuerme
+    name_de: "Vajolettürme"
+    name_it: "Torri del Vajolet"
+    name_lld: null
+    lat: 46.4621
+    lon: 11.627
+    ele_official_m: 2813
+    rank: 3
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061823"
+    wikidata: Q660327
+    verified: "2026-12-24"
+
+  - id: grohmannspitze
+    name_de: "Grohmannspitze"
+    name_it: "Sasso Levante"
+    name_lld: "Sas Daduman"
+    lat: 46.5105
+    lon: 11.7334
+    ele_official_m: 3114
+    rank: 3
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061708"
+    wikidata: Q635030
+    verified: "2026-12-24"
+    note: "List: \"Grohmann Sp\". Also known as Punta Grohmann in Italian."
+
+  - id: fuenffingerspitze
+    name_de: "Fünffingerspitze"
+    name_it: "Cinque Dita"
+    name_lld: "Cincideic"
+    lat: 46.5133
+    lon: 11.737
+    ele_official_m: 2998
+    rank: 3
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061709"
+    wikidata: Q8553116
+    verified: "2026-12-24"
+    note: "List: \"Fünffinger Sp\"."
+
+  - id: sassongher
+    name_de: "Sassongher"
+    name_it: "Sassongher"
+    name_lld: null
+    lat: 46.5679
+    lon: 11.8643
+    ele_official_m: 2665
+    rank: 3
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061781"
+    wikidata: Q1263458
+    verified: "2026-12-24"
+    note: "List: Ladin only. The same in German and Italian (Wikidata)."
+
+  - id: puflatsch
+    name_de: "Puflatsch"
+    name_it: "Monte Bullaccia"
+    name_lld: "Bulacia"
+    lat: 46.5641
+    lon: 11.6149
+    ele_official_m: 2174
+    rank: 3
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061505"
+    wikidata: Q2117539
+    verified: "2026-12-24"
+    note: "List: \"M. Bulacia\". Italian from Wikidata."
+
+  - id: raschoetz
+    name_de: "Raschötz"
+    name_it: "Rasciesa"
+    name_lld: "Resciesa"
+    lat: 46.6142
+    lon: 11.6951
+    ele_official_m: 2317
+    rank: 3
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061773"
+    wikidata: Q1478741
+    verified: "2026-12-24"
+    note: "Point and height of its highest summit, \"Innerraschotz\" in the list. Names of the whole ridge from Wikidata."
+
+  - id: monte-parei
+    name_de: "Monte Parei"
+    name_it: "Monte Parei"
+    name_lld: null
+    lat: 46.6078
+    lon: 12.0446
+    ele_official_m: 2794
+    rank: 3
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061785"
+    wikidata: Q1107317
+    verified: "2026-12-24"
+    note: "List: \"Col Bechel di sopra / Col Bechei Dessora\". Monte Parei is the other name (alias in Wikidata) and the one the geological papers use."
+
+  - id: grosse-cirspitze
+    name_de: "Große Cirspitze"
+    name_it: "Grande Cir"
+    name_lld: "Gran Cier"
+    lat: 46.5586
+    lon: 11.8062
+    ele_official_m: 2592
+    rank: 3
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061677"
+    wikidata: Q1093146
+    verified: "2026-12-24"
+    note: "List: no German name. German from https://de.wikipedia.org/wiki/Cirspitzen ."
+
+  - id: zahnkofel
+    name_de: "Zahnkofel"
+    name_it: "Il Dente"
+    name_lld: "Dënt"
+    lat: 46.5101
+    lon: 11.7255
+    ele_official_m: 3000
+    rank: 4
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061707"
+    wikidata: Q143684
+    verified: "2026-12-24"
+    note: "List: \"Zahnkkofel\" (typing error), no Ladin name. Ladin from Wikidata."
+
+  - id: pisciadu
+    name_de: "Pisciadùspitze"
+    name_it: "Cima Pisciadù"
+    name_lld: null
+    lat: 46.5313
+    lon: 11.825
+    ele_official_m: 2985
+    rank: 4
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061711"
+    wikidata: Q3676759
+    verified: "2026-12-24"
+    note: "List: Ladin only, \"C. Pisciadu\". German and Italian from Wikidata."
+
+  - id: puezspitze
+    name_de: "Puezspitze"
+    name_it: "Piz de Puez"
+    name_lld: null
+    lat: 46.5981
+    lon: 11.8121
+    ele_official_m: 2846
+    rank: 4
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061682"
+    wikidata: Q2117505
+    verified: "2026-12-24"
+    note: "List: \"Puezspitz\", no Italian name. Italian from Wikidata, the same as the Ladin name."
+
+  - id: piz-duleda
+    name_de: "Piz Duleda"
+    name_it: "Piz Duleda"
+    name_lld: null
+    lat: 46.6006
+    lon: 11.7965
+    ele_official_m: 2909
+    rank: 4
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061779"
+    wikidata: Q2097571
+    verified: "2026-12-24"
+    note: "List: Ladin only. The same in German and Italian (Wikidata)."
+
+  - id: col-dala-pieres
+    name_de: "Col dala Pieres"
+    name_it: "Col dala Pieres"
+    name_lld: null
+    lat: 46.586261
+    lon: 11.783465
+    ele_official_m: 2747
+    rank: 4
+    source_url: "https://www.wikidata.org/wiki/Q98497720"
+    ele_source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061681"
+    wikidata: Q98497720
+    verified: "2026-12-24"
+    note: "List: Italian \"Col de la Pieres\", Ladin \"Col da Peres\". Spelling from Wikidata, the same in German and Italian. The point of the list lies about 280 m beside the summit, so the point is from Wikidata."
+
+  - id: tullen
+    name_de: "Tullen"
+    name_it: "Monte Tullen"
+    name_lld: null
+    lat: 46.6537
+    lon: 11.7751
+    ele_official_m: 2653
+    rank: 4
+    source_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&featureID=Points.6061777"
+    wikidata: Q3862091
+    verified: "2026-12-24"
+    note: "List: Italian \"M. Tullen\"."

@@ -3,7 +3,8 @@
 Served layout per docs/04-data-contracts.md 2.1 / 2.2 and ADR 0006:
   raster-dem (Terrain-RGB PNG)  -> {out}/{z}/{x}/{y}.webp  lossless, verified bit-identical per tile
   vector (MVT)                  -> {out}/{z}/{x}/{y}.pbf   raw (decompressed) MVT
-  {out}/tiles.json              TileJSON 3.0 with a template relative to the data base
+  {out}/tiles.json              TileJSON 3.0 with a template relative to the data base, plus "content": number of
+                                tiles, bytes and one SHA-256 for all of them (see folder_checksum)
 
 Output is written to {out}.part and renamed over {out} only when complete.
 
@@ -17,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import gzip
+import hashlib
 import io
 import json
 import os
@@ -55,6 +57,14 @@ def replace_with_retry(src: Path, dst: Path, attempts: int = 20) -> None:
             if i == attempts - 1:
                 raise
             time.sleep(1.5)
+
+
+def folder_checksum(folder: Path, ext: str) -> dict:
+    """Number, bytes and one SHA-256 of all files with this extension: the hash of the sorted lines "path sha256"."""
+    names = sorted(p.relative_to(folder).as_posix() for p in folder.rglob(f"*.{ext}"))
+    data = [(folder / n).read_bytes() for n in names]
+    lines = "".join(f"{n} {hashlib.sha256(d).hexdigest()}\n" for n, d in zip(names, data))
+    return {"files": len(names), "bytes": sum(map(len, data)), "sha256": hashlib.sha256(lines.encode()).hexdigest()}
 
 
 def swap_in(part: Path, out: Path) -> None:
@@ -132,6 +142,7 @@ def main() -> int:
     else:
         layers = meta.get("vector_layers") or [{"id": "units"}]
         tilejson.update({"vector_layers": layers, "format": "pbf"})
+    tilejson["content"] = folder_checksum(part, ext)
     (part / "tiles.json").write_text(json.dumps(tilejson, ensure_ascii=False, indent=2), encoding="utf-8")
 
     swap_in(part, out)

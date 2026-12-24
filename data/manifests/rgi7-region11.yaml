@@ -40,6 +40,6 @@ caveats: |
   from national inventories at differing base dates. All records for Region
   11 (Central Europe) are pulled; the build script clips to the terrain bbox.
 processing:
-  - step: extract polygons in terrain bbox, reproject to WGS84 (already), round to 5 decimals
+  - step: extract polygons in terrain bbox, reproject to WGS84 (already), simplify by 5 m, round to 5 decimals
     script: data/scripts/quaternary/build_rgi7.py
     output: app/public/data/terrain/glaciers-rgi7.geojson

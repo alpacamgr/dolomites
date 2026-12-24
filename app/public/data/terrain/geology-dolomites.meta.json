@@ -9,12 +9,14 @@
     "ispra-geologia-100k-inspire",
     "geosphere-geologicunits-500k"
   ],
-  "attribution": "Provincia autonoma di Bolzano - Alto Adige, Cartografia provinciale - P_BZ Carta geologica CARG - CC0 1.0 | Dati elaborati dal Servizio geologico della Provincia autonoma di Trento - Carta Geologica della PAT - CC BY 4.0 (modified) | Regione del Veneto - Database delle litologie scala 1:250.000 - IODL 2.0 (https://www.dati.gov.it/content/italian-open-data-license-v20) (modified) | Federal Office of Topography swisstopo - GeoCover (modified) | ISPRA - Servizio Geologico d'Italia, Carta Geologica d'Italia 1:100.000 (dataset INSPIRE) - CC BY 4.0 (modified) | © GeoSphere Austria - INSPIRE Geologische Einheiten 1:500.000 Österreich - CC BY 4.0 (modified)",
-  "license": "CC0 1.0 Universal (bz-geology-carg) + CC BY 4.0 (pat-geology-carta-geologica) + IODL 2.0 (veneto-litologia-250k) + swisstopo terms of use for free geodata (OGD) (swisstopo-geocover) + CC BY 4.0 (ispra-geologia-100k-inspire) + CC BY 4.0 (geosphere-geologicunits-500k)",
-  "generated": "2026-09-13",
+  "attribution": "Provincia autonoma di Bolzano - Alto Adige, Ufficio Geologia e prove materiali - P_BZ Carta geologica CARG - CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) (modified) | Dati elaborati dal Servizio geologico della Provincia autonoma di Trento - Carta Geologica della PAT - CC BY 4.0 (modified) | Regione del Veneto - Database delle litologie scala 1:250.000 - IODL 2.0 (https://www.dati.gov.it/content/italian-open-data-license-v20) (modified) | Federal Office of Topography swisstopo - GeoCover (modified) | ISPRA - Servizio Geologico d'Italia, Carta Geologica d'Italia 1:100.000 (dataset INSPIRE) - CC BY 4.0 (modified) | © GeoSphere Austria - INSPIRE Geologische Einheiten 1:500.000 Österreich - CC BY 4.0 (modified) | merged layer: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
+  "license": "CC BY-SA 4.0",
+  "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+  "license_note": "Our merged tiles, coverage outlines and gap polygons are published under this licence because the South Tyrol source is treated as CC BY-SA 3.0 (docs/decisions/0008-geology-licence.md). Every source keeps its own licence, listed under sources.",
+  "generated": "2026-12-24",
   "script": "data/scripts/terrain/build_geology_pmtiles.py",
   "archive": "geology-dolomites.pmtiles",
-  "archive_bytes": 71888386,
+  "archive_bytes": 65843994,
   "tile_format": "mvt",
   "layer": "units",
   "crs": "EPSG:3857",
@@ -29,24 +31,24 @@
   "tiles_written": 3537,
   "tiles_empty": 0,
   "tile_bytes_per_zoom": {
-    "8": 807684,
-    "9": 1908481,
-    "10": 4895320,
-    "11": 8486410,
-    "12": 18248111,
-    "13": 37542971
+    "8": 653187,
+    "9": 1562811,
+    "10": 4089347,
+    "11": 7379870,
+    "12": 16667533,
+    "13": 35491821
   },
   "tile_bytes_per_zoom_note": "gzip-compressed bytes in the PMTiles archive; served_tile_bytes_per_zoom are the raw .pbf files",
   "served_tile_bytes_per_zoom": {
-    "8": 1902331,
-    "9": 4240135,
-    "10": 10212223,
-    "11": 15612089,
-    "12": 29674439,
-    "13": 61767709
+    "8": 893714,
+    "9": 2038067,
+    "10": 5225741,
+    "11": 9201797,
+    "12": 22382216,
+    "13": 53865750
   },
   "generalisation": {
-    "method": "All sources form one polygon coverage (boundaries noded together on a 1e-07 deg grid, faces given to the highest-priority polygon). Per zoom z8-z12, in Web Mercator: units smaller than merge_below_px2 pixels (512 px tiles) are merged into the neighbour with the longest shared edge (the merged unit keeps the attributes of its largest member; no area is dropped), then shapely.coverage_simplify (GEOS CoverageSimplifier, Visvalingam-Whyatt, shared edges simplified once so neighbours stay edge-matched). z13 is unsimplified. Tiles clip the zoom's coverage with a buffer of 16/4096 tile units and quantize to 4096; shared vertices quantize identically, so no gaps open between neighbours.",
+    "method": "All sources form one polygon coverage (boundaries noded together on a 1e-07 deg grid, faces given to the highest-priority polygon). Per zoom z8-z12, in Web Mercator: units smaller than merge_below_px2 pixels (512 px tiles) are merged into the neighbour with the longest shared edge (the merged unit keeps the attributes of its largest member; no area is dropped), then shapely.coverage_simplify (GEOS CoverageSimplifier, Visvalingam-Whyatt, shared edges simplified once so neighbours stay edge-matched). z13 is unsimplified. Tiles clip the zoom's coverage with a buffer of 16/4096 tile units and quantize to 4096; shared vertices quantize identically, so no gaps open between neighbours. Within a tile, polygons with identical attributes are one feature (since 2026-12-24): rings and units are unchanged, only the repeated attribute lists are gone, so features must not be counted.",
     "per_zoom": {
       "12": {
         "merge_below_px2": 1.0,
@@ -185,31 +187,31 @@
     "gaps_file": "geology-gaps.geojson",
     "gaps": {
       "dem_bounds": [
-        10.3,
-        45.8,
-        12.7,
-        47.2
+        9.0,
+        45.0,
+        14.0,
+        48.0
       ],
-      "dem_bbox_area_km2": 28667.8,
-      "raw_gap_area_km2": 128.58,
-      "listed_gap_area_km2": 128.37,
-      "parts": 277,
+      "dem_bbox_area_km2": 127933.3,
+      "raw_gap_area_km2": 99391.29,
+      "listed_gap_area_km2": 99349.44,
+      "parts": 272,
       "parts_by_mean_width": {
+        "200m_or_more": {
+          "parts": 50,
+          "area_km2": 99355.52
+        },
         "50_to_200m": {
-          "parts": 120,
-          "area_km2": 12.89
+          "parts": 118,
+          "area_km2": 12.78
         },
         "under_50m": {
-          "parts": 105,
+          "parts": 104,
           "area_km2": 0.88
-        },
-        "200m_or_more": {
-          "parts": 52,
-          "area_km2": 114.56
         }
       },
       "mean_width_method": "2 x area / perimeter of each part in EPSG:25832",
-      "seconds": 2
+      "seconds": 3
     },
     "note": "Priority bz-geology-carg > pat-geology-carta-geologica > veneto-litologia-250k > swisstopo-geocover > ispra-geologia-100k-inspire > geosphere-geologicunits-500k: a face covered by several sources belongs to the first, so no area has two sources. Areas outside the outlines in geology-coverage.geojson (listed as polygons in geology-gaps.geojson, kind no_open_geology) have no open vector geology here (not 'no rock'). Scales: bz-geology-carg 1:10,000 survey, published 1:25,000; pat-geology-carta-geologica 1:10,000; veneto-litologia-250k 1:250,000 (digitised from 1:100,000 author originals); swisstopo-geocover 1:25,000; ispra-geologia-100k-inspire 1:100,000 (sheets surveyed 1880-1980); geosphere-geologicunits-500k 1:500,000. The Veneto 1:250,000 lithology map, the ISPRA 1:100,000 map (surveys 1880-1980) and the GeoSphere 1:500,000 map are much coarser than the provincial maps and must not be read at z11-13 as detailed mapping. At z8-z12 small units are merged into neighbours, so an area may show its neighbour's unit until z13."
   },
@@ -218,10 +220,10 @@
       "dataset_id": "bz-geology-carg",
       "priority": 1,
       "title": "P_BZ Carta geologica CARG - Geological Units (Detailed)",
-      "provider": "Provincia autonoma di Bolzano - Alto Adige, Cartografia provinciale",
-      "attribution": "Provincia autonoma di Bolzano - Alto Adige, Cartografia provinciale - P_BZ Carta geologica CARG - CC0 1.0",
-      "license": "CC0 1.0 Universal",
-      "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+      "provider": "Provincia autonoma di Bolzano - Alto Adige, Ufficio Geologia e prove materiali",
+      "attribution": "Provincia autonoma di Bolzano - Alto Adige, Ufficio Geologia e prove materiali - P_BZ Carta geologica CARG - CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) (modified)",
+      "license": "CC BY-SA 3.0",
+      "license_url": "https://creativecommons.org/licenses/by-sa/3.0/",
       "manifest": "data/manifests/bz-geology-carg.yaml",
       "scale": "1:10,000 survey, published 1:25,000",
       "scale_denominator": 25000,
@@ -4349,32 +4351,32 @@
           "46.775 SSSIIIII.IAAIAABBBBBBIIIIIIIIIIIIIBBBBBBBAAAAAAA",
           "46.725 SSIIIIIIIIIIIIBBBBBBBIIIIIIIIIIIIIBBBBBBBIAAAAAA",
           "46.675 SSIIIIIIIIIIIIBBBBBBBIIIIIIIIIIIIIBBBBBBBIIVVAAA",
-          "46.625 SSS.IIIIIIIIIIBBBBBBBIIIIIIBBBBBBBBBBBBBBIVVVVVV",
+          "46.625 SSS.IIIIIIIIIIBBBBBBBIIIIIIBBBB.BBBBBBBBBIVVVVVV",
           "46.575 SSSSBBBBBBBBBBBBBBBBBIIIBBBBBBBBBBIVVVVVVVVVVVVV",
           "46.525 IBBBBBBBBBBBBBBBBBBBBIIIBBBBBBBBBBVVVVVVVVVVVVVI",
           "46.475 IBBBBBBBBBBBBBBBBBBBBIIIBBBTBTTVVVVVVVVVVVVVVVVI",
           "46.425 IBBBBBBBBBBBBBBBBBBBBIIIIITTTTTVVVVVVVVVVVVVIIII",
-          "46.375 IIIIITTTTTTTTTTTTTBBBIIIITTTTTTVVVVVVVVVVVVIIIII",
-          "46.325 IIIIITTTTTTTTTTTTTBBBITTTTTTTTTVVVVVVVVVVIIIIIII",
+          "46.375 IIIIITTTTTTTTTTTTTBBBIIIIT.TTTTVVVVVVVVVVVVIIIII",
+          "46.325 IIIIITTTTTTTTTTTTTBBBITTTTTT.TTVVVVVVVVVVIIIIIII",
           "46.275 IIIIIITTTTTTTTTTTBBBTITTTTTTTTTTVVVVVVVVIIIIIIII",
           "46.225 IIIIITTTTTTTTTTTTTBTTTTTTTTTTTTTVVVVVVVVVIIIIIII",
           "46.175 III..TTTTTTTTTTTTTTTTTTTTTTTTTTTTVVVVVVVVVVIIIII",
           "46.125 IIIIITTTTTTTTTTTTTTTTTTTTTTTTTTTVVVVVVVVVVVVIIII",
           "46.075 IIIITTTTTTTTTTTTTTTTTTTTTTTTVVVVVVVVVVVVVVVIIIII",
-          "46.025 III.TTTTTTTTTTTTTTTTTTTTTTTTVVVVVVVVVVVVVVIIIIII",
+          "46.025 III.TTTTTTTTTTTTTTTTTT.TTTTTVVVVVVVVVVVVVVIIIIII",
           "45.975 IIITTTTTTTTTTTTTTTTTTVVVVVTTVVVVVVVVVVVVVVVIIIII",
-          "45.925 IIIITTTTTTTTTTTTTTTTTVVVVVVVVVVVVVVVVVVVVVVVIIII",
+          "45.925 IIIITTTTTTTTTTTT.TTTTVVVVVVVVVVVVVVVVVVVVVVVIIII",
           "45.875 IIIITTTTTTTTTTTTTTTVVVVVVVVVVVVVVVVVVVVVVVVVVIII",
           "45.825 IIIIITTIII.TTTTTTTVVVVVVVVVVVVVVVVVVVVVVVVVVVIVI"
         ],
         "cells": {
           "A": 291,
-          "B": 215,
+          "B": 214,
           "I": 292,
           "S": 26,
-          ".": 9,
+          ".": 14,
           "V": 250,
-          "T": 261
+          "T": 257
         }
       }
     },
@@ -4386,8 +4388,8 @@
           "y": 724
         },
         "near": "Schlern",
-        "features_in_tile": 2321,
-        "features_of_source": 2097,
+        "features_in_tile": 84,
+        "features_of_source": 61,
         "distinct_unit_names": 42,
         "unit_names": [
           "()",
@@ -4441,8 +4443,8 @@
           "y": 725
         },
         "near": "Latemar",
-        "features_in_tile": 2456,
-        "features_of_source": 1995,
+        "features_in_tile": 86,
+        "features_of_source": 53,
         "distinct_unit_names": 40,
         "unit_names": [
           "ARENARIA DI VAL GARDENA",
@@ -4494,8 +4496,8 @@
           "y": 725
         },
         "near": "Civetta",
-        "features_in_tile": 168,
-        "features_of_source": 168,
+        "features_in_tile": 16,
+        "features_of_source": 16,
         "distinct_unit_names": 16,
         "unit_names": [
           "Andesiti (Trias med.)",
@@ -4523,8 +4525,8 @@
           "y": 722
         },
         "near": "S-charl",
-        "features_in_tile": 1041,
-        "features_of_source": 1041,
+        "features_in_tile": 52,
+        "features_of_source": 52,
         "distinct_unit_names": 51,
         "unit_names": [
           "Allgäu-Fm.",
@@ -4587,8 +4589,8 @@
           "y": 724
         },
         "near": "Bolzano",
-        "features_in_tile": 841,
-        "features_of_source": 123,
+        "features_in_tile": 55,
+        "features_of_source": 13,
         "distinct_unit_names": 13,
         "unit_names": [
           "alluvioni antiche",
@@ -4613,8 +4615,8 @@
           "y": 718
         },
         "near": "Mayrhofen",
-        "features_in_tile": 21,
-        "features_of_source": 21,
+        "features_in_tile": 8,
+        "features_of_source": 8,
         "distinct_unit_names": 8,
         "unit_names": [
           "Quaternary i.g. (Alluvium, Pleistocene along main drainage systems, moraines)",
@@ -4975,8 +4977,8 @@
         "uncovered_share_at_max_zoom": 0.0023,
         "gaps_file": {
           "file": "geology-gaps.geojson",
-          "area_km2": 128.4,
-          "share_of_bounds": 0.0045
+          "area_km2": 99349.4,
+          "share_of_bounds": 3.4655
         },
         "method": "3000 uniform random points (numpy default_rng seed 20260912) in the tiles.json bounds [10.3, 45.8, 12.7, 47.2]; for each zoom the tile containing the point is decoded and the point tested against its 'units' polygons (tile coordinates, Web Mercator). dated = the hit unit has a non-null color. missing_vs_max = covered at z13 but not at this zoom. Bytes are the served .pbf file sizes (raw MVT) of every tile of the zoom.",
         "tiles_dir": "E:/Projects/Dolomites/app/public/data/terrain/geology",
@@ -4992,8 +4994,8 @@
             "extra_vs_max": 1,
             "overlap_points": 0,
             "tiles": 9,
-            "bytes": 1902331,
-            "max_tile_bytes": 808318,
+            "bytes": 893714,
+            "max_tile_bytes": 369017,
             "max_tile": "8/136/90.pbf"
           },
           {
@@ -5007,8 +5009,8 @@
             "extra_vs_max": 0,
             "overlap_points": 0,
             "tiles": 20,
-            "bytes": 4240135,
-            "max_tile_bytes": 859281,
+            "bytes": 2038067,
+            "max_tile_bytes": 378807,
             "max_tile": "9/271/181.pbf"
           },
           {
@@ -5022,8 +5024,8 @@
             "extra_vs_max": 0,
             "overlap_points": 0,
             "tiles": 56,
-            "bytes": 10212223,
-            "max_tile_bytes": 881919,
+            "bytes": 5225741,
+            "max_tile_bytes": 392539,
             "max_tile": "10/544/363.pbf"
           },
           {
@@ -5037,8 +5039,8 @@
             "extra_vs_max": 0,
             "overlap_points": 0,
             "tiles": 195,
-            "bytes": 15612089,
-            "max_tile_bytes": 558700,
+            "bytes": 9201797,
+            "max_tile_bytes": 260942,
             "max_tile": "11/1088/727.pbf"
           },
           {
@@ -5052,8 +5054,8 @@
             "extra_vs_max": 0,
             "overlap_points": 0,
             "tiles": 672,
-            "bytes": 29674439,
-            "max_tile_bytes": 430516,
+            "bytes": 22382216,
+            "max_tile_bytes": 259204,
             "max_tile": "12/2177/1455.pbf"
           },
           {
@@ -5067,9 +5069,9 @@
             "extra_vs_max": 0,
             "overlap_points": 0,
             "tiles": 2585,
-            "bytes": 61767709,
-            "max_tile_bytes": 438186,
-            "max_tile": "13/4355/2910.pbf"
+            "bytes": 53865750,
+            "max_tile_bytes": 354666,
+            "max_tile": "13/4346/2912.pbf"
           }
         ],
         "at_max_zoom_per_source": {
@@ -5169,7 +5171,7 @@
           }
         },
         "total_tiles": 3537,
-        "total_bytes": 123408926
+        "total_bytes": 93607285
       },
       "script": "data/scripts/terrain/check_geology_tiles.py"
     }

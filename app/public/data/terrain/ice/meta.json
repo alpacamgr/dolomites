@@ -31,6 +31,18 @@
   ],
   "target_crs": "EPSG:3857",
   "transparency_below_m": 10,
+  "content": {
+    "webp": {
+      "files": 120,
+      "bytes": 2735606,
+      "sha256": "10a80719b398ee3c6536d61386456f8810eb8a08d8d2e1fda10c3ca70547043b"
+    },
+    "thickness_png": {
+      "files": 120,
+      "bytes": 5555790,
+      "sha256": "a9273b6df31cfb642aaf01a8af4ceea371d463ec4a0d2668730961ecbda139c3"
+    }
+  },
   "resampling_method": "bilinear",
   "caveats": "Ice-sheet model output, not observation. The 1 km resolution captures trunk-glacier geometry well but under-represents thin plateau ice. Snapshots are dated by their nearest 1-kyr marker on the PISM time axis (cftime year rounded to kyr); the model was initialised at 120 ka and the first written snapshot is labelled 119 ka (see time_range_ka)."
 }

@@ -45,7 +45,10 @@ will regenerate the PMTiles archives. Pass `--force` to force a rebuild.
    six Copernicus DEM GLO-90 tiles N45..N47 x E009 and E013, ~29 MB, for the
    two outer strips of the widened ring bbox 9-14 E / 45-48 N; see
    docs/ux/2026-09-13-terrain-ring.md).
-3. `python data/scripts/terrain/build_terrain_pmtiles.py --force`
+2c. `python data/scripts/terrain/fetch_dtm_bz.py` (~2 min; downloads 48 blocks
+   of the South Tyrol DTM 2.5 m around Val Gardena, 805 MB; resumable, refuses
+   replies that arrive cut off).
+3. `python data/scripts/terrain/build_terrain_pmtiles.py --force` (~5 min)
    (produces the intermediate `data/processed/terrain/dolomites-terrain.pmtiles` plus
    `verification.json`, the full-bbox z9 hillshade and the z10 northern-edge
    `border-fill.png` under `data/processed/terrain/preview/`). The archive is
@@ -55,6 +58,8 @@ will regenerate the PMTiles archives. Pass `--force` to force a rebuild.
    open, the rename is retried for 60 s; failing that, the new build is left at
    the .part path. `verification.json` is replaced the same way. Run log:
    `data/processed/terrain/build.log`.
+   Then `export_tiles.py` (raster-dem, see below), `check_ring_seams.py` and
+   `check_detail_tiles.py` (tile edges, provincial border, heights, rounding).
 4. `python data/scripts/terrain/fetch_geology_bz.py` (~1 min; downloads all
    66 133 CARG-vector features into
    `data/raw/bz-geology-carg/GeologicalUnits-Detailed.geojson`).
@@ -108,6 +113,11 @@ will regenerate the PMTiles archives. Pass `--force` to force a rebuild.
    built 2026-09-12 by the South Tyrol-only version of the script, stays in
    place for the app until it switches to `geology-dolomites.pmtiles`, and the
    build reads it as the "before" state of its checks.
+8b. `python data/scripts/terrain/build_ortho_tiles.py` (~5 min; aerial photo
+   2023, 229 WMS pictures of 1024 px, tiles z12-14 for the detail window).
+8c. `python data/scripts/content/fetch_names_bz.py` and
+   `python data/scripts/content/build_peaks.py` (summit names, from
+   `content/peaks.yaml`; heights checked against the DTM 2.5 m).
 9. `terrain/wms.json` is authored by hand from OGC GetCapabilities responses
    the pipeline actually fetched (currently just the ISPRA CARG 1:50k raster
    WMS). Its `not_included` entries say why the PAT and Veneto services are not
@@ -187,6 +197,7 @@ At latitude 46.5 N in Web Mercator, the ground resolution of one pixel of a
     z11 ->  26.3 m/pix
     z12 ->  13.2 m/pix
     z13 ->   6.6 m/pix
+    z14 ->   3.3 m/pix
 
 The data-honesty policy (`docs/03-data-policy.md`, rule 6) forbids
 upsampling that fabricates detail. We stop at the zoom whose tile pixel is
@@ -198,11 +209,12 @@ similar to the source):
     - Copernicus GLO-30: 0.7 * 30 = 21 m. z11 gives 26.3 m/pix (safe);
       z12 gives 13.2 m/pix (upsamples ~130 % beyond source). -> maxzoom = 11.
 
-`docs/04-data-contracts.md` currently declares "zoom 6 to 13" for the
-terrain archive. This build ships z6-12 because the TINITALY source cannot
-honestly support z13. The corresponding change to the contract has been
-proposed inline in `terrain/dolomites-terrain.meta.json` (`max_zoom = 12`);
-edit the contract to match if the app team agrees.
+    - South Tyrol DTM 2.5 m: 0.7 * 2.5 = 1.75 m. z14 gives 3.3 m/pix (safe).
+      -> z13-14 only in the detail window 11.55-11.86 E / 46.47-46.63 N.
+
+South of the provincial border the z13-14 tiles hold TINITALY 10 m, finer than
+the rule above. It is interpolated smoothly (cubic B-spline), so no detail is
+added, and the key of the map has to say that this side is coarser.
 
 ## Verification
 
@@ -251,7 +263,7 @@ The geology checks are described under "Geology verification" below.
 
 ## Geology sources and coverage
 
-The South Tyrol CARG layer (CC0) holds only the province's published CARG
+The South Tyrol CARG layer (treated as CC BY-SA 3.0, ADR 0008) holds only the province's published CARG
 sheets, so the chapter 05 reef platforms (Latemar, Marmolada) and everything in
 Trentino and Belluno were missing. Sources checked on 2026-09-12; a source is
 used only if a record actually fetched states a licence that allows
@@ -259,7 +271,7 @@ redistributing derived tiles with attribution:
 
 | priority | dataset id | content | licence and where it is stated | used |
 |---|---|---|---|---|
-| 1 | `bz-geology-carg` | P_BZ Carta geologica CARG, detailed units (1:10,000 survey) | CC0 1.0, data.civis.bz.it | yes |
+| 1 | `bz-geology-carg` | P_BZ Carta geologica CARG, detailed units (1:10,000 survey) | CC BY-SA 3.0 in the record of the layer (the portal flag disagrees, ADR 0008) | yes |
 | 2 | `pat-geology-carta-geologica` | Carta Geologica della PAT, layers Substrato + Sintemi (1:10,000) | CC BY 4.0 in each Geocatalogo record (`gmd:useLimitation`); the landing page says CC BY (linking the 3.0 IT legal code) and asks for the credit "Dati elaborati dal Servizio geologico della Provincia autonoma di Trento" | yes |
 | 3 | `veneto-litologia-250k` | Regione del Veneto lithology database (1:250,000) | IODL 2.0 in the IDT2 metadata record; IODL 2.0 requires naming source and licensor and linking the licence | yes |
 | 4 | `swisstopo-geocover` | swisstopo GeoCover 1:25,000, sheets 1179/1199/1219/1239 (Swiss strip) | swisstopo OGD terms (free use, source attribution mandatory), geocat record | yes |
@@ -512,5 +524,8 @@ The PMTiles archives are intermediates and are not shipped. After rebuilding eit
 .venv/Scripts/python.exe data/scripts/terrain/export_tiles.py --in data/processed/terrain/dolomites-terrain.pmtiles --out app/public/data/terrain/elevation --kind raster-dem --template "terrain/elevation/{z}/{x}/{y}.webp"
 .venv/Scripts/python.exe data/scripts/terrain/export_tiles.py --in data/processed/terrain/geology-dolomites.pmtiles --out app/public/data/terrain/geology --kind vector --template "terrain/geology/{z}/{x}/{y}.pbf"
 ```
+
+`check_geology_tiles.py --same-as OLD_DIR` proves that two geology exports hold the same rings with the same
+attributes. `tiles.json` carries number, bytes and one SHA-256 of all tiles under `content`.
 
 Elevation tiles are re-encoded as lossless WebP and checked pixel by pixel; vector tiles are written as raw MVT. The dev server does not watch `public/data`, so restart it after an export.

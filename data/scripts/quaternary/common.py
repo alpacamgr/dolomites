@@ -1,6 +1,10 @@
 """Shared constants for the QUATERNARY pipeline."""
 from datetime import date
 
+import shapely
+from pyproj import Transformer
+from shapely.geometry import mapping, shape
+
 # Terrain bounding box (contract 2.4 default).
 BBOX_TERRAIN = (10.3, 45.8, 12.7, 47.2)   # (minLon, minLat, maxLon, maxLat)
 # Wider bounding box used for ice frames and LGM extent so context beyond
@@ -61,3 +65,15 @@ def round_coords(g, ndigits: int = 5):
         return [walk(x) for x in c]
     g['coordinates'] = walk(g['coordinates'])
     return g
+
+
+SIMPLIFY_M = 5.0  # glacier outlines; a pixel at z12 is 13 m
+_TO_UTM = Transformer.from_crs('EPSG:4326', 'EPSG:32632', always_xy=True)
+_TO_LL = Transformer.from_crs('EPSG:32632', 'EPSG:4326', always_xy=True)
+
+
+def simplify_outline(g: dict) -> dict:
+    """Drop vertices that lie within SIMPLIFY_M of the simplified outline (Douglas-Peucker in UTM 32N)."""
+    utm = shapely.transform(shape(g), _TO_UTM.transform, interleaved=False)
+    s = utm.simplify(SIMPLIFY_M, preserve_topology=True)
+    return round_coords(mapping(shapely.transform(s, _TO_LL.transform, interleaved=False)), 5)

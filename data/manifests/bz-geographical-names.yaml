@@ -1,0 +1,48 @@
+id: bz-geographical-names
+title: Geographical names of South Tyrol, points (Nomi geografici / Geografische Namen)
+provider: Provincia autonoma di Bolzano - Alto Adige
+version: "WFS snapshot 2026-12-24"
+citation: >-
+  Provincia autonoma di Bolzano - Alto Adige. Nomi geografici (punti), names from ASTAT and other databases of the
+  province. Compared with Wikidata items (CC0 1.0), listed per summit in content/peaks.yaml.
+doi: ""
+landing_page: https://geonetwork1.civis.bz.it/geonetwork/srv/api/records/p_bz:GeographicalNames:Points
+download_url: "https://geoservices1.civis.bz.it/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=p_bz-GeographicalNames:Points&outputFormat=application/json&srsName=EPSG:4326&bbox=46.35,11.4,46.75,12.2,urn:ogc:def:crs:EPSG::4326"
+download_date: 2026-12-24
+license:
+  name: "CC0 1.0"
+  url: https://creativecommons.org/publicdomain/zero/1.0/
+  attribution_text: "Summit names and heights: Provincia autonoma di Bolzano - Alto Adige, CC0 1.0; Wikidata, CC0 1.0"
+  derivatives_allowed: true
+  share_alike: false
+spatial:
+  crs: EPSG:4326
+  bbox: [11.4, 46.35, 12.2, 46.75]
+  resolution: "coordinates to 4 decimals, about 10 m"
+temporal:
+  coverage: "present"
+  step: "single snapshot"
+format: "GeoJSON, 477 points; 26 summits used"
+size_bytes: 393445
+checksum:
+  algorithm: sha256
+  value: 5bfb63bb11f99a3cd902af41c416c90221f27d87b79d29d61581ea91cf735d0d
+honesty_label: observed
+caveats: |
+  - The list holds abbreviations ("Grohmann Sp"), typing errors ("Zahnkkofel") and missing languages. Names were written
+    out by hand; every change is noted per summit in content/peaks.yaml.
+  - Three points lie beside their summit (Rosengartenspitze about 90 m, Furchetta about 240 m, Col dala Pieres about
+    280 m, compared with the DTM 2.5 m). There the point of the Wikidata item is used.
+  - Official heights and the DTM 2.5 m differ by more than 15 m on the Rosengartenspitze (2,919 against 2,981 m), the
+    Furchetta (2,942 against 3,000 m), the Puezspitze (2,846 against 2,905 m), the Santnerspitze (2,413 against 2,381 m)
+    and the Vajolet towers (2,813 against 2,798 m). The model has no data on the Marmolada. These six show no height.
+processing:
+  - step: "Download the names layer"
+    script: data/scripts/content/fetch_names_bz.py
+    output: data/raw/bz-geographical-names/GeographicalNames-Points.geojson
+  - step: "Choose 26 summits and write the names out"
+    script: by hand, see the notes in content/peaks.yaml
+    output: content/peaks.yaml
+  - step: "Check heights against the DTM 2.5 m, write the map file"
+    script: data/scripts/content/build_peaks.py
+    output: app/public/data/terrain/peaks.geojson

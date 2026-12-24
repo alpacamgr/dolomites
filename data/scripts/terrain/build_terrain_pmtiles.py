@@ -15,6 +15,8 @@ of the border (north of ~46.9 N) and any TINITALY voids inside Italy.
 (EPSG:4326, ~90 m, N45..N47 x E009 and E013). Covers the two outer strips of
 the ring bbox 9-14 E / 45-48 N that lie outside GLO-30 coverage
 (10-13 E / 45-48 N); ring z6-9 only, see docs/ux/2026-09-13-terrain-ring.md.
+48 blocks of the South Tyrol DTM 2.5 m under data/raw/bz-dtm-25m/ (EPSG:25832,
+nodata -9999, fetch_dtm_bz.py). Used from z10 on, see "Detail window".
 
 Output
 ------
@@ -22,7 +24,8 @@ data/processed/terrain/dolomites-terrain.pmtiles (intermediate)
 
 Encoding: 512 px PNG tiles in EPSG:3857 with Mapbox Terrain-RGB heights
   height_m = -10000 + (R * 65536 + G * 256 + B) * 0.1
-Zoom 6 to 12, bounds 9.0 to 14.0 E and 45.0 to 48.0 N (ring). At z6-9 tiles
+Heights are rounded to 1 m up to z9, 0.5 m at z10-11 and 0.1 m from z12 on.
+Zoom 6 to 12 (13 and 14 in the detail window only), bounds 9.0 to 14.0 E and 45.0 to 48.0 N (ring). At z6-9 tiles
 cover the whole ring; at z10-12 tiles are emitted only where the tile
 intersects the core bbox 10.3-12.7 E / 45.8-47.2 N (MapLibre falls back to
 parent tiles for the missing z10-12 outside the core).
@@ -45,8 +48,16 @@ is 1.32 x source, so tile pixels are safely coarser than source pixels.
 z13 would give 6.6 m/pixel, i.e. tile pixels ~35 % finer than source; that
 crosses the honesty threshold, so we stop at z12.
 
-For zoom 6..12 that is 1, 3, 9, 25, 78, 260, 926 = ~1300 tiles across the
-bbox (approximate; actual is counted at build time).
+Detail window
+-------------
+The South Tyrol DTM has 2.5 m cells, so the same rule allows z14 (3.3 m/pixel).
+z13-14 exist only for tiles that touch DETAIL_BBOX_LL. From z10 on the DTM also
+replaces the 10 m source wherever the downloaded blocks have data. Its edges
+(the provincial border and the outer edge of the blocks) are cross-faded over
+DTM_FEATHER_M with the same cosine ramp as the Austrian border.
+South of the border z13-14 show TINITALY 10 m, which is less than those zooms
+could hold. It is interpolated with a cubic B-spline there, which smooths and
+adds no detail (bilinear would draw the 10 m cells as flat facets).
 
 Border fill (GLO-30 behind TINITALY)
 ------------------------------------
@@ -104,6 +115,7 @@ from scipy.ndimage import distance_transform_edt
 RAW_DIR = Path(r"E:/Projects/Dolomites/data/raw/tinitaly-v1-1-10m")
 GLO30_DIR = Path(r"E:/Projects/Dolomites/data/raw/copernicus-dem-glo30")
 GLO90_DIR = Path(r"E:/Projects/Dolomites/data/raw/copernicus-dem-glo90")
+DTM_DIR = Path(r"E:/Projects/Dolomites/data/raw/bz-dtm-25m")
 OUT_DIR = Path(r"E:/Projects/Dolomites/app/public/data/terrain")
 PROCESSED_DIR = Path(r"E:/Projects/Dolomites/data/processed/terrain")
 PREVIEW_DIR = PROCESSED_DIR / "preview"
@@ -111,9 +123,11 @@ PREVIEW_DIR = PROCESSED_DIR / "preview"
 DATASET_ID = "tinitaly-v1-1-10m"
 DATASET_ID_FILL = "copernicus-dem-glo30"
 DATASET_ID_RING = "copernicus-dem-glo90"
+DATASET_ID_DTM = "bz-dtm-25m"
 ATTRIBUTION = (
     "TINITALY 1.1 &copy; INGV (Tarquini et al. 2023, "
     "<a href='https://doi.org/10.13127/tinitaly/1.1'>doi:10.13127/tinitaly/1.1</a>), CC BY 4.0; "
+    "Val Gardena and Seiser Alm: Provincia autonoma di Bolzano - Alto Adige, DTM 2.5 m, CC0 1.0; "
     "outside Italy: produced using Copernicus WorldDEM-30 &copy; DLR e.V. 2010-2014 "
     "and &copy; Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS "
     "by the European Union and ESA; all rights reserved; "
@@ -129,11 +143,16 @@ CORE_BBOX_LL = (10.3, 45.8, 12.7, 47.2)
 MAX_Z_RING = 9
 MIN_Z = 6
 MAX_Z = 12
+DETAIL_BBOX_LL = (11.55, 46.47, 11.86, 46.63)
+DETAIL_MAX_Z = 14
+DTM_MIN_Z = 10
 TILE_PX = 512
 EARTH_R = 6378137.0
 ORIGIN_M = math.pi * EARTH_R  # ~20037508.342789
 FEATHER_M = 300.0  # ground-metres of cross-fade along the TINITALY validity edge
+DTM_FEATHER_M = 150.0  # the same along the edges of the DTM 2.5 m; must not exceed FEATHER_M (tile padding)
 TINITALY_NODATA = -9999.0
+DTM_NODATA = -9999.0
 # Sentinel for "no GLO-30 data here" so the reprojection falls through to GLO-90
 # in the outer ring strips (9-10 E and 13-14 E). Chosen well below any real
 # elevation so it never collides with a valid height.
@@ -174,9 +193,15 @@ def tile_range(z: int, bbox_ll: tuple[float, float, float, float]) -> tuple[int,
 
 # ---------------------------------------------------------------- Terrain-RGB
 
-def encode_terrain_rgb(heights: np.ndarray) -> np.ndarray:
-    """Encode heights (float32 metres) into Mapbox Terrain-RGB PNG channels."""
-    v = ((heights + 10000.0) * 10.0)  # -10000..~6500 m -> 0..~165000
+def height_step_m(z: int) -> float:
+    """Rounding of the heights (brief section 2, docs/04 section 2.1)."""
+    return 1.0 if z <= 9 else 0.5 if z <= 11 else 0.1
+
+
+def encode_terrain_rgb(heights: np.ndarray, step_m: float) -> np.ndarray:
+    """Round heights (metres) to step_m and encode them into Mapbox Terrain-RGB PNG channels."""
+    tenths = round(step_m * 10)
+    v = np.rint((heights.astype(np.float64) + 10000.0) * 10.0 / tenths) * tenths
     # Clamp to the 24-bit valid range (0..16777215)
     np.clip(v, 0, 16777215, out=v)
     vi = v.astype(np.uint32)
@@ -201,6 +226,20 @@ def open_tinitaly() -> list:
         raise SystemExit(f"no TINITALY tifs in {RAW_DIR}; run fetch_tinitaly.py")
     print(f"opening {len(tifs)} TINITALY tiles")
     return [rasterio.open(p) for p in tifs]
+
+
+def load_dtm_mosaic() -> tuple[np.ndarray, rasterio.Affine, str]:
+    """Join the DTM 2.5 m blocks (one grid, no overlap) into one in-memory float32 array."""
+    tifs = sorted(DTM_DIR.glob("dtm25_*.tif"))
+    if len(tifs) != 48:
+        raise SystemExit(f"{len(tifs)} of 48 DTM blocks in {DTM_DIR}; run fetch_dtm_bz.py")
+    dss = [rasterio.open(p) for p in tifs]
+    merged, transform = rio_merge(dss, method="first", nodata=DTM_NODATA)
+    crs = dss[0].crs
+    for ds in dss:
+        ds.close()
+    print(f"DTM 2.5 m mosaic: {merged[0].shape} float32, {merged[0].nbytes/1e6:.0f} MB")
+    return merged[0], transform, crs
 
 
 def load_glo30_mosaic() -> tuple[np.ndarray, rasterio.Affine]:
@@ -306,6 +345,8 @@ def build_pmtiles(out_path: Path) -> dict:
         (ds, ds.bounds, ds.nodata if ds.nodata is not None else TINITALY_NODATA)
         for ds in tin_datasets
     ]
+    tin_extent = (min(ds.bounds.left for ds in tin_datasets), min(ds.bounds.bottom for ds in tin_datasets),
+                  max(ds.bounds.right for ds in tin_datasets), max(ds.bounds.top for ds in tin_datasets))
     glo_arr, glo_transform = load_glo30_mosaic()
     # GLO-30 mosaic lon bounds (needed by GLO-90 loader to decide which side of each
     # strip to pad toward the GLO-30 grid; see docstring).
@@ -313,10 +354,18 @@ def build_pmtiles(out_path: Path) -> dict:
     glo30_east = glo_transform.c + glo_arr.shape[1] * glo_transform.a
     glo90_strips = load_glo90_strip_mosaics((glo30_west, glo30_east))
 
+    dtm_arr, dtm_transform, dtm_crs = load_dtm_mosaic()
+    dtm_h, dtm_w = dtm_arr.shape
+    dtm_bounds_m = transform_bounds(
+        dtm_crs, "EPSG:3857",
+        dtm_transform.c, dtm_transform.f + dtm_h * dtm_transform.e,
+        dtm_transform.c + dtm_w * dtm_transform.a, dtm_transform.f,
+    )
+
     from pyproj import Transformer
     to_utm = Transformer.from_crs("EPSG:3857", tin_datasets[0].crs, always_xy=True)
 
-    def read_tinitaly_window(e_minx, e_miny, e_maxx, e_maxy, W, H) -> np.ndarray:
+    def read_tinitaly_window(e_minx, e_miny, e_maxx, e_maxy, W, H, finer_than_source: bool) -> np.ndarray:
         """Read TINITALY heights into a (H, W) float32 array covering the given
         Web-Mercator bbox. Returns TINITALY_NODATA where no TINITALY data exists."""
         # Convert bbox corners to UTM to find intersecting sources
@@ -325,8 +374,14 @@ def build_pmtiles(out_path: Path) -> dict:
         ux, uy = to_utm.transform(xs, ys)
         u_minx, u_maxx = min(ux), max(ux)
         u_miny, u_maxy = min(uy), max(uy)
-        buf = 20.0
-        u_minx -= buf; u_miny -= buf; u_maxx += buf; u_maxy += buf
+        # Whole 10 m cells: with any other bounds the nearest-cell merge below
+        # moves the terrain by up to half a cell, differently for every tile.
+        buf = 30.0
+        u_minx, u_miny = (math.floor((v - buf) / 10) * 10 for v in (u_minx, u_miny))
+        u_maxx, u_maxy = (math.ceil((v + buf) / 10) * 10 for v in (u_maxx, u_maxy))
+        # Not beyond the files: a z6 window alone would need 8 GB.
+        u_minx, u_miny = max(u_minx, tin_extent[0]), max(u_miny, tin_extent[1])
+        u_maxx, u_maxy = min(u_maxx, tin_extent[2]), min(u_maxy, tin_extent[3])
         keep = [
             ds for ds, b, _nd in src_info
             if b.right > u_minx and b.left < u_maxx and b.top > u_miny and b.bottom < u_maxy
@@ -363,7 +418,7 @@ def build_pmtiles(out_path: Path) -> dict:
                     ),
                     width=W,
                     height=H,
-                    resampling=WarpResampling.bilinear,
+                    resampling=(WarpResampling.cubic_spline if finer_than_source else WarpResampling.bilinear),
                     src_nodata=TINITALY_NODATA,
                     nodata=TINITALY_NODATA,
                 ) as vrt:
@@ -415,10 +470,32 @@ def build_pmtiles(out_path: Path) -> dict:
         dst[dst == GLO_NODATA] = 0.0
         return dst
 
+    def read_dtm_window(e_minx, e_miny, e_maxx, e_maxy, W, H) -> np.ndarray:
+        """Reproject the DTM 2.5 m into a (H, W) float32 array, DTM_NODATA where it has no data."""
+        dst = np.full((H, W), DTM_NODATA, dtype=np.float32)
+        reproject(
+            source=dtm_arr,
+            destination=dst,
+            src_transform=dtm_transform,
+            src_crs=dtm_crs,
+            dst_transform=rasterio.transform.from_bounds(e_minx, e_miny, e_maxx, e_maxy, W, H),
+            dst_crs="EPSG:3857",
+            resampling=WarpResampling.bilinear,
+            src_nodata=DTM_NODATA,
+            dst_nodata=DTM_NODATA,
+        )
+        return dst
+
+    def edge_weight(valid: np.ndarray, metres_per_px: float, feather_m: float) -> np.ndarray:
+        """0 where valid is False, rising to 1 at feather_m from the nearest such pixel (cosine)."""
+        dist = distance_transform_edt(valid, sampling=(metres_per_px, metres_per_px))
+        return 0.5 - 0.5 * np.cos(np.pi * np.clip(dist / feather_m, 0.0, 1.0))
+
     def read_tile_hybrid(z: int, x: int, y: int) -> np.ndarray:
         """Return a (TILE_PX, TILE_PX) height array, TINITALY first, GLO-30
         behind, with a FEATHER_M-wide cosine cross-fade along the TINITALY
-        validity edge."""
+        validity edge. From DTM_MIN_Z on the DTM 2.5 m lies on top, faded in
+        over DTM_FEATHER_M."""
         minx_m, miny_m, maxx_m, maxy_m = tile_bounds_m(z, x, y)
         span_x = maxx_m - minx_m
         px_planar = span_x / TILE_PX  # projection-plane metres per pixel
@@ -435,46 +512,45 @@ def build_pmtiles(out_path: Path) -> dict:
         e_miny = miny_m - pad * px_planar
         e_maxy = maxy_m + pad * px_planar
 
-        tin = read_tinitaly_window(e_minx, e_miny, e_maxx, e_maxy, W, H)
+        window = (e_minx, e_miny, e_maxx, e_maxy, W, H)
+
+        tin = read_tinitaly_window(*window, finer_than_source=ground_m_per_pix < 10)
         tin_valid = tin != TINITALY_NODATA
-
-        # Fast path A: no TINITALY within padded window -> pure GLO-30
-        if not tin_valid.any():
-            glo = read_glo30_window(e_minx, e_miny, e_maxx, e_maxy, W, H)
-            return glo[pad:pad + TILE_PX, pad:pad + TILE_PX]
-        # Fast path B: TINITALY covers the whole padded window -> pure TINITALY
         if tin_valid.all():
-            return tin[pad:pad + TILE_PX, pad:pad + TILE_PX]
+            out = tin
+        else:
+            out = read_glo30_window(*window)
+            if tin_valid.any():
+                # Where TINITALY is invalid, w == 0, so tin is never sampled there.
+                w = edge_weight(tin_valid, ground_m_per_pix, FEATHER_M)
+                out = w * np.where(tin_valid, tin, 0.0) + (1.0 - w) * out
 
-        # Feather blend
-        glo = read_glo30_window(e_minx, e_miny, e_maxx, e_maxy, W, H)
-        # distance_transform_edt returns 0 at invalid pixels and, at valid
-        # pixels, the distance to the nearest invalid pixel (in the metric
-        # given by `sampling`).
-        dist = distance_transform_edt(tin_valid, sampling=(ground_m_per_pix, ground_m_per_pix))
-        t = np.clip(dist / FEATHER_M, 0.0, 1.0)
-        w = 0.5 - 0.5 * np.cos(np.pi * t)  # cosine smoothstep
-        # Where TINITALY is invalid, w == 0, so tin is never sampled there.
-        tin_safe = np.where(tin_valid, tin, 0.0)
-        out = w * tin_safe + (1.0 - w) * glo
-        return out[pad:pad + TILE_PX, pad:pad + TILE_PX].astype(np.float32)
+        b = dtm_bounds_m
+        if z >= DTM_MIN_Z and minx_m < b[2] and maxx_m > b[0] and miny_m < b[3] and maxy_m > b[1]:
+            dtm = read_dtm_window(*window)
+            dtm_valid = dtm != DTM_NODATA
+            if dtm_valid.all():
+                out = dtm
+            elif dtm_valid.any():
+                w = edge_weight(dtm_valid, ground_m_per_pix, DTM_FEATHER_M)
+                out = w * np.where(dtm_valid, dtm, 0.0) + (1.0 - w) * out
+        return out[pad:pad + TILE_PX, pad:pad + TILE_PX]
 
     OUT_DIR.mkdir(parents=True, exist_ok=True)
     PREVIEW_DIR.mkdir(parents=True, exist_ok=True)
 
     # PMTiles writer needs tiles in ascending tileid order (clustered layout).
     # z6-9 span the whole ring bbox; z10-12 are emitted only where the tile
-    # intersects the core bbox (MapLibre falls back to parent tiles outside).
+    # intersects the core bbox (MapLibre falls back to parent tiles outside),
+    # z13-14 only where it touches the detail window.
     tiles_by_id: list[tuple[int, int, int, int]] = []
     per_zoom_counts: dict[int, int] = {}
-    for z in range(MIN_Z, MAX_Z + 1):
-        bbox = BBOX_LL if z <= MAX_Z_RING else CORE_BBOX_LL
+    for z in range(MIN_Z, DETAIL_MAX_Z + 1):
+        bbox = BBOX_LL if z <= MAX_Z_RING else CORE_BBOX_LL if z <= MAX_Z else DETAIL_BBOX_LL
         tx0, ty0, tx1, ty1 = tile_range(z, bbox)
         for x in range(tx0, tx1 + 1):
             for y in range(ty0, ty1 + 1):
-                # z10-12: the core bbox may partially cover a tile that also lies outside;
-                # keep only tiles whose Web Mercator extent actually intersects the core.
-                if z > MAX_Z_RING and not tile_intersects_bbox(z, x, y, CORE_BBOX_LL):
+                if not tile_intersects_bbox(z, x, y, bbox):
                     continue
                 tiles_by_id.append((zxy_to_tileid(z, x, y), z, x, y))
                 per_zoom_counts[z] = per_zoom_counts.get(z, 0) + 1
@@ -507,7 +583,7 @@ def build_pmtiles(out_path: Path) -> dict:
         w = Writer(fh)
         for i, (tid, z, x, y) in enumerate(tiles_by_id, 1):
             heights = read_tile_hybrid(z, x, y)
-            rgb = encode_terrain_rgb(heights)
+            rgb = encode_terrain_rgb(heights, height_step_m(z))
             img = Image.fromarray(rgb, mode="RGB")
             buf = io.BytesIO()
             img.save(buf, format="PNG", optimize=False, compress_level=6)
@@ -537,7 +613,7 @@ def build_pmtiles(out_path: Path) -> dict:
             tile_compression=Compression.NONE,  # PNG already compressed
             tile_type=TileType.PNG,
             min_zoom=MIN_Z,
-            max_zoom=MAX_Z,
+            max_zoom=DETAIL_MAX_Z,
             min_lon_e7=min_lon_e7,
             min_lat_e7=min_lat_e7,
             max_lon_e7=max_lon_e7,
@@ -547,12 +623,13 @@ def build_pmtiles(out_path: Path) -> dict:
             center_lat_e7=center_lat_e7,
         )
         metadata = {
-            "name": "Dolomites terrain (TINITALY 10 m + Copernicus GLO-30 + GLO-90 ring)",
+            "name": "Dolomites terrain (TINITALY 10 m + South Tyrol DTM 2.5 m + Copernicus GLO-30 + GLO-90 ring)",
             "description": (
                 "Elevation for the Dolomites, Mapbox Terrain-RGB. "
                 "Core (10.3-12.7 E, 45.8-47.2 N, z6-12): TINITALY inside Italy, "
                 "GLO-30 fills the Austrian side and any TINITALY voids, "
                 "cross-faded over 300 m along the seam. "
+                "South Tyrol DTM 2.5 m on top from z10 on around Val Gardena, z13-14 only there. "
                 "Ring (9-14 E, 45-48 N, z6-9 only): GLO-30 where available, "
                 "GLO-90 in the two outer strips (E009 and E013)."
             ),
@@ -562,15 +639,18 @@ def build_pmtiles(out_path: Path) -> dict:
             "type": "baselayer",
             "tilesize": TILE_PX,
             "minzoom": MIN_Z,
-            "maxzoom": MAX_Z,
+            "maxzoom": DETAIL_MAX_Z,
+            "detail_min_zoom": MAX_Z + 1,
+            "detail_bbox": list(DETAIL_BBOX_LL),
             "bounds": list(BBOX_LL),
             "center": [
                 (CORE_BBOX_LL[0] + CORE_BBOX_LL[2]) / 2,
                 (CORE_BBOX_LL[1] + CORE_BBOX_LL[3]) / 2,
                 center_zoom,
             ],
-            "source_datasets": [DATASET_ID, DATASET_ID_FILL, DATASET_ID_RING],
+            "source_datasets": [DATASET_ID, DATASET_ID_DTM, DATASET_ID_FILL, DATASET_ID_RING],
             "seam_feather_m": FEATHER_M,
+            "dtm_feather_m": DTM_FEATHER_M,
             "core_bbox": list(CORE_BBOX_LL),
             "ring_max_zoom": MAX_Z_RING,
         }

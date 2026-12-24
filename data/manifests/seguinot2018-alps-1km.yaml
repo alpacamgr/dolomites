@@ -50,6 +50,6 @@ caveats: |
   Time axis is cftime NoLeap years, converted to integer ka using ka = round(-year/1000);
   the initial (120 ka) state is not written, so labelled ages are 119..0 ka.
 processing:
-  - step: reproject to Web Mercator 2048 x 1488, colorize by thickness, write 16-bit thickness PNGs
+  - step: reproject to Web Mercator 320 x 232 (the 1 km of the model), write thickness as transparency (alpha-only WebP) and as 16-bit PNG in whole metres
     script: data/scripts/quaternary/build_ice_frames.py
-    output: app/public/data/terrain/ice/{ka}.png, app/public/data/terrain/ice/thickness/{ka}.png
+    output: app/public/data/terrain/ice/{ka}.webp, app/public/data/terrain/ice/thickness/{ka}.png

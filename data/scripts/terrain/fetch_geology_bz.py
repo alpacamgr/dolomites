@@ -4,7 +4,8 @@ Download the South Tyrol Geological Units - Detailed layer from the P_BZ Geologi
 Interpreter: E:/Projects/Dolomites/.venv/Scripts/python.exe (needs requests only).
 
 Source dataset: "Servizi OGC P_BZ Carta geologica CARG" on data.civis.bz.it.
-Dataset licence: CC0 1.0 Universal (portal default).
+Dataset licence: treated as CC BY-SA 3.0, as the layer's own geocatalogue record says; the portal
+flag says otherwise (docs/decisions/0008-geology-licence.md).
 Layer: p_bz-GeologicalMap:GeologicalUnits-Detailed (66 133 features, CARG-derived).
 
 WFS 2.0 paginates by numberMatched/count; we page through until the last chunk

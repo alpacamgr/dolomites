@@ -17,7 +17,7 @@
     46.5,
     10
   ],
-  "attribution": "Provincia autonoma di Bolzano - Alto Adige, Cartografia provinciale - P_BZ Carta geologica CARG - CC0 1.0 | Dati elaborati dal Servizio geologico della Provincia autonoma di Trento - Carta Geologica della PAT - CC BY 4.0 (modified) | Regione del Veneto - Database delle litologie scala 1:250.000 - IODL 2.0 (https://www.dati.gov.it/content/italian-open-data-license-v20) (modified) | Federal Office of Topography swisstopo - GeoCover (modified) | ISPRA - Servizio Geologico d'Italia, Carta Geologica d'Italia 1:100.000 (dataset INSPIRE) - CC BY 4.0 (modified) | © GeoSphere Austria - INSPIRE Geologische Einheiten 1:500.000 Österreich - CC BY 4.0 (modified)",
+  "attribution": "Provincia autonoma di Bolzano - Alto Adige, Ufficio Geologia e prove materiali - P_BZ Carta geologica CARG - CC BY-SA 3.0 (https://creativecommons.org/licenses/by-sa/3.0/) (modified) | Dati elaborati dal Servizio geologico della Provincia autonoma di Trento - Carta Geologica della PAT - CC BY 4.0 (modified) | Regione del Veneto - Database delle litologie scala 1:250.000 - IODL 2.0 (https://www.dati.gov.it/content/italian-open-data-license-v20) (modified) | Federal Office of Topography swisstopo - GeoCover (modified) | ISPRA - Servizio Geologico d'Italia, Carta Geologica d'Italia 1:100.000 (dataset INSPIRE) - CC BY 4.0 (modified) | © GeoSphere Austria - INSPIRE Geologische Einheiten 1:500.000 Österreich - CC BY 4.0 (modified) | merged layer: CC BY-SA 4.0 (https://creativecommons.org/licenses/by-sa/4.0/)",
   "source_archive": "data/processed/terrain/geology-dolomites.pmtiles",
   "script": "data/scripts/terrain/export_tiles.py",
   "vector_layers": [
@@ -40,5 +40,10 @@
       }
     }
   ],
-  "format": "pbf"
+  "format": "pbf",
+  "content": {
+    "files": 3537,
+    "bytes": 93607285,
+    "sha256": "1a4369db2c8e3d72e376062819156a4bd0571461365c3e0ac1c120aae9e2437f"
+  }
 }

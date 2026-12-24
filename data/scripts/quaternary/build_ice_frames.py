@@ -22,7 +22,7 @@ from scipy.ndimage import map_coordinates
 sys.path.insert(0, str(Path(__file__).parent))
 from common import BBOX_ICE, GENERATED
 sys.path.insert(0, str(Path(__file__).parents[1] / 'terrain'))
-from export_tiles import swap_in
+from export_tiles import folder_checksum, swap_in
 
 NC = Path('E:/Projects/Dolomites/data/raw/seguinot2018-alps-1km/alpcyc.1km.epic.pp.ex.1ka.nc')
 OUT_DIR = Path('E:/Projects/Dolomites/app/public/data/terrain/ice')
@@ -200,6 +200,7 @@ def main():
         'thickness_size_px': [w, h],
         'target_crs': 'EPSG:3857',
         'transparency_below_m': 10,
+        'content': {'webp': folder_checksum(PART_DIR, 'webp'), 'thickness_png': folder_checksum(PART_DIR, 'png')},
         'resampling_method': 'bilinear',
         'caveats': ('Ice-sheet model output, not observation. The 1 km resolution captures '
                     'trunk-glacier geometry well but under-represents thin plateau ice. '
