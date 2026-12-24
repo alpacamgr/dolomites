@@ -71,10 +71,11 @@ function hatch(stroke: string, width: number, ground: string): ImageData {
 export async function createCrystalMap(container: HTMLElement, o: CrystalMapOptions) {
   // locked: the engine's own page-scroll gestures stay off, this page sets its own below
   const engine = createTerrainEngine({ lock: true, reduceMotion: o.reduceMotion, locale: o.lang, background: '#4a4552', maxTileZoom: o.touch ? 13 : 14 } as Parameters<typeof createTerrainEngine>[0]);
+  let padding = o.padding;
   const state: SceneState = {
     view: 'terrain', time: { unit: 'ma', value: 0 }, camera: { terrain: START },
     layers: [{ id: 'dolomites-terrain', label: 'observed', source_ref: 'tarquini-2023' }],
-    look: 'dusk', highlight: null, labels: PEAKS, padding: o.padding,
+    look: 'dusk', highlight: null, labels: PEAKS, padding,
   };
   engine.onContext?.((s) => { if (s === 'lost') o.onLost(); });
   void engine.setState(state); // so the engine can start at this camera
@@ -87,7 +88,7 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
   for (const h of [map.scrollZoom, map.dragPan, map.dragRotate, map.keyboard, map.touchZoomRotate, map.touchPitch]) h.enable();
   map.setMaxZoom(15);
   map.setMaxBounds(BOUNDS);
-  map.setPadding(o.padding);
+  map.setPadding(padding);
   void engine.setState(state);
 
   const canvas = map.getCanvas();
@@ -158,7 +159,7 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
   const ms = (n: number) => (o.reduceMotion ? 0 : n);
   /** from the middle of the map's own padding to the middle of the space that is free now */
   const offset = (c: ViewPadding): [number, number] => {
-    const p = o.padding;
+    const p = padding;
     return [(c.left - c.right - p.left + p.right) / 2, (c.top - c.bottom - p.top + p.bottom) / 2];
   };
   let photo: Promise<boolean> | null = null;
@@ -217,8 +218,14 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
       if (!free) map.easeTo({ center: p, offset: offset(cover), duration: ms(500), essential: true });
     },
 
+    /** The window changed between panel and sheet: a new resting frame for the camera. */
+    frame(p: ViewPadding) {
+      padding = p;
+      map.setPadding(p);
+    },
+
     showAll(points: LngLat[], cover: ViewPadding) {
-      const p = o.padding;
+      const p = padding;
       if (canvas.clientHeight - cover.top - cover.bottom < 160) return; // no room to show them all
       const bounds = new LngLatBounds();
       points.forEach((q) => bounds.extend(q));

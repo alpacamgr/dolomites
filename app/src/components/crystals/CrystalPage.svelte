@@ -80,6 +80,12 @@
     else if (untrack(() => view === 'result')) map?.showAll(flags.map((f) => f.lngLat), untrack(covered));
   });
 
+  /** the part of the window the camera rests in while nothing is pressed */
+  function frame() {
+    if (wide) return { top: 48, right: 0, bottom: 0, left: PANEL_W + 16 };
+    return cover.right ? { top: 0, right: cover.right, bottom: 0, left: 0 } : { top: 40, right: 0, bottom: 150, left: 0 };
+  }
+
   function getGrid() {
     gridJob ??= import('@/lib/crystals/data').then((d) => d.loadGrid()).then((g) => (grid = g));
     gridJob.catch(() => (gridJob = null)); // the next press tries again
@@ -212,6 +218,7 @@
       wide = mq.matches;
       height = wide ? 'closed' : height === 'closed' ? 'peek' : height;
       rulesOpen = wide || (view === 'intro' && window.innerHeight > 500);
+      void tick().then(() => map?.frame(frame()));
     };
     layout();
     mq.addEventListener('change', layout);
@@ -224,7 +231,7 @@
         lang, finds,
         touch: window.matchMedia('(pointer: coarse)').matches,
         reduceMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
-        padding: wide ? { top: 48, right: 0, bottom: 0, left: PANEL_W + 16 } : cover.right ? { top: 0, right: cover.right, bottom: 0, left: 0 } : { top: 40, right: 0, bottom: 150, left: 0 },
+        padding: frame(),
         onPress: (p) => void press(p),
         onGesture: () => { if (!wide) rulesOpen = false; },
         onTurn: (b, pitch) => { bearing = b; flat = pitch < 20; },
