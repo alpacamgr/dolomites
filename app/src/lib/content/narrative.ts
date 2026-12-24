@@ -83,13 +83,14 @@ function renderInline(line: string, cites: string[]): string {
   let out = escapeHtml(line);
   // 2. citations [@key] -> superscript link (anchor is resolved by the drawer)
   //    also grouped citations [@a; @b] -> one superscript with comma-separated links
-  out = out.replace(/\[((?:@[a-z0-9][a-z0-9._-]*\s*;?\s*)+)\]/gi, (_m, group: string) => {
+  //    the number stays on the line of its word
+  out = out.replace(/( ?)\[((?:@[a-z0-9][a-z0-9._-]*\s*;?\s*)+)\]/gi, (_m, space: string, group: string) => {
     const links = group.split(';').map((part) => part.trim().replace(/^@/, '')).filter(Boolean).map((key) => {
       if (!cites.includes(key)) cites.push(key);
       const n = cites.indexOf(key) + 1;
       return `<a href="#src-${key}" data-cite="${key}">${n}</a>`;
     });
-    return `<sup class="cite">${links.join(',')}</sup>`;
+    return `${space && "\u00a0"}<sup class="cite">${links.join(',')}</sup>`;
   });
   // 3. links [text](url)
   out = out.replace(/\[([^\]]+)\]\(([^)]+)\)/g, (_m, text, url) => {

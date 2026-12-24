@@ -7,6 +7,7 @@
   import { onMount, type Snippet } from 'svelte';
   import Sheet, { type SheetHeight } from './ui/Sheet.svelte';
   import KeyPanel from './story/KeyPanel.svelte';
+  import HollowScale from './story/HollowScale.svelte';
   import MapKey from './story/MapKey.svelte';
   import PosterFallback, { type StillReason } from './story/PosterFallback.svelte';
   import RockCard from './story/RockCard.svelte';
@@ -40,6 +41,7 @@
   let stageEl: HTMLElement;
   let globeEl: HTMLElement;
   let terrainEl: HTMLElement;
+  let hollowEl: HTMLElement;
   let story: StoryController | null = null;
   /** remove the outline of the pressed rock */
   let clearPick = () => {};
@@ -54,6 +56,10 @@
 
   let chapter = $derived(s?.chapter ?? 0);
   let view = $derived(s?.frame.view ?? 'terrain');
+  /** the rock of the last scene covers the map */
+  let inside = $derived((s?.frame.hollow?.cover ?? 0) > 0.5);
+  /** the opening's view again, at the end */
+  let evening = $derived((s?.frame.strengths.evening ?? 0) > 0.25);
   let opening = $derived(s?.opening ?? true);
   let shot = $derived(s?.frame.shot ?? chapters[0].shots[0]);
   let entries = $derived(keyEntries(shot));
@@ -77,7 +83,7 @@
     const gl = start3d(force);
     still = gl === 'ok' ? null : gl;
     story = startStory({
-      chapters, stage: stageEl, globeEl, terrainEl, threeD: gl === 'ok',
+      chapters, stage: stageEl, globeEl, terrainEl, hollowEl, threeD: gl === 'ok',
       narrative: document.querySelector<HTMLElement>('[data-narrative]')!,
       engineOptions: { debug, strings: uiStrings, locale, icsIntervals: ics?.intervals ?? [] },
     });
@@ -138,9 +144,10 @@
     {/if}
   </div>
   <div bind:this={globeEl} class="slot" aria-label={t('alt_globe')} aria-hidden={view !== 'globe'} inert={view !== 'globe'} role="group"></div>
-  <div bind:this={terrainEl} class="slot" aria-label={t('alt_terrain')} aria-hidden={view !== 'terrain'} inert={view !== 'terrain'} role="group"></div>
+  <div bind:this={terrainEl} class="slot" aria-label={t('alt_terrain')} aria-hidden={view !== 'terrain' || inside} inert={view !== 'terrain' || inside} role="group"></div>
+  <div bind:this={hollowEl} class="slot" aria-label={t('alt_hollow')} aria-hidden={!inside} role="img"></div>
   {#if reason}
-    <PosterFallback chapter={chapters[chapter].id} {opening} {reason} {uiStrings} onretry={retry} />
+    <PosterFallback chapter={inside ? 'hollow' : evening ? chapters[0].id : chapters[chapter].id} {opening} {reason} {uiStrings} onretry={retry} />
   {/if}
   <!-- shade behind the opening's title: it stays with the picture and fades with the text, also over the still picture -->
   <div class="shade" data-opening-text></div>
@@ -152,10 +159,11 @@
     {#if s}
       <TimeRail
         {chapters} {chapter} {ics} {locale} {uiStrings}
-        shownMa={s.shownMa} interval={s.ink ? null : s.frame.interval} scene={SCENES[s.frame.shot.id]}
+          shownMa={s.shownMa} interval={s.ink ? null : s.frame.interval} scene={SCENES[s.frame.shot.id]} undated={(s.frame.hollow?.grow ?? 0) > 0.03}
         onjump={jump} onstep={(delta) => story?.step(delta)}
       />
     {/if}
+    {#if s?.frame.hollow}<HollowScale alpha={s.frame.hollow.cover} metres={reason ? null : s.frame.hollow.scale} {locale} {uiStrings} />{/if}
     <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.loading ?? false} onopen={openKey} />
     {#if s?.canReturn}
       <button type="button" class="btn btn-primary back" onclick={() => story?.goBack()}>{t('stage.rock.back')}</button>

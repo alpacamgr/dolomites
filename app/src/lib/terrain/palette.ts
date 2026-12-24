@@ -1,7 +1,7 @@
 /**
  * Colours of the terrain view (docs/ux/2026-12-v2-brief.md, section 3.3).
  *
- * Two lights and no others. The height tint and the light are illustrative; the relief is observed.
+ * Two lights for reading the map, and the evening that ends the story. The height tint and the light are illustrative; the relief is observed.
  * The sea and the lagoons at the southern edge are 0 m high and get the lowest tint; left transparent, they
  * showed as a pale band under the horizon.
  */
@@ -62,6 +62,34 @@ export const LOOKS: Record<Look | 'space', LookSpec> = {
   },
 };
 
+/** The evening after `dusk`: the last red light on the high rock, the blue after it, and night. */
+const EVENING: LookSpec[] = [
+  LOOKS.dusk,
+  {
+    relief: ['#151e32', '#151e32', '#1c2841', '#2a3553', '#3d4266', '#5c4a69', '#9a5463', '#d4604f', '#f27250', '#ff8c60', '#ffbf98'],
+    light: { direction: 262, altitude: 24, exaggeration: [0.5, 0.55], highlight: 'rgba(255,120,84,.62)', shadow: 'rgba(24,26,64,.7)' },
+    veil: ['rgba(22,32,56,.86)', 'rgba(25,35,60,.78)', 'rgba(34,40,70,.62)', 'rgba(56,48,80,.3)', 'rgba(80,50,70,0)'],
+    sky: '#26345c', horizon: '#ee8b7c', fog: '#565380',
+    blend: { sky: 0.6, horizonFog: 0.8, ground: 0.5 },
+  },
+  {
+    relief: ['#0e1626', '#0e1626', '#121c31', '#19263e', '#22314c', '#2c3c59', '#3c4866', '#50587a', '#696c8c', '#82819c', '#a09fb4'],
+    light: { direction: 275, altitude: 34, exaggeration: [0.45, 0.5], highlight: 'rgba(150,160,205,.3)', shadow: 'rgba(10,14,34,.7)' },
+    veil: ['rgba(14,22,40,.8)', 'rgba(16,25,44,.7)', 'rgba(20,30,52,.5)', 'rgba(28,38,62,.25)', 'rgba(36,44,70,0)'],
+    sky: '#15203c', horizon: '#6b6a90', fog: '#2a3352',
+    blend: { sky: 0.6, horizonFog: 0.8, ground: 0.5 },
+  },
+  {
+    relief: ['#0a101b', '#0a101b', '#0e1523', '#151d2d', '#1c2537', '#222c3f', '#293449', '#333e54', '#404a61', '#4d576f', '#5f687e'],
+    light: { direction: 285, altitude: 38, exaggeration: [0.4, 0.45], highlight: 'rgba(120,136,180,.26)', shadow: 'rgba(6,9,20,.7)' },
+    veil: ['rgba(10,16,28,.7)', 'rgba(12,18,30,.55)', 'rgba(14,21,34,.35)', 'rgba(18,26,40,.15)', 'rgba(20,28,44,0)'],
+    sky: '#0c1424', horizon: '#2c3550', fog: '#182033',
+    blend: { sky: 0.6, horizonFog: 0.8, ground: 0.5 },
+  },
+];
+/** Where each of them is reached. */
+const EVENING_AT = [0, 0.5, 0.8, 1];
+
 /** '#rrggbb' or 'rgba(r,g,b,a)' to numbers */
 function rgba(css: string): Rgba {
   if (css[0] === '#') return [1, 3, 5].map((i) => parseInt(css.slice(i, i + 2), 16)).concat(1) as Rgba;
@@ -69,12 +97,28 @@ function rgba(css: string): Rgba {
 }
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
+/** All values of two looks, one by one. */
+function between<T>(a: T, b: T, t: number): T {
+  if (typeof a === 'number') return lerp(a, b as number, t) as T;
+  if (typeof a === 'string') { const c = rgba(b as string); return `rgba(${rgba(a).map((v, i) => lerp(v, c[i], t).toFixed(3)).join()})` as T; }
+  if (Array.isArray(a)) return a.map((v, i) => between(v, (b as unknown[])[i], t)) as T;
+  return Object.fromEntries(Object.entries(a as object).map(([k, v]) => [k, between(v, (b as Record<string, unknown>)[k], t)])) as T;
+}
+function eveningAt(t: number): LookSpec {
+  if (t <= 0) return LOOKS.dusk;
+  const i = t >= 1 ? EVENING.length - 2 : EVENING_AT.findLastIndex((v) => v <= t);
+  const s = Math.min(1, (t - EVENING_AT[i]) / (EVENING_AT[i + 1] - EVENING_AT[i]));
+  return between(EVENING[i], EVENING[i + 1], s * s * (3 - 2 * s));
+}
+
 /**
  * Style values of a light between day (0) and dusk (1). `quiet` (0..1) takes colour and some brightness out
  * of the rock, so that a painted rock group is the only thing that glows. `far` (0..1) leads to the globe's light.
+ * `evening` (0..1) lets the dusk go on to night.
  */
-export function mixLooks(t: number, quiet = 0, far = 0) {
-  const { day, dusk, space } = LOOKS;
+export function mixLooks(t: number, quiet = 0, far = 0, evening = 0) {
+  const { day, space } = LOOKS;
+  const dusk = eveningAt(evening);
   const n = (a: number, b: number, c: number) => lerp(lerp(a, b, t), c, far);
   const css = (c: number[]) => `rgba(${c.map((v) => +v.toFixed(3)).join()})`;
   const mix = (a: string, b: string, c: string) => { const [q, r] = [rgba(b), rgba(c)]; return rgba(a).map((v, i) => n(v, q[i], r[i])); };

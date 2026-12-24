@@ -69,6 +69,10 @@ const beatSchema = z.strictObject({
   lead: z.number().positive().optional(),
   /** bibliography keys, in the order the Source control lists them */
   sources: z.array(z.string().min(1)).min(1),
+  /** the camera of the opening, exactly */
+  opening: z.literal(true).optional(),
+  /** inside a bubble in the lava below `camera` (lib/hollow): width of the picture in cm, and how far the crystals have grown, 0 to 1 */
+  hollow: z.strictObject({ width_cm: z.number().positive(), pitch: z.number(), bearing: z.number(), grow: z.number().min(0).max(1) }).optional(),
   action: z.enum(['crystals', 'time-machine']).optional(),
 });
 

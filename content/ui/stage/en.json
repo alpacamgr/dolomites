@@ -28,8 +28,14 @@
     "today": "today"
   },
   "beat": {
-    "crystals": "Where could crystals have grown?",
+    "crystals": "Where could crystals have grown in Val Gardena?",
     "press_keyboard": "Pick a rock with the keyboard"
+  },
+  "hollow": {
+    "note": "Rock and hollow are invented. Crystal shapes and order after a study from 1910.",
+    "undated": "No date",
+    "undated_what": "for these crystals",
+    "lava": "The lava: about 238 million years"
   },
   "source": {
     "open": "Source",
@@ -40,6 +46,8 @@
     "equator": "Equator"
   },
   "key": {
+    "hollow": "Hollow in the lava",
+    "hollow_note": "The rock on the way down, this hollow, its size, its light and the place of every crystal are invented. The shapes of the crystals and the order in which they grow follow the source.",
     "open": "Key",
     "title": "What you see",
     "relief": "Relief: observed. Light and colour: illustrative.",

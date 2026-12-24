@@ -28,8 +28,14 @@
     "today": "heute"
   },
   "beat": {
-    "crystals": "Wo könnten Kristalle gewachsen sein?",
+    "crystals": "Wo könnten in Gröden Kristalle gewachsen sein?",
     "press_keyboard": "Gestein mit der Tastatur wählen"
+  },
+  "hollow": {
+    "note": "Gestein und Hohlraum erfunden. Kristallformen und Reihenfolge nach einer Studie von 1910.",
+    "undated": "Kein Alter",
+    "undated_what": "für diese Kristalle",
+    "lava": "Die Lava: rund 238 Millionen Jahre"
   },
   "source": {
     "open": "Quelle",
@@ -40,6 +46,8 @@
     "equator": "Äquator"
   },
   "key": {
+    "hollow": "Hohlraum in der Lava",
+    "hollow_note": "Das Gestein auf dem Weg hinunter, dieser Hohlraum, seine Größe, sein Licht und der Platz jedes Kristalls sind erfunden. Die Formen der Kristalle und die Reihenfolge, in der sie wachsen, folgen der Quelle.",
     "open": "Legende",
     "title": "Was du siehst",
     "relief": "Relief: gemessen. Licht und Farbe: illustrativ.",

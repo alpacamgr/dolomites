@@ -29,6 +29,8 @@ const legs = times.slice(1).map((t, i) => {
   if (tail && i === beats.length) return `--d: calc(${tail.reduce((sum, t) => sum + t.scroll, 0)} * var(--${unit}))`;
   const lead = i === beats.length ? next?.scene.lead : beats[i].lead;
   if (lead) return `--d: ${lead * 100}svh`;
+  // from the mountains down to a bubble in the lava
+  if (beats[i]?.hollow && !beats[i - 1]?.hollow) return '--d: var(--plunge)';
   return start === end || t === null || times[i] === null ? undefined : `--d: calc(${times[i] - t} * var(--${unit}))`;
 });
 ---

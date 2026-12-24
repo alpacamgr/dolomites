@@ -99,6 +99,7 @@
   },
   "alt_globe": "Globus mit Land, Meer und Platten der gewählten Zeit. Ein Punkt markiert die Dolomiten.",
   "alt_terrain": "Dreidimensionales Relief der Dolomiten mit Gipfelnamen und den Ebenen dieses Kapitels.",
+  "alt_hollow": "Zeichnung eines Hohlraums in dunkler Lava. Eine grüne Schicht breitet sich aus, dann wachsen weiße Kristalle, Nadeln und dünne Tafeln.",
   "credits_title": "Daten & Nachweise",
   "rail": {
     "chapter_n": "Kapitel {n} von {total}",

@@ -13,7 +13,7 @@
   import { axisSpec, chapterInterval, relax, xPct, GAP_PCT } from '@/lib/story/timeAxis';
   import type { ClientChapter } from '@/lib/story/types';
 
-  let { chapters, chapter, shownMa, interval, scene = null, ics, locale, uiStrings, onjump, onstep }: {
+  let { chapters, chapter, shownMa, interval, scene = null, undated, ics, locale, uiStrings, onjump, onstep }: {
     chapters: ClientChapter[];
     chapter: number;
     shownMa: number;
@@ -21,6 +21,8 @@
     interval: AgeInterval | null;
     /** what is drawn into today's mountains in this card */
     scene?: 'sea' | 'rise' | null;
+    /** what the picture shows has no known age: the clock says so */
+    undated: boolean;
     ics: IcsChart | null;
     locale: string;
     uiStrings: Record<string, string>;
@@ -66,12 +68,18 @@
     <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2 3.5 6l4 4" /></svg>
   </button>
 
-  {#key interval}
+  {#key undated ? 'undated' : interval}
   <div class={['age', { ranged: interval }]}>
+    {#if undated}
+    <span class="numeral words">{t('hollow.undated')}</span>
+    <span class="unit">{t('hollow.undated_what')}</span>
+    <span class="period"><span>{t('hollow.lava')}</span></span>
+    {:else}
     <span class="numeral">{age.numeral}</span>
     <span class="unit">{age.unit}</span>
     <span class="period">{#if age.color}<i style:background={age.color}></i>{/if}<span>{age.period}</span></span>
     {#if interval}<span class="map-today">{t(scene ? `age.map_${scene}` : 'age.map_today')}</span>{/if}
+    {/if}
   </div>
   {/key}
 
@@ -96,7 +104,7 @@
       {#if spec.insetMa}<em style:left="{xPct(spec.insetMa, spec)}%" style:width="{GAP_PCT}%" title={t('rail.inset').replace('{years}', nf.format(spec.insetMa * 1e6))}></em>{/if}
     </div>
     {#if span}<div class="span" style:left="{span[0]}%" style:width="{span[1] - span[0]}%"></div>{/if}
-    <div class="marker" style:transform="translateX({(marker / 100) * axisW}px)" class:off={!!span}></div>
+    <div class="marker" style:transform="translateX({(marker / 100) * axisW}px)" class:off={!!span || undated}></div>
   </nav>
 
   <button type="button" class="arrow next" disabled={chapter >= chapters.length - 1} aria-label={chapter < chapters.length - 1 ? `${t('rail.next')}. ${label(chapter + 1)}` : t('rail.next')} onclick={() => onstep(1)}>
@@ -161,6 +169,7 @@
     background: var(--card); font: var(--type-control); text-align: right;
   }
   .numeral { font: var(--type-age); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; white-space: nowrap; }
+  @media (min-width: 901px) { .words { font-size: 50px; } }
   .unit { margin-top: 4px; white-space: nowrap; }
   .period span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .period { min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 8px; min-height: 18px; color: var(--paper-2); }

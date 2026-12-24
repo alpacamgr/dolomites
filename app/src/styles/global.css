@@ -27,7 +27,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 /* --- Story -------------------------------------------------------------- */
 
-.story { display: grid; grid-template-columns: minmax(0, 1fr); --read-top: 27svh; --gap: 70svh; --gap-chapter: 100svh; --gap-short: 41svh; --ma: 60px; --ka: 74px; --flight: 2800px; --rise: 3600px; }
+.story { display: grid; grid-template-columns: minmax(0, 1fr); --read-top: 27svh; --gap: 70svh; --gap-chapter: 100svh; --gap-short: 41svh; --ma: 60px; --ka: 74px; --flight: 2800px; --rise: 3600px; --plunge: 2700px; }
 .stage-wrap, .hud, .narrative { grid-area: 1 / 1; }
 .stage-wrap, .hud { position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; }
 .stage-wrap { z-index: var(--z-stage); overflow: hidden; background: var(--ink); }
@@ -58,7 +58,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 @media (max-width: 900px) {
   /* A card is read low on the screen, just clear of the key button, and the one before it has faded out below the rail. */
-  .story { --rail-end: calc(max(8px, env(safe-area-inset-top)) + 72px); --read-top: max(52svh, 100svh - 330px); --gap: calc(var(--read-top) - 60px); --gap-chapter: 70svh; --gap-short: 40svh; --ma: 47px; --ka: 68px; --flight: 2100px; --rise: 2650px; }
+  .story { --rail-end: calc(max(8px, env(safe-area-inset-top)) + 72px); --read-top: max(52svh, 100svh - 330px); --gap: calc(var(--read-top) - 60px); --gap-chapter: 70svh; --gap-short: 40svh; --ma: 47px; --ka: 68px; --flight: 2100px; --rise: 2650px; --plunge: 2200px; }
   .stage-wrap { height: 100vh; } /* also fills the strip that the browser bar leaves free when it folds away; the rest keeps to svh */
   .card { margin-inline: auto; padding: 16px 18px; border: 1px solid var(--line); }
   .card p { margin-bottom: 10px; }
@@ -92,8 +92,14 @@ img { max-width: 100%; height: auto; display: block; }
   .card { margin-left: var(--card-left); padding: 14px 18px; font: var(--type-beat); }
 }
 
+/* the step from the last card into the crystal map, and between the languages, is a fade and not a cut */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 500ms; }
+}
+
 /* without the flights there is nothing to see on the long ways */
-@media (prefers-reduced-motion: reduce) { .story { --rise: 100svh; --flight: 0px; } }
+@media (prefers-reduced-motion: reduce) { .story { --rise: 100svh; --flight: 0px; --plunge: 0px; } }
 
 /* --- Light reading ground: About the data, Sources --------------------------- */
 

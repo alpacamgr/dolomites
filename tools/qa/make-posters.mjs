@@ -6,8 +6,9 @@
  *
  *   node tools/qa/serve.mjs --dist app/dist --port 4343 &
  *   node tools/qa/make-posters.mjs --url http://localhost:4343 --port 9343 [--out app/public/posters]
- *        [--only <chapter id>,…] [--profile <folder for the Chrome profile>]
+ *        [--only <chapter id or hollow>,…] [--profile <folder for the Chrome profile>]
  *
+ * `hollow` is the bubble in the lava at the end of the last chapter, full of crystals.
  * The camera is the chapter's first one, free of cards, names and controls: names are drawn by the live map in the
  * reader's language, and a picture that carried them would show them twice while the map fades in.
  */
@@ -46,9 +47,11 @@ for (const [kind, { view, max }] of Object.entries(KINDS)) {
     await b.until('__s.live', 30000);
     await b.ev(ONLY_THE_PICTURE);
     const chapters = await b.ev(`[...document.querySelectorAll('[data-chapter]')].map((c) => c.dataset.chapter)`);
-    for (const [i, id] of chapters.entries()) {
+    for (const [n, id] of [...chapters, 'hollow'].entries()) {
       if (args.only && !args.only.split(',').includes(id)) continue;
-      await b.ev(`__story.goToChapter(${i})`);
+      const i = Math.min(n, chapters.length - 1);
+      if (id === 'hollow') await b.ev(`(() => { const c = [...document.querySelectorAll('[data-shot]')].at(-1); scrollTo(0, c.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(c).scrollMarginTop)); })()`);
+      else await b.ev(`__story.goToChapter(${i})`);
       await sleep(600);
       const ready = await b.until(`__s.chapter === ${i} && !__s.ink && !__s.loading && __s.health === 'ok' && (__s.frame.view === 'globe' || __e.terrain.getMap().areTilesLoaded())`, 30000);
       await b.ev(NO_NAMES);

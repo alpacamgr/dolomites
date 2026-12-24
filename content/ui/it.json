@@ -99,6 +99,7 @@
   },
   "alt_globe": "Globo con terre, mari e placche dell'epoca scelta. Un punto segna le Dolomiti.",
   "alt_terrain": "Rilievo tridimensionale delle Dolomiti con i nomi delle cime e i livelli di questo capitolo.",
+  "alt_hollow": "Disegno di una cavità nella lava scura. Si stende uno strato verde, poi crescono cristalli bianchi, aghi e lamine sottili.",
   "credits_title": "Dati e crediti",
   "rail": {
     "chapter_n": "Capitolo {n} di {total}",

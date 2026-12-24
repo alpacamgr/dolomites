@@ -47,7 +47,7 @@ for (const size of arg('size', '1440x900,390x844').split(',')) {
       const samples = [];
       for (let y = 0; y <= end; y += ${STEP}) {
         const f = __story.sample(y);
-        samples.push({ y, view: f.view, time: f.time.value, cameras: f.cameras, alpha: f.alpha });
+        samples.push({ y, view: f.view, time: f.time.value, cameras: f.cameras, alpha: f.alpha, hollow: f.hollow });
       }
       return { samples, end, clocks };
     })()`);
@@ -77,9 +77,10 @@ for (const size of arg('size', '1440x900,390x844').split(',')) {
     const move = (a, c) => {
       const kind = a.view === c.view ? a.view : null;
       if (!kind || !a.cameras[kind] || !c.cameras[kind]) return null;
-      const [p, q] = [a.cameras[kind], c.cameras[kind]];
+      // under the rock of the last scene the map stands still, and the hollow's camera goes on
+      const [p, q] = [a, c].map((s) => (c.hollow && a.hollow ? { ...s.cameras[kind], ...s.hollow } : s.cameras[kind]));
       const rad = Math.PI / 180;
-      const km = (v) => (kind === 'globe' ? ((v.distance - 1) * 6371) / (1.5 * height) : (40075.017 * Math.cos(v.lat * rad)) / (512 * 2 ** v.zoom));
+      const km = (v) => (v.scale ? v.scale / 1000 : kind === 'globe' ? ((v.distance - 1) * 6371) / (1.5 * height) : (40075.017 * Math.cos(v.lat * rad)) / (512 * 2 ** v.zoom));
       const wrap = (d) => ((((d + 180) % 360) + 360) % 360) - 180;
       const half = Math.hypot(width, height) / 2;
       const ground = Math.hypot((q.lat - p.lat) * 111.19, wrap(q.lon - p.lon) * 111.19 * Math.cos(p.lat * rad)) / km(p);
