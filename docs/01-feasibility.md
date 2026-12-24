@@ -14,7 +14,7 @@ This is not a weakness to hide. No serious visualization of deep time can do bet
 |---|---|---|---|---|
 | Where the Dolomites were | 300 Ma to today | Globe: continents, plate boundaries, a marker following the future Dolomites, paleolatitude readout | Muller et al. 2019 rotation model (+ Matthews 2016 for 300-250 Ma); Le Breton et al. 2021 for Adria and the Alpine Tethys; both CC BY 4.0 | modeled |
 | Tethys land and sea | 300 Ma to today | Coarse paleogeography (land, shelf, deep ocean) at 5 Myr steps, regional extent only | Scotese and Wright 2018 PaleoDEM, 0.1 deg, CC BY 4.0 | interpreted |
-| Permian volcanoes | 284-274 Ma | Present-day outcrop of the Athesian Volcanic Group on terrain; localities | CARG / PAB geology (CC0 for South Tyrol), TINITALY 10 m (CC BY 4.0) | observed |
+| Permian volcanoes | 284-274 Ma | Present-day outcrop of the Athesian Volcanic Group on terrain; localities | CARG / PAB geology (CC BY-SA 3.0 for South Tyrol), TINITALY 10 m (CC BY 4.0) | observed |
 | Werfen sea, Permian-Triassic boundary | 252 Ma | Outcrop; the Tesero and Bulla sections as markers | CARG / PAB geology; GSSP and reference sections from literature | observed |
 | Triassic reefs and basins | 247-230 Ma | (1) Outcrop of Sciliar, Cassian, Marmolada platforms on terrain, colored by unit; (2) a redrawn platform-and-basin sketch map; (3) a restored cross-section; (4) numbers: platform height ~800 m, basin depth hundreds of m, paleolatitude ~16-18 N | (1) geology maps; (2)(3) Bosellini, Gianolla and Stefani 2003, CC BY-NC, figure numbers still to confirm; (4) Muttoni et al. 1997 and IUGS Latemar page, to be verified first-hand | observed / interpreted |
 | Ladinian volcanoes | ~238 Ma | Predazzo and Monzoni intrusions and Wengen volcaniclastics on terrain; duration under 0.7 Myr | geology maps; Storck et al. ages (to verify) | observed |
@@ -44,7 +44,7 @@ The Triassic chapter, the emotional center of the site, is the one where "simula
 | Plate model, Alpine | Ready. Le Breton 2021 files hosted by EarthByte. | Plate IDs for the two Adria pieces to read from the .rot file. |
 | Paleogeography raster | Ready. Zenodo, CC BY 4.0. | Must be presented at native resolution only. |
 | Present-day terrain | Ready. TINITALY 10 m CC BY 4.0; Bolzano 2.5 m CC0; Copernicus GLO-30 free. | Trentino LiDAR license to confirm per dataset; Veneto is IODL 2.0. |
-| Geological map | Partly ready. South Tyrol vector geology CC0; CARG 1:50k as WMS. | CARG vector redistribution license unclear; may have to stay WMS-only. |
+| Geological map | Partly ready. South Tyrol vector geology CC BY-SA 3.0 (see ADR 0008); CARG 1:50k as WMS. | CARG vector redistribution license unclear; may have to stay WMS-only. |
 | Faults | Ready. DISS 3.3.1 CC BY 4.0. | ITHACA license unclear. |
 | Ice-sheet model | Ready. Seguinot 2018, ~1 GB NetCDF, CC BY 4.0. | Pick one forcing variant and document why. |
 | LGM extent | Ready. GLACIMONTIS 2026 open geodatabase. | Ehlers and Gibbard shapefiles have restrictive terms; do not use. |

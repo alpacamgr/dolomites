@@ -4,7 +4,7 @@ Date: 2026-09-06 - Status: accepted. Supersedes the "global backbone" clause of 
 
 ## Context
 
-The first plates build used Muller et al. 2019 (250-0 Ma, mantle reference frame) plus Matthews et al. 2016 (300-251 Ma). Overlaying its continent outlines on the PaleoDEM textures showed a mismatch of roughly ten degrees of latitude at 240 Ma and a visible rotation at 100 Ma: the PaleoDEM is built in the PALEOMAP reference frame, the Muller model in an optimised mantle frame. The model switch at 250 Ma also produced a 7 degree jump of the Dolomites marker. Measured Dolomites paleolatitude at 240 Ma: Muller 2019 1.4 N, Muller 2022 8.6 N, Merdith 2021 11.8 N, Scotese and Wright 2018 7.3 N; paleomagnetic measurements on Dolomites rocks give about 16-18 N (Muttoni et al. 1997, pending first-hand verification).
+The first plates build used Muller et al. 2019 (250-0 Ma, mantle reference frame) plus Matthews et al. 2016 (300-251 Ma). Overlaying its continent outlines on the PaleoDEM textures showed a mismatch of roughly ten degrees of latitude at 240 Ma and a visible rotation at 100 Ma: the PaleoDEM is built in the PALEOMAP reference frame, the Muller model in an optimised mantle frame. The model switch at 250 Ma also produced a 7 degree jump of the Dolomites marker. Measured Dolomites paleolatitude at 240 Ma: Muller 2019 1.4 N, Muller 2022 8.6 N, Merdith 2021 11.8 N, Scotese and Wright 2018 7.3 N; paleomagnetic measurements on Dolomites rocks give 27.5 N ± 4 (Maron et al. 2019).
 
 ## Decision
 
@@ -21,3 +21,11 @@ Muller et al. 2019 and Le Breton et al. 2021 stay cited in the narrative for the
 - Continental polygons (and their union, `landmass`) mark continental crust, not shorelines; at 240 Ma they cut through the painted land of the PaleoDEM. The globe therefore draws no continent outlines by default; the coastline visible on the globe is the sea-level colour step of the PaleoDEM texture (decided 2026-09-12 after inspecting overlays at 240, 100 and 20 Ma). Amended 2026-09-13: the plate-tectonic chapters (`content/timeline/01`-`04`) opt in to a faint `landmass` outline (opacity 0.28) to give the blurry PaleoDEM texture definition; it is continental crust from the same PALEOMAP model, labelled modeled and cited with the plate model. Block outlines remain an optional detail layer.
 - The Dolomites trail shows only the last 30 Myr of drift before the displayed age (presentation choice, 2026-09-12). The full 300 Myr path is in an absolute frame; drawn in full over a young globe it ran across Africa and suggested the region had been there. Untyped ("other") model boundaries are drawn faint for the same reason: they are model edges, not mapped faults.
 - Measured after the rebuild: Dolomites paleolatitude 7.28 N at 240 Ma, 28.67 N at 100 Ma, -9.93 at 300 Ma. Plate files are 27-83 KB each.
+
+## Addition of 2026-12-24: movement between slices
+
+The relief now moves between two 5 Myr PaleoDEM slices with the rotations of the same PALEOMAP plate model, instead of standing still and dissolving. At an exact 5 Myr age the picture is the original slice (interpreted; 0 Ma is ETOPO 2022, observed); the movement in between is modelled.
+
+- Each cell belongs to its nearest plate; where the model has no plate, the two slices blend in place. No landmass outline is drawn. The change-over between two slices sits in the middle of the interval. Plate boundaries are shown only back to 100 Ma.
+- Check over 60 pairs of slices, medians: RMS height difference 724.5 m in place, 447.5 m moved; changed coast 17.8 % in place, 11.0 % moved. The largest mismatch is 70 to 75 Ma near 11 N 78 E (34.3 % of land). Moving is worse than standing still only for 120 to 125 and 200 to 205 Ma.
+- Where two slices disagree (Greater India near 50 Ma, Cimmeria at 200 to 205 Ma) a double coast is visible for a short time in the middle of the interval.
