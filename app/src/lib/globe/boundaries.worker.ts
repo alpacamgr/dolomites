@@ -1,4 +1,7 @@
-/** Worker: one globe/plates/{age}.json (docs/04 section 1.2) to line segments on the sphere, by kind of boundary. */
+/**
+ * Worker: plate boundaries of one age as line segments on the sphere, by kind. All ages come in one small
+ * file, globe/motion/boundaries.bin (format: data/scripts/plates/build_boundaries.py), read once.
+ */
 import { DEG, lonLatToArray } from './geo';
 
 export type BoundaryKind = 'subduction' | 'ridge' | 'transform' | 'other';
@@ -6,8 +9,6 @@ export const BOUNDARY_KINDS: readonly BoundaryKind[] = ['subduction', 'ridge', '
 
 export interface BoundaryRequest { age: number; url: string; radius: number }
 export interface BoundaryResponse { age: number; segments: Record<BoundaryKind, Float32Array> | null; error?: string }
-
-interface Feature { properties: { kind: string; type?: string }; geometry: { type: string; coordinates: unknown } }
 
 /** Longest chord drawn without subdivision; keeps lines on the curved surface. */
 const MAX_STEP_RAD = 2 * DEG;
@@ -41,18 +42,34 @@ const scope = self as unknown as {
   postMessage(msg: BoundaryResponse, transfer: Transferable[]): void;
 };
 
+let file: Promise<{ data: Int16Array; starts: number[] }> | null = null;
+
+async function load(url: string) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(`HTTP ${r.status}`);
+  const data = new Int16Array(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+  const starts: number[] = [];
+  for (let i = 0; i < data.length;) {
+    starts.push(i);
+    for (let lines = data[i++]; lines > 0; lines--) i += 2 + 2 * data[i + 1];
+  }
+  return { data, starts };
+}
+
 scope.onmessage = async (e) => {
   const { age, url, radius } = e.data;
   try {
-    const resp = await fetch(url);
-    if (!resp.ok) throw new Error(`HTTP ${resp.status}`);
-    const { features } = (await resp.json()) as { features: Feature[] };
+    file ??= load(url).catch((err) => { file = null; throw err; });
+    const { data, starts } = await file;
     const acc: Record<BoundaryKind, number[]> = { subduction: [], ridge: [], transform: [], other: [] };
-    for (const f of features) {
-      if (f.properties.kind !== 'boundary') continue;
-      const c = f.geometry.coordinates;
-      const lines = (f.geometry.type === 'MultiLineString' ? c : [c]) as number[][][];
-      for (const line of lines) pushLine(acc[f.properties.type as BoundaryKind], line, radius);
+    let i = starts[age];
+    for (let lines = data[i++]; lines > 0; lines--) {
+      const kind = BOUNDARY_KINDS[data[i++]];
+      const line: number[][] = [];
+      let lon = 0;
+      let lat = 0;
+      for (let points = data[i++]; points > 0; points--) line.push([(lon += data[i++]) / 100, (lat += data[i++]) / 100]);
+      pushLine(acc[kind], line, radius);
     }
     const segments = Object.fromEntries(BOUNDARY_KINDS.map((k) => [k, Float32Array.from(acc[k])])) as Record<BoundaryKind, Float32Array>;
     scope.postMessage({ age, segments }, BOUNDARY_KINDS.map((k) => segments[k].buffer));
