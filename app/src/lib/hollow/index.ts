@@ -157,6 +157,7 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     root: { size: 3, values: list.flatMap((c) => c.root.toArray()) }, out_: { size: 3, values: list.flatMap((c) => c.out.toArray()) },
     spin: { size: 4, values: list.flatMap((c) => c.spin.toArray()) }, size: { size: 1, values: list.map((c) => c.size) },
     span: { size: 2, values: list.flatMap((c) => c.span) }, lift: { size: 1, values: list.map((c) => c.lift) }, seed: { size: 1, values: list.map((c) => c.seed) },
+    near1: { size: 4, values: list.flatMap((c) => c.near?.slice(0, 4) ?? [0, 0, 9, 0]) }, near2: { size: 4, values: list.flatMap((c) => c.near?.slice(4) ?? [0, 0, 9, 0]) },
   }, list.length);
   const firstOf = (list: { span: [number, number] }[]) => Math.min(...list.map((c) => c.span[0]));
 
@@ -211,7 +212,7 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     shared.cover.value = cover;
     shared.zoom.value = Math.log(pixel) / Math.log(4);
     shared.night.value = 0.3 + 0.7 * THREE.MathUtils.smoothstep(shared.zoom.value, -1, 3);
-    shared.finest.value = (pixel * 0.6) / renderer.getPixelRatio();
+    shared.finest.value = (pixel * 0.46) / renderer.getPixelRatio();
     shared.toScreen.value.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
     for (const c of casters) c.mesh.visible = grow > c.from;
     drawShadow();

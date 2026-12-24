@@ -5,7 +5,7 @@ lang: it
 
 Ogni affermazione di questa storia ha una fonte. Il pulsante «Fonte» su ogni scheda la apre, con il valore esatto e la sua incertezza. Quattro parole ti dicono che cosa stai guardando.
 
-**Osservato** vuol dire misurato: il rilievo, il contorno di un ghiacciaio. **Modellato** vuol dire calcolato da un modello pubblicato: il ghiaccio, il percorso di un continente. **Interpretato** vuol dire ricavato dai ricercatori studiando rocce e forme del terreno: una carta geologica, la profondità di un mare scomparso. **Illustrativo** vuol dire scelto da noi: la luce e i colori.
+**Osservato** vuol dire misurato: il rilievo, il contorno di un ghiacciaio. **Modellato** vuol dire calcolato da un modello pubblicato: il ghiaccio, il percorso di un continente. **Interpretato** vuol dire ricavato dai ricercatori studiando rocce e forme del terreno: una carta geologica, la profondità di un mare scomparso. **Illustrativo** vuol dire scelto o disegnato da noi: la luce e i colori, il mare intorno alle montagne di oggi, la cavità con i suoi cristalli.
 
 ## Le montagne
 

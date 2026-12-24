@@ -5,7 +5,7 @@ lang: de
 
 Jede Behauptung in dieser Geschichte hat eine Quelle. Der Knopf „Quelle“ auf jeder Karte öffnet sie, mit dem genauen Wert und seiner Unsicherheit. Vier Wörter sagen dir, was du gerade siehst.
 
-**Beobachtet** heißt gemessen: das Relief, der Umriss eines Gletschers. **Modelliert** heißt von einem veröffentlichten Modell berechnet: das Eis, der Weg eines Kontinents. **Interpretiert** heißt von Forscherinnen und Forschern aus Gestein und Landschaft erschlossen: eine geologische Karte, die Tiefe eines verschwundenen Meeres. **Illustration** heißt von uns gewählt: das Licht und die Farben.
+**Beobachtet** heißt gemessen: das Relief, der Umriss eines Gletschers. **Modelliert** heißt von einem veröffentlichten Modell berechnet: das Eis, der Weg eines Kontinents. **Interpretiert** heißt von Forscherinnen und Forschern aus Gestein und Landschaft erschlossen: eine geologische Karte, die Tiefe eines verschwundenen Meeres. **Illustration** heißt von uns gewählt oder gezeichnet: das Licht und die Farben, das Meer um die heutigen Berge, der Hohlraum mit seinen Kristallen.
 
 ## Die Berge
 

@@ -16,4 +16,4 @@ The meadows of the Seiser Alm lie where the sea was deep. About 50 metres of thi
 The Latemar grew in beds about a metre thick. How fast? That was hotly debated [@bosellini-2003]. One study read the magnetism of sea-floor beds of the same age and gives most of its 670 metres about one million years [@spahn-2013]: less than a millimetre a year.
 
 <!-- beat:lava-with-bubbles -->
-About 238 million years ago lava spread over this sea floor and lapped against the reefs. Gas left bubbles in it. Later new minerals filled them, zeolites among them [@brandner-2016]. If you want to know where crystals could grow, this is the rock to look at.
+About 238 million years ago lava spread over this sea floor and lapped against the reefs. Gas left bubbles in it. Later new minerals filled them, zeolites among them [@brandner-2016]. At the end of this story you go down into one of these bubbles.

@@ -1,7 +1,7 @@
 ---
 /** Test bench of the hollow (lib/hollow): `hollow.frame({ scale, pitch, bearing, padding, grow })` in the console. Not in the static output. */
 ---
-<html lang="en"><head><title>Hollow</title><style>html,body{margin:0;height:100%;background:#12151c}#h{position:absolute;inset:0}</style></head><body><div id="h"></div>
+<html lang="en"><head><meta name="viewport" content="width=device-width"><title>Hollow</title><style>html,body{margin:0;height:100%;background:#12151c}#h{position:absolute;inset:0}</style></head><body><div id="h"></div>
 <script>
   import { createHollow } from '@/lib/hollow';
   const h = createHollow({ light: new URLSearchParams(location.search).has('light') });

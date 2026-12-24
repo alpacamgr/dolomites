@@ -13,7 +13,7 @@ Ende der 1950er-Jahre hatten die Dolomiten 33 Gletscher. Nur noch neun bis zwöl
 Der Blick vom Anfang, im letzten Licht. Jetzt kennst du ihn: Riffe aus einem warmen Meer, dunkle Lava, Täler, die voller Eis waren. Der Fels steigt noch immer, ein bis zwei Millimeter im Jahr [@sanchez-2018]. Sein Glühen am Abend hat einen ladinischen Namen: Enrosadira [@altabadia-enrosadira].
 
 <!-- beat:lava-meadow -->
-Dort unten, über Gröden, liegt die Seiser Alm. Ein Teil davon ist die dunkle Lava, die vor rund 238 Millionen Jahren ins Meer floss. Gas hinterließ Blasen in ihr [@brandner-2016]. Komm mit in eine hinein.
+Dort unten, über Gröden, liegt die Seiser Alm. Ein Teil davon ist die Lava, die sich damals auf dem Meeresboden ausbreitete, mit den Blasen, die das Gas hinterließ [@brandner-2016]. Komm mit in eine hinein.
 
 <!-- beat:lining-and-analcime -->
 Zuerst ist die Blase leer. Dann setzen sich Minerale an ihre Wand. Auf der Seiser Alm kann unter den Kristallen eine grüne Schicht liegen. Weißer Analcim mit 24 Flächen wächst als einer der Ersten darauf [@himmelbauer-1910].

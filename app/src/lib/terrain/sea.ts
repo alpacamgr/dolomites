@@ -115,7 +115,7 @@ vec3 above(vec3 d, vec2 p, float distance, vec3 ground, float depth) {
 /** Colour of the open water below the surface in a direction. */
 vec3 open(vec3 d) {
   float side = dot(normalize(d.xy + 1e-5), normalize(u_sun.xy));
-  vec3 c = mix(u_abyss, u_blue, smoothstep(-.55, .10, d.z));
+  vec3 c = mix(u_abyss, u_blue, smoothstep(-.42, .10, d.z));
   c = mix(c, u_light, smoothstep(-.02, .34, d.z + .05 * side));
   return c * (1. + .16 * side) * mix(1., .72, clamp(-u_camera.x / 700., 0., 1.));
 }
@@ -154,7 +154,7 @@ float shafts(vec3 d, float far) {
 }
 /** A picture from below: \`c\` is the lit thing at distance \`t\`. */
 vec3 below(vec3 c, vec3 d, float t) {
-  vec3 left = exp(-vec3(.00105, .00050, .00044) * t);
+  vec3 left = exp(-vec3(.00095, .00052, .00054) * t);
   c = c * left + open(d) * (1. - left);
   return c + u_light * shafts(d, t) * .95;
 }
@@ -296,7 +296,8 @@ void main() {
       vec3 rock = mix(u_bed, u_rock, smoothstep(.25, .9, n.z) * .5) * (.75 + .5 * dot(drape, vec3(.33)));
       // the painted reef rock keeps a little of its colour
       rock *= mix(vec3(1.), drape / max(dot(drape, vec3(.33)), .05), .6 * u_mood.y);
-      rock *= 1.35 * light * exp(-vec3(.0030, .0017, .0015) * down) * (1. + net * 1.1 * exp(-down / 160.));
+      // full light near the surface, where the edge of the reef is, and little of it left at the foot
+      rock *= (1.3 + .9 * exp(-down / 110.)) * light * exp(-vec3(.0042, .0025, .0018) * down) * (1. + net * 1.1 * exp(-down / 160.));
       sea = below(rock, d, distance);
     }
     result = mix(alpha > 0. ? result : drape, sea, dive);

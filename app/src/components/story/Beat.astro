@@ -9,7 +9,9 @@ interface Props { beat: Beat; locale: Locale }
 const { beat, locale } = Astro.props;
 const t = loadUi(locale);
 // The Source control below names the sources; numbers in the text would only be noise.
-const html = beat.html.replace(/(&nbsp;|\u00a0| )?<sup class="cite">.*?<\/sup>/g, '');
+const plain = beat.html.replace(/(&nbsp;|\u00a0| )?<sup class="cite">.*?<\/sup>/g, '');
+// The last sentence asks for a press on the map: still pictures go without it (Stage.svelte sets the class).
+const html = beat.action === 'time-machine' ? plain.replace(/ ([^.]+\.)<\/p>$/, ' <span class="needs-map">$1</span></p>') : plain;
 ---
 <article class="card beat" data-shot data-beat={beat.id}>
   <Fragment set:html={html} />
@@ -23,4 +25,5 @@ const html = beat.html.replace(/(&nbsp;|\u00a0| )?<sup class="cite">.*?<\/sup>/g
 <style>
   .btn { margin-top: 8px; }
   .keyboard-only:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+  :global(.no-map .needs-map), :global(.no-map .keyboard-only) { display: none; }
 </style>

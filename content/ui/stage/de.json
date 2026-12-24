@@ -11,7 +11,7 @@
     "million_years_ago": "Millionen Jahre vor heute",
     "million_years_to_today": "Millionen Jahre bis heute",
     "years_ago": "Jahre vor heute",
-    "years_to_today": "Jahre vor heute bis heute",
+    "years_to_today": "Jahre bis heute",
     "today": "Heute"
   },
   "rail": {
@@ -52,7 +52,7 @@
   },
   "key": {
     "hollow": "Hohlraum in der Lava",
-    "hollow_note": "Das Gestein auf dem Weg hinunter, dieser Hohlraum, seine Größe, sein Licht und der Platz jedes Kristalls sind erfunden. Die Formen der Kristalle und die Reihenfolge, in der sie wachsen, folgen der Quelle.",
+    "hollow_note": "Boden und Gestein auf dem Weg hinunter, dieser Hohlraum, seine Größe, sein Licht und der Platz jedes Kristalls sind erfunden. Die Formen der Kristalle und die Reihenfolge, in der sie wachsen, folgen der Quelle.",
     "open": "Über dieses Bild",
     "title": "Was du siehst",
     "relief": "Relief: gemessen. Licht und Farbe: illustrativ.",

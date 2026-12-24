@@ -151,4 +151,3 @@ scene:
       highlight: volcanics
       labels: [langkofel, puflatsch, rosengarten, schlern, plattkofel]
       sources: [brandner-2016, bolzano-geologia]
-      action: crystals

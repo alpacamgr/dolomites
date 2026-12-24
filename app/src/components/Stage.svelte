@@ -17,6 +17,7 @@
   import type { IcsChart } from '@/lib/content/ics';
   import type { Locale } from '@/lib/i18n/client';
   import type { RockPick, SceneEngine } from '@/lib/scene-api';
+  import { hollowStill } from '@/lib/story/hollowSlot';
   import { startStory, type StoryController, type StoryState } from '@/lib/story/controller';
   import type { GeologyKeyData } from '@/lib/story/geologyKey';
   import { keyEntries } from '@/lib/story/key';
@@ -66,6 +67,8 @@
   let entries = $derived(keyEntries(shot));
   let reason = $derived(still ?? (s && s.health !== 'ok' ? s.health : null));
 
+  // cards that ask for a press on the map: Beat.astro
+  $effect(() => { document.documentElement.classList.toggle('no-map', reason !== null); });
   // a pressed rock and the age map belong to the chapter they were opened in
   $effect(() => {
     void chapter;
@@ -148,7 +151,7 @@
   <div bind:this={terrainEl} class="slot" aria-label={t('alt_terrain')} aria-hidden={view !== 'terrain' || inside} inert={view !== 'terrain' || inside} role="group"></div>
   <div bind:this={hollowEl} class="slot" aria-label={t('alt_hollow')} aria-hidden={!inside} role="img"></div>
   {#if reason}
-    <PosterFallback chapter={inside ? 'hollow' : evening ? chapters[0].id : chapters[chapter].id} {opening} {reason} {uiStrings} onretry={retry} />
+    <PosterFallback chapter={inside ? hollowStill(s!.frame.hollow) : evening ? chapters[0].id : chapters[chapter].id} {opening} {reason} {uiStrings} onretry={retry} />
   {/if}
   <!-- Shades under the text, part of the picture: behind the opening's title, where they fade with it; at the edges, for age
        and timeline; and at the side of the card that is being read (class .reading, NarrativeSection.astro). -->

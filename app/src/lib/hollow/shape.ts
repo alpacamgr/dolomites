@@ -168,7 +168,7 @@ export function needleBody(): THREE.BufferGeometry {
 
 /** Start and length of growth, as shares of the reader's way through the hollow. */
 type Span = [from: number, length: number];
-export interface Body { root: THREE.Vector3; out: THREE.Vector3; spin: THREE.Quaternion; size: number; lift: number; span: Span; seed: number }
+export interface Body { root: THREE.Vector3; out: THREE.Vector3; spin: THREE.Quaternion; size: number; lift: number; span: Span; seed: number; near?: number[] }
 export interface Needle { root: THREE.Vector3; way: THREE.Vector3; length: number; width: number; span: Span; seed: number }
 
 /** Wall under the point (x, y) of the picture. */
@@ -230,6 +230,18 @@ export async function crystals(light: boolean, rest: Rest) {
     const size = 0.045 + 0.075 * r() ** 2;
     analcime.push({ root: point, out, spin: turned(), size, lift: 0, span: [by.span[0] + 0.08 + 0.2 * r(), 0.25], seed: r() });
   }
+  // the two neighbours that take most light away from each: middle and radius
+  const middles = analcime.map((c) => c.root.clone().addScaledVector(c.out, c.lift));
+  for (const [i, c] of analcime.entries()) {
+    if (i % 60 === 0) await rest();
+    let [a, b, most, second] = [i, i, 0, 0];
+    for (let j = 0; j < analcime.length; j++) {
+      if (j === i) continue;
+      const w = analcime[j].size ** 2 / middles[j].distanceToSquared(middles[i]);
+      if (w > most) { [b, second] = [a, most]; [a, most] = [j, w]; } else if (w > second) [b, second] = [j, w];
+    }
+    c.near = [a, b].flatMap((j) => [...middles[j].toArray(), j === i ? 0 : analcime[j].size]);
+  }
   // nearest to the reader first: what is hidden behind them is then not computed
   analcime.sort((a, b) => b.root.z - a.root.z);
 
@@ -237,6 +249,13 @@ export async function crystals(light: boolean, rest: Rest) {
   const natrolite: Needle[] = SPRAYS.flatMap(([x, y, length, from, needles]) => {
     const { point, out } = under(x, y);
     const root = point.addScaledVector(out, 0.03);
+    // a bunch stands on the analcime, not in it: on the face that this has when the needles start
+    for (const c of analcime) {
+      const t = Math.min(1, (from + 0.1 - c.span[0]) / c.span[1]);
+      const middle = c.root.clone().addScaledVector(c.out, c.lift);
+      const inside = 0.86 * c.size * t * (2 - t) - root.distanceTo(middle);
+      if (t > 0 && inside > 0) root.addScaledVector(root.clone().sub(middle).addScaledVector(out, 0.5 * c.size).normalize(), inside);
+    }
     return Array.from({ length: Math.round(needles * (light ? 1.4 : 4)) }, (): Needle => {
       const way = around(out, 0.98);
       if (way.dot(out) < 0.12) way.addScaledVector(out, 0.5).normalize();

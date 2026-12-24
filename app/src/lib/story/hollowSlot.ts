@@ -16,6 +16,8 @@ export interface HollowSlot {
 }
 
 const LATE_FADE_MS = 500;
+/** The still picture that goes with a frame: the bubble before and after the crystals. */
+export const hollowStill = (f: Frame['hollow']) => ((f?.grow ?? 0) < 0.45 ? 'hollow-empty' : 'hollow');
 
 export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: boolean; reduced: boolean }): HollowSlot {
   let hollow: Hollow | null = null;
@@ -24,6 +26,8 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
   let last: Frame['hollow'] = null;
   let easeUntil = 0;
   let lost = 0;
+  /** the still picture that is shown instead */
+  let picture = '';
 
   function show() {
     // the live rock spreads by itself, the still picture fades in
@@ -34,9 +38,14 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
     el.style.visibility = alpha || reduced ? '' : 'hidden';
     el.style.pointerEvents = last && last.cover > 0.5 ? 'auto' : 'none';
   }
+  function paintStill() {
+    if (picture === hollowStill(last)) return;
+    picture = hollowStill(last);
+    el.innerHTML = `<picture><source media="(max-width: 900px) and (orientation: portrait)" srcset="/posters/${picture}-phone.avif"><img src="/posters/${picture}-desktop.avif" alt="" style="width:100%;height:100%;object-fit:cover"></picture>`;
+  }
   function still() {
     release();
-    el.innerHTML = '<picture><source media="(max-width: 900px) and (orientation: portrait)" srcset="/posters/hollow-phone.avif"><img src="/posters/hollow-desktop.avif" alt="" style="width:100%;height:100%;object-fit:cover"></picture>';
+    paintStill();
     mounting = Promise.resolve();
     ready = true;
     show();
@@ -66,6 +75,7 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
     hollow = null;
     mounting = null;
     ready = false;
+    picture = '';
     el.replaceChildren();
   }
 
@@ -74,7 +84,7 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
     frame(f) {
       if (!f && !last) return;
       last = f;
-      if (f) { void warm(); if (f.cover) hollow?.frame(f); }
+      if (f) { void warm(); if (f.cover) hollow?.frame(f); if (picture) paintStill(); }
       show();
     },
     warm,
