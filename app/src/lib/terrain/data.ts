@@ -18,10 +18,12 @@ export interface ResolvedTileJson {
   attribution: string;
   encoding?: 'mapbox' | 'terrarium';
   tileSize?: number;
+  /** tiles from this zoom on exist only where they touch `detailBounds` (contract 2.1) */
+  detailMinZoom: number | null;
+  detailBounds: Bounds | null;
 }
 
 export interface DetectedTerrain extends ResolvedTileJson {
-  kind: 'tilejson' | 'terrarium';
   encoding: 'mapbox' | 'terrarium';
   tileSize: number;
   label: string;
@@ -67,15 +69,6 @@ const TILEZEN_ATTRIBUTION =
   'STAND-IN elevation: AWS Terrain Tiles by Tilezen/Mapzen (SRTM, GMTED, EU-DEM, ETOPO1 and national sources; ' +
   'github.com/tilezen/joerd/blob/master/docs/attribution.md)';
 
-export async function exists(url: string): Promise<boolean> {
-  try {
-    const r = await fetch(url, { method: 'HEAD' });
-    return r.ok;
-  } catch {
-    return false;
-  }
-}
-
 export async function fetchJson<T>(url: string): Promise<T | null> {
   try {
     const r = await fetch(url);
@@ -101,6 +94,7 @@ export async function readTileJson(dataBase: string, path: string): Promise<Reso
   const tj = await fetchJson<{
     tiles?: string[]; minzoom?: number; maxzoom?: number; bounds?: number[];
     attribution?: string; encoding?: 'mapbox' | 'terrarium'; tileSize?: number;
+    detail_min_zoom?: number; detail_bbox?: number[];
   }>(`${dataBase}/${path}`);
   const template = tj?.tiles?.[0];
   if (!tj || !template) return null;
@@ -108,16 +102,21 @@ export async function readTileJson(dataBase: string, path: string): Promise<Reso
   const base = new URL(`${dataBase.replace(/\/$/, '')}/`, location.href).href;
   const rel = template.replace(/^\{base\}\//, '').replace(/^\.?\//, '');
   const tiles = /^[a-z]+:\/\//i.test(template) ? template : base + rel;
-  const b = tj.bounds;
   return {
     tiles,
     minzoom: tj.minzoom ?? 0,
     maxzoom: tj.maxzoom ?? 22,
-    bounds: b && b.length === 4 && b[2] > b[0] && b[3] > b[1] ? (b as Bounds) : DOLOMITES_BBOX,
+    bounds: asBounds(tj.bounds) ?? DOLOMITES_BBOX,
     attribution: tj.attribution ? plainText(tj.attribution) : '',
     encoding: tj.encoding,
     tileSize: tj.tileSize,
+    detailMinZoom: tj.detail_min_zoom ?? null,
+    detailBounds: asBounds(tj.detail_bbox),
   };
+}
+
+function asBounds(b: number[] | undefined): Bounds | null {
+  return b?.length === 4 && b[2] > b[0] && b[3] > b[1] ? (b as Bounds) : null;
 }
 
 export async function detectTerrain(dataBase: string): Promise<DetectedTerrain> {
@@ -125,13 +124,11 @@ export async function detectTerrain(dataBase: string): Promise<DetectedTerrain> 
     readTileJson(dataBase, 'terrain/elevation/tiles.json'),
     fetchJson<TerrainMeta>(`${dataBase}/terrain/dolomites-terrain.meta.json`),
   ]);
-  const cb = meta?.core_bbox_wgs84;
-  const coreBounds = Array.isArray(cb) && cb.length === 4 && cb[2] > cb[0] && cb[3] > cb[1] ? (cb as Bounds) : null;
+  const coreBounds = asBounds(meta?.core_bbox_wgs84);
   const ringMaxZoom = typeof meta?.ring_max_zoom === 'number' ? meta.ring_max_zoom : null;
   if (tj) {
     return {
       ...tj,
-      kind: 'tilejson',
       encoding: tj.encoding ?? 'mapbox',
       tileSize: tj.tileSize ?? 512,
       attribution: meta?.attribution ?? tj.attribution,
@@ -143,7 +140,6 @@ export async function detectTerrain(dataBase: string): Promise<DetectedTerrain> 
   }
   console.info('[terrain] terrain/elevation/tiles.json unavailable; using AWS Terrain Tiles as a stand-in');
   return {
-    kind: 'terrarium',
     tiles: 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png',
     encoding: 'terrarium',
     tileSize: 256,
@@ -155,5 +151,30 @@ export async function detectTerrain(dataBase: string): Promise<DetectedTerrain> 
     fallback: true,
     coreBounds: null,
     ringMaxZoom: null,
+    detailMinZoom: null,
+    detailBounds: null,
+  };
+}
+
+/**
+ * MapLibre asks for every tile inside the source bounds, but the finest ones exist only in windows: above
+ * `ringMaxZoom` in the core box, from `detailMinZoom` in the detail box. A request outside them becomes a
+ * `data:,` URL, which the browser drops without a network round trip; MapLibre then draws the parent tile.
+ */
+export function elevationRequest(t: DetectedTerrain): (url: string) => { url: string } {
+  const windows: Array<[fromZoom: number, box: Bounds]> = [];
+  if (t.coreBounds && t.ringMaxZoom != null) windows.push([t.ringMaxZoom + 1, t.coreBounds]);
+  if (t.detailBounds && t.detailMinZoom != null) windows.push([t.detailMinZoom, t.detailBounds]);
+  const path = /\/elevation\/(\d+)\/(\d+)\/(\d+)\.[^/]+$/;
+  const lon = (x: number, n: number) => (x / n) * 360 - 180;
+  const lat = (y: number, n: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI;
+  return (url) => {
+    const m = path.exec(url);
+    if (!m) return { url };
+    const [z, x, y] = [+m[1], +m[2], +m[3]];
+    const n = 2 ** z;
+    const outside = windows.some(([from, [w, s, e, north]]) => z >= from
+      && (lon(x + 1, n) <= w || lon(x, n) >= e || lat(y, n) <= s || lat(y + 1, n) >= north));
+    return { url: outside ? 'data:,' : url };
   };
 }
