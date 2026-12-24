@@ -157,7 +157,7 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
   function look(t: number, view: View) {
     const phone = view.tall;
     const down = 1 - smoothstep(t, 0, 0.155);
-    const up = smoothstep(t, 0.88, 1.02);
+    const up = smoothstep(t, 0.9, 1.03);
     const near = smoothstep(t, 0.24, 0.54) * (1 - smoothstep(t, 0.62, 0.78));
     const slow = smoothstep(t, 0.1, 0.9);
     const to = (floor: number, last: number) => floor + (last - floor) * near;
@@ -245,7 +245,7 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
       const target = gl.getRenderTarget();
       if (target) u.screen.value.set(target.width, target.height); else gl.getDrawingBufferSize(u.screen.value);
       const end = t > 0.5;
-      u.join.value = end ? smoothstep(t, 0.95, 0.995) : 1 - smoothstep(t, 0.05, 0.1);
+      u.join.value = end ? smoothstep(t, 0.965, 1) : 1 - smoothstep(t, 0.05, 0.1);
       u.joinLow.value.copy(srgb(end ? DARK : BLUE));
       u.joinHigh.value.copy(srgb(end ? DARK.map((c) => c * 1.3) : BLUE));
       // on a wide screen the bar at the bottom is no card

@@ -294,7 +294,7 @@ void main() {
   if (KIND == 5) {
 #ifdef FROM_ABOVE
     // the mud lies in a small heap round the foot
-    if (skin.z < 0.1 && position.y < 0.2) p.xz *= 9.0;
+    if (skin.z < 0.1 && position.y < 0.2) p.xz *= mix(9.0, 1.0, sink);
 #endif
     // no two crowns stand open alike, and each is tilted its own way
     if (skin.z > 1.5) p.xz *= mix(mix(0.8, 1.15, fract(root.w * 3.7)), 0.36, gone);
@@ -332,6 +332,7 @@ ${BODY_END}`;
 
 export const aboveFragment = /* glsl */`
 precision highp float;
+in vec3 vSkin;
 in float vUp;
 flat in float vSize;
 out vec4 result;
@@ -341,7 +342,7 @@ void main() {
   // a crown that still stands hides the foot, and the mud does not know of it
   if (vUp > 0.3 * vSize) discard;
 #endif
-  result = vec4(clamp(vUp, 0.0, most), 0.0, 0.0, 1.0);
+  result = vec4(clamp(vUp, 0.0, KIND == 5 && vSkin.z > 0.1 ? 0.8 : most), 0.0, 0.0, 1.0);
 }`;
 export const shadowFragment = /* glsl */`
 precision highp float;
