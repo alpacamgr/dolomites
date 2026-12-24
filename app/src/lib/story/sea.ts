@@ -14,8 +14,15 @@ import type { GlobeCamera, SeaState, TerrainCamera } from '../scene-api';
 const DRY = -80;
 export const REEF_SEA = 2480;
 const SHORE = 2600;
+/** above every summit */
+const DROWNED = 4100;
 /** height of the land that is about to rise, as a share of today's relief */
 const LOW = 0.07;
+/**
+ * Where the globe stands at the end of the fall: over the small sea that its map of 40 million years ago has beside the
+ * place of the Dolomites. At the place itself the map, of one value per degree, has land.
+ */
+export const LANDFALL = { lat: 41.78, lon: 11.05 };
 
 interface Key extends Partial<SeaState> { card: string; way?: number }
 const KEYS: Key[] = [
@@ -23,8 +30,9 @@ const KEYS: Key[] = [
   { card: 'sea-arrives', level: DRY, relief: 1 },
   { card: 'great-dying', level: REEF_SEA },
   { card: 'mud-settles', level: REEF_SEA, relief: 1 },
-  // the islands are gone and the sea floor lies low, behind the lava and the globe
-  { card: 'lava-closes', level: SHORE, relief: LOW },
+  // the islands are gone and the sea floor lies low, behind the lava and the globe; the land comes up under the water
+  { card: 'lava-closes', level: DROWNED, relief: LOW },
+  { card: 'collision-uplift', way: -0.25, level: DROWNED },
   { card: 'shore-in-the-sky', level: SHORE, relief: LOW },
   { card: 'strongest-lift', level: 900, relief: 0.72 },
   { card: 'strongest-lift', way: 0.42, level: DRY, relief: 1 },

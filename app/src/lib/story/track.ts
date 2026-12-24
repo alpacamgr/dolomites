@@ -6,7 +6,8 @@
  *    overshoots, never rests, and does not pass exactly through a card's camera: at its reading position a card has two
  *    thirds of the weight, its neighbours one sixth each.
  *  - Between globe and terrain the flight goes straight up or down over the Alps. Both engines draw the same camera there,
- *    and `alpha` cross-fades them while both can show the whole screen.
+ *    and `alpha` cross-fades them while both can show the whole screen. The way down ends in a sea of the past: the globe
+ *    then stands over its own water of that time, the terrain over the Alps, and the two meet where the screen is all water.
  *  - The close scenes under water (lib/swimmer, acts `dying` and `sea`) lie over globe and terrain. Behind them one path
  *    ends and another begins, and the engines change places unseen. Every join is a picture that both sides can show.
  *  - The way down to the find in the rock of the Seceda, and back out of it, is the camera of that scene itself
@@ -23,7 +24,7 @@ import type { HollowCamera } from '../hollow';
 import type { GlobeCamera, SeaState, TerrainCamera, TimeUnit, ViewPadding } from '../scene-api';
 import type { Act, SwimmerFrame } from '../swimmer';
 import { FIND_AT, findCamera } from '../swimmer/findWay';
-import { seaOf, WAYS } from './sea';
+import { LANDFALL, seaOf, WAYS } from './sea';
 import { toMa, type ClientChapter, type Shot } from './types';
 
 export type View = 'globe' | 'terrain';
@@ -87,14 +88,15 @@ const WHOLE = 2.2;
 const PHONE_ZOOM = 0.7;
 /** Free part of the phone that the cards are framed for (390 x 844), px. In a smaller one the camera stands further off: it holds the same area of land. */
 const PHONE_FREE = 390 * 442;
-/** Zoom levels over which the two pictures fade into each other, and over which the terrain then finds its own light. */
-const FADE_LEVELS = 1.4;
+/** Zoom levels below the height where the terrain covers the screen between which the two pictures fade into each other, on the way to each view. */
+const FADE = { globe: [0, 1.4], terrain: [1.45, 2.3] };
+/** Zoom levels over which the terrain then finds its own light. */
 const LIGHT_LEVELS = 1.7;
 /** The flights between the views, by share of the way: scale 1 = where the terrain covers the screen. */
-const DIVE = [{ at: 0.36, scale: 5.5, pad: 0.5 }, { at: 0.68, scale: 0.8, pad: 0 }];
+const DIVE = [{ at: 0.36, scale: 5.5, pad: 0.5 }, { at: 0.7, scale: 0.25, pad: 0 }];
 const RISE = [{ at: 0.27, scale: 0.62, turn: 0.72 }, { at: 0.46, scale: 3, turn: 0.32 }, { at: 0.6, scale: 13, turn: 0.1 }, { at: 0.75, scale: 0, turn: 0 }];
-/** Share of the way down to the Alps at which the globe has reached today. */
-const TODAY = 0.45;
+/** Share of the way down at which the globe's clock stands. */
+const LANDED = 0.45;
 /** Share of the way from the opening to the first globe card in which time runs back. */
 const REWIND = [0.5, 1];
 /** The first card of the globe has the whole Earth of today before it. */
@@ -210,14 +212,15 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const fit = 1 / Math.sin(Math.atan(r / (CAMERA_HEIGHTS * height)));
     return distance >= WHOLE ? Math.max(distance, fit) : 1 + ((fit - 1) * (distance - 1)) / (WHOLE - 1);
   }
-  const globePose = (c: GlobeCamera, p: ViewPadding): Pose => ({ lon: c.lon, lat: c.lat, scale: scaleOfDistance(fitted(c.distance, p)), pitch: 0, bearing: 0, aloft: 0, up: 0, ...p });
+  const globePose = (c: GlobeCamera, p: ViewPadding): Pose => ({ lon: c.lon, lat: c.lat, scale: scaleOfDistance(fitted(c.distance, p)), pitch: 0, bearing: 0, aloft: 0, up: 0, east: 0, north: 0, ...p });
 
   /**
    * `up` is the height of the middle times how far it counts, so that both ease together. A camera with a height of its
    * own stands no further off on a tall screen: it has to reach the water there too.
+   * `east` and `north`: from the terrain's place to the globe's, degrees.
    */
   const terrainPose = (c: TerrainCamera): Pose => ({
-    lon: c.lon, lat: c.lat, scale: scaleOfZoom(c.zoom + (c.elevation === undefined ? 0 : Math.max(0, Math.log2(height / 900))), c.lat), pitch: c.pitch, bearing: c.bearing, aloft: c.elevation === undefined ? 0 : 1, up: c.elevation ?? 0,
+    lon: c.lon, lat: c.lat, scale: scaleOfZoom(c.zoom + (c.elevation === undefined ? 0 : Math.max(0, Math.log2(height / 900))), c.lat), pitch: c.pitch, bearing: c.bearing, aloft: c.elevation === undefined ? 0 : 1, up: c.elevation ?? 0, east: 0, north: 0,
   });
 
   function poseOf(s: Stop): Pose {
@@ -253,7 +256,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   const { padding } = screen;
   const findPose = (at: number): Pose => {
     const { scale, pitch, bearing } = findCamera(at, screen);
-    return { ...FIND_AT, scale: Math.log2(scale / 1000), pitch, bearing, aloft: 0, up: 0, ...padding };
+    return { ...FIND_AT, scale: Math.log2(scale / 1000), pitch, bearing, aloft: 0, up: 0, east: 0, north: 0, ...padding };
   };
   const scenes: Scene[] = [];
   stops.forEach(({ shot, y }, i) => {
@@ -321,6 +324,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       const from = nodes.at(-1)!.pose;
       const y = (t: number) => lerp(before.y, s.y, t);
       if (s.view === 'terrain') {
+        Object.assign(pose, { east: LANDFALL.lon - ALPS.lon, north: LANDFALL.lat - ALPS.lat });
         for (const w of DIVE) {
           const pad = Object.fromEntries(Object.keys(NONE).map((k) => [k, from[k] * w.pad]));
           nodes.push({ y: y(w.at), pose: { ...pose, ...ALPS, scale: cover + Math.log2(w.scale), pitch: 0, bearing: 0, ...pad } });
@@ -383,7 +387,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
 
   const paddingOf = ({ top, right, bottom, left }: Pose): ViewPadding => ({ top, right, bottom, left });
   const globeCamera = (p: Pose): GlobeCamera => ({
-    lat: p.lat, lon: p.lon, distance: 1 + (2 ** p.scale * CAMERA_HEIGHTS * height) / EARTH_KM, pitch: p.pitch, bearing: p.bearing, padding: paddingOf(p),
+    lat: p.lat + p.north, lon: p.lon + p.east, distance: 1 + (2 ** p.scale * CAMERA_HEIGHTS * height) / EARTH_KM, pitch: p.pitch, bearing: p.bearing, padding: paddingOf(p),
   });
   /**
    * Where the view is nearly level, its middle comes down to the middle of the screen: MapLibre's far plane, and with it
@@ -424,8 +428,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     for (const s of own) if (s.shot.time !== null) points.push([s.y, s.shot.time]);
     const { tail } = chapters[run.last].time;
     if (tail) waysOf(tail).forEach((way, i) => points.push([lerp(own.at(-1)!.y, next.y, way), tail[i].time]));
-    // a flight goes down to today's mountains
-    else if (points.at(-1)![1] !== end) points.push([sceneOf(own.at(-1)!)?.y[2] ?? (next.view === own[0].view ? next.y : lerp(own.at(-1)!.y, next.y, TODAY)), end]);
+    else if (points.at(-1)![1] !== end) points.push([sceneOf(own.at(-1)!)?.y[2] ?? (next.view === own[0].view ? next.y : lerp(own.at(-1)!.y, next.y, LANDED)), end]);
     run.from = points[0][0];
     run.to = points.at(-1)![0];
     const at = curve(rounded(points), [1, 0.75]);
@@ -470,12 +473,14 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     let [stop, map] = [i, i];
     if (leg) {
       const depth = cover - pose.scale;
-      alpha = ramp(0, FADE_LEVELS, depth);
-      space = 1 - ramp(FADE_LEVELS, FADE_LEVELS + LIGHT_LEVELS, depth);
+      const [a, b] = FADE[stops[leg.to].view];
+      alpha = ramp(a, b, depth);
+      // on the way down water covers the land, and has the globe's colours by itself (terrain/sea.ts)
+      if (stops[leg.to].view === 'globe') space = 1 - ramp(b, b + LIGHT_LEVELS, depth);
       stop = map = (alpha < 0.5 ? 'globe' : 'terrain') === stops[leg.to].view ? leg.to : leg.from;
       for (const s of [leg.from, leg.to]) states[stops[s].view] = s;
       // the view that is not needed yet waits where the fade begins
-      const ready = (leg.ready ??= { globe: poseAtDepth(leg, FADE_LEVELS), terrain: poseAtDepth(leg, 0) });
+      const ready = (leg.ready ??= { globe: poseAtDepth(leg, b), terrain: poseAtDepth(leg, a) });
       cameras.globe = globeCamera(alpha === 1 ? ready.globe : pose);
       cameras.terrain = terrainCamera(alpha === 0 ? ready.terrain : pose, cover);
     } else {
@@ -497,13 +502,13 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const { chapter, shot } = stops[stop];
     const { view } = stops[map];
     const time = timeOf(view, y);
-    const { subject, time: own } = chapters[chapter];
+    const { id, subject, time: own } = chapters[chapter];
     const clock = runs.find((r) => chapter >= r.first && chapter <= r.last);
     const rising = rise && y < rise.y1;
     const ma = rising ? (view === 'globe' ? time.value : 0) : clock || view === 'terrain' ? toMa(own.unit, clock ? clock.at(y) : own.start) : time.value;
-    // the globe turns on to today, while the numeral already reads the time of the chapter it falls towards
-    const ahead = view === 'globe' && !rising ? chapters[chapter + 1]?.subject : undefined;
-    const interval = subject && !clock ? shot.subject ?? subject : ahead && ma <= ahead.start_ma ? ahead : null;
+    // a title reads the age at which its chapter begins
+    const about = !subject || clock ? null : shot.subject ?? { ...subject, ...(shot.id === id && { end_ma: subject.start_ma }) };
+    const interval = about && about.start_ma > about.end_ma ? about : null;
     return {
       stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, evening: clamp01(pose.evening), ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) },
       hollow: rock ? { scale: 2 ** pose.scale * 1000, pitch: pose.pitch, bearing: pose.bearing, padding: paddingOf(pose), grow: clamp01(pose.grow), cover: rock } : null,
@@ -512,7 +517,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       swimmer: scene ? { act: scene.act, at: scene.at(y), cover: water, padding } : null,
       night: nightAt(y),
       sea: seaAt(y), time,
-      shownMa: interval ? interval.start_ma : ma,
+      shownMa: about ? about.start_ma : ma,
       interval,
     };
   }
@@ -536,7 +541,8 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   function yAt(ma: number): number | null {
     const run = runs.find((r) => r.unit === 'ma' && ma <= r.at(r.from) && ma >= r.at(r.to));
     if (run) return crossing(run.from, run.to, (y) => run.at(y) <= ma);
-    const about = chapters.findIndex((c) => c.subject && ma <= c.subject.start_ma && ma >= c.subject.end_ma);
+    // between the last age of the globe and the first of the mountains it is already the sea of those
+    const about = chapters.findIndex(({ subject }, c) => subject && ma >= subject.end_ma && ma <= Math.max(subject.start_ma, toMa(chapters[c - 1].time.unit, chapters[c - 1].time.end)));
     return about < 0 ? null : stops.find((s) => s.chapter === about)!.y;
   }
 
