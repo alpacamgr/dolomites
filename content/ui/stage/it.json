@@ -42,7 +42,6 @@
     "ice": "Ghiaccio da un modello al computer",
     "glaciers_today": "Ghiacciai nel 2003, misurati",
     "glaciers_1850": "Intorno al 1850, ricostruiti",
-    "faults": "Faglie secondo i ricercatori",
     "globe": "Globo ricostruito",
     "hollow": "Cavità inventata, cristalli secondo uno studio del 1910",
     "dying": "Fondale inventato, strato vero",
@@ -74,8 +73,6 @@
     "ice_note": "Altezza del ghiaccio da un modello al computer in quadrati di 1 km. Il ghiaccio sottile è distribuito sul rilievo più fine della mappa. Le cime spuntano per via di quel rilievo. Le strisce seguono il flusso del modello; le singole strisce sono disegnate, non osservate.",
     "glaciers_today": "Ghiacciai nel 2003",
     "glaciers_1850": "Ghiacciai intorno al 1850",
-    "faults": "Faglie capaci di forti terremoti",
-    "faults_note": "Da una banca dati di possibili sorgenti sismiche, non una carta di tutte le faglie.",
     "globe": "Terre e mari del passato",
     "globe_note": "Rilievo: PaleoDEM. Carte ogni 5 milioni di anni; il movimento tra una e l'altra è calcolato, coste comprese.",
     "plates": "Continenti e margini di placca",
@@ -136,10 +133,6 @@
       "ispra-geologia-100k-inspire": "Carta geologica d'Italia 1:100.000 (ISPRA)",
       "geosphere-geologicunits-500k": "Unità geologiche dell'Austria, 1:500.000 (GeoSphere Austria)"
     }
-  },
-  "fault": {
-    "ATCS010": "Periadriatica occidentale",
-    "ITCS048": "Giudicarie"
   },
   "still": {
     "lost": "La vista 3D si è fermata.",

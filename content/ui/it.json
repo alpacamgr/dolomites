@@ -52,7 +52,6 @@
     "rgi7-region11": "Ghiacciai nel 2003 (RGI 7.0)",
     "reinthaler-paul-2025-lia": "Ghiacciai intorno al 1850",
     "glacimontis-lgm": "Ghiaccio nell'ultimo massimo",
-    "diss-3-3-1": "Faglie capaci di forti terremoti (DISS)",
     "localities": "Località"
   },
   "ics_names": {
@@ -116,8 +115,7 @@
       "seguinot2018-alps-1km": "ghiaccio modellato in quest'epoca",
       "geology-suedtirol": "rocce colorate per età cartografata",
       "geology-dolomites": "rocce colorate per età cartografata",
-      "rgi7-region11": "ghiacciai nel 2003",
-      "diss-3-3-1": "faglie"
+      "rgi7-region11": "ghiacciai nel 2003"
     },
     "prev": "Capitolo precedente",
     "next": "Capitolo successivo"

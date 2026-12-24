@@ -52,7 +52,6 @@
     "rgi7-region11": "Glaciers in 2003 (RGI 7.0)",
     "reinthaler-paul-2025-lia": "Glaciers around 1850",
     "glacimontis-lgm": "Ice at the last maximum",
-    "diss-3-3-1": "Faults that can cause strong earthquakes (DISS)",
     "localities": "Localities"
   },
   "alt_globe": "Globe with the land, sea and plates of the chosen time. A point of light marks the Dolomites.",
@@ -74,8 +73,7 @@
       "seguinot2018-alps-1km": "modelled ice at this time",
       "geology-suedtirol": "rocks coloured by mapped age",
       "geology-dolomites": "rocks coloured by mapped age",
-      "rgi7-region11": "glaciers in 2003",
-      "diss-3-3-1": "faults"
+      "rgi7-region11": "glaciers in 2003"
     },
     "prev": "Previous chapter",
     "next": "Next chapter"

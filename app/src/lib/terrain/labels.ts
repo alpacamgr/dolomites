@@ -20,7 +20,7 @@ const ABOVE_M = 120;
 const MARGIN = 10;
 const FONT_FAMILY = 'Source Serif 4';
 export const PEAK_FONT = { [FONT_FAMILY]: '/fonts/source-serif-4-600.woff2' };
-/** the letters of all peak and fault names and heights */
+/** the letters of all peak names and heights */
 const LETTERS = [...' /-0123456789ABCDFGILMPRSTVWZabcdefghijklmnopqrstuvzßèëöùü'];
 
 /**
@@ -40,69 +40,6 @@ function isFree({ clientWidth: w, clientHeight: h }: HTMLElement, pad: ViewPaddi
   if (left <= pad.left || right >= w - pad.right || top <= pad.top || bottom >= h - pad.bottom) return false;
   const hud = w > h && h <= 500 ? HUD.low : w > 900 ? HUD.wide : null;
   return !hud || (!(right > w - hud.age[0] && top < hud.age[1]) && bottom <= h - hud.bottom);
-}
-
-/** The faults that the card names, as far as the database has them: Periadriatic and Giudicarie. The others are drawn thin, without a name. */
-const NAMED = ['ATCS010', 'ITCS048'];
-export const isNamedFault = ['in', ['get', 'idsource'], ['literal', NAMED]];
-
-/**
- * Fault names from the name field of the fault database, at the point of the line nearest to the middle of the
- * Dolomites. `strings` can hold a translation of a name, never a new one.
- */
-export function faultNames(fc: GeoJSON.FeatureCollection<GeoJSON.Geometry | null>, strings: Record<string, string>): GeoJSON.Feature[] {
-  const [lon, lat] = [11.85, 46.45];
-  return fc.features.flatMap((f): GeoJSON.Feature[] => {
-    const p = f.properties;
-    if (!NAMED.includes(p?.idsource) || !p!.name || f.geometry?.type !== 'LineString') return [];
-    const off = ([x, y]: GeoJSON.Position) => ((x - lon) * 0.69) ** 2 + (y - lat) ** 2;
-    const at = f.geometry.coordinates.reduce((a, b) => (off(b) < off(a) ? b : a));
-    return [{ type: 'Feature', id: NAMED.indexOf(p!.idsource) + 1, properties: { label: strings[`stage.fault.${p!.idsource}`] ?? p!.name }, geometry: { type: 'Point', coordinates: at } }];
-  });
-}
-const FAULT_SIZE = 15;
-/** letters in a line of a fault name, in em */
-const FAULT_LINE = 9;
-export const FAULT_NAMES = {
-  id: 'faults-names', type: 'symbol', source: 'diss-3-3-1', filter: ['==', ['geometry-type'], 'Point'],
-  layout: { 'text-field': ['get', 'label'], 'text-font': [FONT_FAMILY], 'text-size': FAULT_SIZE, 'text-anchor': 'bottom', 'text-offset': [0, -0.55], 'text-max-width': FAULT_LINE, 'text-line-height': 1.1 },
-  paint: { 'text-color': '#fff4e4', 'text-halo-color': '#7a1f0f', 'text-halo-width': 2.2, 'text-opacity': 1 },
-} as maplibregl.SymbolLayerSpecification;
-
-/** Hides a fault name where it would lie under a card or the age, or be cut off. */
-export class FaultLabels {
-  private readonly names: { id: number; at: [number, number]; half: number; height: number; opacity: Eased }[];
-
-  constructor(private readonly map: maplibregl.Map, fc: GeoJSON.FeatureCollection<GeoJSON.Geometry | null>) {
-    const ctx = document.createElement('canvas').getContext('2d')!;
-    ctx.font = `600 ${FAULT_SIZE}px "${FONT_FAMILY}", Georgia, serif`;
-    this.names = fc.features.filter((f) => f.geometry?.type === 'Point').map((f) => {
-      const width = (text: string) => ctx.measureText(text).width;
-      const lines = [''];
-      for (const word of (f.properties!.label as string).split(' ')) {
-        const longer = `${lines.at(-1)} ${word}`.trim();
-        if (width(longer) > FAULT_LINE * FAULT_SIZE) lines.push(word); else lines[lines.length - 1] = longer;
-      }
-      return {
-        id: Number(f.id), at: (f.geometry as GeoJSON.Point).coordinates as [number, number],
-        half: Math.max(...lines.map(width)) / 2, height: FAULT_SIZE * (0.55 + 1.1 * lines.length), opacity: { value: 0, speed: 0 },
-      };
-    });
-  }
-
-  /** One step of the fades; true while more steps are needed. */
-  step(dt: number, padding: ViewPadding): boolean {
-    let busy = false;
-    for (const { id, at, half, height, opacity } of this.names) {
-      const q = this.map.project(at);
-      const margin = opacity.value ? 0 : MARGIN;
-      const to = isFree(this.map.getContainer(), padding, q.x - half - margin, q.x + half + margin, q.y - height - margin, q.y) ? 1 : 0;
-      if (opacity.value === to) continue;
-      if (easeTo(opacity, to, dt, FADE_MS)) busy = true;
-      this.map.setFeatureState({ source: FAULT_NAMES.source as string, id }, { opacity: opacity.value });
-    }
-    return busy;
-  }
 }
 
 /** Light names, and dark ones for a land under ice. */

@@ -90,8 +90,8 @@ const INK_MS = 200;
 const DRIFT_DEG = 5;
 const DRIFT_MS = 9000;
 const NAMES_ON_PHONES = 4;
-/** A close scene is made this many cards before its first one, and given back further away than that. */
-const CLOSE_AHEAD = 4;
+/** A close scene is made this many cards before its first one, and given back further away than that. The rock of the find needs 8 s the first time. */
+const CLOSE_AHEAD = 6;
 const CLOSE_FAR = 6;
 /** The start runs through the flight into space in this time, unless the reader takes over. */
 const RIDE_MS = 8000;
@@ -296,7 +296,8 @@ export function startStory(opts: StartOptions): StoryController {
   /** By distance alone, however fast the reader is: close scenes are made and given back, and on phones the globe before them. */
   function makeRoom(f: Frame) {
     if (coarse.matches && f.chapter > 0 && globeNear(f.chapter) < 0) em!.release('globe');
-    if (closeNear(f.stop)) whenIdle(() => { const next = closeNear(state.frame.stop); if (next) void close!.warm(next); });
+    // the opening has the globe to load
+    if (f.stop && closeNear(f.stop)) whenIdle(() => { const next = closeNear(state.frame.stop); if (next) void close!.warm(next); });
     else if (!track.stops.some((s, i) => (s.shot.swimmer || s.shot.hollow) && Math.abs(i - f.stop) <= CLOSE_FAR)) close!.release();
   }
 

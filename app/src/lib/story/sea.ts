@@ -20,12 +20,12 @@ const LOW = 0.07;
 interface Key extends Partial<SeaState> { card: string; way?: number }
 const KEYS: Key[] = [
   // it comes while the first scene under water covers the map
-  { card: 'sea-arrives', level: DRY, relief: 1, dark: 0 },
+  { card: 'sea-arrives', level: DRY, relief: 1 },
   { card: 'great-dying', level: REEF_SEA },
   { card: 'mud-settles', level: REEF_SEA, relief: 1 },
   // the islands are gone and the sea floor lies low, behind the lava and the globe
   { card: 'lava-closes', level: SHORE, relief: LOW },
-  { card: 'shore-in-the-sky', level: SHORE, relief: LOW, dark: 0 },
+  { card: 'shore-in-the-sky', level: SHORE, relief: LOW },
   { card: 'strongest-lift', level: 900, relief: 0.72 },
   { card: 'strongest-lift', way: 0.42, level: DRY, relief: 1 },
 ];
@@ -61,13 +61,13 @@ export const WAYS: { after: string; way: number; camera: TerrainCamera | GlobeCa
 type Curve = (y: number) => number;
 /** `at`: scroll position at `way` behind or before a card, null when the story does not have it. */
 export function seaOf(at: (card: string, way: number) => number | null, curve: (points: [number, number][], ends?: number[]) => Curve): (y: number) => SeaState {
-  const of = (k: 'level' | 'relief' | 'dark', without: number): Curve => {
+  const of = (k: 'level' | 'relief', without: number): Curve => {
     const points = KEYS.flatMap((key): [number, number][] => {
       const y = key[k] === undefined ? null : at(key.card, key.way ?? 0);
       return y === null ? [] : [[y, key[k]!]];
     });
     return points.length > 1 ? curve(points, [0, 0]) : () => without;
   };
-  const [level, relief, dark] = [of('level', DRY), of('relief', 1), of('dark', 0)];
-  return (y) => ({ level: level(y), relief: relief(y), dark: dark(y) });
+  const [level, relief] = [of('level', DRY), of('relief', 1)];
+  return (y) => ({ level: level(y), relief: relief(y) });
 }

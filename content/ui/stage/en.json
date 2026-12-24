@@ -42,7 +42,6 @@
     "ice": "Ice from a computer model",
     "glaciers_today": "Glaciers in 2003, measured",
     "glaciers_1850": "Around 1850, reconstructed",
-    "faults": "Faults, as researchers see them",
     "globe": "Reconstructed globe",
     "hollow": "Invented hollow, crystals after a study from 1910",
     "dying": "Invented sea floor, real layer",
@@ -74,8 +73,6 @@
     "ice_note": "Height of the ice from a computer model in squares of 1 km. Thin ice is spread over the finer relief of the map. Peaks stand out because of that relief. The stripes follow the modelled flow; single stripes are drawn, not observed.",
     "glaciers_today": "Glaciers in 2003",
     "glaciers_1850": "Glaciers around 1850",
-    "faults": "Faults that can cause strong earthquakes",
-    "faults_note": "From a database of possible earthquake sources, not a map of all faults.",
     "globe": "Land and sea of the past",
     "globe_note": "Relief: PaleoDEM. Maps every 5 million years; the movement between them is calculated, coasts included.",
     "plates": "Continents and plate edges",
@@ -136,10 +133,6 @@
       "ispra-geologia-100k-inspire": "Geological map of Italy 1:100,000 (ISPRA)",
       "geosphere-geologicunits-500k": "Geological units of Austria, 1:500,000 (GeoSphere Austria)"
     }
-  },
-  "fault": {
-    "ATCS010": "Western Periadriatic",
-    "ITCS048": "Giudicarie"
   },
   "still": {
     "lost": "The 3D view has stopped.",

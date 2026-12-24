@@ -52,7 +52,6 @@
     "rgi7-region11": "Gletscher 2003 (RGI 7.0)",
     "reinthaler-paul-2025-lia": "Gletscher um 1850",
     "glacimontis-lgm": "Eis beim letzten Höchststand",
-    "diss-3-3-1": "Störungen, die starke Erdbeben auslösen können (DISS)",
     "localities": "Orte"
   },
   "ics_names": {
@@ -116,8 +115,7 @@
       "seguinot2018-alps-1km": "modelliertes Eis zu dieser Zeit",
       "geology-suedtirol": "Gesteine nach kartiertem Alter gefärbt",
       "geology-dolomites": "Gesteine nach kartiertem Alter gefärbt",
-      "rgi7-region11": "Gletscher 2003",
-      "diss-3-3-1": "Störungen"
+      "rgi7-region11": "Gletscher 2003"
     },
     "prev": "Vorheriges Kapitel",
     "next": "Nächstes Kapitel"

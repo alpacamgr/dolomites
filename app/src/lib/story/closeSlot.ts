@@ -3,8 +3,9 @@
  * over globe and terrain, so that never more than one of them is on the graphics card. A scene is made before the story
  * comes to it, in idle moments, and gives its place to the other one only when nothing of it can be seen.
  *
- * Until a scene is there the map stays; only who jumped to a place where a still picture was taken sees that. When a
- * scene cannot start, the still pictures stand in for it.
+ * Until the hollow is there the map stays; only who jumped to a place where a still picture was taken sees that. The
+ * scenes of the swimmer have theirs wherever they would hide the map, which has nothing to show there. When a scene
+ * cannot start, the still pictures stand in for it.
  */
 import { importWithReload } from './chunkReload';
 import type { Frame } from './track';
@@ -100,7 +101,7 @@ export function createCloseSlot(el: HTMLElement, { light, reduced, onState }: { 
   /** The still picture that belongs here now, or none. */
   function paintStill() {
     if (!asPictured(last)) jumped = false;
-    const next = (state === 'still' && inPicture(last)) || (state === 'wait' && jumped) ? closeStill(last) : '';
+    const next = (state === 'still' && inPicture(last)) || (state === 'wait' && (jumped || last.swimmer?.cover === 1)) ? closeStill(last) : '';
     if (next === picture) return;
     picture = next;
     const old = stand;

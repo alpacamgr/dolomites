@@ -42,7 +42,6 @@
     "ice": "Eis aus einem Computermodell",
     "glaciers_today": "Gletscher 2003, gemessen",
     "glaciers_1850": "Um 1850, rekonstruiert",
-    "faults": "Störungen, wie Forschende sie sehen",
     "globe": "Rekonstruierter Globus",
     "hollow": "Hohlraum erfunden, Kristalle nach einer Studie von 1910",
     "dying": "Meeresboden erfunden, Schicht echt",
@@ -74,8 +73,6 @@
     "ice_note": "Höhe des Eises aus einem Computermodell in Kästchen von 1 km. Dünnes Eis ist über das feinere Relief der Karte verteilt. Gipfel ragen wegen dieses Reliefs heraus. Die Streifen folgen dem Fluss im Modell; einzelne Streifen sind gezeichnet, nicht beobachtet.",
     "glaciers_today": "Gletscher 2003",
     "glaciers_1850": "Gletscher um 1850",
-    "faults": "Störungen, die starke Erdbeben auslösen können",
-    "faults_note": "Aus einer Datenbank möglicher Erdbebenquellen, keine Karte aller Störungen.",
     "globe": "Land und Meer der Vergangenheit",
     "globe_note": "Relief: PaleoDEM. Karten alle 5 Millionen Jahre; die Bewegung dazwischen ist berechnet, auch die der Küsten.",
     "plates": "Kontinente und Plattengrenzen",
@@ -136,10 +133,6 @@
       "ispra-geologia-100k-inspire": "Geologische Karte Italiens 1:100.000 (ISPRA)",
       "geosphere-geologicunits-500k": "Geologische Einheiten Österreichs, 1:500.000 (GeoSphere Austria)"
     }
-  },
-  "fault": {
-    "ATCS010": "Periadriatische Naht, Westteil",
-    "ITCS048": "Judikarien-Linie"
   },
   "still": {
     "lost": "Die 3D-Ansicht wurde angehalten.",

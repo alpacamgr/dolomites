@@ -51,7 +51,7 @@ uniform vec3 u_warm;
 uniform vec3 u_abyss;
 uniform vec3 u_blue;
 uniform vec3 u_light;
-uniform vec3 u_mood;        // dark sea, painted rock glows through, strength of the outer sea
+uniform vec2 u_mood;        // painted rock glows through, strength of the outer sea
 uniform vec3 u_fog_color;
 uniform vec3 u_horizon_color;
 uniform vec3 u_fog;
@@ -94,7 +94,7 @@ vec2 waves(vec2 p, float distance) {
 /** Light that comes up: the ground seen through the water, the colour of the water itself. \`depth\` in m. */
 vec3 body(vec3 ground, float depth, float down) {
   float path = depth * (1. + 1. / sqrt(1. - (1. - down * down) / 1.78));
-  vec3 loss = mix(vec3(.030, .0075, .0062), vec3(.0036, .0042, .0046), u_mood.y);
+  vec3 loss = mix(vec3(.030, .0075, .0062), vec3(.0036, .0042, .0046), u_mood.x);
   vec3 left = exp(-loss * path);
   vec3 water = mix(u_deep, u_shallow, exp(-depth * .0125));
   return ground * left + water * (1. - left);
@@ -109,10 +109,10 @@ vec3 above(vec3 d, vec2 p, float distance, vec3 ground, float depth) {
   vec3 r = reflect(d, n);
   vec3 sky = mix(skyAt(vec3(r.xy, max(r.z, 0.) * .55)), u_sky, smoothstep(.2, .7, r.z));
   vec3 c = body(ground, depth, down);
-  c = mix(c, sky, mirror * (1. - .55 * u_mood.x));
+  c = mix(c, sky, mirror);
   float shine = max(dot(r, u_sun), 0.);
-  c += u_warm * (pow(shine, 26.) * .16 + smoothstep(.45, 1.1, slope.x + slope.y) * pow(shine, 7.) * .34) * (1. - .8 * u_mood.x);
-  return mix(c, c * vec3(.42, .46, .55), u_mood.x);
+  c += u_warm * (pow(shine, 26.) * .16 + smoothstep(.45, 1.1, slope.x + slope.y) * pow(shine, 7.) * .34);
+  return c;
 }
 /** Colour of the open water below the surface in a direction. */
 vec3 open(vec3 d) {
@@ -269,14 +269,14 @@ void main() {
     // from the height of the drawn triangle, so that the waves lie flat however rough the ground below them is
     float t = clamp(u_camera.x / max(-v_at.z, .001), 0., 1.);
     float deep = max(depth, 0.);
-    vec3 bed = mix(c, u_bed * (.62 + .5 * dot(c, vec3(.33))), .5 * (1. - u_mood.y) * exp(-deep * .012));
+    vec3 bed = mix(c, u_bed * (.62 + .5 * dot(c, vec3(.33))), .5 * (1. - u_mood.x) * exp(-deep * .012));
     // water scatters light into the shade: no dark gullies below the surface
     bed += vec3(.95, .72, .66) * max(.5 - dot(bed, vec3(.33)), 0.) * smoothstep(0., 40., deep);
     vec3 sea = above(d, v_at.xy * t, distance * t, bed, deep);
     // a thin line of light where the water meets the rock; from far away the coast is all line, so it fades there
     float px = depth / blur;
     float foam = smoothstep(.2, 1., px) * (1. - smoothstep(1.4, 3.2, px)) * (1. - smoothstep(60., 260., blur)) * (1. - smoothstep(1.3, 3., blur / (distance * u_px)));
-    sea = mix(sea, u_foam * (1. - .5 * u_mood.x), foam * .62);
+    sea = mix(sea, u_foam, foam * .62);
     sea = seaHaze(fogged(sea, v_at.w * t), d);
     result = alpha > 0. ? mix(dry, sea, wet) : sea;
     alpha = max(alpha, wet);
@@ -297,7 +297,7 @@ void main() {
       float net = textureGrad(u_waves, at / 420. + u_drift.xy * .12, dFdx(at) / 420., dFdy(at) / 420.).b + textureGrad(u_waves, at.yx / 610. - u_drift.zw * .12, dFdx(at.yx) / 610., dFdy(at.yx) / 610.).b - 1.;
       vec3 rock = mix(u_bed, u_rock, smoothstep(.25, .9, n.z) * .5) * (.75 + .5 * dot(drape, vec3(.33)));
       // the painted reef rock keeps a little of its colour
-      rock *= mix(vec3(1.), drape / max(dot(drape, vec3(.33)), .05), .6 * u_mood.y);
+      rock *= mix(vec3(1.), drape / max(dot(drape, vec3(.33)), .05), .6 * u_mood.x);
       // full light near the surface, where the edge of the reef is, and little of it left at the foot
       rock *= (1.3 + .9 * exp(-down / 110.)) * light * exp(-vec3(.0042, .0025, .0018) * down) * (1. + net * 1.1 * exp(-down / 160.));
       sea = below(rock, d, distance);
@@ -306,7 +306,7 @@ void main() {
     result = waterline(result, dive);
     alpha = max(alpha, dive);
   }
-  alpha *= mix(u_mood.z, 1., u_known);
+  alpha *= mix(u_mood.y, 1., u_known);
   color = vec4(result * alpha, alpha);
 }`;
 
@@ -326,7 +326,7 @@ void main() {
   vec3 result = vec3(0.);
   float alpha = 0.;
   if (dive < 1.) {
-    alpha = u_mood.z;
+    alpha = u_mood.y;
     if (d.z < 0.) {
       float t = max(u_camera.x, 0.) / -d.z;
       result = seaHaze(fogged(above(d, d.xy * t, t, u_deep, 900.), u_screen.w * t / length(ray) * u_camera.y), d);
@@ -391,7 +391,7 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
   readonly type = 'custom';
   readonly renderingMode = '3d';
 
-  private state: SeaState = { level: DRY, relief: 1, dark: 0 };
+  private state: SeaState = { level: DRY, relief: 1 };
   /** strength of the painted reefs, for which the water lets more colour through */
   private glow = 0;
   /** 0 day, 1 dusk */
@@ -444,7 +444,7 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
     if (!terrain || !gpu) return;
     const { painter } = terrain;
     const { transform: tr, style: { sky } } = painter;
-    const { relief, level, dark } = this.state;
+    const { relief, level } = this.state;
     const seaLevel = level * relief;
 
     const metres = EARTH_M * Math.cos((tr.center.lat * Math.PI) / 180);
@@ -487,7 +487,7 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
         const [a, c] = [rgb(SEA_SKY.day[k]), rgb(SEA_SKY.dusk[k])];
         gl.uniform3f(u[`u_${k}`], a[0] + (c[0] - a[0]) * this.look, a[1] + (c[1] - a[1]) * this.look, a[2] + (c[2] - a[2]) * this.look);
       }
-      gl.uniform3f(u.u_mood, dark, this.glow, Math.min(1, Math.max(0, level / 800)));
+      gl.uniform2f(u.u_mood, this.glow, Math.min(1, Math.max(0, level / 800)));
       gl.uniform3f(u.u_fog_color, ...color('fog-color'));
       gl.uniform3f(u.u_horizon_color, ...color('horizon-color'));
       gl.uniform3f(u.u_fog, sky.properties.get('fog-ground-blend'), sky.calculateFogBlendOpacity(tr.pitch), sky.properties.get('horizon-fog-blend'));

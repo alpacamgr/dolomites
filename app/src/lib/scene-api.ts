@@ -50,8 +50,6 @@ export interface SeaState {
   level: number;
   /** height of the relief, 1 = today's; level and shore are lowered with it */
   relief: number;
-  /** 0 clear sea in low sun, 1 dark sea */
-  dark: number;
 }
 
 export type TimeUnit = 'ma' | 'ka';
