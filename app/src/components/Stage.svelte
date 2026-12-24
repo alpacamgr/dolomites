@@ -220,9 +220,8 @@
   }
   @media (max-width: 900px) and (orientation: portrait) {
     .shade {
-      background:
-        linear-gradient(rgba(18, 21, 28, 0.78) 240px, rgba(18, 21, 28, 0.6) 320px, transparent 430px),
-        linear-gradient(transparent 62%, rgba(18, 21, 28, 0.82) 88%);
+      /* the upper half ends with the text, wherever that is: Hero.astro */
+      background: linear-gradient(transparent 62%, rgba(18, 21, 28, 0.82) 88%);
     }
   }
   @media (orientation: landscape) and (max-height: 500px) {

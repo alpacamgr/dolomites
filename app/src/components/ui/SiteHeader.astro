@@ -67,6 +67,7 @@ const t = loadUi(locale);
       position: absolute; top: env(safe-area-inset-top);
       padding: 0 max(4px, env(safe-area-inset-right)) 0 max(16px, env(safe-area-inset-left));
     }
+    .site-header > .brand { min-width: 0; justify-content: flex-start; overflow: hidden; }
     .desktop-only, .long { display: none; }
     .short { display: inline; }
     nav { gap: 12px; margin-right: 0; }
@@ -75,5 +76,10 @@ const t = loadUi(locale);
     .site-header { gap: 4px; padding-left: 12px; }
     .site-header > .brand { font-size: 16px; }
     nav { gap: 8px; }
+  }
+  /* large text on a small phone: the name goes before a link does */
+  @media (max-width: 340px) {
+    .site-header > .brand { display: none; }
+    nav { margin-right: auto; }
   }
 </style>
