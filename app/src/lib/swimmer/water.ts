@@ -126,7 +126,7 @@ function fishGeometry(count: number) {
 const DEG = Math.PI / 180;
 /** The living animal: t, place, heading, pitch, roll. It comes out of the far blue and passes over us. */
 const SWIM = {
-  wide: way([[0, 15, -9, -15, 196, 0, 0], [0.14, 9.5, -10, -12, 196, 0, -4], [0.28, 4.2, -12.3, -3.6, 200, 1, 6], [0.42, 1.0, -13.3, 1.2, 196, 3, 14], [0.55, -0.7, -13.4, 2.0, 186, 4, 16], [0.68, -1.9, -13.1, 1.9, 180, 4, 14], [1, -3.4, -13.0, 1.8, 176, 5, 0]]),
+  wide: way([[0, 8.6, -10.4, -10.5, 198, 0, -4], [0.14, 6.4, -11.2, -7.2, 198, 0, 0], [0.28, 3.4, -12.5, -2.6, 200, 1, 6], [0.42, 1.0, -13.3, 1.2, 196, 3, 14], [0.55, -0.7, -13.4, 2.0, 186, 4, 16], [0.68, -1.9, -13.1, 1.9, 180, 4, 14], [1, -3.4, -13.0, 1.8, 176, 5, 0]]),
   tall: way([[0, 7, -9, -15, 215, 0, 0], [0.14, 4.6, -10, -12, 218, 0, -4], [0.28, 2.2, -11.4, -7.5, 226, 0, 4], [0.42, 0.2, -12.2, -3.2, 236, 2, 8], [0.55, -1.0, -12.4, -0.6, 244, 3, 8], [0.68, -1.5, -12.2, 0.8, 250, 4, 4], [1, -2, -12, 2, 252, 5, 0]]),
 };
 /** Where we look: t, direction. */
@@ -150,7 +150,7 @@ export const createWater: MakePart = ({ gl, light, shared }) => {
       u = await shared.water();
       const water = shared.quad(waterFragment, u, { defines: { STEPS: light ? 12 : 22 } });
       animal = await shared.animal(u);
-      geometry = fishGeometry(light ? 260 : 520);
+      geometry = fishGeometry(light ? 150 : 260);
       fish = shared.mesh(geometry, shared.material(fishVertex, fishFragment, { ...u, ...own }, { side: THREE.DoubleSide }));
       const all = [water, animal, fish, shared.drift(light ? 400 : 900, u)];
       all.forEach((o, i) => { o.renderOrder = i; });
@@ -164,7 +164,7 @@ export const createWater: MakePart = ({ gl, light, shared }) => {
       u.bright.value = 1 - 0.985 * smooth(0.7, 0.99, t);
       u.join.value = smooth(0.84, 1, t);
       u.fall.value = -6 * sinks;
-      u.swim.value.set(clock * 2.1 * (1 - dies) + t * 14, 1 - 0.95 * dies, 0.92 * smooth(0.66, 0.96, t));
+      u.swim.value.set(clock * 2.1 * (1 - dies) + t * 14, 1 - dies, 0.92 * smooth(0.66, 0.96, t));
 
       camera.fov = view.tall ? 66 - 6 * sinks : 52 - 8 * sinks;
       camera.position.set(0, -18.6 - 0.5 * t, 6 - 2 * t);
@@ -182,7 +182,7 @@ export const createWater: MakePart = ({ gl, light, shared }) => {
 
       own.head.value.set(2.6, 0, 0).applyMatrix4(animal.matrixWorld);
       own.tail.value.set(-6.5, 0, 0).applyMatrix4(animal.matrixWorld);
-      own.shoal.value.set(view.tall ? -0.6 : 1.5 - 2 * smooth(0, 0.4, t), -13 + 1.5 * t, -9 + 5 * smooth(0, 0.5, t));
+      own.shoal.value.set(view.tall ? -0.6 : 1.5 - 2 * smooth(0, 0.4, t), -13.6 + 1.5 * t, -5.5 + 3 * smooth(0, 0.5, t));
       own.turned.value = t * 1.3;
       fish.visible = t < 0.9;
       gl.render(scene, camera);
