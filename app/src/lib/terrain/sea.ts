@@ -16,7 +16,7 @@
  */
 import type * as maplibregl from 'maplibre-gl';
 import type { SeaState } from '../scene-api';
-import { link, mercatorY, rgb, type Program } from './ice';
+import { link, mercatorY, rgb, type Linking, type Program } from './ice';
 import { SEA_COLORS, SEA_SKY } from './palette';
 
 const EARTH_M = 40075017;
@@ -27,6 +27,8 @@ const NOISE = 256;
 const WAVES = { finest: 60, sets: 12 };
 /** redraw for the glitter while nothing else moves, ms */
 const GLITTER_MS = 40;
+/** The water runs on for a while when the reader stops, then slows down and stands: ms, and the pace of both changes. */
+const RUN_ON = { mouse: { ms: 5000, pace: 900 }, touch: { ms: 0, pace: 350 } };
 
 const COMMON = `
 precision highp float;
@@ -341,8 +343,8 @@ void main() {
 
 type GL = WebGL2RenderingContext;
 
-/** A field of waves that repeats: slope in red and green, height in blue, all around the middle. */
-function waveTexture(gl: GL): WebGLTexture {
+/** A field of waves that repeats: slope in red and green, height in blue, all around the middle. Stops after each part. */
+function* waveBytes(): Generator<undefined, Uint8Array<ArrayBuffer>> {
   let seed = 7;
   const random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
   const parts = Array.from({ length: 46 }, () => {
@@ -355,17 +357,23 @@ function waveTexture(gl: GL): WebGLTexture {
   const most = [0, 0, 0];
   const turn = (Math.PI * 2) / NOISE;
   for (const { x, y, phase, height } of parts) {
-    for (let j = 0; j < NOISE; j++) for (let i = 0; i < NOISE; i++) {
-      const w = (x * i + y * j) * turn + phase;
-      const [s, c] = [Math.sin(w) * height, Math.cos(w) * height];
-      const o = (j * NOISE + i) * 3;
-      field[o] += c * x; field[o + 1] += c * y; field[o + 2] += s;
+    yield;
+    // a wave has the same heights again and again
+    const sin = Float32Array.from({ length: NOISE }, (_, n) => Math.sin(n * turn + phase) * height);
+    const cos = Float32Array.from({ length: NOISE }, (_, n) => Math.cos(n * turn + phase) * height);
+    for (let j = 0, o = 0; j < NOISE; j++) for (let i = 0; i < NOISE; i++, o += 3) {
+      const n = (x * i + y * j) & (NOISE - 1);
+      field[o] += cos[n] * x; field[o + 1] += cos[n] * y; field[o + 2] += sin[n];
     }
   }
+  yield;
   for (let i = 0; i < field.length; i++) most[i % 3] = Math.max(most[i % 3], Math.abs(field[i]));
   most[0] = most[1] = Math.max(most[0], most[1]);
   const bytes = new Uint8Array(NOISE * NOISE * 4);
   for (let i = 0; i < NOISE * NOISE; i++) for (let k = 0; k < 3; k++) bytes[i * 4 + k] = 127.5 + (field[i * 3 + k] / most[k]) * 127;
+  return bytes;
+}
+function waveTexture(gl: GL, bytes: Uint8Array): WebGLTexture {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
@@ -389,12 +397,23 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
   /** 0 day, 1 dusk */
   private look = 1;
   private gpu: { land: Program; beyond: Program; waves: WebGLTexture; mesh: WebGLVertexArrayObject } | null = null;
+  private readonly programs: Record<'land' | 'beyond', Linking>;
+  private readonly waves = waveBytes();
+  private bytes: Uint8Array | null = null;
   private timer = 0;
   /** seconds of moving water: it stands still with reduced motion */
   private clock = 0;
+  /** 0 to 1 */
+  private pace = 0;
   private last = 0;
+  private view = '';
+  private movedAt = 0;
 
-  constructor(private readonly map: maplibregl.Map, private readonly touch: boolean, private readonly still: boolean) {}
+  constructor(private readonly map: maplibregl.Map, private readonly touch: boolean, private readonly still: boolean) {
+    const gl = map.painter.context.gl as GL;
+    const steps = touch ? 6 : 12;
+    this.programs = { land: link(gl, LAND_VERTEX, LAND(steps)), beyond: link(gl, SCREEN, BEYOND(steps)) };
+  }
 
   set(state: SeaState) { this.state = state; }
   setGlow(v: number) { this.glow = v; }
@@ -403,11 +422,20 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
 
   onRemove() { window.clearTimeout(this.timer); }
 
-  /** Compile and draw once, so that the first water of the story costs nothing. */
+  private makeWaves() { const { value } = this.waves.next(); if (value) this.bytes = value; }
+  /** Before the layer is added: compile, and compute the waves, without holding up a frame. */
+  async prepare() {
+    while (!this.bytes || !this.programs.land.done() || !this.programs.beyond.done()) {
+      for (const until = performance.now() + 4; !this.bytes && performance.now() < until;) this.makeWaves();
+      await new Promise((go) => setTimeout(go, 16));
+    }
+  }
+
+  /** What `prepare` had no time for is done at once. */
   prerender(gl: GL) {
     if (this.gpu) return;
-    const steps = this.touch ? 6 : 12;
-    this.gpu = { land: link(gl, LAND_VERTEX, LAND(steps)), beyond: link(gl, SCREEN, BEYOND(steps)), waves: waveTexture(gl), mesh: gl.createVertexArray() };
+    while (!this.bytes) this.makeWaves();
+    this.gpu = { land: this.programs.land.finish(), beyond: this.programs.beyond.finish(), waves: waveTexture(gl, this.bytes), mesh: gl.createVertexArray() };
   }
 
   render(gl: GL) {
@@ -418,10 +446,6 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
     const { transform: tr, style: { sky } } = painter;
     const { relief, level, dark } = this.state;
     const seaLevel = level * relief;
-
-    const now = performance.now();
-    if (!this.still) this.clock += Math.min(0.1, (now - this.last) / 1000);
-    this.last = now;
 
     const metres = EARTH_M * Math.cos((tr.center.lat * Math.PI) / 180);
     const at = tr.getCameraLngLat();
@@ -434,6 +458,17 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
     const near = Math.max(tr.cameraToCenterDistance / 2, tr.cameraToCenterDistance + (tr.elevation * pxPerMetre) / Math.cos(limited));
     const far = tr.farZ;
     const b = tr.bearingInRadians, p = tr.pitchInRadians;
+
+    const now = performance.now();
+    const dt = Math.min(100, now - this.last);
+    this.last = now;
+    const view = [cx, cy, altitude, b, p, level, relief].join();
+    if (view !== this.view) { this.view = view; this.movedAt = now; }
+    const runOn = this.touch ? RUN_ON.touch : RUN_ON.mouse;
+    const running = now - this.movedAt <= runOn.ms;
+    if (!this.still) this.pace += ((running ? 1 : 0) - this.pace) * (1 - Math.exp(-dt / runOn.pace));
+    this.clock += (this.pace * dt) / 1000;
+
     /** the sun of the sea stands ahead to the left, wherever the camera turns: its path stays beside the cards */
     const sunAt = b - 0.42, sunUp = 0.3;
     const day = { at: (285 * Math.PI) / 180 + b, up: (34 * Math.PI) / 180 };
@@ -525,8 +560,8 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
     gl.depthMask(true);
     gl.bindVertexArray(null);
 
-    // the water keeps moving a little while the reader rests: a slow timer, so that the map still comes to rest in between
-    if (!this.still && level > DRY) {
+    // a slow timer, so that the map still comes to rest in between
+    if (this.pace > 0.02 && level > DRY) {
       window.clearTimeout(this.timer);
       this.timer = window.setTimeout(() => { if (!document.hidden && this.visible) this.map.triggerRepaint(); }, GLITTER_MS);
     }

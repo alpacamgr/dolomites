@@ -58,7 +58,15 @@ export async function rockGeometry(around: number, inner: number, outer: number,
   const position = new Float32Array(rows * around * 3);
   const inside = new Float32Array(rows * around);
   const index: number[] = [];
-  const p = new THREE.Vector3();
+  const normal = new Float32Array(position.length);
+  const [p, ...corner] = Array.from({ length: 4 }, () => new THREE.Vector3());
+  /** like three's computeVertexNormals, which takes too long at once */
+  const face = (...abc: number[]) => {
+    index.push(...abc);
+    abc.forEach((v, i) => corner[i].fromArray(position, v * 3));
+    corner[2].sub(corner[1]).cross(corner[0].sub(corner[1]));
+    for (const v of abc) for (let i = 0; i < 3; i++) normal[v * 3 + i] += corner[2].getComponent(i);
+  };
   for (let i = 0; i < rows; i++) {
     await rest();
     for (let k = 0; k < around; k++) {
@@ -78,25 +86,30 @@ export async function rockGeometry(around: number, inner: number, outer: number,
         p.z = 0.2 * near * bumps(p.x, p.y, 0) + 0.12 * (1 / (1 + (r / 30) ** 2)) * (1 - Math.exp(-(r / lipRadius(a) - 1) * 9));
       }
       position.set([p.x, p.y, p.z], at * 3);
-      if (i === 0) continue;
-      const [b, c, d] = [at - around, i * around + ((k + 1) % around), (i - 1) * around + ((k + 1) % around)];
-      index.push(b, at, d, at, c, d);
+    }
+    for (let k = 0; i > 0 && k < around; k++) {
+      const [a, c] = [i * around + k, i * around + ((k + 1) % around)];
+      face(a - around, a, c - around);
+      face(a, c, c - around);
     }
   }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.BufferAttribute(position, 3));
+  g.setAttribute('normal', new THREE.BufferAttribute(normal, 3));
   g.setAttribute('inside', new THREE.BufferAttribute(inside, 1));
   g.setIndex(index);
-  g.computeVertexNormals();
+  await rest();
+  g.normalizeNormals();
   return g;
 }
 
 /** A body with flat faces, from its planes (unit normal and distance). */
-export function polyhedron(planes: [THREE.Vector3, number][]): THREE.BufferGeometry {
+async function polyhedron(planes: [THREE.Vector3, number][], rest: Rest): Promise<THREE.BufferGeometry> {
   const position: number[] = [];
   const normal: number[] = [];
   const m = new THREE.Matrix3();
-  planes.forEach(([n, d], i) => {
+  for (const [i, [n, d]] of planes.entries()) {
+    await rest();
     const corners: THREE.Vector3[] = [];
     planes.forEach(([n2, d2], j) => planes.forEach(([n3, d3], k) => {
       if (j >= k || j === i || k === i) return;
@@ -106,7 +119,7 @@ export function polyhedron(planes: [THREE.Vector3, number][]): THREE.BufferGeome
       if (planes.some(([q, e]) => q.dot(v) > e + 1e-6) || corners.some((c) => c.distanceTo(v) < 1e-5)) return;
       corners.push(v);
     }));
-    if (corners.length < 3) return;
+    if (corners.length < 3) continue;
     const middle = corners.reduce((s, v) => s.add(v), new THREE.Vector3()).divideScalar(corners.length);
     const x = corners[0].clone().sub(middle).normalize();
     const y = n.clone().cross(x);
@@ -115,7 +128,7 @@ export function polyhedron(planes: [THREE.Vector3, number][]): THREE.BufferGeome
     for (let k = 1; k < corners.length - 1; k++) {
       for (const v of [corners[0], corners[k], corners[k + 1]]) { position.push(v.x, v.y, v.z); normal.push(n.x, n.y, n.z); }
     }
-  });
+  }
   const g = new THREE.BufferGeometry();
   g.setAttribute('position', new THREE.Float32BufferAttribute(position, 3));
   g.setAttribute('normal', new THREE.Float32BufferAttribute(normal, 3));
@@ -125,12 +138,12 @@ const signs = [-1, 1];
 const all = (x: number, y: number, z: number, d: number): [THREE.Vector3, number][] => signs.flatMap((a) => signs.flatMap((b) => signs.map((c): [THREE.Vector3, number] => [new THREE.Vector3(a * x, b * y, c * z).normalize(), d])));
 
 /** Analcime: the 24 faces {211}, corners at a radius of about 1. `faces`: distance of each pair of opposite faces, in the order of the shader. */
-export const analcimeBody = (faces: number[]) => polyhedron(faces.flatMap((d, i) => {
+export const analcimeBody = (faces: number[], rest: Rest) => polyhedron(faces.flatMap((d, i) => {
   const [y, z] = [i & 1 ? -1 : 1, i & 2 ? -1 : 1];
   const n = i < 4 ? new THREE.Vector3(2, y, z) : i < 8 ? new THREE.Vector3(1, 2 * y, z) : new THREE.Vector3(1, y, 2 * z);
   n.normalize();
   return [[n, d], [n.clone().negate(), d]] as [THREE.Vector3, number][];
-}));
+}), rest);
 /** Some analcimes that grew unevenly: the angles stay, the faces differ in size. */
 export const analcimeFaces = (() => {
   const r = random(41);
@@ -140,10 +153,10 @@ export const analcimeFaces = (() => {
 /** share of the corner that the pyramid leaves of an apophyllite plate */
 export const CUT = 0.93;
 /** Apophyllite: a square prism with a flat base, its corners cut by a pyramid that stands at 45 degrees to it. */
-export const apophylliteBody = (flatness: number) => polyhedron([
+export const apophylliteBody = (flatness: number, rest: Rest) => polyhedron([
   ...signs.flatMap((s): [THREE.Vector3, number][] => [[new THREE.Vector3(s, 0, 0), 1], [new THREE.Vector3(0, s, 0), 1], [new THREE.Vector3(0, 0, s), flatness]]),
   ...all(0.5, 0.5, Math.SQRT1_2, CUT + Math.SQRT1_2 * flatness),
-]);
+], rest);
 
 /** Natrolite: a square needle with a flat four-sided point. z runs from 0 to 1, the point starts at 0.999. */
 export function needleBody(): THREE.BufferGeometry {

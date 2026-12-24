@@ -140,10 +140,20 @@ export class PeakLabels {
     const camera = tr.getCameraLngLat();
     const [sin, cos] = [Math.sin(tr.pitchInRadians), Math.cos(tr.pitchInRadians)];
     const metres = 111320;
-    const above = ([lon, lat]: [number, number]) => {
+    const [sinB, cosB, altitude] = [Math.sin(tr.bearingInRadians), Math.cos(tr.bearingInRadians), tr.getCameraAltitude()];
+    /** metres to the right of the camera and ahead of it */
+    const from = ([lon, lat]: [number, number]) => {
       const [east, north] = [(lon - camera.lng) * metres * Math.cos((lat * Math.PI) / 180), (lat - camera.lat) * metres];
-      const depth = (east * Math.sin(tr.bearingInRadians) + north * Math.cos(tr.bearingInRadians)) * sin + (tr.getCameraAltitude() - (this.map.queryTerrainElevation([lon, lat]) ?? 0)) * cos;
+      return [east * cosB - north * sinB, east * sinB + north * cosB];
+    };
+    const above = (at: [number, number]) => {
+      const depth = from(at)[1] * sin + (altitude - (this.map.queryTerrainElevation(at) ?? 0)) * cos;
       return (ABOVE_M * sin * tr.cameraToCenterDistance) / Math.max(depth, 1);
+    };
+    /** surely beside the picture, whatever its height: to ask the relief for that is slow */
+    const beside = (at: [number, number]) => {
+      const [right, ahead] = from(at);
+      return Math.abs(right) * tr.cameraToCenterDistance > w * Math.max(ahead * sin + altitude * cos, 0);
     };
     let busy = false;
     const shown = new Set<string>();
@@ -158,7 +168,7 @@ export class PeakLabels {
     for (const id of this.wanted) {
       if (changing.includes(id)) { busy = true; continue; }
       const p = this.peaks.get(id);
-      if (!p || shown.size === this.limit) continue;
+      if (!p || shown.size === this.limit || beside(p.at)) continue;
       const q = this.map.project(p.at);
       const margin = p.opacity.value ? 0 : MARGIN;
       const half = p.width / 2 + margin;
@@ -181,6 +191,9 @@ export class PeakLabels {
     }
     return busy;
   }
+
+  /** a name is on the screen, or on its way */
+  get drawn() { return this.filtered !== ''; }
 
   /** Let MapLibre load the font and compile the text shader before the first name is needed. */
   warm() {

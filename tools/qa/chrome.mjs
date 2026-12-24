@@ -61,7 +61,7 @@ const WATCH_STORY = `(() => {
 /** Counts texture memory and draw calls of every WebGL context (4/3 for mipmaps; renderbuffers apart). */
 const WATCH_GL = `(() => {
   const S = window.__gl = { ctx: [] };
-  const BPP = { 0x8229: 1, 0x822B: 2, 0x8051: 3, 0x881A: 8, 0x8814: 16, 0x81A5: 2 };
+  const BPP = { 0x8229: 1, 0x822B: 2, 0x8F95: 2, 0x8233: 2, 0x822D: 2, 0x8051: 3, 0x881A: 8, 0x8814: 16, 0x81A5: 2 };
   const get = HTMLCanvasElement.prototype.getContext;
   HTMLCanvasElement.prototype.getContext = function (type, a) {
     const gl = get.call(this, type, a);

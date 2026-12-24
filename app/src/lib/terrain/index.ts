@@ -214,6 +214,8 @@ const GAP_MIN_WIDTH_M = 200;
 /** Fades: 95 % of the way after this time (ease.ts). */
 const LOOK_MS = 900;
 const COLOR_MS = 600;
+/** Every new colour paints the drape of all tiles again. A phone has no time for that in every frame of a scroll. */
+const DRAPE_MS = 45;
 const LABEL_DELAY_MS = 250;
 const REDUCED_MS = 150;
 /** time constants of the soft parts of the camera */
@@ -232,6 +234,7 @@ const TERRAIN_TILE_PX = 724;
 const SLOW_FRAME_MS = 24;
 /** Tiles kept for the way back, about 2 MB of textures each. MapLibre's own choice is 60 on a laptop screen. */
 const TILE_CACHE = 12;
+const SPARE_DRAPES = 1;
 /**
  * Above this speed (screens per second) the finest elevation tiles wait: the reader passes the places they show.
  * Below it they come a few at a time, because each one costs its frame an upload and a new drape. A laptop has the
@@ -350,7 +353,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   function setLoading(v: boolean) { if (v !== loading) { loading = v; emitStatus(); } }
 
   // ---------- fades: one value per thing that can appear, each turns round where it is ----------
-  interface Fade extends Eased { to: number; ms: number; draw(value: number): void }
+  interface Fade extends Eased { to: number; ms: number; draw(value: number): void; stale?: boolean }
   const fades = new Map<string, Fade>();
   /** strengths the caller sets itself */
   const held = new Map<string, number>();
@@ -362,7 +365,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const to = held.get(key) ?? goal;
     if (!f || f.to === to) return;
     f.to = to;
-    if (held.has(key)) { f.value = to; f.speed = 0; f.draw(to); }
+    if (held.has(key)) { f.value = to; f.speed = 0; f.stale = true; }
     wake();
   }
   /** Layers that are switched off when fully transparent, so MapLibre does not load or draw them. */
@@ -375,8 +378,9 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   }
   /** Look, distance and painted rock share these properties: set them once per frame. */
   let lookChanged = false;
+  /** ms since colours changed last */
+  let waited = 0;
   function drawLook() {
-    lookChanged = false;
     const quiet = Math.max(...Object.keys(HIGHLIGHTS).map((id) => fades.get(id)?.value ?? 0));
     const v = mixLooks(fades.get('look')!.value, quiet, fades.get('space')!.value, fades.get('evening')!.value);
     const m = map!;
@@ -397,12 +401,18 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (!live) return;
     const dt = unseen ? Infinity : lastFrame ? Math.min(64, now - lastFrame) : 16;
     let busy = false;
-    for (const f of fades.values()) {
-      if (f.value === f.to) continue;
-      if (easeTo(f, f.to, dt, f.ms)) busy = true;
+    waited += dt;
+    const due = !touch || waited >= DRAPE_MS;
+    for (const [key, f] of fades) {
+      if (f.value === f.to && !f.stale) continue;
+      // the ice does not lie in the drape
+      if (!due && key !== ICE) { busy = true; continue; }
+      if (easeTo(f, f.to, key === ICE ? dt : waited, f.ms)) busy = true;
+      f.stale = false;
       f.draw(f.value);
     }
-    if (lookChanged) drawLook();
+    if (due) waited = 0;
+    if (lookChanged) { lookChanged = false; drawLook(); }
     if (stepCamera()) busy = true;
     if (labels?.step(now, dt, padding)) busy = true;
     lastFrame = busy ? now : 0;
@@ -434,10 +444,11 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const g = given!;
     const d = drift;
     const m = map!;
+    // only the caller's own path looks out to the horizon of the sea; elsewhere the reader's fingers do not either
     const max = g.pitch > MAX_PITCH ? MAX_PITCH_SEA : MAX_PITCH;
     const nearest = g.zoom > maxTileZoom + 1 ? MAX_ZOOM_SEA : maxTileZoom + 1;
-    if (max > m.getMaxPitch()) m.setMaxPitch(max);
-    if (nearest > m.getMaxZoom()) m.setMaxZoom(nearest);
+    if (max !== m.getMaxPitch()) m.setMaxPitch(max);
+    if (nearest !== m.getMaxZoom()) m.setMaxZoom(nearest);
     m.jumpTo({
       center: [g.lon + (d?.lon ?? 0), g.lat + (d?.lat ?? 0)],
       zoom: g.zoom + (d?.zoom ?? 0),
@@ -446,9 +457,6 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       padding,
       ...(pageOwnsFinger && { elevation: middleHeight() }),
     });
-    // only the caller's own path looks out to the horizon of the sea, not the reader's fingers
-    if (m.getMaxPitch() > max) m.setMaxPitch(max);
-    if (m.getMaxZoom() > nearest) m.setMaxZoom(nearest);
   }
   /** Height of the middle of the view. `ground` is in metres of today's relief. */
   function middleHeight() {
@@ -631,6 +639,65 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     t.tileManager.maxzoom = maxTileZoom + 1;
     t.tileManager.tileSize = t.tileManager.tileManager.tileSize = TERRAIN_TILE_PX;
     (map!.painter.renderToTexture as unknown as { rttSize: number }).rttSize = touch ? 1024 : 2 * TERRAIN_TILE_PX;
+    drapeOnce(t);
+    // MapLibre draws the whole relief a second time, into a depth picture that only names and marks look at
+    const { painter } = map!;
+    const drawDepth = painter.maybeDrawDepth.bind(painter);
+    painter.maybeDrawDepth = () => { if (!pageOwnsFinger || picked || labels?.drawn || fades.get('diss-3-3-1')?.value) drawDepth(); };
+  }
+
+  /**
+   * MapLibre loads the coarser elevation tiles above each tile too, for the mesh. It also paints all of them into the
+   * drape, below the finest one that hides them, and paints the drape again whenever one of them arrives. Leave out
+   * what is hidden: a third of the work for each drape, and fewer of them. (Undocumented: check when MapLibre is updated.)
+   */
+  function drapeOnce({ tileManager: drawn, painter }: NonNullable<maplibregl.Map['terrain']>) {
+    type Id = maplibregl.OverscaledTileID;
+    const dem = drawn.tileManager;
+    const isDem = (id: Id) => dem.getTileByID(id.key)?.tileID === id;
+    const hidden = (id: Id, below: Id) => {
+      if (!below.isChildOf(id)) return false;
+      for (let z = Math.min(below.canonical.z, dem.getSource().maxzoom); z > id.canonical.z; z--) if (dem.getTileByID(below.scaledTo(z).key)?.hasData()) return true;
+      return false;
+    };
+    const coordsOf = drawn.getTerrainCoords.bind(drawn);
+    drawn.getTerrainCoords = (id, ranges) => {
+      if (!isDem(id)) return coordsOf(id, ranges);
+      const all = drawn._renderableTilesKeys;
+      drawn._renderableTilesKeys = all.filter((key) => !hidden(id, drawn.getTileByID(key).tileID));
+      const coords = coordsOf(id, ranges);
+      drawn._renderableTilesKeys = all;
+      return coords;
+    };
+    const release = drawn.releaseRTT.bind(drawn);
+    drawn.releaseRTT = (id) => {
+      if (!isDem(id)) { release(id); return; }
+      for (const tile of Object.values(drawn._tiles)) {
+        if (tile.tileID.equals(id) || id.isChildOf(tile.tileID) || (tile.tileID.isChildOf(id) && !hidden(id, tile.tileID))) tile.releaseRTT(painter);
+      }
+    };
+    // The shading is stronger the closer the view, and MapLibre paints it into the drape once, for the zoom of that moment.
+    // Paint again what is too far from the zoom of now, the worst first, one in a frame
+    const paintedAt = new WeakMap<object, number>();
+    const giveBack = painter.releaseRTT.bind(painter);
+    painter.releaseRTT = (drape) => { paintedAt.delete(drape); giveBack(drape); };
+    let before = 0;
+    map!.on('render', () => {
+      const zoom = map!.getZoom();
+      let off = zoom === before ? 0.02 : 0.25;
+      before = zoom;
+      let worst: maplibregl.Tile | null = null;
+      for (const tile of drawn.getRenderableTiles()) {
+        const drape = tile.rttObjects[0];
+        if (!drape) continue;
+        if (!paintedAt.has(drape)) paintedAt.set(drape, zoom);
+        const by = Math.abs(zoom - paintedAt.get(drape)!);
+        if (by > off) { off = by; worst = tile; }
+      }
+      if (worst) { worst.releaseRTT(painter); map!.triggerRepaint(); }
+      // MapLibre keeps every drape of the busiest moment for ever, 4 to 8 MB each
+      while (painter._rttObjectRecyclePool.length > SPARE_DRAPES) painter._rttObjectRecyclePool.pop()!.texture.destroy();
+    });
   }
 
   function begin(c: TerrainCamera) {
@@ -904,17 +971,22 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     return true;
   }
 
-  /** Added while the picture stands still: its first, dry frame compiles the shaders. */
-  function installSea() {
-    if (sea || !live || !map) return;
-    sea = new SeaLayer(map, touch, reduceMotion);
-    sea.set(seaState);
-    sea.setLook(fades.get('look')!.value);
-    addOrdered(sea);
-    requestAnimationFrame(() => requestAnimationFrame(showSea));
+  /** Made ready while the picture stands still; `now`: the story is at the sea already. */
+  function installSea(now = false) {
+    if (!live || !map || map.getLayer('sea') || (sea && !now)) return;
+    const layer = sea ??= new SeaLayer(map, touch, reduceMotion);
+    layer.set(seaState);
+    layer.setLook(fades.get('look')!.value);
+    const add = () => {
+      if (!live || sea !== layer || map!.getLayer('sea')) return;
+      addOrdered(layer);
+      // one dry frame
+      requestAnimationFrame(() => requestAnimationFrame(showSea));
+    };
+    if (now) add(); else void layer.prepare().then(add);
   }
   function showSea() {
-    if (!live || !sea) return;
+    if (!live || !map?.getLayer('sea') || !sea) return;
     const visibility = sea.visible ? 'visible' : 'none';
     if (map!.getLayoutProperty('sea', 'visibility') !== visibility) map!.setLayoutProperty('sea', 'visibility', visibility);
   }
@@ -980,8 +1052,9 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       ...Object.entries(OVERLAYS).filter(([, o]) => !o.tiles).map(([id, o]) => () => { addSpeck(id, o); return warm(id); }),
     ];
     for (const step of steps) {
-      while (Number(document.timeline.currentTime) - steppedAt < 400) await new Promise((go) => setTimeout(go, 200));
-      if (!live || paused) return;
+      // also behind the globe, whenever the reader stops to read
+      for (let y = -1; y !== scrollY || Number(document.timeline.currentTime) - steppedAt < 400;) { y = scrollY; await new Promise((go) => setTimeout(go, 300)); }
+      if (!live) return;
       await step();
     }
   }
@@ -1295,7 +1368,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       const named = relief >= 0.96;
       seaState = next;
       if (!live || !map?.terrain) return;
-      if (next.level > DRY || next.relief < 1) installSea();
+      if (next.level > DRY || next.relief < 1) installSea(true);
       sea?.set(next);
       showSea();
       if (map.terrain.exaggeration !== next.relief) {

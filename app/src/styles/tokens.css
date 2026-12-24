@@ -79,7 +79,8 @@
 .read {
   background: var(--read-bg); color: var(--read-fg);
 }
-.read a { color: var(--read-link); }
+/* a line with gaps for the letters is a shape of its own for the graphics card: 90 ms, just when a flick arrives here */
+.read a { color: var(--read-link); text-decoration-skip-ink: none; text-underline-position: under; text-underline-offset: 0; }
 .read :focus-visible { outline-color: var(--read-link); }
 
 .btn {
