@@ -35,6 +35,7 @@ Every dataset directory contains a `meta.json` with: `dataset_id` (matches `data
   - `boundary` (line; from resolved topologies) with `type` in `subduction | ridge | transform | other` and, for subduction, `polarity` in `left | right | unknown`;
   - `dolomites` (point) with `lat`, `lon`, `paleolat`.
   Target size after simplification: under 200 kB per file.
+- The app does not load these files. It reads the boundaries of all ages from `globe/motion/boundaries.bin` (0.2 MB), packed by `data/scripts/plates/build_boundaries.py`, which describes the format.
 
 ### 1.3 Dolomites trajectory — `globe/dolomites-path.json`
 
@@ -98,13 +99,14 @@ Until the merged archive exists, `geology-suedtirol.pmtiles` stays in place with
 
 - `glaciers-rgi7.geojson`: RGI 7.0 region 11 outlines clipped to the terrain bbox; `properties.name`, `area_km2`.
 - `glaciers-lia.geojson`: Little Ice Age outlines (Reinthaler and Paul 2025) clipped; `properties.year_ref`.
+- `glaciers/{z}/{x}/{y}.pbf` + `tiles.json`: both sets of outlines as vector tiles (layers `rgi` and `lia`, z7-11, no attributes), which the app draws instead of the two GeoJSON files. Built by `data/scripts/terrain/build_glacier_tiles.py`. `tiles_present` lists the tiles that exist.
 - `lgm-extent.geojson`: LGM ice extent polygon(s) clipped to the Alps; source in `meta.json`.
 - `faults.geojson`: DISS 3.3.1 sources clipped; `properties.name`, `type`.
 - `localities.geojson`: hand-curated points from `content/localities.yaml` (GSSPs, geosites, viewpoints); `properties.id`, `kind`, `name`, `source_ref`. Built by `data/scripts/content/build_localities.py`; entries without `source_url` and `verified` are skipped. Metadata in `localities.meta.json`.
 
 ### 2.5 Rock groups for the highlights (v2)
 
-`SceneState.highlight` paints units by code, never by age. The lists live in the terrain engine; this is their source of truth. Computed 2026-12-24 from the z11 tiles, 11.3-12.3 E, 46.25-46.75 N; not yet reviewed by a geologist.
+`SceneState.highlight` paints units by code, never by age. This list is the source of truth: `data/scripts/terrain/build_rock_groups.py` reads it and cuts the polygons out of the geology tiles into `terrain/rock-groups/` (layers `reefs` and `volcanics`), which the app draws. Run it again after a change here. Computed 2026-12-24 from the z11 tiles, 11.3-12.3 E, 46.25-46.75 N; not yet reviewed by a geologist.
 
 ```
 reefs:                          (--reef at .78)
