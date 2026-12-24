@@ -112,6 +112,8 @@ export async function launch(view, opts = {}) {
   const requests = new Map();
   /** uncaught errors and console errors */
   const errors = [];
+  /** protocol events a script wants to see: listeners[method] = (params) => … */
+  const listeners = {};
   const send = (method, params = {}, sessionId) => new Promise((res, no) => {
     pending.set(++id, { res, no });
     ws.send(JSON.stringify({ id, method, params, sessionId }));
@@ -125,6 +127,7 @@ export async function launch(view, opts = {}) {
     if (m.id) { const p = pending.get(m.id); pending.delete(m.id); if (m.error) p.no(new Error(m.error.message)); else p.res(m.result); return; }
     const p = m.params;
     const r = requests.get((m.sessionId ?? '') + p?.requestId);
+    listeners[m.method]?.(p);
     switch (m.method) {
       case 'Target.attachedToTarget': // workers load tiles and textures: count them too
         try { await watchNetwork(p.sessionId); } catch { /* not a network target */ }
@@ -174,7 +177,7 @@ export async function launch(view, opts = {}) {
   };
   const touch = (type, points) => send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], i) => ({ x, y, id: i })) });
   return {
-    send, ev, until, setView, requests, errors, pid: proc.pid,
+    send, ev, until, setView, requests, errors, listeners, pid: proc.pid,
     goto: (u) => send('Page.navigate', { url: u }),
     async shot(path, params = {}) {
       const { data } = await send('Page.captureScreenshot', { format: path.endsWith('.jpg') ? 'jpeg' : 'png', ...(path.endsWith('.jpg') ? { quality: 88 } : {}), ...params });

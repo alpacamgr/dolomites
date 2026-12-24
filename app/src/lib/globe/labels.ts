@@ -6,7 +6,8 @@
 import * as THREE from 'three';
 import { lonLatToVec3 } from './geo';
 
-const SHADOW = '0 0 3px rgba(10,13,20,.95), 0 0 8px rgba(10,13,20,.85), 0 1px 1px rgba(10,13,20,.9)';
+/** A dark edge drawn under the letters. Not a blurred shadow: that costs the first frame it appears in about 150 ms. */
+const EDGE = '-webkit-text-stroke:4px rgba(14,17,24,.72);paint-order:stroke fill;stroke-linejoin:round';
 
 export class Labels {
   readonly root = document.createElement('div');
@@ -28,7 +29,7 @@ export class Labels {
     const el = document.createElement('span');
     el.textContent = text;
     el.style.cssText = `position:absolute;left:0;top:0;white-space:nowrap;font:600 ${size}px/16px var(--font-sans,system-ui,sans-serif);`
-      + `color:${color};text-shadow:${SHADOW};transition:opacity .2s`;
+      + `color:${color};${EDGE};transition:opacity .2s`;
     this.root.append(el);
     const item = { el, at: new THREE.Vector3(), dx, dy };
     this.items.add(item);
