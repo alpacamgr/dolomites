@@ -268,7 +268,7 @@ Both engines implement `SceneEngine` from that file. The story controller only t
 | `SceneState.look`, `highlight`, `labels`, `ageMap` | terrain | light, painted rock group (section 2.5), peak ids (section 2.6), full age map with its key |
 | `SceneState.padding` | both | pixels covered at each edge; the camera centres in the rest |
 | `onPick` | terrain | the rock under a press, or null when the pick is cleared |
-| `onContext` | both | WebGL context lost or restored |
+| `onContext` | both | WebGL context `lost`; globe only: base data `failed` to load; `restored` after either |
 | `latitudeGuess`, `showLatitudes` | globe | the latitude toy |
 
 **One motion clock.** The caller (the story shell, or the crystal page) runs the only loop that eases scroll into time and camera. On every frame in which something changes it calls `setTime` and `setCamera(camera)` with the values for that frame. Engines draw them as they are: no easing, no flight started by `setState`. Two things stay in the engine: the short fades of look, highlight and names, which can turn round at any moment, and `setCamera(camera, durationMs)` for a single flight, for example on the crystal page.

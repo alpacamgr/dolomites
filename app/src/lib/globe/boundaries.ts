@@ -24,6 +24,7 @@ export const BOUNDARY_STYLE: Record<BoundaryKind, { color: string; width: number
 const RADIUS = 1.002;
 const KEEP = 6;       // Myr around the current age
 const PREFETCH = 4;
+const RETRY_MS = 10_000;
 
 interface Entry { group: THREE.Group | null; geoms: LineSegmentsGeometry[] }
 
@@ -34,6 +35,7 @@ export class Boundaries {
   private readonly materials: Array<Record<BoundaryKind, LineMaterial>>;
   private readonly worker = new Worker(new URL('./boundaries.worker.ts', import.meta.url), { type: 'module' });
   private loading = 0;
+  private retryTimer = 0;
   private ma = Number.NaN;
   private direction: 1 | -1 = -1;
   private on = false;
@@ -70,7 +72,16 @@ export class Boundaries {
     for (const set of this.materials) for (const k of BOUNDARY_KINDS) set[k].resolution.set(w, h);
   }
 
+  /** The network is back: do not wait for the next retry. */
+  retryNow() {
+    if (!this.retryTimer) return;
+    clearTimeout(this.retryTimer);
+    this.retryTimer = 0;
+    this.pump();
+  }
+
   dispose() {
+    clearTimeout(this.retryTimer);
     this.worker.terminate();
     for (const age of [...this.entries.keys()]) this.drop(age);
     for (const set of this.materials) for (const k of BOUNDARY_KINDS) set[k].dispose();
@@ -91,7 +102,7 @@ export class Boundaries {
   }
 
   private pump() {
-    if (!this.on || !(this.ma <= OLDEST_BOUNDARY_MA + PREFETCH)) return;
+    if (!this.on || this.retryTimer || !(this.ma <= OLDEST_BOUNDARY_MA + PREFETCH)) return;
     const young = Math.floor(this.ma);
     for (const age of [...this.entries.keys()]) if (Math.abs(age - this.ma) > KEEP && this.entries.get(age)!.group) this.drop(age);
     for (let k = 0; k <= PREFETCH && this.loading < 2; k++) {
@@ -121,7 +132,11 @@ export class Boundaries {
         e.group.add(line);
       }
       this.group.add(e.group);
-    } else if (r.error) console.warn(`[globe] plate boundaries ${r.age} Ma unavailable: ${r.error}`);
+    } else if (r.error) {
+      console.warn(`[globe] plate boundaries ${r.age} Ma unavailable: ${r.error}`);
+      this.entries.delete(r.age);
+      this.retryTimer ||= window.setTimeout(() => this.retryNow(), RETRY_MS);
+    }
     this.pump();
     this.show();
     this.onChanged();

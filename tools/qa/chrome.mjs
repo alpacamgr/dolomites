@@ -133,8 +133,13 @@ export async function launch(view, opts = {}) {
     pending.set(++id, { res, no });
     ws.send(JSON.stringify({ id, method, params, sessionId }));
   });
+  /** the page (undefined) and its workers */
+  const targets = new Set();
+  let blocked = [];
   const watchNetwork = async (sid) => {
+    targets.add(sid);
     await send('Network.enable', {}, sid);
+    if (blocked.length) await send('Network.setBlockedURLs', { urls: blocked }, sid).catch(() => {});
     if (view.net) await send('Network.emulateNetworkConditions', view.net, sid).catch(() => {});
   };
   ws.addEventListener('message', async ({ data }) => {
@@ -150,6 +155,7 @@ export async function launch(view, opts = {}) {
         try { await watchNetwork(p.sessionId); } catch { /* not a network target */ }
         await send('Runtime.runIfWaitingForDebugger', {}, p.sessionId).catch(() => {});
         break;
+      case 'Target.detachedFromTarget': targets.delete(p.sessionId); break;
       case 'Network.requestWillBeSent':
         if (!/^(data|blob):/.test(p.request.url)) requests.set((m.sessionId ?? '') + p.requestId, { url: p.request.url, start: p.timestamp, bytes: 0 });
         break;
@@ -207,10 +213,15 @@ export async function launch(view, opts = {}) {
     }
     return null;
   };
+  const everywhere = (method, params) => Promise.all([...targets].map((sid) => send(method, params, sid).catch(() => {})));
   const touch = (type, points) => send('Input.dispatchTouchEvent', { type, touchPoints: points.map(([x, y], i) => ({ x, y, id: i })) });
   return {
     send, ev, until, setView, warmUp, requests, errors, listeners, pid: proc.pid,
     goto: (u) => send('Page.navigate', { url: u }),
+    /** Requests of the page and its workers that match one of the patterns (`*` = anything) fail from now on; [] ends it. */
+    block(urls) { blocked = urls; return everywhere('Network.setBlockedURLs', { urls }); },
+    /** The network goes away, or comes back; the page gets its 'offline' and 'online' events. */
+    offline: (offline) => everywhere('Network.emulateNetworkConditions', { offline, latency: 0, downloadThroughput: -1, uploadThroughput: -1 }),
     async shot(path, params = {}) {
       const { data } = await send('Page.captureScreenshot', { format: path.endsWith('.jpg') ? 'jpeg' : 'png', ...(path.endsWith('.jpg') ? { quality: 88 } : {}), ...params });
       mkdirSync(dirname(path), { recursive: true });

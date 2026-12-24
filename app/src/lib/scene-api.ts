@@ -130,8 +130,11 @@ export interface SceneEngine {
   dispose(): void;
   /** Terrain: a press (mouse, touch, or Enter at the centre cross) picked a rock; null = the pick was cleared. */
   onPick?(cb: (p: RockPick | null) => void): () => void;
-  /** The WebGL context was lost, or came back and the scene is drawn again. */
-  onContext?(cb: (s: 'lost' | 'restored') => void): () => void;
+  /**
+   * The WebGL context was lost; the data without which there is no picture could not be loaded; or the scene is
+   * drawn again after either.
+   */
+  onContext?(cb: (s: 'lost' | 'failed' | 'restored') => void): () => void;
   /** Globe: let the reader drag the marker north or south; `cb` gets each new latitude (degrees, north positive). */
   latitudeGuess?(on: boolean, cb?: (lat: number) => void): void;
   /** Globe: draw labelled parallels, with a band of ± `err` degrees where given; null removes them. */

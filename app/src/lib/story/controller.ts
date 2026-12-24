@@ -8,6 +8,8 @@
  *  - A card is at its reading position when its top is `scroll-margin-top` below the top of the screen. The
  *    same CSS value places native `#chapter-…` links, so jumps, links and the track agree.
  *  - Jumps of up to two screens scroll. Longer ones, and scrollbar drags or End, cut through ink.
+ *  - A turned phone or a new window size makes the page longer or shorter: the reader keeps the place in the
+ *    story, not the scroll position. A browser bar that folds changes neither the stage nor the cards.
  *  - The hash follows the chapter (`replaceState`), so the language links keep the place.
  */
 import type { EngineStatus, SceneState, TerrainCamera, ViewPadding } from '../scene-api';
@@ -97,6 +99,8 @@ export function startStory(opts: StartOptions): StoryController {
   // ---- layout ----------------------------------------------------------------------------
   let screen = 1;
   let phone = false;
+  let width = 0;
+  let pageEnd = 0;
   let track: Track;
   let padding: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -104,6 +108,8 @@ export function startStory(opts: StartOptions): StoryController {
   function layout(): boolean {
     const before = JSON.stringify([phone, padding]);
     screen = stage.offsetHeight;
+    width = stage.offsetWidth;
+    pageEnd = document.documentElement.scrollHeight - window.innerHeight;
     const landscape = window.matchMedia(LANDSCAPE_PHONE).matches;
     const portrait = !landscape && window.matchMedia(PORTRAIT).matches;
     phone = landscape || portrait;
@@ -126,6 +132,15 @@ export function startStory(opts: StartOptions): StoryController {
     return before !== JSON.stringify([phone, padding]);
   }
 
+  /** A place in the story that survives a new layout: the last card passed, and the share of the way to the next one or to the end of the page. */
+  interface Anchor { stop: number; way: number }
+  const stopY = (i: number) => track.stops[i]?.y ?? pageEnd;
+  function anchorAt(top: number): Anchor {
+    const stop = Math.max(0, track.stops.findLastIndex((s) => s.y <= top));
+    return { stop, way: (top - stopY(stop)) / Math.max(1, stopY(stop + 1) - stopY(stop)) };
+  }
+  const topOf = ({ stop, way }: Anchor) => stopY(stop) + way * (stopY(stop + 1) - stopY(stop));
+
   // ---- state -----------------------------------------------------------------------------
   let y = window.scrollY;
   let velocity = 0;
@@ -139,7 +154,9 @@ export function startStory(opts: StartOptions): StoryController {
   let ageMap = false;
   let driftStart = 0;
   let numeral: { from: number; t0: number } | null = null;
-  let returnTo: number | null = null;
+  let returnTo: Anchor | null = null;
+  /** the stage changed its size and the cards are not measured yet: `scrollY` means nothing until then */
+  let anchor: Anchor | null = null;
   /** chapter a jump is on its way to */
   let pending: number | null = null;
   /** chapter named in the address */
@@ -236,7 +253,7 @@ export function startStory(opts: StartOptions): StoryController {
     const dt = lastT ? Math.min(0.064, (now - lastT) / 1000) : 1 / 60;
     lastT = now;
     const target = window.scrollY;
-    if (!hold) {
+    if (!hold && !anchor) {
       if (Math.abs(target - y) > CUT_SCREENS * screen) void cut(null);
       else if (reduced.matches) y = target;
       else {
@@ -322,8 +339,19 @@ export function startStory(opts: StartOptions): StoryController {
     // the reading order continues at the chapter, as after a native link
     cards[i][0].focus({ preventScroll: true });
   }, { signal });
+  // From the eased position and the old track: the browser may already have cut scrollY to the length of the new page.
+  // Only when the stage changed, so that the observer below is sure to run. A phone may turn in two steps.
+  window.addEventListener('resize', () => {
+    if (stage.offsetWidth !== width || stage.offsetHeight !== screen) anchor ??= anchorAt(y);
+  }, { signal });
   const ro = new ResizeObserver(() => {
     if (layout()) shownStop = -1;
+    if (anchor) {
+      window.scrollTo({ top: topOf(anchor), behavior: 'instant' });
+      anchor = null;
+      y = window.scrollY;
+      velocity = 0;
+    }
     em?.resize();
     schedule();
   });
@@ -355,15 +383,18 @@ export function startStory(opts: StartOptions): StoryController {
     goToChapter,
     step(delta) { goToChapter((pending ?? state.chapter) + delta); },
     goToTime(ma) {
-      const top = track.yAt(ma);
+      let top = track.yAt(ma);
       if (top === null) return false;
-      returnTo = window.scrollY;
+      // the latitude toy hides the dot of the Dolomites: go to the last card of the same standstill of time
+      const { shot, chapter } = track.sample(top, reduced.matches);
+      if (shot.guess) top = track.stops.findLast((s) => s.chapter === chapter && s.shot.time === shot.time)!.y;
+      returnTo = anchorAt(window.scrollY);
       void cut(Math.round(top)).then(() => { state.canReturn = returnTo !== null; emit(); });
       return true;
     },
     goBack() {
       if (returnTo === null) return;
-      const top = returnTo;
+      const top = Math.round(topOf(returnTo));
       returnTo = null;
       state.canReturn = false;
       void cut(top);
