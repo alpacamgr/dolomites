@@ -1,8 +1,8 @@
 id: world-permian
 title:
-  en: "Pangea and the Bolzano volcanoes"
-  de: "Pangaea und die Bozner Vulkane"
-  it: "La Pangea e i vulcani di Bolzano"
+  en: "Before the sea"
+  de: "Vor dem Meer"
+  it: "Prima del mare"
 age_start_ma: 300.0
 age_end_ma: 252.0
 ics_stage: Permian
@@ -46,14 +46,6 @@ facts:
     confidence: established
   - beat: bolzano-volcanoes
     text:
-      en: "The globe paints shallow sea around the dot at this time. The rocks say otherwise: these volcanoes stood on land, inside the continent. The globe's map is too coarse to get every place right."
-      de: "Der Globus malt zu dieser Zeit flaches Meer rund um den Punkt. Die Gesteine sagen etwas anderes: Diese Vulkane standen an Land, mitten im Kontinent. Die Karte des Globus ist zu grob, um überall richtig zu liegen."
-      it: "In questo momento il globo dipinge mare basso intorno al punto. Le rocce dicono altro: questi vulcani stavano sulla terraferma, dentro il continente. La carta del globo è troppo grossolana per essere giusta ovunque."
-    label: interpreted
-    source_ref: scotese-2018
-    confidence: established
-  - beat: last-eruption
-    text:
       en: "Size and age of the Ora Ignimbrite, as the study gives them, without an error margin."
       de: "Größe und Alter des Auer-Ignimbrits (Ora), so wie die Studie sie nennt, ohne Fehlerspanne."
       it: "Volume ed età dell'Ignimbrite di Ora, come li indica lo studio, senza margine d'errore."
@@ -64,7 +56,7 @@ facts:
     label: interpreted
     source_ref: chiaro-2024
     confidence: established
-  - beat: last-eruption
+  - beat: bolzano-volcanoes
     text:
       en: "A comparison by this project, with the area of South Tyrol. The real rock lies in one place and is much thicker there."
       de: "Ein Vergleich dieses Projekts mit der Fläche Südtirols. In Wirklichkeit liegt das Gestein an einem Ort und ist dort viel mächtiger."
@@ -76,16 +68,12 @@ facts:
     label: illustrative
     source_ref: wifo-2026
     confidence: established
-  - beat: last-eruption
+  - beat: bolzano-volcanoes
     text:
-      en: "Latitude of the Dolomites in the PALEOMAP model, computed by this project. Other models would give another date."
-      de: "Geografische Breite der Dolomiten im Modell PALEOMAP, von diesem Projekt berechnet. Andere Modelle ergäben einen anderen Zeitpunkt."
-      it: "Latitudine delle Dolomiti nel modello PALEOMAP, calcolata da questo progetto. Altri modelli darebbero un'altra data."
-    value:
-      en: "0.3° S at 275, 0.0° at 274 million years ago"
-      de: "0,3° S vor 275, 0,0° vor 274 Millionen Jahren"
-      it: "0,3° S a 275, 0,0° a 274 milioni di anni fa"
-    label: modeled
+      en: "The globe paints shallow sea around the dot at this time. The rocks say otherwise: these volcanoes stood on land, inside the continent. The globe's map is too coarse to get every place right."
+      de: "Der Globus malt zu dieser Zeit flaches Meer rund um den Punkt. Die Gesteine sagen etwas anderes: Diese Vulkane standen an Land, mitten im Kontinent. Die Karte des Globus ist zu grob, um überall richtig zu liegen."
+      it: "In questo momento il globo dipinge mare basso intorno al punto. Le rocce dicono altro: questi vulcani stavano sulla terraferma, dentro il continente. La carta del globo è troppo grossolana per essere giusta ovunque."
+    label: interpreted
     source_ref: scotese-2018
     confidence: established
 review:
@@ -106,8 +94,4 @@ scene:
     - id: bolzano-volcanoes
       time: 284.5
       camera: { lat: -3, lon: 25, distance: 2 }
-      sources: [marocchi-2008, chiaro-2024, brandner-keim-2011, scotese-2018]
-    - id: last-eruption
-      time: 275
-      camera: { lat: 0, lon: 27, distance: 1.75 }
-      sources: [chiaro-2024, wifo-2026, scotese-2018]
+      sources: [marocchi-2008, brandner-keim-2011, chiaro-2024, wifo-2026, scotese-2018]

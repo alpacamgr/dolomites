@@ -1,0 +1,57 @@
+id: find
+title:
+  en: "The find"
+  de: "Der Fund"
+  it: "Il ritrovamento"
+age_start_ma: 0.0
+age_end_ma: 0.0
+ics_stage: Meghalayan
+ics_chart_version: "ICS 2026/06"
+facts:
+  - beat: found
+    text:
+      en: "Year, finders and height as the nature museum in Bolzano gives them. The first study says 1969 and spells the names M. Strobl and J. Comploy (Kuhn-Schnyder 1980, p. 231)."
+      de: "Jahr, Finder und Höhe nach dem Naturmuseum Südtirol. Die erste Studie nennt 1969 und schreibt die Namen M. Strobl und J. Comploy (Kuhn-Schnyder 1980, S. 231)."
+      it: "Anno, scopritori e quota secondo il Museo di Scienze Naturali dell'Alto Adige. Il primo studio indica il 1969 e scrive i nomi M. Strobl e J. Comploy (Kuhn-Schnyder 1980, p. 231)."
+    value:
+      en: "1968, about 2,500 m"
+      de: "1968, rund 2500 m"
+      it: "1968, circa 2500 m"
+    label: observed
+    source_ref: naturmuseum-2025
+    confidence: established
+  - beat: found
+    text:
+      en: "What exists, collected on several visits: vertebrae, about 12 of the arches that sat on them, many pieces of rib, a piece of the pelvis and bones of a hind leg (pp. 233-240). No head, no front flippers."
+      de: "Was es gibt, bei mehreren Besuchen aufgesammelt: Wirbel, rund 12 der Bögen, die auf ihnen saßen, viele Rippenstücke, ein Stück vom Becken und Knochen eines Hinterbeins (S. 233-240). Kein Kopf, keine Vorderflossen."
+      it: "Che cosa esiste, raccolto in più visite: vertebre, circa 12 degli archi che vi poggiavano sopra, molti pezzi di costole, un pezzo del bacino e ossa di un arto posteriore (pp. 233-240). Niente testa, niente pinne anteriori."
+    value:
+      en: "24 vertebrae, 9 to 11 cm high"
+      de: "24 Wirbel, 9 bis 11 cm hoch"
+      it: "24 vertebre, alte da 9 a 11 cm"
+    label: observed
+    source_ref: kuhn-schnyder-1980
+    confidence: established
+  - beat: found
+    text:
+      en: "The blocks lay loose below the north face near the Pana gap. The rock matches the grey-green nodular limestone of the Buchenstein beds, most likely a layer low in them (p. 232). The stone in the picture is drawn."
+      de: "Die Blöcke lagen lose unter der Nordwand nahe der Panascharte. Das Gestein passt zu den graugrünen Knollenkalken der Buchensteiner Schichten, höchstwahrscheinlich zu einer Lage weit unten darin (S. 232). Der Stein im Bild ist gezeichnet."
+      it: "I blocchi erano sciolti sotto la parete nord, vicino alla Forcella Pana. La roccia corrisponde ai calcari nodulari grigio-verdi degli strati di Buchenstein, con ogni probabilità a un livello nella parte bassa (p. 232). La pietra nell'immagine è disegnata."
+    label: interpreted
+    source_ref: kuhn-schnyder-1980
+    confidence: established
+review:
+  reviewer: ""
+  date: ""
+scene:
+  view: terrain
+  time: { unit: ka, start: 0, end: 0 }
+  look: day
+  camera:
+    # the north side of the Seceda, where the bones lay in the scree
+    terrain: { lon: 11.725, lat: 46.602, zoom: 12.6, pitch: 62, bearing: 190 }
+  layers:
+    - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
+  beats:
+    - id: found
+      sources: [naturmuseum-2025, kuhn-schnyder-1980]

@@ -1,0 +1,109 @@
+id: triassic-reefs
+title:
+  en: "Reefs you can climb"
+  de: "Riffe zum Besteigen"
+  it: "Scogliere da scalare"
+age_start_ma: 0.0
+age_end_ma: 0.0
+subject_age_start_ma: 247.0
+subject_age_end_ma: 237.0
+ics_stage: Anisian
+ics_chart_version: "ICS 2026/06"
+facts:
+  - beat: reefs-return
+    text:
+      en: "So long, the field guide says, reef communities had all but vanished after the great dying (p. 11, after Flügel 2002, not opened for this site)."
+      de: "So lange waren Riffgemeinschaften nach dem großen Sterben laut dem Exkursionsführer so gut wie verschwunden (S. 11, nach Flügel 2002, für diese Seite nicht eingesehen)."
+      it: "Per tanto tempo, secondo la guida, le comunità di scogliera dopo la grande moria erano quasi scomparse (p. 11, da Flügel 2002, non consultato per questo sito)."
+    value:
+      en: "7 to 10 million years"
+      de: "7 bis 10 Millionen Jahre"
+      it: "da 7 a 10 milioni di anni"
+    label: interpreted
+    source_ref: stefani-2004
+    confidence: established
+  - beat: reefs-return
+    text:
+      en: "The two ages in which these reefs grew, rounded here from the international time chart. \"About 240 million years\" stands for this span."
+      de: "Die beiden Zeitstufen, in denen diese Riffe wuchsen, hier gerundet nach der internationalen Zeittafel. „Rund 240 Millionen Jahre“ steht für diese Spanne."
+      it: "Le due età in cui crebbero queste scogliere, qui arrotondate dalla scala internazionale del tempo. «Circa 240 milioni di anni» sta per questo intervallo."
+    value:
+      en: "Anisian 247.0 to 241.5, Ladinian 241.5 to 237.0 million years ago"
+      de: "Anisium 247,0 bis 241,5, Ladinium 241,5 bis 237,0 Millionen Jahre vor heute"
+      it: "Anisico da 247,0 a 241,5, Ladinico da 241,5 a 237,0 milioni di anni fa"
+    label: interpreted
+    source_ref: ics-2026
+    confidence: established
+  - beat: reef-rock
+    text:
+      en: "How fast the banks grew upwards while the sea floor sank, late Anisian to early Ladinian (p. 183). The authors call such rates uncertain."
+      de: "So schnell wuchsen die Bänke in die Höhe, während der Meeresboden sank, spätes Anisium bis frühes Ladinium (S. 183). Die Autoren nennen solche Werte unsicher."
+      it: "La velocità con cui i banchi crescevano in altezza mentre il fondale sprofondava, dall'Anisico superiore al Ladinico inferiore (p. 183). Gli autori definiscono incerti questi valori."
+    value:
+      en: "200 to 400 m in a million years"
+      de: "200 bis 400 m in einer Million Jahre"
+      it: "200-400 m per milione di anni"
+    label: interpreted
+    source_ref: bosellini-2003
+    confidence: established
+  - beat: reef-rock
+    text:
+      en: "The guide calls Latemar and Sella \"microbial platforms\", distinct from modern coral reefs. Only the summary was read for this site."
+      de: "Der Führer nennt Latemar und Sella mikrobielle Plattformen, anders als heutige Korallenriffe. Für diese Seite wurde nur die Zusammenfassung gelesen."
+      it: "La guida chiama Latemar e Sella piattaforme microbiche, diverse dalle barriere coralline di oggi. Per questo sito è stato letto solo il riassunto."
+    label: interpreted
+    source_ref: preto-2021
+    confidence: established
+  - beat: reef-rock
+    text:
+      en: "Units chosen by this project from four public maps by their unit codes: South Tyrol, Trentino, Veneto and Italy 1:100,000. No geologist has reviewed the choice yet."
+      de: "Einheiten, die dieses Projekt anhand ihrer Kürzel aus vier öffentlichen Karten ausgewählt hat: Südtirol, Trentino, Venetien und Italien 1:100.000. Die Auswahl hat noch keine Geologin und kein Geologe geprüft."
+      it: "Unità scelte da questo progetto in base alle sigle di quattro carte pubbliche: Alto Adige, Trentino, Veneto e Italia 1:100.000. La scelta non è ancora stata controllata da un geologo."
+    label: interpreted
+    source_ref: bolzano-geologia
+    confidence: established
+  - beat: reef-rock
+    text:
+      en: "Most of the Sella stays grey because it is younger. The reef of the Schlern lies under water in this picture."
+      de: "Die Sella bleibt fast ganz grau, weil sie jünger ist. Das Riff des Schlern liegt in diesem Bild unter Wasser."
+      it: "Il Sella resta quasi tutto grigio perché è più giovane. In questa immagine la scogliera dello Sciliar è sott'acqua."
+    label: interpreted
+    source_ref: preto-2021
+    confidence: established
+  - beat: reef-rock
+    text:
+      en: "The Veneto map puts these reefs and younger dolomite into one class, so it is drawn fainter."
+      de: "Die Karte Venetiens fasst diese Riffe und jüngeren Dolomit in einer Klasse zusammen, deshalb ist sie blasser gezeichnet."
+      it: "La carta del Veneto riunisce in una sola classe queste scogliere e dolomie più giovani, perciò è disegnata più tenue."
+    value:
+      en: "scale 1:250,000"
+      de: "Maßstab 1:250.000"
+      it: "scala 1:250.000"
+    label: interpreted
+    source_ref: veneto-litologia
+    confidence: established
+review:
+  reviewer: ""
+  date: ""
+scene:
+  view: terrain
+  time: { unit: ma, start: 0, end: 0 }
+  look: dusk
+  camera:
+    terrain: { lon: 11.67, lat: 46.45, zoom: 10.8, pitch: 62, bearing: 60, elevation: 2480 }
+  layers:
+    - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
+    - { id: geology-suedtirol, label: interpreted, source_ref: [bolzano-geologia, pat-geologia, veneto-litologia, ispra-geologia-100k, swisstopo-geocover, geosphere-ge-500k] }
+  beats:
+    - id: reefs-return
+      camera: { lon: 11.70, lat: 46.44, zoom: 10.4, pitch: 62, bearing: 45, elevation: 2480 }
+      camera_phone: { lon: 11.705, lat: 46.45, zoom: 9.3, pitch: 58, bearing: 40, elevation: 2480 }
+      labels: [schlern, rosengarten, latemar, marmolada]
+      sources: [stefani-2004, bosellini-2003, ics-2026]
+    - id: reef-rock
+      camera: { lon: 11.67, lat: 46.455, zoom: 10.8, pitch: 60, bearing: 75, elevation: 2480 }
+      camera_phone: { lon: 11.68, lat: 46.455, zoom: 9.5, pitch: 58, bearing: 70, elevation: 2480 }
+      highlight: reefs
+      labels: [rosengarten, latemar, schlern, marmolada, langkofel, piz-boe]
+      sources: [preto-2021, bosellini-2003, bolzano-geologia, veneto-litologia, pat-geologia, ispra-geologia-100k]
+      action: time-machine
