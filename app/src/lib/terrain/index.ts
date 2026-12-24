@@ -37,7 +37,7 @@ import type {
 import {
   mixLooks, HIGHLIGHTS, geologyIsDatedExpression, isDatedColor, faultColorExpression, GEOLOGY_UNDATED_FILL,
 } from './palette';
-import { checkElevationTile, detectTerrain, fetchJson, readTileJson, type DetectedTerrain, type IceIndex, type Meta } from './data';
+import { checkElevationTile, detectTerrain, fetchJson, noTile, readTileJson, type DetectedTerrain, type IceIndex, type Meta } from './data';
 import { IceLayer } from './ice';
 import { PeakLabels, PEAK_FONT } from './labels';
 import { unitKey, type GeologyFocus, type GeologyKeyData } from '../story/geologyKey';
@@ -104,6 +104,7 @@ const ORDER = [
 ];
 
 type Position = [number, number];
+type TileId = { z: number; x: number; y: number };
 type FeatureCollection = GeoJSON.FeatureCollection<GeoJSON.Geometry | null>;
 
 interface Overlay {
@@ -475,9 +476,20 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (present.has(set) && !present.get(set)!.has(`${z}/${x}/${y}`)) return { url: 'data:,' };
     if (set !== 'elevation') return { url };
     checkTile(url, +z, +x, +y);
+    if (firstView) {
+      const tile = { z: +z, x: +x, y: +y };
+      // MapLibre asks for the tiles of the view first and then for all their ancestors, as a stand-in while it moves
+      if (firstView.wanted.some((t) => t.z > tile.z && t.x >> (t.z - tile.z) === tile.x && t.y >> (t.z - tile.z) === tile.y)) {
+        firstView.later.push(tile);
+        throw noTile(url);
+      }
+      firstView.wanted.push(tile);
+    }
     return pageOwnsFinger && !unseen && +z > map!.getZoom() - 1.5 ? whenSlow().then(() => ({ url })) : { url };
   }
   let checkTile: ReturnType<typeof checkElevationTile>;
+  /** Until the first picture is complete, tiles that would only stand in for finer ones wait: a quarter of its bytes. */
+  let firstView: { wanted: TileId[]; later: TileId[] } | null = null;
   /** tilesets that list the tiles they have */
   const present = new Map<string, Set<string>>();
   async function addTiles(id: string) {
@@ -589,6 +601,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     placeCross();
     const t = terrain!;
     const v = mixLooks(0);
+    firstView = { wanted: [], later: [] };
     m.addSource('dem', {
       type: 'raster-dem', tiles: [t.tiles], tileSize: t.tileSize, encoding: t.encoding,
       minzoom: t.minzoom, maxzoom: Math.min(t.maxzoom, maxTileZoom), bounds: t.bounds,
@@ -598,6 +611,9 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     m.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem', paint: { 'hillshade-method': 'basic', ...v.hillshade } as never });
     m.addLayer({ id: 'valley-shade', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': v.veil as never } });
     m.once('idle', () => {
+      const { later } = firstView!;
+      firstView = null;
+      if (later.length) m.refreshTiles('dem', later);
       if (!paused) unseen = false;
       if (pageOwnsFinger) onIdle(() => { void warmStory(); });
     });

@@ -162,6 +162,9 @@ export async function detectTerrain(dataBase: string): Promise<DetectedTerrain> 
   };
 }
 
+/** Thrown instead of a request: MapLibre goes on as after a missing file and draws the parent tile. */
+export const noTile = (url: string) => new AJAXError(404, 'no such tile', url, new Blob());
+
 /**
  * MapLibre asks for every tile inside the source bounds, but the finest elevation tiles exist only in windows:
  * above `ringMaxZoom` in the core box, from `detailMinZoom` in the detail box. A request outside them fails here
@@ -178,6 +181,6 @@ export function checkElevationTile(t: DetectedTerrain): (url: string, z: number,
     const n = 2 ** z;
     const outside = windows.some(([from, [w, s, e, north]]) => z >= from
       && (lon(x + 1, n) <= w || lon(x, n) >= e || lat(y, n) <= s || lat(y + 1, n) >= north));
-    if (outside) throw new AJAXError(404, 'no elevation tile here', url, new Blob());
+    if (outside) throw noTile(url);
   };
 }
