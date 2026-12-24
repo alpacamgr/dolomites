@@ -301,7 +301,7 @@ void main() {
 }`;
 /** The map of the bones gives how high they reach, m, over a level this far under the floor: 0 is no bone. */
 export const LIFT = 0.10;
-/** r: the body, g: the bones as mud lies over them, both in m */
+/** r: the body, g: what the mud over the bones shows of them, both in m */
 const DRAPE = WATER + MUD + /* glsl */`
 uniform sampler2D source, bones;
 in vec2 vUv;
@@ -309,11 +309,11 @@ out vec4 result;
 void main() {
   vec2 p = (vUv * 2.0 - 1.0) * vec2(${MAP.x.toFixed(3)}, ${MAP.y.toFixed(3)}) + vec2(${MAP.midX.toFixed(3)}, ${MAP.midY.toFixed(3)});
   float soft = 0.0, none = ${LIFT.toFixed(2)} + swell(vec2(p.x, -p.y));
-  for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec2 o = vec2(float(x), float(y)); soft += max(textureLod(bones, vUv + o * vec2(0.0038, 0.0076), 2.5).r - none, 0.0) * exp(-dot(o, o) * 0.3); }
+  for (int y = -3; y <= 3; y++) for (int x = -3; x <= 3; x++) { vec2 o = vec2(float(x), float(y)); soft += max(textureLod(bones, vUv + o * vec2(0.0046, 0.0092), 3.0).r - none, 0.0) * exp(-dot(o, o) * 0.45); }
   // the edge of the body without the steps of the mesh map
   float body = 0.0;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) body += texelFetch(source, clamp(ivec2(gl_FragCoord.xy) + ivec2(x, y), ivec2(0), textureSize(source, 0) - 1), 0).r * (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0);
-  result = vec4(body / 16.0, soft / 8.6, 0.0, 1.0);
+  result = vec4(body / 16.0, soft / 14.0, 0.0, 1.0);
 }`;
 const DECODE = /* glsl */`
 precision highp float;

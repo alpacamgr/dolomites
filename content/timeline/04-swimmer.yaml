@@ -176,7 +176,7 @@ scene:
     - id: mud-settles
       time: 239
       lead: 2.25
-      swimmer: { act: sea, at: 0.64 }
+      swimmer: { act: sea, at: 0.63 }
       sources: [brack-2005, keim-2008]
     - id: lava-closes
       time: 238

@@ -52,7 +52,8 @@ float lampAt(vec3 p, vec3 l, float start) {
     vec2 q = mapped(a.xz);
     float over = boneAt(a.xz, 0.5 + 2.0 * k) - a.y - 0.004;
     if (front < 1.3) {
-      float back = textureLod(flesh, q, 1.0 + 2.0 * min(lift + k, 1.2)).r * inMap(q) * stays(a.xz);
+      float left = stays(a.xz), back = textureLod(flesh, q, 1.0 + 2.0 * min(lift + k, 1.2)).r * inMap(q) * left;
+      over -= left;
       if (back > 0.004) over = max(over, min(back - 0.01 + lift - a.y, a.y - lift + 0.10));
     }
     lit = min(lit, 1.0 - smoothstep(0.0, 0.012 + 0.10 * k + 0.12 * lift, over));
@@ -96,8 +97,9 @@ void main() {
 
   // bones and body take a part of the light from above
   vec2 m = mapped(q);
-  float ao = 1.0 - clamp(max(boneAt(q, 2.0) - h, 0.0) * 9.0 + max(boneAt(q, 3.5) - h + 0.01, 0.0) * 9.0, 0.0, 0.75);
-  if (front < 1.3) ao *= 1.0 - 0.55 * smoothstep(0.0, 0.14, textureLod(flesh, m, 3.0).r * inMap(m) * stays(q)) * smoothstep(0.35, 0.0, lift);
+  float left = front < 1.3 ? stays(q) : 0.0;
+  float ao = 1.0 - clamp(max(boneAt(q, 2.0) - h, 0.0) * 9.0 + max(boneAt(q, 3.5) - h + 0.01, 0.0) * 9.0, 0.0, 0.75) * (1.0 - left);
+  if (left > 0.0) ao *= 1.0 - 0.55 * smoothstep(0.0, 0.14, textureLod(flesh, m, 3.0).r * inMap(m) * left) * smoothstep(0.35, 0.0, lift);
   vec3 l = normalize(lamp.xyz - p);
   float lit = lampAt(p, l, 0.004), pool = poolAt(q);
   vec3 soil = mudColor(q) * (0.80 + 0.40 * fine);
