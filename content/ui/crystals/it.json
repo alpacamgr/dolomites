@@ -1,6 +1,6 @@
 {
   "page_title": "Cristalli della Val Gardena",
-  "description": "28 luoghi in Val Gardena e sull'Alpe di Siusi, ordinati per roccia e vecchi ritrovamenti: che cosa cercare con gli occhi, chi ha trovato che cosa e che cosa è permesso.",
+  "description": "28 luoghi in Val Gardena e sull'Alpe di Siusi, ordinati per roccia e vecchi ritrovamenti: che cosa cercare con gli occhi, che cosa è stato trovato e che cosa è permesso.",
   "back": "Torna alla storia",
   "question": "Che cosa cerchi?",
   "honest": "Classifica da roccia e ritrovamenti, non una promessa.",
@@ -8,6 +8,9 @@
   "map_keys": "Frecce per spostarsi, Invio per chiedere",
   "loading": "Caricamento delle montagne …",
   "no_map": "La mappa 3D non parte su questo dispositivo. Tutti i luoghi e i ritrovamenti ci sono come testo.",
+  "offline": "Non è stato possibile caricare la mappa 3D. Controlla la connessione.",
+  "ground_failed": "I colori del terreno non si sono caricati.",
+  "retry": "Riprova",
   "lost": "La vista 3D si è fermata.",
   "reload": "Ricarica la vista 3D",
   "no_js": "La mappa ha bisogno di JavaScript. Tutti i luoghi, i ritrovamenti e le regole sono qui sotto come testo.",
@@ -27,8 +30,8 @@
   },
   "places": {
     "outside": "Fuori dalle aree protette",
-    "outside_note": "Serve comunque un'autorizzazione personale della Provincia, e il proprietario può vietarlo.",
-    "none": "Per questo nessuno dei nostri luoghi è fuori dalle aree protette. Lì si può solo guardare.",
+    "outside_note": "Solo Alto Adige: in Trentino valgono altre regole. Serve comunque un'autorizzazione personale della Provincia, e il proprietario può vietarlo.",
+    "none": "Per questo in Alto Adige nessuno dei nostri luoghi è fuori dalle aree protette. Nei parchi naturali e sull'Alpe di Siusi si può solo guardare. In Trentino valgono altre regole.",
     "all": "Tutti i {n} luoghi",
     "search": "Cerca luogo, cima o cristallo",
     "found": "{n} luoghi in elenco",
@@ -49,7 +52,7 @@
   },
   "mark": {
     "rock": "Roccia",
-    "finds": "Reperti",
+    "finds": "Ritrovamenti",
     "of": "{n} su 3"
   },
   "why": {
@@ -85,7 +88,7 @@
     "why": "Perché qui",
     "finds": "Trovato qui",
     "look": "Che cosa osservare",
-    "share": "{pct} % del terreno",
+    "share": "{pct} % del terreno buono",
     "sliver": "un piccolo margine",
     "danger": "Pericolo",
     "paths": "Resta sui sentieri segnati.",
@@ -119,6 +122,7 @@
   },
   "spot": {
     "title": {
+      "site": "Località mineralogica nota",
       "2": "Terreno buono",
       "1": "Possibile, ma debole",
       "0": "Nessun indizio noto",
@@ -126,14 +130,16 @@
     },
     "text": {
       "2": "La roccia giusta per {kinds}, e si vede in superficie.",
+      "steep": "La roccia giusta per {kinds}. Qui è ripido, quindi una parte può essere in vista.",
       "1": "La roccia potrebbe contenere {kinds}, ma è per lo più coperta o è solo un candidato debole.",
       "0": "Nella carta delle rocce nulla indica cristalli in questo punto. Non prova che non ce ne siano.",
+      "site": "La carta delle rocce da sola non avrebbe portato qui.",
       "none": "Nessuna carta geologica aperta e dettagliata copre questo punto. Non possiamo dire nulla."
     },
     "rock": "La roccia",
     "map": "Carta geologica dell'Alto Adige (CARG)",
     "bare": "Nella foto del 2023 circa il {pct} % di questo quadrato è nudo: roccia, detrito o terra.",
-    "covered": "Coperta. La foto del 2023 mostra erba, alberi o edifici.",
+    "covered": "Per lo più coperta: la foto del 2023 mostra erba, alberi o edifici.",
     "blind": "La foto non aiuta: ombra, oppure qui non c'è immagine.",
     "step": "Il rilievo mostra un gradino ripido di roccia.",
     "gully": "Qui un ruscello ha scavato un solco.",
@@ -174,9 +180,9 @@
     "interpreted": "Elaborato da questo progetto. Non ancora verificato da un geologo.",
     "checked": "L'abbiamo controllata?",
     "key": "Che cosa mostra la mappa",
-    "good": "Terreno buono: la roccia giusta, e si vede",
+    "good": "Terreno buono: la roccia giusta, nuda o su tratti ripidi",
     "possible": "Possibile: per lo più coperto, o una roccia più debole",
-    "listed": "Con \"Tutto\" è colorato solo il terreno dei luoghi in elenco. Scegli un tipo per vedere tutto il suo terreno.",
+    "listed": "Con «Tutto» è colorato solo il terreno dei luoghi in elenco. Scegli un tipo per vedere tutto il suo terreno.",
     "zones": "Confine di un parco naturale, del piano dell'Alpe di Siusi o del Trentino",
     "number": "Luogo dell'elenco. Il numero è un'etichetta, non un punto di ritrovamento.",
     "museum": "I pezzi veri sono al Museum Gherdëina di Ortisei",

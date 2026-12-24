@@ -1,6 +1,6 @@
 /** "What about here?": what we know of one point, from the grid and the places around it. */
 import type { Cell, FinderGrid } from './grid';
-import type { LngLat, Place } from './types';
+import type { Find, Finder, LngLat, Place } from './types';
 
 export interface Near { place: Place; metres: number; side: string }
 export interface Spot {
@@ -13,6 +13,8 @@ export interface Spot {
   near: Near;
   /** the nearest place with a recorded find, when `near` has none */
   find: Near | null;
+  /** the official crystal site whose ring this point lies in */
+  site: Find | null;
 }
 
 const RAD = Math.PI / 180;
@@ -38,15 +40,16 @@ function reach([lon, lat]: LngLat, rings: LngLat[][]): { metres: number; side: s
 }
 
 /** null = outside the area of the map */
-export function describe(grid: FinderGrid, places: Place[], outlines: Outlines, lngLat: LngLat): Spot | null {
+export function describe(grid: FinderGrid, { places, finds }: Pick<Finder, 'places' | 'finds'>, outlines: Outlines, lngLat: LngLat): Spot | null {
   const index = grid.indexAt(lngLat);
   if (index === null) return null;
   const cell = grid.cell(index);
   const level = Math.max(...Object.values(cell.kinds));
   const near = places.map((place) => ({ place, ...reach(lngLat, outlines.get(place.id)!) })).sort((a, b) => a.metres - b.metres);
+  const site = finds.find((f) => f.display === 'ring' && Math.hypot((f.lon! - lngLat[0]) * 111320 * Math.cos(f.lat! * RAD), (f.lat! - lngLat[1]) * 111320) <= f.radius_m!) ?? null;
   return {
     lngLat, cell, level, kinds: level ? Object.keys(cell.kinds).filter((k) => cell.kinds[k] === level) : [],
-    near: near[0], find: near[0].place.finds.length ? null : near.find((n) => n.place.finds.length)!,
+    near: near[0], find: near[0].place.finds.length ? null : near.find((n) => n.place.finds.length)!, site,
   };
 }
 

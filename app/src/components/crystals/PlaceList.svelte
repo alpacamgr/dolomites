@@ -1,5 +1,6 @@
 <!-- The first view: what are you looking for, and the places in that order. -->
 <script lang="ts">
+  import { tick } from 'svelte';
   import Elsewhere from './Elsewhere.svelte';
   import Icon from './Icon.svelte';
   import KindChips from './KindChips.svelte';
@@ -8,10 +9,12 @@
   import type { T } from '@/lib/crystals/text';
   import type { Finder, Lang, MapName } from '@/lib/crystals/types';
 
-  let { t, lang, finder, rows, names, searching, choice = $bindable(), query = $bindable(), onplace, onname, onpoint, onabout }: {
+  let { t, lang, finder, rows, names, searching, all = $bindable(), choice = $bindable(), query = $bindable(), onplace, onname, onpoint, onabout }: {
     t: T; lang: Lang; finder: Finder; rows: Ranked[];
     /** official names of the map, for spots that are not on the list; empty without a map */
     names: MapName[];
+    /** the whole list, or its first ten */
+    all: boolean;
     searching: boolean; choice: Choice; query: string;
     onplace: (id: string) => void; onname: (n: MapName) => void;
     /** the pointer is on a row: its name shows on the map */
@@ -20,7 +23,7 @@
   } = $props();
 
   const FIRST = 10;
-  let all = $state(false);
+  let list: HTMLOListElement;
   const { kinds, places, levels } = $derived(finder);
   const chosen = $derived(kinds.find((k) => k.id === choice.kind));
   const q = $derived(fold(query.trim()));
@@ -46,6 +49,11 @@
       : kinds.filter((k) => place.kinds[k.id]).map((k) => t(`chip.${k.id}`));
     const text = words.join(', ');
     return text[0].toUpperCase() + text.slice(1);
+  }
+  /** the button goes away, so the keyboard moves on to the first new row */
+  function showAll() {
+    all = true;
+    void tick().then(() => list.querySelectorAll<HTMLElement>('.row')[FIRST].focus({ preventScroll: true }));
   }
   // the filter must not hide the place somebody asks for by name
   function search() {
@@ -73,13 +81,13 @@
   </label>
   {#if shown.length}<span aria-hidden="true">{t('mark.rock')}</span><span aria-hidden="true">{t('mark.finds')}</span>{/if}
 </div>
-{#if choice.outside}<p class="note">{t('places.outside_note')}</p>{/if}
+{#if choice.outside && rows.length}<p class="note">{t('places.outside_note')}</p>{/if}
 
-<ol onpointerleave={() => onpoint(null)}>
+<ol bind:this={list} onpointerleave={() => onpoint(null)}>
   {#each shown as r (r.place.id)}
     {@const sign = signOf(r.place.law)}
     <li>
-      <button type="button" class="row" onclick={() => onplace(r.place.id)} onpointerenter={() => onpoint(r.place.id)}>
+      <button type="button" class="row" data-id={r.place.id} onclick={() => onplace(r.place.id)} onpointerenter={() => onpoint(r.place.id)}>
         <b>{rows.indexOf(r) + 1}</b>
         <span class="title">{r.place.title}</span>
         <Marks {t} marks={r.marks} {levels} />
@@ -99,7 +107,7 @@
 {/if}
 
 <div class="more">
-  {#if shown.length < found.length}<button type="button" class="all" onclick={() => (all = true)}>{t('places.all', { n: rows.length })}</button>{/if}
+  {#if shown.length < found.length}<button type="button" class="all" onclick={showAll}>{t('places.all', { n: rows.length })}</button>{/if}
   <button type="button" class="about" onclick={onabout}>{t('about.open')}</button>
 </div>
 
@@ -114,6 +122,7 @@
   .search input:focus-visible { outline: 2px solid var(--glow); outline-offset: 0; }
 
   .heads, .row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 46px 48px; }
+  .heads:lang(it), .heads:lang(it) ~ ol .row { grid-template-columns: 28px minmax(0, 1fr) 46px 86px; } /* Ritrovamenti */
   .heads { align-items: center; margin-top: 4px; font: var(--type-note); color: var(--paper-2); }
   .heads span { text-align: right; }
   .heads label { position: relative; grid-column: 1 / 3; display: flex; align-items: center; min-height: 44px; cursor: pointer; }

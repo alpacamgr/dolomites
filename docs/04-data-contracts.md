@@ -436,10 +436,10 @@ Attribution for all four: `finder.json`, `attribution`.
 ```
 
 - Kinds: `zeolite`, `geode`, `reef`, `cipit`, `pyrite`. No others: the sources support no more.
-- `pyrite` is weaker than the rest: two old reports, no map text. Its host level is 0.4, so its ground is "possible" and never "good". Places that are here for pyrite alone stand at the end of `ranking.all`, whatever their marks.
+- `pyrite` is weaker than the rest: two old reports in the valley, three more around the Schlern, no map text. Its host level is 0.4, so its ground is "possible" and never "good". Places that are here for pyrite alone stand at the end of `ranking.all`, whatever their marks.
 - Four fields are filled for `pyrite` only. `answer`: what a visitor who wants golden cubes must hear first, the first sentence stands out; `answer_source` says where it comes from. `words`: more words for the search. `reasons`: sentences that replace the general ones of the same code where this kind is the `best` of a place. `elsewhere`: recorded cubes outside the map, nearest first: `[{ id, year, name, found, allowed, km, source, source_ref, source_url, tours? }]`. `km` is the straight line from Ortisei to the named place, rounded. No coordinates: the sources give no find spot. Always show `allowed`.
 - `reasons` holds the sentences; `{pct}` and `{ha}` are filled from the place's own reason. The rock reasons carry `share` (0 to 1), which no sentence uses.
-- `law`: one sentence per rule of `grid.laws`, plus `single` (the one loose piece) and `danger`. `danger` belongs beside every place, in full.
+- `law`: one sentence per rule of `grid.laws`, the strictest first, plus `single` (the one loose piece) and `danger`. `danger` belongs beside every place, in full.
 - `ranking.outside`: places with at least 1 ha of good ground outside all protected areas in South Tyrol, ranked on that ground alone. A place of `places.yaml` with `cells: rock` (7.8) counts with its rock. "Outside" still means: a personal permit is needed.
 - `totals.volcanic_*`: good ground for zeolites or geodes, South Tyrol only.
 - `grid.corners`: north-west, north-east, south-east, south-west, for an image source. A picture stretched to them is off by 12 m at most.
@@ -470,7 +470,7 @@ One feature per place, sorted by rank. The geometry is a Polygon or MultiPolygon
 - `height_m`, `facing`, `slope_deg`, `bare_pct`, `photo_pct` and `law` describe the good ground (or the possible ground where there is almost no good one). `facing`: up to two of N, NE, E ... `bare_pct` is the share of bare ground where the photo can tell, null where it can tell nowhere; `photo_pct` is how much of the ground that is.
 - `landmark`: nearest official name that is not the place itself. The place lies `metres` to the `side` of it. The register abbreviates some names.
 - `trails`: numbers of marked trails at or nearest to the good ground; `metres` 0 = a trail touches it; codes empty = none within 1 km in our data (South Tyrol only). Not a route.
-- `law.shares`: share of the good ground per rule. Show every rule that occurs. `main` is the largest one.
+- `law.shares`: share of the good ground per rule. Show every rule that occurs, the strictest first (the order of `law` in `finder.json`). `main` is the largest one.
 - Reasons `nofind` ("no recorded find") and `findonly` ("the rock shows little here") must always be shown when present.
 
 ### 7.9 `documented.json`
@@ -496,7 +496,7 @@ gzip, six Uint8 planes of `cols x rows` in the order of `grid.planes`, row 0 at 
 | `reasons` | bits of `grid.reason_bits`. `photo_blind` = shadow or no photo; `coarse` = only the 10 m relief |
 | `bare` | bare ground in per cent; 0 where `photo_blind` |
 | `origin` | on loose ground: `i` in `units.json` of the rock uphill that the blocks come from; 0 elsewhere |
-| `law` | index in `grid.laws`, the strictest rule wins |
+| `law` | index in `grid.laws`, the strictest rule wins. `monument` is any natural monument: bogs, springs and cliffs too. Crystal sites are only the four `ring` finds of `documented.json` |
 | `more` | bits 0-1: class of the fifth kind, pyrite. Bit 2: the cell lies inside the outline of a place on the list |
 
 `reasons` and `origin` describe the first four kinds; where only pyrite is known they describe pyrite.

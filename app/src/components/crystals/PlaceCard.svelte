@@ -98,6 +98,7 @@
   :global(details:not([open])) + h3 { margin-top: 12px; }
   b { font-weight: 600; }
   .heads, .kind { display: grid; grid-template-columns: 1fr 46px 48px; align-items: baseline; }
+  :is(.heads, .kind):lang(it) { grid-template-columns: 1fr 46px 86px; } /* Ritrovamenti */
   .heads span { font: var(--type-note); color: var(--paper-2); text-align: right; }
   .kind { align-items: center; padding: 3px 0; font: 400 16px/1.4 var(--font-sans); }
   .why { margin-top: 6px; }

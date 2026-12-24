@@ -13,7 +13,7 @@ Writes `app/public/data/crystals/` (docs/04 section 7). Method and law: `researc
 | `build_names.py` | official place names for the search and the town labels, `names.json` |
 | `build_photo_overview.py` | one small picture of the whole aerial photo, `photo-overview.webp`, from the zoom 12 tiles |
 | `check_browser.mjs` | runs the page's own `grid.ts` in Chrome and compares the area of every place with the stored one |
-| `check_page.mjs` | opens the page in its own headless Chrome: every place in three languages with rules, reasons and sources, the full rules and the text about the map, kinds, switch, search, pressed spots, the honest answer for pyrite, rules on screen, sizes, keyboard, one finger, stopped flights, no JavaScript, privacy. About 3 minutes |
+| `check_page.mjs` | opens the page in its own headless Chrome: every place in three languages with rules, reasons and sources, the full rules and the text about the map, kinds, switch, search, pressed spots on every sort of ground, the way back and the browser's history, blocked files, a lost 3D context, the honest answer for pyrite, rules on screen, sizes, keyboard, one finger, stopped flights, no JavaScript, privacy. About 5 minutes |
 | `check_words.py` | banned words in three languages, in strings, data and (with a build folder) finished pages |
 
 ```
