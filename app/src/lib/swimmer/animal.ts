@@ -172,17 +172,17 @@ export async function boneGeometry(rest: Rest, only: (b: BoneOf) => boolean = ()
     if (here < 0.95 && only({ kind: 'spine', n })) {
       const h = here < HIPS ? 0.052 + 0.035 * Math.sin(clamp01((here - NECK) / 0.2) * 1.57) : (0.087 - 0.05 * clamp01(tail / 0.5)) * (1 - tail) ** 0.4;
       const fat = 0.0068 * (big / 0.035) ** 0.6;
-      rod(steps(4, (f) => [...lie(here + 0.006 * f, big * 0.8 + h * tall * f).slice(0, 2), 0.03 - 0.012 * f, fat * (1 + 0.35 * f)]));
-      if (here > HIPS + 0.02) rod(steps(3, (f) => [...lie(here + 0.009 * f, -big * 0.8 - h * 0.62 * f).slice(0, 2), 0.025, fat * 0.8]));
+      rod(steps(4, (f) => [...lie(here + 0.006 * f, big * 0.8 + h * tall * f).slice(0, 2), 0.036 - 0.010 * f, fat * (1 + 0.35 * f)]));
+      if (here > HIPS + 0.02) rod(steps(3, (f) => [...lie(here + 0.009 * f, -big * 0.8 - h * 0.62 * f).slice(0, 2), 0.032, fat * 0.8]));
     }
     if (here > NECK + 0.012 && here < HIPS) {
       for (const side of [0, 1]) {
         const w = Math.sin(clamp01((here - NECK) / 0.15) * 1.57) * clamp01((HIPS + 0.03 - here) / 0.14) ** 0.7;
         const long = (0.05 + 0.235 * w) * (0.94 + 0.1 * r());
-        const lean = 0.012 + 0.036 * w + (r() - 0.5) * 0.007 + side * 0.009 + (r() > 0.93 ? 0.014 : 0);
+        const lean = 0.012 + 0.036 * w + (r() - 0.5) * 0.007 + side * 0.017 + (r() > 0.93 ? 0.014 : 0);
         if (!only({ kind: 'rib', n })) continue;
         rod(steps(11, (f) => [...lie(here + lean * Math.sin(f * 1.7), -big * 0.4 - long * (f - 0.12 * f * f)).slice(0, 2),
-          0.03 + (side ? 0.05 : 0.012) * Math.sin(f * 3) * w + (1 - f) * 0.02, (0.0088 * (1 - 0.5 * f) + 0.0014) * (0.75 + 0.25 * w)]));
+          0.022 + (side ? 0.056 : 0.006) * Math.sin(f * 3) * w + (1 - f) * 0.02, (side ? 0.0068 : 0.0056) * (1 - 0.45 * f) * (0.75 + 0.25 * w) + 0.0014]));
       }
     }
     u += step * (0.985 + 0.03 * back);
@@ -194,16 +194,16 @@ export async function boneGeometry(rest: Rest, only: (b: BoneOf) => boolean = ()
     const [ox, oy] = lie(at, v);
     const [c, d] = [Math.cos(dir), Math.sin(dir)];
     const put = (x: number, y: number, z: number) => [ox + c * x - d * y, oy + d * x + c * y, z];
-    blob(put(0.05 * size, 0, 0.03), [0.058 * size, 0.052 * size, 0.032 * size], dir, 0.3);
-    blob(put(0.142 * size, 0.034 * size, 0.028), [0.032 * size, 0.031 * size, 0.024 * size], dir + 0.1, 0.18);
-    blob(put(0.140 * size, -0.032 * size, 0.028), [0.030 * size, 0.029 * size, 0.022 * size], dir - 0.12, 0.18);
+    blob(put(0.05 * size, 0, 0.034), [0.058 * size, 0.050 * size, 0.022 * size], dir, 0.34, 0.75);
+    blob(put(0.142 * size, 0.034 * size, 0.034), [0.031 * size, 0.029 * size, 0.017 * size], dir + 0.1, 0.2, 0.75);
+    blob(put(0.140 * size, -0.032 * size, 0.034), [0.029 * size, 0.027 * size, 0.016 * size], dir - 0.12, 0.2, 0.75);
     for (let x = 0.198 * size; x < long;) {
       const f = (x - 0.19 * size) / (long - 0.19 * size);
       const s = 0.0215 * size * (1 - 0.62 * f);
       const rows = Math.max(2, fingers - (f < 0.6 ? 0 : f < 0.82 ? 1 : 2));
       for (let q = 0; q < rows; q++) {
         const o = q - (rows - 1) / 2;
-        blob(put(x + (r() - 0.5) * 0.006 - Math.abs(o) * 0.011 * size, o * s * 1.9 - f * f * 0.09 * size + (r() - 0.5) * 0.005, 0.02), [s * 0.92, s * 0.84, s * 0.6], dir + (r() - 0.5) * 0.4, 0.1, 0.75);
+        blob(put(x + (r() - 0.5) * 0.006 - Math.abs(o) * 0.011 * size, o * s * 1.9 - f * f * 0.09 * size + (r() - 0.5) * 0.005, 0.032), [s * (0.84 + 0.14 * r()), s * (0.74 + 0.14 * r()), s * 0.5], dir + (r() - 0.5) * 0.5, 0.1, 0.82);
       }
       x += s * 2.0;
     }
@@ -215,9 +215,9 @@ export async function boneGeometry(rest: Rest, only: (b: BoneOf) => boolean = ()
     flipper(HIPS + 0.008, -0.03, -0.48, 0.41, 0.76, 4);
   }
   if (only({ kind: 'girdle', n: -1 })) {
-    for (const [at, v, sizes, turn, waist] of [[0.186, -0.09, [0.034, 0.085, 0.026], 0.35, 0.3], [0.172, -0.155, [0.066, 0.034, 0.02], 0.5, 0.25], [HIPS, -0.055, [0.017, 0.05, 0.02], -0.4, 0.3]] as [number, number, number[], number, number][]) {
+    for (const [at, v, sizes, turn, waist] of [[0.186, -0.09, [0.030, 0.080, 0.014], 0.35, 0.3], [0.172, -0.155, [0.062, 0.026, 0.012], 0.5, 0.25], [HIPS, -0.055, [0.017, 0.05, 0.02], -0.4, 0.3]] as [number, number, number[], number, number][]) {
       const [x, y, a] = lie(at, v);
-      blob([x, y, 0.03], sizes, a + turn, waist);
+      blob([x, y, 0.034], sizes, a + turn, waist, 0.75);
     }
   }
   const g = new THREE.BufferGeometry();

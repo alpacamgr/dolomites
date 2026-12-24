@@ -11,7 +11,15 @@ const waterFragment = WATER + DUSK + /* glsl */`
 in vec2 at;
 out vec4 color;
 uniform mat4 unproject;
+uniform sampler2D mudTile;
 uniform float join;
+/** Slope of small waves whose crests lie across \`a\`. */
+vec2 ripples(vec2 p, float a, float size, float run) {
+  mat2 turn = mat2(cos(a), sin(a), -sin(a), cos(a));
+  vec2 long_ = vec2(1.0, 0.5) * size, q = (p * turn) * long_ + vec2(run, 0.0), e = vec2(0.005, 0.0);
+  float h = texture(mudTile, q).r;
+  return turn * (vec2(texture(mudTile, q + e).r - h, texture(mudTile, q + e.yx).r - h) / e.x * long_ * 2.3);
+}
 void main() {
   vec4 w = unproject * vec4(at, 1.0, 1.0);
   vec3 d = normalize(w.xyz / w.w - eye);
@@ -20,20 +28,20 @@ void main() {
   if (d.y > 0.03 && bright > 0.02) {
     far = -eye.y / d.y;
     vec2 p = eye.xz + d.xz * far;
-    // waves of eleven lengths, bent a little so that they never run in rows
-    vec2 slope = vec2(0.0), bend = (vec2(textureLod(noise, p / 31.0 + clock * 0.003, 3.0).r, textureLod(noise, p.yx / 31.0 + 0.4, 3.0).r) - 0.5) * 5.0;
-    float gust = textureLod(noise, p / 60.0 + 0.2, 3.0).g;
-    for (int i = 0; i < 11; i++) {
-      float f = float(i), len = 13.0 * pow(0.715, f), a = 1.05 + 1.25 * sin(f * 2.4 + 1.0);
+    // long waves, and on them ripples from two layers of a tile that run past each other
+    vec2 slope = vec2(0.0), bend = (vec2(textureLod(noise, p / 31.0 + clock * 0.003, 3.0).r, textureLod(noise, p.yx / 31.0 + 0.4, 3.0).r) - 0.5) * 7.0;
+    for (int i = 0; i < 5; i++) {
+      float f = float(i), len = 14.0 * pow(0.66, f), a = 1.05 + 1.1 * sin(f * 2.4 + 1.0);
       vec2 dir = vec2(cos(a), sin(a));
       float phase = dot(p + bend * min(0.7, 0.11 * len), dir) * 6.2832 / len + clock * 2.9 / sqrt(len) + f * 1.7;
-      slope += dir * (cos(phase) + 0.35 * cos(2.0 * phase + 0.6)) * (0.055 + 0.010 * f * gust) * smoothstep(0.020, 0.055, len / far);
+      slope += dir * (cos(phase) + 0.35 * cos(2.0 * phase + 0.6)) * 0.062;
     }
+    slope += ripples(p, 1.02, 0.050, clock * 0.020) + ripples(p + 7.0, 0.35, 0.071, clock * 0.017);
     vec3 n = normalize(vec3(-slope.x, 1.0, -slope.y));
     // the window to the sky: beyond 48.6 degrees the surface is a mirror
     float inside = smoothstep(0.59, 0.73, dot(d, n));
     float toSun = length(d.xz / d.y + slope * 1.1 - sun.xz / sun.y);
-    vec3 sky = mix(vec3(0.36, 0.61, 0.64), vec3(0.95, 0.80, 0.66), exp(-toSun * toSun * 2.2)) + vec3(0.55, 0.44, 0.32) * exp(-toSun * toSun * 16.0);
+    vec3 sky = mix(vec3(0.36, 0.61, 0.64), vec3(0.86, 0.87, 0.80), exp(-toSun * toSun * 2.2)) + vec3(0.50, 0.44, 0.34) * exp(-toSun * toSun * 16.0);
     sky *= 1.0 + clamp(slope.x * 0.9 - slope.y * 0.7, -0.35, 0.5) * 0.62;
     vec3 mirror = open(vec3(d.x, -d.y * 0.30, d.z)) * 1.1 * (1.0 + clamp(slope.x - slope.y, -0.4, 0.4) * 1.3);
     // red goes first when the light goes
@@ -41,6 +49,8 @@ void main() {
     c = mix(mirror, sky, inside) * left + c * (1.0 - left);
   }
   c += SHAFT * shafts(d, far, STEPS) * 0.9;
+  // darker towards the card
+  c *= 1.0 - 0.40 * step(0.01, frame.x) * smoothstep(0.35, 1.35, frame.x - at.x);
   color = vec4(finish(mix(c, dusk(at), join)), 1.0);
 }`;
 
@@ -115,7 +125,7 @@ function fishGeometry(count: number) {
 const DEG = Math.PI / 180;
 /** The living animal: t, place, heading, pitch, roll. It comes out of the far blue and passes over us. */
 const SWIM = {
-  wide: way([[0, 15, -9, -15, 196, 0, 0], [0.14, 9.5, -10, -12, 196, 0, -4], [0.28, 4.4, -12.0, -6.2, 192, 0, 4], [0.42, 0.9, -12.9, -2.2, 186, 1, 12], [0.55, -1.7, -13.2, -1.2, 178, 3, 12], [0.68, -3.4, -13.0, -1.2, 172, 5, 8], [1, -5, -12.6, -1.4, 168, 6, 0]]),
+  wide: way([[0, 15, -9, -15, 196, 0, 0], [0.14, 9.5, -10, -12, 196, 0, -4], [0.28, 4.2, -12.3, -3.6, 200, 1, 6], [0.42, 1.0, -13.3, 1.2, 196, 3, 14], [0.55, -0.7, -13.4, 2.0, 186, 4, 16], [0.68, -1.9, -13.1, 1.9, 180, 4, 14], [1, -3.4, -13.0, 1.8, 176, 5, 0]]),
   tall: way([[0, 7, -9, -15, 215, 0, 0], [0.14, 4.6, -10, -12, 218, 0, -4], [0.28, 2.2, -11.4, -7.5, 226, 0, 4], [0.42, 0.2, -12.2, -3.2, 236, 2, 8], [0.55, -1.0, -12.4, -0.6, 244, 3, 8], [0.68, -1.5, -12.2, 0.8, 250, 4, 4], [1, -2, -12, 2, 252, 5, 0]]),
 };
 /** Where we look: t, direction. */
