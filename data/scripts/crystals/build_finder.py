@@ -50,9 +50,9 @@ LANGS = ("en", "de", "it")
 SOURCES = {  # short names of sources that the first page does not know yet
     "heissel-ladurner-1936": "Heissel & Ladurner 1936", "mutschlechner-1935": "Mutschlechner 1935", "reithofer-1928-puez": "Reithofer 1928",
     "reithofer-1928-sella": "Reithofer 1928", "oegg-1982": "Österreichische Geologische Gesellschaft 1982", "museum-mineralogia-munich": "Museum Mineralogia München",
-    "richthofen-1857": "Richthofen 1857", "zepharovich-1859": "Zepharovich 1859", "bz-natural-monuments": "Provincia autonoma di Bolzano, natural monuments",
+    "richthofen-1857": "Richthofen 1857", "zepharovich-1859": "Zepharovich 1859", "bz-natural-monuments": "Provincia autonoma di Bolzano",
     "museum-gherdeina": "Museum Gherdëina", "vezzalini-alberti-1975": "Vezzalini & Alberti 1975", "webmineral-dachiardite-na": "Webmineral",
-    "brandner-2016": "Brandner et al. 2016", "coro-2010-thesis": "Corò 2010, thesis",
+    "brandner-2016": "Brandner et al. 2016", "coro-2010-thesis": "Corò 2010",
 }
 
 

@@ -1,0 +1,48 @@
+id: bz-crystal-layers
+title: Six open layers of South Tyrol for the crystal finder (area names, streams, hiking trails, land use, biotopes, natural monuments)
+provider: Provincia autonoma di Bolzano - Alto Adige
+version: "WFS snapshot 2026-12-24"
+citation: >-
+  Provincia autonoma di Bolzano - Alto Adige. WFS layers p_bz-GeographicalNames:Polygons, p_bz-Hydrology:Watercourses,
+  p_bz-TransportNetwork:Routes-HikingTrails, p_bz-LandUse:RealLandUseMap-Polygons,
+  p_bz-TerritorialPlans:LandscapePlan-Biotopes, p_bz-TerritorialPlans:LandscapePlan-NaturalMonuments-Polygons.
+doi: ""
+landing_page: https://geonetwork1.civis.bz.it/geonetwork/
+download_url: https://geoservices1.civis.bz.it/geoserver/ows
+download_date: 2026-12-24
+license:
+  name: CC0 1.0 Universal
+  url: https://creativecommons.org/publicdomain/zero/1.0/
+  attribution_text: "Provincia autonoma di Bolzano - Alto Adige: names, streams, trails, land use, biotopes, natural monuments (CC0; credit kept as a courtesy)"
+  derivatives_allowed: true
+  share_alike: false
+spatial:
+  crs: EPSG:25832
+  bbox: [11.565, 46.480, 11.823, 46.619]
+  resolution: "vector; only objects that touch the area of the crystal map"
+temporal:
+  coverage: "present"
+  step: "single snapshot"
+format: "GeoJSON, 6 files (40 names, 187 streams, 229 trails, 2834 land use areas, 5 biotopes, 22 monuments)"
+size_bytes: 34803978
+checksum:
+  algorithm: sha256
+  value: "one per file in data/raw/bz-crystal-layers/checksums.json"
+  # names 5b427900bfc2c819a1ad55c382da43e02ac351730c6d55c372e0f47b45afb50c
+  # streams f172e5799bcb97d46523e4a651a1e787d12e3fe5d29e79af243045927de2f976
+  # trails eba320d3f5f88ccd00ddb331ad6501efb1c691057717807378f1d4ff7989cf4f
+  # land-use 95bfb466c6f4750958c43d927b139a1ecd69721c18af525c1e07199285d9e51b
+  # biotopes 7d1cead278fc9444b5bd373da98034c534bf5272848751a2a8f58bae7380839d
+  # monuments ced6384d687107575f1aa63286aecd7c50e1f0b6009aafabdb490e062a969db7
+honesty_label: observed
+caveats: |
+  - South Tyrol only. No trails, streams or names for the Trentino side.
+  - Land use is used for settlements, fields and forest; the class rock is not used as evidence for bare rock.
+  - The crystal monuments (033_P13 to 033_P16) are points in the other layer, bz-natural-monuments.
+processing:
+  - step: "Download"
+    script: data/scripts/crystals/fetch_layers_bz.py
+    output: data/raw/bz-crystal-layers/
+  - step: "Land use, names, trails, streams, protected areas per cell and per place"
+    script: data/scripts/crystals/build_ground.py, data/scripts/crystals/build_finder.py
+    output: app/public/data/crystals/{finder.json,places.geojson,documented.json,finder.bin}
