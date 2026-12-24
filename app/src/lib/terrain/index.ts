@@ -460,11 +460,13 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const now = performance.now();
     const dt = now - lastRender;
     lastRender = now;
-    if (movedSince && dt < 250) frameTimes.push(dt);
+    if (movedSince && dt < 250) frameTimes.push(Math.min(100, dt));
     movedSince = false;
     if (frameTimes.length < 60) return;
-    const median = frameTimes.splice(0).sort((a, b) => a - b)[30];
-    if (median <= SLOW_FRAME_MS || map!.getPixelRatio() <= 1) return;
+    // The average, not the median: a busy GPU takes a few frames at once and then stalls. Capped, so that
+    // single hiccups while tiles load do not count as slow.
+    const average = frameTimes.splice(0).reduce((a, b) => a + b) / 60;
+    if (average <= SLOW_FRAME_MS || map!.getPixelRatio() <= 1) return;
     map!.setPixelRatio(1);
     map!.redraw(); // resizing cleared the canvas; do not show it empty
   }

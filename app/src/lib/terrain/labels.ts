@@ -54,7 +54,7 @@ export class PeakLabels {
         'text-line-height': 1.15,
         // beside the summit where the place above it is taken, so close neighbours keep both names
         'text-variable-anchor-offset': ['bottom', [0, -0.6], 'bottom-left', [-0.6, -0.6], 'bottom-right', [0.6, -0.6]],
-        'text-justify': 'auto',
+        'text-justify': 'center',
         'text-padding': 3,
         'symbol-height-offset': 120,
         'symbol-sort-key': ['get', 'rank'],
