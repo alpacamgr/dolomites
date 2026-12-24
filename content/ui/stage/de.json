@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "Diese Berge wuchsen in einem Meer.",
-    "line": "Scrolle durch 300 Millionen Jahre, vom ganzen Planeten bis hinunter zu einem Kristall im Gestein.",
+    "line": "1968 fanden zwei Männer nahe dem Gipfel der Seceda ein Tier aus dem Meer. Scrolle zurück in die Zeit, als es lebte.",
     "start": "Geschichte starten",
     "crystals": "Kristalle in Gröden"
   },
@@ -33,10 +33,6 @@
     "open": "Quelle",
     "method": "So wurde der Wert ermittelt"
   },
-  "globe": {
-    "marker": "Dolomiten",
-    "equator": "Äquator"
-  },
   "says": {
     "relief": "Gemessenes Relief",
     "sea": "Berge von heute, Meer eingezeichnet",
@@ -48,9 +44,12 @@
     "glaciers_1850": "Um 1850, rekonstruiert",
     "faults": "Störungen, wie Forschende sie sehen",
     "globe": "Rekonstruierter Globus",
+    "swimmer": "Szene erfunden, Fund echt",
     "hollow": "Hohlraum erfunden, Kristalle nach einer Studie von 1910"
   },
   "key": {
+    "swimmer": "Leben im Meer und der Fund",
+    "swimmer_note": "Das Meer, der Meeresboden, der Weg des Tieres, sein Tod und die Lava darüber sind erfunden. Welche Knochen im Gestein liegen, folgt dem Fund.",
     "hollow": "Hohlraum in der Lava",
     "hollow_note": "Boden und Gestein auf dem Weg hinunter, dieser Hohlraum, seine Größe, sein Licht und der Platz jedes Kristalls sind erfunden. Die Formen der Kristalle und die Reihenfolge, in der sie wachsen, folgen der Quelle.",
     "open": "Über dieses Bild",
@@ -76,7 +75,7 @@
     "plates": "Kontinente und Plattengrenzen",
     "plates_note": "Plattengrenzen enthält das Modell erst ab 100 Millionen Jahren vor heute.",
     "marker": "Die Dolomiten",
-    "marker_note": "Der Punkt: ihr heutiger Ort, vom Plattenmodell in die Vergangenheit zurückgeführt.",
+    "marker_note": "Der Lichtpunkt: ihr heutiger Ort, vom Plattenmodell in die Vergangenheit zurückgeführt.",
     "age_map_on": "Alle Gesteine nach Alter zeigen",
     "age_map_off": "Gesteinsalter ausblenden",
     "age_map": "Gestein nach Alter, laut Karte",

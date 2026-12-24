@@ -1,7 +1,7 @@
 {
   "hero": {
     "title": "Queste montagne sono cresciute in un mare.",
-    "line": "Scorri 300 milioni di anni, dal pianeta intero fino a un cristallo nella roccia.",
+    "line": "Nel 1968 due uomini trovarono vicino alla cima del Seceda una creatura del mare. Scorri indietro fino a quando era viva.",
     "start": "Inizia la storia",
     "crystals": "Cristalli della Val Gardena"
   },
@@ -33,10 +33,6 @@
     "open": "Fonte",
     "method": "Come è stato ottenuto il valore"
   },
-  "globe": {
-    "marker": "Dolomiti",
-    "equator": "Equatore"
-  },
   "says": {
     "relief": "Rilievo misurato",
     "sea": "Montagne di oggi, mare disegnato",
@@ -48,9 +44,12 @@
     "glaciers_1850": "Intorno al 1850, ricostruiti",
     "faults": "Faglie secondo i ricercatori",
     "globe": "Globo ricostruito",
+    "swimmer": "Scena inventata, ritrovamento vero",
     "hollow": "Cavità inventata, cristalli secondo uno studio del 1910"
   },
   "key": {
+    "swimmer": "La vita nel mare e il ritrovamento",
+    "swimmer_note": "Il mare, il fondale, il percorso dell'animale, la sua morte e la lava che lo copre sono inventati. Quali ossa si trovano nella roccia segue il ritrovamento.",
     "hollow": "Cavità nella lava",
     "hollow_note": "Il terreno e la roccia lungo la discesa, questa cavità, la sua grandezza, la luce e il posto di ogni cristallo sono inventati. Le forme dei cristalli e l'ordine in cui crescono seguono la fonte.",
     "open": "Su questa immagine",
@@ -76,7 +75,7 @@
     "plates": "Continenti e margini di placca",
     "plates_note": "Il modello contiene i margini di placca solo a partire da 100 milioni di anni fa.",
     "marker": "Le Dolomiti",
-    "marker_note": "Il punto: il luogo dove si trovano oggi, riportato indietro nel tempo dal modello delle placche.",
+    "marker_note": "Il punto di luce: il luogo dove si trovano oggi, riportato indietro nel tempo dal modello delle placche.",
     "age_map_on": "Mostra tutte le rocce per età",
     "age_map_off": "Nascondi le età delle rocce",
     "age_map": "Rocce per età, secondo le carte",

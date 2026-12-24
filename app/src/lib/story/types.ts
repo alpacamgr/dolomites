@@ -14,7 +14,7 @@ export interface ClientLayer {
   cites: string[];
 }
 
-/** One held picture: the title card (or the opening) first, then one per beat. */
+/** One held picture: the title card (or the opening) first, if the chapter has one, then one per beat. */
 export interface Shot {
   /** beat id; for a title card the chapter's */
   id: string;
@@ -33,6 +33,8 @@ export interface Shot {
   opening?: boolean;
   /** inside a bubble in the lava below `camera` */
   hollow?: { width_cm: number; pitch: number; bearing: number; grow: number } | null;
+  /** a close scene of lib/swimmer, and how far it has come; `camera` is the picture behind it as it closes */
+  swimmer?: { act: 'dying' | 'sea' | 'find'; at: number } | null;
 }
 
 export interface ClientChapter {

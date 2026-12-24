@@ -20,7 +20,6 @@ import { GlobeControls, type GlobeView } from './controls';
 import { createStars } from './stars';
 import { Boundaries } from './boundaries';
 import { Marker } from './marker';
-import { Labels } from './labels';
 import { paletteTexture } from './palette';
 import { fetchData, fetchJson } from '../fetch-data';
 
@@ -31,8 +30,6 @@ export interface GlobeOptions {
   dataBase?: string;
   /** prefers-reduced-motion: single flights (setCamera with a duration) jump, default false */
   reduceMotion?: boolean;
-  /** flat UI strings; the globe uses stage.globe.marker and stage.globe.equator */
-  strings?: Record<string, string>;
   /** expose internals as window.__globe (dev page and QA) */
   debug?: boolean;
 }
@@ -83,7 +80,6 @@ interface MotionMeta { attribution: Record<string, string>; labels: Record<strin
 
 export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & GlobeRuntime {
   const dataBase = (options.dataBase ?? '/data').replace(/\/+$/, '');
-  const text = (k: string, fallback: string) => options.strings?.[`stage.globe.${k}`] ?? fallback;
   const phone = window.matchMedia('(pointer: coarse)').matches;
 
   let container: HTMLElement | null = null;
@@ -98,8 +94,8 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   let controls: GlobeControls | null = null;
   let boundaries: Boundaries | null = null;
   let marker: Marker | null = null;
-  let labels: Labels | null = null;
-  let equatorLabel: ReturnType<Labels['add']> | null = null;
+  /** the dark of space over the globe: only its point of light shines through */
+  let night: THREE.Mesh<THREE.PlaneGeometry, THREE.ShaderMaterial> | null = null;
   let store: SliceStore | null = null;
   let rotations: Rotations | null = null;
   let flow: Flow | null = null;
@@ -198,12 +194,9 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       -0.62 * e[1] + 0.42 * e[5] + 0.60 * e[9],
       -0.62 * e[2] + 0.42 * e[6] + 0.60 * e[10],
     ).normalize();
-    // plate boundaries and the path are drawn for a whole globe: close to the Alps they would be ruled across the plain
-    const lines = THREE.MathUtils.smoothstep(controls.view.distance, LINES_GONE, LINES_FULL);
-    boundaries?.setStrength(lines);
-    marker?.frame(camera, (2 * HALF_TAN) / height, lines);
-    if (equatorLabel) Labels.onParallel(0, controls.view.lon - 52, equatorLabel.at);
-    labels?.frame(camera);
+    // plate boundaries are drawn for a whole globe: close to the Alps they would be ruled across the plain
+    boundaries?.setStrength(THREE.MathUtils.smoothstep(controls.view.distance, LINES_GONE, LINES_FULL));
+    marker?.frame(camera, (2 * HALF_TAN) / height);
     renderer.render(scene, camera);
   }
 
@@ -344,9 +337,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       disposables.push(flow!);
       rotations = rot;
       marker = new Marker(rot, idx.plate_ids.indexOf(idx.dolomites.plate_id), idx.dolomites.lat, idx.dolomites.lon);
-      scene.add(marker.group);
-      labels!.add(text('marker', 'Dolomites'), 18, 0, '#fff6e8', 14).at = marker.at;
-      equatorLabel = labels!.add(text('equator', 'Equator'), 0, -10, '#f0e8dc', 13);
+      scene.add(marker.mesh);
       if (ma >= 0) marker.setAge(ma);
     } catch (err) {
       if (disposed) return;
@@ -441,7 +432,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     renderer.setSize(w, h, false);
     boundaries?.setResolution(w, h);
     if (stars) (stars.material as THREE.ShaderMaterial).uniforms.pixelRatio.value = pr;
-    labels?.resize(w, h);
     layout();
   }
 
@@ -514,7 +504,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
           mapA: v(blank), mapB: v(blank), overview: v(none), layer: v(new THREE.Vector2()), sharp: v(new THREE.Vector2()), size: v(new THREE.Vector2(1, 1)),
           flow: v(still), share: v(0), phiEps: v(0.02), palette: v(blank), iceMap: v(blank), today: v(0), ready: v(0), coastCode: v(new THREE.Vector3()),
           alps0: v(blank), alps1: v(blank), alps2: v(blank), alpsOn: v(new THREE.Vector3()), alpsBox: v([0, 1, 2].map(() => new THREE.Vector4())), alpsRow: v([1 / 1024, 1 / 5400, 1 / 10800]), lightDir: v(lightDir),
-          equator: v(0.34),
         },
       });
       const ball = new THREE.SphereGeometry(1, 180, 90); // its vertices are the nodes of the flow grid
@@ -538,9 +527,15 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
 
       boundaries = new Boundaries(dataBase, markDirty);
       scene.add(boundaries.group);
-      labels = new Labels();
-      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
-      el.append(labels.root);
+      night = new THREE.Mesh(new THREE.PlaneGeometry(2, 2), new THREE.ShaderMaterial({
+        vertexShader: 'void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }',
+        fragmentShader: 'uniform vec3 ink; uniform float opacity; void main() { gl_FragColor = vec4(ink, opacity);\n#include <colorspace_fragment>\n}',
+        uniforms: { ink: v(new THREE.Color(INK)), opacity: v(0) }, transparent: true, depthWrite: false, depthTest: false,
+      }));
+      night.frustumCulled = false;
+      night.renderOrder = 5;
+      scene.add(night);
+      disposables.push(night.geometry, night.material);
 
       controls = new GlobeControls(canvas, markDirty, FOV_DEG, { min: 1.5, max: 6 });
       if (options.debug) (window as unknown as { __globe?: unknown }).__globe = { engine, camera, scene, renderer, getStore: () => store };
@@ -583,6 +578,13 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       storyView = cam;
       if (durationMs > 0 && !options.reduceMotion) controls?.fly(viewOf(cam), durationMs, performance.now());
       else layout();
+      markDirty();
+    },
+
+    /** 'night', 0 to 1 */
+    setLayerProgress(id, value) {
+      if (id !== 'night' || !night || night.material.uniforms.opacity.value === value) return;
+      night.material.uniforms.opacity.value = value ?? 0;
       markDirty();
     },
 
@@ -633,7 +635,11 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       pixelRatio: renderer?.getPixelRatio() ?? 0,
       loading: status.loading,
     }),
-    markerScreen: () => (marker && labels ? labels.project(marker.at, camera) : null),
+    markerScreen: () => {
+      if (!marker || marker.at.dot(camera.position) < 1.02) return null;
+      const p = marker.at.clone().project(camera);
+      return { x: ((p.x + 1) / 2) * width, y: ((1 - p.y) / 2) * height };
+    },
     setLocked(v) { controls?.setLocked(v); },
 
     dispose() {
@@ -648,7 +654,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       marker?.dispose();
       store?.dispose();
       for (const d of disposables) d.dispose();
-      labels?.root.remove();
       scene.clear();
       if (renderer) {
         const canvas = renderer.domElement;

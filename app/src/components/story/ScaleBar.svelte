@@ -1,4 +1,4 @@
-<!-- How large things are on the way down into the hollow: a bar whose length follows the zoom, in steps of 1, 2 and 5 that fade into each other. -->
+<!-- How large things are on the way down to the find and into the hollow: a bar whose length follows the zoom, in steps of 1, 2 and 5 that fade into each other. -->
 <script lang="ts">
   let { alpha, metres, locale }: {
     alpha: number;

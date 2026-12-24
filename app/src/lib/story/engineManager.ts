@@ -50,7 +50,7 @@ export interface EngineManager {
   /** Give the engine of `state.view` this state. Resolves when it has everything it needs for it. */
   apply(state: SceneState): Promise<void>;
   /** Cameras, time, light and the share of both pictures in this animation frame. */
-  frame(f: Pick<Frame, 'cameras' | 'time' | 'strengths' | 'sea' | 'alpha' | 'view'>): void;
+  frame(f: Pick<Frame, 'cameras' | 'time' | 'strengths' | 'sea' | 'night' | 'alpha' | 'view'>): void;
   /** The next frame is a jump: what is on screen does not stand in for a picture that is late. */
   cut(): void;
   /** Mount an engine without showing it. */
@@ -200,7 +200,7 @@ export function createEngineManager(
 
   return {
     apply,
-    frame({ cameras, time, strengths: light, sea: water, alpha: next, view }) {
+    frame({ cameras, time, strengths: light, sea: water, night, alpha: next, view }) {
       if (view !== active) {
         active = view;
         sendHealth();
@@ -216,6 +216,7 @@ export function createEngineManager(
       strengths = light;
       sea = water;
       setStrengths();
+      slots.globe.engine?.setLayerProgress?.('night', night);
       for (const kind of ['globe', 'terrain'] as const) {
         const engine = slots[kind].engine;
         const camera = cameras[kind];

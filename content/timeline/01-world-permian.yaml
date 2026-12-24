@@ -52,7 +52,7 @@ facts:
     label: interpreted
     source_ref: scotese-2018
     confidence: established
-  - beat: last-eruption
+  - beat: bolzano-volcanoes
     text:
       en: "Size and age of the Ora Ignimbrite, as the study gives them, without an error margin."
       de: "Größe und Alter des Auer-Ignimbrits (Ora), so wie die Studie sie nennt, ohne Fehlerspanne."
@@ -64,7 +64,7 @@ facts:
     label: interpreted
     source_ref: chiaro-2024
     confidence: established
-  - beat: last-eruption
+  - beat: bolzano-volcanoes
     text:
       en: "A comparison by this project, with the area of South Tyrol. The real rock lies in one place and is much thicker there."
       de: "Ein Vergleich dieses Projekts mit der Fläche Südtirols. In Wirklichkeit liegt das Gestein an einem Ort und ist dort viel mächtiger."
@@ -76,7 +76,7 @@ facts:
     label: illustrative
     source_ref: wifo-2026
     confidence: established
-  - beat: last-eruption
+  - beat: bolzano-volcanoes
     text:
       en: "Latitude of the Dolomites in the PALEOMAP model, computed by this project. Other models would give another date."
       de: "Geografische Breite der Dolomiten im Modell PALEOMAP, von diesem Projekt berechnet. Andere Modelle ergäben einen anderen Zeitpunkt."
@@ -101,13 +101,11 @@ scene:
     - { id: scotese-paleodem-2018-v2, label: interpreted, source_ref: scotese-2018 }
   beats:
     - id: one-continent
-      time: 294
+      time: 293
+      lead: 0.9
       sources: [scotese-2018]
     - id: bolzano-volcanoes
-      time: 284.5
-      camera: { lat: -3, lon: 25, distance: 2 }
-      sources: [marocchi-2008, chiaro-2024, brandner-keim-2011, scotese-2018]
-    - id: last-eruption
-      time: 275
-      camera: { lat: 0, lon: 27, distance: 1.75 }
-      sources: [chiaro-2024, wifo-2026, scotese-2018]
+      time: 277
+      lead: 1.35
+      camera: { lat: -1, lon: 26, distance: 1.95 }
+      sources: [marocchi-2008, chiaro-2024, brandner-keim-2011, wifo-2026, scotese-2018]

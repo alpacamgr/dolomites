@@ -6,11 +6,11 @@ title:
 age_start_ma: 0.0
 age_end_ma: 0.0
 subject_age_start_ma: 247.0
-subject_age_end_ma: 237.0
+subject_age_end_ma: 241.0
 ics_stage: Anisian
 ics_chart_version: "ICS 2026/06"
 facts:
-  - beat: names-on
+  - beat: reefs-return
     text:
       en: "How fast the banks grew upwards while the sea floor sank, late Anisian to early Ladinian (p. 183). The authors call such rates uncertain."
       de: "So schnell wuchsen die Bänke in die Höhe, während der Meeresboden sank, spätes Anisium bis frühes Ladinium (S. 183). Die Autoren nennen solche Werte unsicher."
@@ -22,7 +22,7 @@ facts:
     label: interpreted
     source_ref: bosellini-2003
     confidence: established
-  - beat: names-on
+  - beat: reefs-return
     text:
       en: "The guide calls Latemar and Sella \"microbial platforms\", distinct from modern coral reefs. Only the summary was read for this site."
       de: "Der Führer nennt Latemar und Sella mikrobielle Plattformen, anders als heutige Korallenriffe. Für diese Seite wurde nur die Zusammenfassung gelesen."
@@ -30,7 +30,7 @@ facts:
     label: interpreted
     source_ref: preto-2021
     confidence: established
-  - beat: names-on
+  - beat: reefs-return
     text:
       en: "The two ages in which these reefs grew, rounded here from the international time chart. \"About 240 million years\" stands for this span."
       de: "Die beiden Zeitstufen, in denen diese Riffe wuchsen, hier gerundet nach der internationalen Zeittafel. „Rund 240 Millionen Jahre“ steht für diese Spanne."
@@ -62,19 +62,7 @@ facts:
     label: interpreted
     source_ref: veneto-litologia
     confidence: established
-  - beat: depth-beside-the-schlern
-    text:
-      en: "About 50 m of beds in the deep water are as old as about 800 m of reef platform. An estimate for the end of reef growth before the volcanoes, without an error margin (p. 94). Lava and mud later filled the deep water."
-      de: "Rund 50 m Schichten im tiefen Wasser sind gleich alt wie rund 800 m Riffplattform. Eine Schätzung für das Ende des Riffwachstums vor den Vulkanen, ohne Fehlerspanne (S. 94). Lava und Schlamm füllten das tiefe Wasser später auf."
-      it: "Circa 50 m di strati in acque profonde hanno la stessa età di circa 800 m di piattaforma. Una stima per la fine della crescita della scogliera, prima dei vulcani, senza margine d'errore (p. 94). In seguito lava e fango riempirono le acque profonde."
-    value:
-      en: "about 800 m"
-      de: "rund 800 m"
-      it: "circa 800 m"
-    label: interpreted
-    source_ref: brandner-keim-2011
-    confidence: established
-  - beat: pace-of-the-latemar
+  - beat: reef-rock
     text:
       en: "Measured at Rio Sacuz, in deep-water beds of the same age. The study compares cycles in the beds with the rhythm of the Earth's orbit. Read from its summary."
       de: "Gemessen am Rio Sacuz, in gleich alten Tiefwasserschichten. Die Studie vergleicht Zyklen in den Schichten mit dem Rhythmus der Erdbahn. Nach ihrer Zusammenfassung."
@@ -86,7 +74,7 @@ facts:
     label: interpreted
     source_ref: spahn-2013
     confidence: debated
-  - beat: pace-of-the-latemar
+  - beat: reef-rock
     text:
       en: "In 2003 the authors called the origin of the beds \"the theme of a hot debate\" without a firm conclusion (p. 181)."
       de: "2003 nannten die Autoren die Entstehung der Bänke das Thema einer hitzigen Debatte ohne festes Ergebnis (S. 181)."
@@ -94,18 +82,6 @@ facts:
     label: interpreted
     source_ref: bosellini-2003
     confidence: debated
-  - beat: lava-with-bubbles
-    text:
-      en: "Dates of ash beds just below and just above the volcanic rocks (p. 45). The lavas are about 250 m thick at the Frötschbach and over 400 m towards the Molignon. Only the ash is dated, not the crystals (cavities: p. 46)."
-      de: "Alter von Aschelagen knapp unter und knapp über den Vulkaniten (S. 45). Die Laven sind am Frötschbach rund 250 m, zum Molignon hin über 400 m mächtig. Datiert ist nur die Asche, nicht die Kristalle (Hohlräume: S. 46)."
-      it: "Età di livelli di cenere appena sotto e appena sopra le vulcaniti (p. 45). Le lave sono spesse circa 250 m al Rio Freddo e oltre 400 m verso il Molignon. È datata solo la cenere, non i cristalli (cavità: p. 46)."
-    value:
-      en: "between 238.0 and 237.773 ± 0.052 million years ago"
-      de: "zwischen 238,0 und 237,773 ± 0,052 Millionen Jahren vor heute"
-      it: "tra 238,0 e 237,773 ± 0,052 milioni di anni fa"
-    label: interpreted
-    source_ref: brandner-2016
-    confidence: established
 review:
   reviewer: ""
   date: ""
@@ -113,41 +89,25 @@ scene:
   view: terrain
   time: { unit: ma, start: 0, end: 0 }
   look: dusk
+  # out of the dark water of the act before, up through the surface: app/src/lib/story/sea.ts
+  lead: 2.2
   camera:
     terrain: { lon: 11.67, lat: 46.45, zoom: 10.8, pitch: 62, bearing: 60, elevation: 2480 }
   layers:
     - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
     - { id: geology-suedtirol, label: interpreted, source_ref: [bolzano-geologia, pat-geologia, veneto-litologia, ispra-geologia-100k, swisstopo-geocover, geosphere-ge-500k] }
   beats:
-    - id: names-on
+    - id: reefs-return
+      lead: 0.9
       camera: { lon: 11.70, lat: 46.44, zoom: 10.4, pitch: 62, bearing: 45, elevation: 2480 }
       camera_phone: { lon: 11.705, lat: 46.45, zoom: 9.3, pitch: 58, bearing: 40, elevation: 2480 }
       labels: [schlern, rosengarten, latemar, marmolada]
       sources: [bosellini-2003, preto-2021, ics-2026]
     - id: reef-rock
+      lead: 1
       camera: { lon: 11.67, lat: 46.455, zoom: 10.8, pitch: 60, bearing: 75, elevation: 2480 }
       camera_phone: { lon: 11.68, lat: 46.455, zoom: 9.5, pitch: 58, bearing: 70, elevation: 2480 }
       highlight: reefs
       labels: [rosengarten, latemar, schlern, marmolada, langkofel, piz-boe]
-      sources: [preto-2021, bolzano-geologia, pat-geologia, veneto-litologia, ispra-geologia-100k]
+      sources: [preto-2021, spahn-2013, bosellini-2003, bolzano-geologia, pat-geologia, veneto-litologia, ispra-geologia-100k]
       action: time-machine
-    - id: depth-beside-the-schlern
-      # below the surface; the way down and up again is in app/src/lib/story/sea.ts
-      lead: 2.7
-      camera: { lon: 11.589, lat: 46.514, zoom: 14.5, pitch: 85, bearing: 204, elevation: 2030 }
-      camera_phone: { lon: 11.589, lat: 46.514, zoom: 14.5, pitch: 85, bearing: 190, elevation: 2030 }
-      labels: [schlern]
-      sources: [brandner-keim-2011]
-    - id: pace-of-the-latemar
-      lead: 2.4
-      camera: { lon: 11.578, lat: 46.368, zoom: 12.35, pitch: 70, bearing: 197, elevation: 2480 }
-      camera_phone: { lon: 11.576, lat: 46.366, zoom: 11.7, pitch: 66, bearing: 186, elevation: 2480 }
-      labels: [latemar, rosengarten, schlern, langkofel, marmolada]
-      sources: [spahn-2013, bosellini-2003]
-    - id: lava-with-bubbles
-      lead: 1.5
-      camera: { lon: 11.65, lat: 46.53, zoom: 11.6, pitch: 60, bearing: 165 }
-      camera_phone: { lon: 11.655, lat: 46.52, zoom: 10.4, pitch: 58, bearing: 165 }
-      highlight: volcanics
-      labels: [langkofel, puflatsch, rosengarten, schlern, plattkofel]
-      sources: [brandner-2016, bolzano-geologia]

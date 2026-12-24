@@ -55,8 +55,9 @@
     "diss-3-3-1": "Faults that can cause strong earthquakes (DISS)",
     "localities": "Localities"
   },
-  "alt_globe": "Globe with the land, sea and plates of the chosen time. A dot marks the Dolomites.",
+  "alt_globe": "Globe with the land, sea and plates of the chosen time. A point of light marks the Dolomites.",
   "alt_terrain": "Three-dimensional relief of the Dolomites, with the names of peaks and the layers of this chapter.",
+  "alt_swimmer": "Drawing of the sea between the reefs: a long dark animal swims in the light from above, sinks, and is found as bones in the rock.",
   "alt_hollow": "Drawing of a hollow in dark lava. A green lining spreads, then white crystals, needles and thin plates grow in it.",
   "credits_title": "Data & credits",
   "rail": {

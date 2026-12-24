@@ -97,8 +97,9 @@
     "chart": "https://stratigraphy.org/ICSchart/ChronostratChart2022-02German.pdf",
     "note": "Internationale Chronostratigraphische Tabelle v2022/02, Version in Deutsch: Deutsche Stratigraphische Kommission (DSK, M. Menning), Oesterreichische Kommission fuer Stratigraphie (ACS, W.E. Piller). All names copied as printed. Upper Pennsylvanian is printed only as Ober within Pennsylvanium and is left in English."
   },
-  "alt_globe": "Globus mit Land, Meer und Platten der gewählten Zeit. Ein Punkt markiert die Dolomiten.",
+  "alt_globe": "Globus mit Land, Meer und Platten der gewählten Zeit. Ein Lichtpunkt markiert die Dolomiten.",
   "alt_terrain": "Dreidimensionales Relief der Dolomiten mit Gipfelnamen und den Ebenen dieses Kapitels.",
+  "alt_swimmer": "Zeichnung des Meeres zwischen den Riffen: Ein langes dunkles Tier schwimmt im Licht von oben, sinkt und wird als Knochen im Gestein gefunden.",
   "alt_hollow": "Zeichnung eines Hohlraums in dunkler Lava. Eine grüne Schicht breitet sich aus, dann wachsen weiße Kristalle, Nadeln und dünne Tafeln.",
   "credits_title": "Daten & Nachweise",
   "rail": {

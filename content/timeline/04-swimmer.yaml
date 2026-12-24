@@ -1,0 +1,50 @@
+id: swimmer
+title:
+  en: "The animal of the Seceda"
+  de: "Das Tier von der Seceda"
+  it: "L'animale del Seceda"
+age_start_ma: 241.0
+age_end_ma: 237.0
+ics_stage: Ladinian
+ics_chart_version: "ICS 2026/06"
+review:
+  reviewer: ""
+  date: ""
+scene:
+  view: terrain
+  title_card: false
+  time: { unit: ma, start: 241, end: 237 }
+  look: dusk
+  # the dive: app/src/lib/story/sea.ts
+  lead: 2.5
+  # open water beside the Schlern: no wall, no floor
+  camera:
+    terrain: { lon: 11.54, lat: 46.545, zoom: 14.5, pitch: 85, bearing: 262, elevation: 1900 }
+  layers:
+    - { id: swimmer-scene, label: illustrative, source_ref: brandner-keim-2011 }
+  beats:
+    # lib/swimmer, act sea. Sources: branch v3-words
+    - id: sea-beside-the-reefs
+      time: 241
+      swimmer: { act: sea, at: 0.07 }
+      sources: [brandner-keim-2011]
+    - id: ichthyosaur
+      time: 241
+      lead: 1.5
+      swimmer: { act: sea, at: 0.27 }
+      sources: [brandner-keim-2011]
+    - id: it-dies
+      time: 241
+      lead: 1.1
+      swimmer: { act: sea, at: 0.42 }
+      sources: [brandner-keim-2011]
+    - id: mud-settles
+      time: 239
+      lead: 1.3
+      swimmer: { act: sea, at: 0.62 }
+      sources: [brandner-keim-2011]
+    - id: lava-closes
+      time: 238
+      lead: 1.2
+      swimmer: { act: sea, at: 0.82 }
+      sources: [brandner-2016]

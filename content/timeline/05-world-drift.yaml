@@ -1,0 +1,64 @@
+id: world-drift
+title:
+  en: "The long way north"
+  de: "Der lange Weg nach Norden"
+  it: "Il lungo viaggio verso nord"
+age_start_ma: 237.0
+age_end_ma: 0.0
+ics_stage: Jurassic-Cretaceous
+ics_chart_version: "ICS 2026/06"
+facts:
+  - beat: under-this-point
+    text:
+      en: "On Piz Boè the rock pile ends with red nodular limestone (Ammonitico Rosso, Jurassic) and open-sea marl (Puez Marls, Cretaceous), pp. 101 and 112. Thrusting later stacked slices of older dolomite on top of them."
+      de: "Am Piz Boè endet die Gesteinsfolge mit rotem Knollenkalk (Ammonitico Rosso, Jura) und Mergeln des offenen Meeres (Puez-Mergel, Kreide), S. 101 und 112. Später schoben sich Späne von älterem Dolomit darüber."
+      it: "Sul Piz Boè la successione termina con calcari rossi nodulari (Ammonitico Rosso, Giurassico) e marne di mare aperto (Marne del Puez, Cretacico), pp. 101 e 112. Più tardi scaglie di dolomia più antica vi furono spinte sopra."
+    value:
+      en: "just below the summit (3,152 m)"
+      de: "knapp unter dem Gipfel (3152 m)"
+      it: "poco sotto la cima (3152 m)"
+    label: interpreted
+    source_ref: brandner-keim-2011
+    confidence: established
+  - beat: under-this-point
+    text:
+      en: "True reef mounds disappeared from the region in the early Carnian, in a worldwide crisis of such platforms (p. 184)."
+      de: "Echte Riffkörper verschwanden hier schon im frühen Karnium, in einer weltweiten Krise solcher Plattformen (S. 184)."
+      it: "I veri edifici di scogliera scomparvero dalla regione già nel Carnico inferiore, in una crisi mondiale di queste piattaforme (p. 184)."
+    label: interpreted
+    source_ref: bosellini-2003
+    confidence: established
+  - beat: sea-floor-rises
+    text:
+      en: "420 km between 84 and 35 million years ago, 260 km since then, along the same line as the ocean width. The authors suggest that at least 63 % of the material was strongly thinned continental crust."
+      de: "420 km zwischen 84 und 35 Millionen Jahren vor heute, 260 km seither, entlang derselben Linie wie die Ozeanbreite. Nach den Autoren war das Material zu mindestens 63 % stark gedehnte kontinentale Kruste."
+      it: "420 km tra 84 e 35 milioni di anni fa, 260 km da allora, lungo la stessa linea usata per la larghezza dell'oceano. Secondo gli autori almeno il 63 % del materiale era crosta continentale molto assottigliata."
+    value:
+      en: "680 km since 84 million years ago"
+      de: "680 km seit 84 Millionen Jahren"
+      it: "680 km da 84 milioni di anni fa"
+    label: modeled
+    source_ref: lebreton-2021
+    confidence: debated
+review:
+  reviewer: ""
+  date: ""
+scene:
+  view: globe
+  title_card: false
+  time: { unit: ma, start: 237, end: 0 }
+  lead: 1.8
+  camera:
+    globe: { lat: 27, lon: 17, distance: 1.9 }
+  layers:
+    - { id: scotese-wright-2018-model, label: modeled, source_ref: scotese-2018, style: "continents+boundaries+landmass" }
+    - { id: scotese-paleodem-2018-v2, label: interpreted, source_ref: scotese-2018 }
+  beats:
+    - id: under-this-point
+      time: 190
+      sources: [brandner-keim-2011, bosellini-2003]
+    - id: sea-floor-rises
+      time: 45
+      lead: 1.5
+      camera: { lat: 39, lon: 12, distance: 1.75 }
+      sources: [lebreton-2021]

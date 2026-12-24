@@ -10,7 +10,7 @@ export interface KeyEntry {
   says?: 'words' | 'colour';
   label: HonestyLabel;
   /** how the swatch is drawn */
-  kind: 'fill' | 'line' | 'dash' | 'ring' | 'relief';
+  kind: 'fill' | 'line' | 'dash' | 'glow' | 'relief';
   color: string;
   /** `stage.key.<id>_note` exists */
   note?: boolean;
@@ -22,9 +22,9 @@ const LAYERS: Record<string, Pick<KeyEntry, 'id' | 'kind' | 'color' | 'note' | '
   'seguinot2018-alps-1km': { id: 'ice', says: 'words', kind: 'fill', color: '#e6edf3', note: true },
   'rgi7-region11': { id: 'glaciers_today', says: 'colour', kind: 'fill', color: '#d6efff' },
   'reinthaler-paul-2025-lia': { id: 'glaciers_1850', says: 'colour', kind: 'dash', color: '#f2fbff' },
-  'diss-3-3-1': { id: 'faults', says: 'colour', kind: 'line', color: '#b8321a', note: true },
   'scotese-paleodem-2018-v2': { id: 'globe', says: 'words', kind: 'relief', color: '', note: true },
   'scotese-wright-2018-model': { id: 'plates', kind: 'line', color: '#f3a58f', note: true },
+  'swimmer-scene': { id: 'swimmer', says: 'words', kind: 'fill', color: '#2f6f80', note: true },
   'lava-hollow': { id: 'hollow', says: 'words', kind: 'fill', color: '#5b7f6b', note: true },
 };
 
@@ -45,6 +45,6 @@ export function keyEntries(shot: Shot): KeyEntry[] {
   }
   // the marker rides on the plate model
   const plates = shot.layers.find((l) => l.id === 'scotese-wright-2018-model');
-  if (plates) out.unshift({ id: 'marker', kind: 'ring', color: '#fff6e8', note: true, label: plates.label, cites: plates.cites });
+  if (plates) out.unshift({ id: 'marker', kind: 'glow', color: '#ffd9a8', note: true, label: plates.label, cites: plates.cites });
   return out;
 }

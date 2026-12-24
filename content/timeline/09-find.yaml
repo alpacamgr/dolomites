@@ -1,0 +1,29 @@
+id: find
+title:
+  en: "The find of 1968"
+  de: "Der Fund von 1968"
+  it: "Il ritrovamento del 1968"
+age_start_ma: 0.0
+age_end_ma: 0.0
+ics_stage: Meghalayan
+ics_chart_version: "ICS 2026/06"
+review:
+  reviewer: ""
+  date: ""
+scene:
+  view: terrain
+  title_card: false
+  time: { unit: ka, start: 0, end: 0 }
+  look: day
+  lead: 2
+  # the place of the find on the Seceda (FIND_AT in lib/swimmer/findWay.ts): the way down and up again is in story/track.ts
+  camera:
+    terrain: { lon: 11.72929, lat: 46.60106, zoom: 12.7, pitch: 46, bearing: 190 }
+  layers:
+    - { id: swimmer-scene, label: illustrative, source_ref: brandner-keim-2011 }
+  beats:
+    # lib/swimmer, act find. Sources: branch v3-words
+    - id: found
+      labels: [seceda]
+      swimmer: { act: find, at: 0.385 }
+      sources: [brandner-keim-2011]

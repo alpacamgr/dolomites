@@ -46,30 +46,6 @@ facts:
     label: observed
     source_ref: tarquini-2023
     confidence: established
-  - beat: did-the-peaks-stand-free
-    text:
-      en: "Read by this project from the published step 24,000 years ago (area 11.3-12.3° E, 46.25-46.75° N). The authors themselves found the model surface in the upper Rhône valley 861 ± 197 m above the trimlines, marks that many read as the old ice surface."
-      de: "Von diesem Projekt aus dem veröffentlichten Schritt vor 24.000 Jahren gelesen (Gebiet 11,3-12,3° O, 46,25-46,75° N). Im oberen Rhonetal fanden die Autoren selbst die Modelloberfläche 861 ± 197 m über den Schliffgrenzen, die viele als alte Eisoberfläche deuten."
-      it: "Letto da questo progetto nel passo pubblicato di 24.000 anni fa (area 11,3-12,3° E, 46,25-46,75° N). Nell'alta valle del Rodano gli stessi autori trovano la superficie del modello 861 ± 197 m sopra le trimline, tracce che molti interpretano come l'antica superficie del ghiaccio."
-    value:
-      en: "72 m of ice on ground at 2,833 m; 1 % of the area shown is free of ice"
-      de: "72 m Eis auf Gelände in 2833 m Höhe; 1 % des gezeigten Gebiets ist eisfrei"
-      it: "72 m di ghiaccio su terreno a 2833 m; l'1 % dell'area mostrata è libero dal ghiaccio"
-    label: modeled
-    source_ref: seguinot-2018
-    confidence: established
-  - beat: did-the-peaks-stand-free
-    text:
-      en: "Highest cell of the Langkofel on this map, 338 m above the model's ground; the official height is 3,181 m."
-      de: "Höchste Zelle des Langkofels auf dieser Karte, 338 m über dem Boden des Modells; die amtliche Höhe ist 3181 m."
-      it: "Cella più alta del Sassolungo in questa mappa, 338 m sopra il terreno del modello; la quota ufficiale è 3181 m."
-    value:
-      en: "3,171 m in the 10 m relief"
-      de: "3171 m im 10-m-Relief"
-      it: "3171 m nel rilievo a 10 m"
-    label: observed
-    source_ref: tarquini-2023
-    confidence: established
   - beat: ice-lets-go
     text:
       en: "Start of the retreat, moraines of the first return, ages for the second. Dated with chlorine-36 in exposed rock. Read from the summary, which gives no error margins."
@@ -126,13 +102,8 @@ scene:
       camera_phone: { lon: 11.45, lat: 46.455, zoom: 9.5, pitch: 60, bearing: 75 }
       labels: [schlern, rosengarten, latemar, langkofel]
       sources: [seguinot-2018, tarquini-2023]
-    - id: did-the-peaks-stand-free
-      time: 20.6
-      camera: { lon: 11.75, lat: 46.52, zoom: 11.3, pitch: 65, bearing: 165 }
-      camera_phone: { lon: 11.78, lat: 46.505, zoom: 10.35, pitch: 60, bearing: 155 }
-      labels: [langkofel, piz-boe, marmolada, plattkofel, rosengarten]
-      sources: [seguinot-2018, tarquini-2023]
     - id: ice-lets-go
+      lead: 1.1
       time: 16.8
       camera: { lon: 11.88, lat: 46.56, zoom: 11.1, pitch: 64, bearing: 205 }
       labels: [sassongher, piz-boe, pisciadu, marmolada, langkofel]

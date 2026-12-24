@@ -5,10 +5,9 @@ const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as 
 const params = new URLSearchParams(location.search);
 const num = (k: string, d: number) => Number(params.get(k) ?? d);
 const stage = $('globe-stage');
-const strings = JSON.parse(stage.dataset.strings!)[params.get('lang') ?? 'en'];
 const time = $<HTMLInputElement>('time');
 
-const engine = createGlobeEngine({ debug: true, strings });
+const engine = createGlobeEngine({ debug: true });
 const [top, right, bottom, left] = (params.get('pad') ?? '0,0,0,0').split(',').map(Number);
 if (params.get('ui') === '0') $('globe-panel').hidden = true;
 

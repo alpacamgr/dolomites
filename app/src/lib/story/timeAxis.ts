@@ -20,6 +20,9 @@ export function chapterInterval(ch: ClientChapter): { start_ma: number; end_ma: 
   return ch.subject ?? { start_ma: toMa(ch.time.unit, ch.time.start), end_ma: toMa(ch.time.unit, ch.time.end) };
 }
 
+/** The age a jump to a chapter leads to: that of its first card. */
+export const landingMa = (ch: ClientChapter): number => ch.subject?.start_ma ?? toMa(ch.time.unit, ch.shots[0].time ?? ch.time.start);
+
 /** Axis extent from the chapters: the oldest chapter time, and an inset covering every ka chapter. */
 export function axisSpec(chapters: ClientChapter[]): AxisSpec {
   const windowMa = Math.max(...chapters.map((ch) => chapterInterval(ch).start_ma), 1);

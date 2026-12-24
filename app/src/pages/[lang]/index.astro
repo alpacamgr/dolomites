@@ -32,7 +32,7 @@ const [opening, ...story] = chapters;
 const clientLayers = (layers: LayerRef[]): ClientLayer[] => layers.map((l) => ({ ...l, cites: [l.source_ref].flat().map(shortCite) }));
 const shotOf = (b: Beat): Shot => ({
   id: b.id, camera: b.opening ? opening.chapter.scene.camera.terrain! : b.camera!, cameraPhone: b.opening ? null : b.cameraPhone, look: b.look, highlight: b.highlight, labels: b.labels, layers: clientLayers(b.layers),
-  time: b.time, subject: b.subject, opening: b.opening, hollow: b.hollow,
+  time: b.time, subject: b.subject, opening: b.opening, hollow: b.hollow, swimmer: b.swimmer,
 });
 function clientChapter({ chapter: ch, beats }: (typeof chapters)[number]): ClientChapter {
   const { scene } = ch;
@@ -43,10 +43,10 @@ function clientChapter({ chapter: ch, beats }: (typeof chapters)[number]): Clien
     time: scene.time,
     subject: ch.subject_age_start_ma !== undefined ? { start_ma: ch.subject_age_start_ma, end_ma: ch.subject_age_end_ma! } : undefined,
     shots: [
-      {
-        id: ch.id, camera: scene.camera[scene.view]!, cameraPhone: null, look: scene.look ?? null, highlight: null, labels: [],
+      ...(scene.title_card ? [{
+        id: ch.id, camera: scene.camera[scene.view]!, cameraPhone: null, look: scene.look ?? null, highlight: null, labels: scene.labels,
         layers: clientLayers(scene.layers), time: null,
-      },
+      }] : []),
       ...beats.map(shotOf),
     ],
   };

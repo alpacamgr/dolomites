@@ -4,16 +4,16 @@ import SourceNote from './SourceNote.astro';
 import type { Beat } from '@/lib/content/beats';
 import { loadUi, type Locale } from '@/lib/i18n';
 
-interface Props { beat: Beat; locale: Locale }
+interface Props { beat: Beat; locale: Locale; /** place of a chapter without a title card */ id?: string }
 
-const { beat, locale } = Astro.props;
+const { beat, locale, id } = Astro.props;
 const t = loadUi(locale);
 // The Source control below names the sources; numbers in the text would only be noise.
 const plain = beat.html.replace(/(&nbsp;|\u00a0| )?<sup class="cite">.*?<\/sup>/g, '');
 // The last sentence asks for a press on the map: still pictures go without it (Stage.svelte sets the class).
 const html = beat.action === 'time-machine' ? plain.replace(/ ([^.]+\.)<\/p>$/, ' <span class="needs-map">$1</span></p>') : plain;
 ---
-<article class="card beat" data-shot data-beat={beat.id}>
+<article class="card beat" data-shot data-beat={beat.id} id={id} tabindex={id && '-1'}>
   <Fragment set:html={html} />
   {beat.action === 'crystals' && <a class="btn btn-primary" href={`/${locale}/crystals/`}>{t['stage.beat.crystals']}</a>}
   {beat.action === 'time-machine' && (

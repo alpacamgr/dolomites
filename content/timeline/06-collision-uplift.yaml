@@ -10,25 +10,29 @@ subject_age_end_ma: 0.0
 ics_stage: Rupelian
 ics_chart_version: "ICS 2026/06"
 facts:
-  - beat: three-great-faults
+  - beat: shore-in-the-sky
     text:
-      en: "The authors describe the Dolomites as a block squeezed upwards between these faults, with only weak deformation (p. 76). A fault is a break along which rock moves."
-      de: "Die Autoren beschreiben die Dolomiten als Block, der zwischen diesen Störungen nach oben gepresst wurde, nur schwach verformt (S. 76). Eine Störung ist ein Bruch, an dem sich Gestein bewegt."
-      it: "Gli autori descrivono le Dolomiti come un blocco spinto verso l'alto tra queste faglie, poco deformato (p. 76). Una faglia è una frattura lungo la quale la roccia si muove."
+      en: "The authors call it a coastline of Oligocene to Miocene age (p. 80, after Keim & Stingl 2000, not opened for this site)."
+      de: "Die Autoren nennen sie eine Küstenlinie aus Oligozän bis Miozän (S. 80, nach Keim & Stingl 2000, für diese Seite nicht eingesehen)."
+      it: "Gli autori parlano di una linea di costa di età oligocenica-miocenica (p. 80, da Keim & Stingl 2000, non consultato per questo sito)."
+    value:
+      en: "about 2,600 m, southern flank"
+      de: "rund 2600 m, Südflanke"
+      it: "circa 2600 m, fianco meridionale"
     label: interpreted
     source_ref: brandner-keim-2011
     confidence: established
-  - beat: three-great-faults
+  - beat: shore-in-the-sky
     text:
-      en: "The database lists only faults thought able to cause strong earthquakes, so it is not a full map of faults. More of its lines run along the southern foothills."
-      de: "Die Datenbank führt nur Störungen, denen starke Erdbeben zugetraut werden, und ist deshalb keine vollständige Störungskarte. Weitere Linien verlaufen am südlichen Alpenrand."
-      it: "La banca dati elenca solo le faglie ritenute capaci di forti terremoti, quindi non è una carta completa delle faglie. Altre sue linee corrono lungo le Prealpi meridionali."
+      en: "The boundary between the two epochs. The shore itself could be some million years older or younger."
+      de: "Die Grenze zwischen beiden Epochen. Die Küste selbst kann einige Millionen Jahre älter oder jünger sein."
+      it: "Il limite tra le due epoche. La costa può essere di qualche milione di anni più vecchia o più giovane."
     value:
-      en: "possible sources of earthquakes above magnitude 5.5"
-      de: "mögliche Quellen von Erdbeben über Magnitude 5,5"
-      it: "possibili sorgenti di terremoti oltre magnitudo 5,5"
+      en: "23.04 million years ago"
+      de: "vor 23,04 Millionen Jahren"
+      it: "23,04 milioni di anni fa"
     label: interpreted
-    source_ref: diss-3-3-1
+    source_ref: ics-2026
     confidence: established
   - beat: strongest-lift
     text:
@@ -54,30 +58,6 @@ facts:
     label: interpreted
     source_ref: bosellini-2003
     confidence: established
-  - beat: shore-in-the-sky
-    text:
-      en: "The authors call it a coastline of Oligocene to Miocene age (p. 80, after Keim & Stingl 2000, not opened for this site)."
-      de: "Die Autoren nennen sie eine Küstenlinie aus Oligozän bis Miozän (S. 80, nach Keim & Stingl 2000, für diese Seite nicht eingesehen)."
-      it: "Gli autori parlano di una linea di costa di età oligocenica-miocenica (p. 80, da Keim & Stingl 2000, non consultato per questo sito)."
-    value:
-      en: "about 2,600 m, southern flank"
-      de: "rund 2600 m, Südflanke"
-      it: "circa 2600 m, fianco meridionale"
-    label: interpreted
-    source_ref: brandner-keim-2011
-    confidence: established
-  - beat: shore-in-the-sky
-    text:
-      en: "The boundary between the two epochs. The shore itself could be some million years older or younger."
-      de: "Die Grenze zwischen beiden Epochen. Die Küste selbst kann einige Millionen Jahre älter oder jünger sein."
-      it: "Il limite tra le due epoche. La costa può essere di qualche milione di anni più vecchia o più giovane."
-    value:
-      en: "23.04 million years ago"
-      de: "vor 23,04 Millionen Jahren"
-      it: "23,04 milioni di anni fa"
-    label: interpreted
-    source_ref: ics-2026
-    confidence: established
 review:
   reviewer: ""
   date: ""
@@ -85,8 +65,6 @@ scene:
   view: terrain
   time: { unit: ma, start: 0, end: 0 }
   look: day
-  # the reef sea goes, the light turns and the land sinks on this way
-  lead: 1.5
   camera:
     terrain: { lon: 11.9, lat: 46.52, zoom: 10.4, pitch: 66, bearing: 212 }
   layers:
@@ -106,13 +84,3 @@ scene:
       # shown once the mountains stand
       labels: [marmolada, schlern, langkofel, rosengarten, latemar, piz-boe, furchetta]
       sources: [brandner-keim-2011, bosellini-2003]
-    - id: three-great-faults
-      lead: 2.1
-      # Periadriatic and Giudicarie, the two named faults in the database, are both in the picture
-      camera: { lon: 11.62, lat: 46.38, zoom: 7.6, pitch: 40, bearing: 0 }
-      camera_phone: { lon: 11.45, lat: 46.53, zoom: 6.2, pitch: 25, bearing: 0 }
-      labels: [marmolada, schlern, langkofel, latemar, peitlerkofel]
-      layers:
-        - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
-        - { id: diss-3-3-1, label: interpreted, source_ref: diss-3-3-1, style: fault-lines }
-      sources: [brandner-keim-2011, diss-3-3-1]

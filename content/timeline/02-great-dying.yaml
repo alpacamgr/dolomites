@@ -1,0 +1,48 @@
+id: great-dying
+title:
+  en: "The great dying"
+  de: "Das große Sterben"
+  it: "La grande estinzione"
+age_start_ma: 252.0
+age_end_ma: 252.0
+ics_stage: Triassic
+ics_chart_version: "ICS 2026/06"
+facts:
+  - beat: sea-arrives
+    text:
+      en: "The sea advanced from the east from the Late Permian on. The first widespread marine rocks of the Triassic, the Werfen Formation, are 300 to 400 m thick (p. 182)."
+      de: "Das Meer drang ab dem späten Perm von Osten vor. Die ersten weit verbreiteten Meeresgesteine der Trias, die Werfen-Formation, sind 300 bis 400 m mächtig (S. 182)."
+      it: "Il mare avanzò da est a partire dal Permiano superiore. Le prime rocce marine diffuse del Triassico, la Formazione di Werfen, sono spesse da 300 a 400 m (p. 182)."
+    value:
+      en: "300 to 400 m"
+      de: "300 bis 400 m"
+      it: "da 300 a 400 m"
+    label: interpreted
+    source_ref: bosellini-2003
+    confidence: established
+review:
+  reviewer: ""
+  date: ""
+scene:
+  view: globe
+  time: { unit: ma, start: 252, end: 252 }
+  lead: 1.4
+  # above the light point, on the way down into the sea
+  camera:
+    globe: { lat: 5, lon: 25.9, distance: 1.5 }
+  layers:
+    - { id: scotese-wright-2018-model, label: modeled, source_ref: scotese-2018, style: "continents+boundaries+landmass" }
+    - { id: scotese-paleodem-2018-v2, label: interpreted, source_ref: scotese-2018 }
+  beats:
+    # lib/swimmer, act dying
+    - id: sea-arrives
+      lead: 1.5
+      swimmer: { act: dying, at: 0.28 }
+      layers:
+        - { id: swimmer-scene, label: illustrative, source_ref: bosellini-2003 }
+      sources: [bosellini-2003]
+    # sources: branch v3-words
+    - id: great-dying
+      lead: 1.3
+      swimmer: { act: dying, at: 0.7 }
+      sources: [brandner-keim-2011]

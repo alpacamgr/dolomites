@@ -1,0 +1,93 @@
+id: evening
+title:
+  en: "The mountain in the evening"
+  de: "Der Berg am Abend"
+  it: "La montagna la sera"
+age_start_ma: 0.0
+age_end_ma: 0.0
+ics_stage: Meghalayan
+ics_chart_version: "ICS 2026/06"
+facts:
+  - beat: same-view
+    text:
+      en: "Uplift in the grid cell nearest to the Dolomites (46.4° N, 11.8° E) of the deformation model ALPS2017, calculated from satellite receivers. The paper gives 1.0 to 1.5 mm for the southern part of the Eastern Alps."
+      de: "Hebung in der Gitterzelle des Deformationsmodells ALPS2017, die den Dolomiten am nächsten liegt (46,4° N, 11,8° O), berechnet aus Satellitenempfängern. Die Studie nennt 1,0 bis 1,5 mm für den südlichen Teil der Ostalpen."
+      it: "Sollevamento nella cella più vicina alle Dolomiti (46,4° N, 11,8° E) del modello di deformazione ALPS2017, calcolato da ricevitori satellitari. Lo studio indica da 1,0 a 1,5 mm per la parte meridionale delle Alpi Orientali."
+    value:
+      en: "1.6 ± 0.5 mm a year"
+      de: "1,6 ± 0,5 mm pro Jahr"
+      it: "1,6 ± 0,5 mm all'anno"
+    label: modeled
+    source_ref: sanchez-2018
+    confidence: established
+  - beat: lava-meadow
+    text:
+      en: "The lava lies between two dated layers of volcanic ash. The bubbles in it can hold zeolites, analcime among them. Only the ash is dated, not the crystals."
+      de: "Die Lava liegt zwischen zwei datierten Schichten aus Vulkanasche. In ihren Blasen können Zeolithe sitzen, darunter Analcim. Datiert ist nur die Asche, nicht die Kristalle."
+      it: "La lava sta tra due strati datati di cenere vulcanica. Le sue bolle possono contenere zeoliti, tra cui l'analcime. È datata solo la cenere, non i cristalli."
+    value:
+      en: "between 238.0 and 237.773 ± 0.052 million years ago"
+      de: "zwischen 238,0 und 237,773 ± 0,052 Millionen Jahren vor heute"
+      it: "tra 238,0 e 237,773 ± 0,052 milioni di anni fa"
+    label: interpreted
+    source_ref: brandner-2016
+    confidence: established
+  - beat: lining-and-analcime
+    text:
+      en: "At Saltaria on the Seiser Alm the zeolites sit on a green mass that resembles the mineral celadonite. Analcime there has 24 faces and is often several centimetres large."
+      de: "An der Saltaria auf der Seiser Alm sitzen die Zeolithe auf einer grünen Masse, die dem Mineral Seladonit ähnelt. Analcim hat hier 24 Flächen und ist oft mehrere Zentimeter groß."
+      it: "Alla Saltaria sull'Alpe di Siusi le zeoliti poggiano su una massa verde simile al minerale celadonite. Qui l'analcime ha 24 facce ed è spesso grande vari centimetri."
+    label: observed
+    source_ref: himmelbauer-1910
+    confidence: established
+  - beat: needles-and-plates
+    text:
+      en: "Order of growth as read from pieces from the Seiser Alm: analcime, then natrolite, then apophyllite. At Ratzes the first two grew at about the same time. Some apophyllite began while analcime was still growing."
+      de: "Reihenfolge des Wachstums nach Stücken von der Seiser Alm: Analcim, dann Natrolith, dann Apophyllit. In Ratzes wuchsen die ersten beiden etwa gleichzeitig. Mancher Apophyllit begann, als der Analcim noch wuchs."
+      it: "Ordine di crescita letto su campioni dell'Alpe di Siusi: analcime, poi natrolite, poi apofillite. A Razzes i primi due crebbero quasi insieme. A volte l'apofillite cominciò mentre l'analcime cresceva ancora."
+    label: interpreted
+    source_ref: himmelbauer-1910
+    confidence: established
+review:
+  reviewer: ""
+  date: ""
+scene:
+  view: terrain
+  title_card: false
+  time: { unit: ka, start: 0, end: 0 }
+  look: dusk
+  # back out of the rock: app/src/lib/story/track.ts
+  lead: 3
+  camera:
+    terrain: { lon: 11.745, lat: 46.545, zoom: 11.3, pitch: 66, bearing: 170 }
+  layers:
+    - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
+  beats:
+    # the camera of the opening (00-intro.yaml), in the last light
+    - id: same-view
+      opening: true
+      look: dusk
+      labels: [seceda, langkofel, marmolada]
+      layers:
+        - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
+      sources: [sanchez-2018, altabadia-enrosadira]
+    # a place inside the mapped lava with bubbles (unit VABa of the Province's geological map), on the way down to it
+    - id: lava-meadow
+      camera: { lon: 11.615, lat: 46.5597, zoom: 12.35, pitch: 50, bearing: 150 }
+      camera_phone: { lon: 11.615, lat: 46.5597, zoom: 11.4, pitch: 48, bearing: 150 }
+      labels: [puflatsch]
+      sources: [brandner-2016]
+    # lib/hollow: this hollow is invented; shapes and order of growth follow the source
+    - id: lining-and-analcime
+      hollow: { width_cm: 7.4, pitch: 12, bearing: 152, grow: 0.3 }
+      labels: []
+      layers: 
+        - { id: lava-hollow, label: illustrative, source_ref: himmelbauer-1910 }
+      sources: [himmelbauer-1910]
+    - id: needles-and-plates
+      hollow: { width_cm: 5.6, pitch: 24, bearing: 138, grow: 0.76 }
+      sources: [himmelbauer-1910]
+    - id: your-turn
+      hollow: { width_cm: 6.6, pitch: 17, bearing: 122, grow: 0.97 }
+      sources: [brandner-2016]
+      action: crystals

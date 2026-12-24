@@ -13,7 +13,7 @@
   .line, .dash { width: 16px; height: 0; border-top: 3px solid var(--c); border-radius: 0; box-shadow: 0 0 0 1px rgba(255, 244, 228, 0.6); }
   .dash { box-shadow: none; }
   .dash { border-top-style: dashed; }
-  .ring { border: 3px solid var(--c); border-radius: 50%; }
+  .glow { border-radius: 50%; background: radial-gradient(#fffaf0 28%, var(--c) 45%, transparent 72%); }
   /* half sea, half land; two flat colours, because a gradient costs a slow first paint */
   .relief { border-left: 6px solid #7398a1; background: #b3a07c; }
 </style>

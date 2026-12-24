@@ -97,8 +97,9 @@
     "chart": "https://stratigraphy.org/ICSchart/ChronostratChart2022-02Italian.pdf",
     "note": "Scala Cronostratigrafica Internazionale v2022/02, traduzione a cura della Commissione Italiana di Stratigrafia. Names copied as printed; series of Triassico, Giurassico and Cretacico are printed as Inferiore/Medio/Superiore inside the system column and are written here in the chart caption form (e.g. Paleogene superiore). Upper Pennsylvanian is left in English."
   },
-  "alt_globe": "Globo con terre, mari e placche dell'epoca scelta. Un punto segna le Dolomiti.",
+  "alt_globe": "Globo con terre, mari e placche dell'epoca scelta. Un punto di luce segna le Dolomiti.",
   "alt_terrain": "Rilievo tridimensionale delle Dolomiti con i nomi delle cime e i livelli di questo capitolo.",
+  "alt_swimmer": "Disegno del mare tra le scogliere: un lungo animale scuro nuota nella luce dall'alto, affonda, e viene ritrovato come ossa nella roccia.",
   "alt_hollow": "Disegno di una cavità nella lava scura. Si stende uno strato verde, poi crescono cristalli bianchi, aghi e lamine sottili.",
   "credits_title": "Dati e crediti",
   "rail": {

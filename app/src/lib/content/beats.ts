@@ -45,6 +45,7 @@ export interface Beat {
   action: BeatAction | null;
   opening: boolean;
   hollow: BeatDef['hollow'] | null;
+  swimmer: BeatDef['swimmer'] | null;
   html: string;
   /** facts for the Source control: exact value, uncertainty, label */
   facts: Fact[];
@@ -83,6 +84,7 @@ export function loadBeats(ch: LoadedChapter, locale: Locale): Beat[] {
       action: b.action ?? null,
       opening: b.opening ?? false,
       hollow: b.hollow ?? null,
+      swimmer: b.swimmer ?? null,
       html: renderMarkdown(text?.beats.find((t) => t.id === b.id)?.text ?? '', b.sources).html,
       facts: (ch.facts ?? []).filter((f) => f.beat === b.id),
     };
@@ -167,7 +169,7 @@ export function checkContent(chapters: LoadedChapter[]): void {
     let words = 0;
     for (const ch of chapters) {
       if (!ch.scene.beats && ch.facts?.some((f) => f.verification === 'pending')) problems.push(`${ch.file}: a fact is pending`);
-      for (const b of ch.scene.beats ?? []) {
+      for (const b of [{ id: ch.id, labels: ch.scene.labels }, ...(ch.scene.beats ?? [])]) {
         for (const id of b.labels ?? []) if (!peaks?.has(id)) problems.push(`${ch.file}: ${b.id}: peak "${id}" is not in content/peaks.yaml`);
       }
       for (const t of loadNarrative(ch.id, 'en', textRoot(ch))?.beats ?? []) words += countWords(t.text);

@@ -141,7 +141,7 @@ export interface SceneEngine {
    * on every frame. With a duration it is one eased flight, which the next call or a gesture ends where it is.
    */
   setCamera(camera: GlobeCamera | TerrainCamera, durationMs?: number): void;
-  /** Terrain: the caller sets the strength of a light, a painted rock group or a layer on every frame; null gives it back (terrain/index.ts). */
+  /** The caller sets the strength of a light, a painted rock group or a layer on every frame; null gives it back (terrain/index.ts). The globe has `night`: how much of it the dark of space hides. */
   setLayerProgress?(id: string, value: number | null): void;
   /** Terrain: the sea and the relief of this frame. */
   setSea?(sea: SeaState): void;

@@ -7,7 +7,7 @@
   import { onMount, type Snippet } from 'svelte';
   import Sheet, { type SheetHeight } from './ui/Sheet.svelte';
   import KeyPanel from './story/KeyPanel.svelte';
-  import HollowScale from './story/HollowScale.svelte';
+  import ScaleBar from './story/ScaleBar.svelte';
   import MapKey from './story/MapKey.svelte';
   import PosterFallback, { type StillReason } from './story/PosterFallback.svelte';
   import RockCard from './story/RockCard.svelte';
@@ -17,7 +17,7 @@
   import type { IcsChart } from '@/lib/content/ics';
   import type { Locale } from '@/lib/i18n/client';
   import type { RockPick, SceneEngine } from '@/lib/scene-api';
-  import { hollowStill } from '@/lib/story/hollowSlot';
+  import { closeStill, coverOf } from '@/lib/story/closeSlot';
   import { startStory, type StoryController, type StoryState } from '@/lib/story/controller';
   import type { GeologyKeyData } from '@/lib/story/geologyKey';
   import { keyEntries } from '@/lib/story/key';
@@ -43,7 +43,7 @@
   let stageEl: HTMLElement;
   let globeEl: HTMLElement;
   let terrainEl: HTMLElement;
-  let hollowEl: HTMLElement;
+  let closeEl: HTMLElement;
   let story: StoryController | null = null;
   /** remove the outline of the pressed rock */
   let clearPick = () => {};
@@ -58,8 +58,8 @@
 
   let chapter = $derived(s?.chapter ?? 0);
   let view = $derived(s?.frame.view ?? 'terrain');
-  /** the rock of the last scene covers the map */
-  let inside = $derived((s?.frame.hollow?.cover ?? 0) > 0.5);
+  /** a close scene covers the map */
+  let inside = $derived(s !== null && coverOf(s.frame) > 0.5);
   /** the opening's view again, at the end */
   let evening = $derived((s?.frame.strengths.evening ?? 0) > 0.25);
   let opening = $derived(s?.opening ?? true);
@@ -87,7 +87,7 @@
     const gl = start3d(force);
     still = gl === 'ok' ? null : gl;
     story = startStory({
-      chapters, stage: stageEl, globeEl, terrainEl, hollowEl, threeD: gl === 'ok',
+      chapters, stage: stageEl, globeEl, terrainEl, closeEl, threeD: gl === 'ok',
       narrative: document.querySelector<HTMLElement>('[data-narrative]')!,
       engineOptions: { debug, strings: uiStrings, locale, icsIntervals: ics?.intervals ?? [] },
     });
@@ -153,9 +153,9 @@
   </div>
   <div bind:this={globeEl} class="slot" aria-label={t('alt_globe')} aria-hidden={view !== 'globe'} inert={view !== 'globe'} role="group"></div>
   <div bind:this={terrainEl} class="slot" aria-label={t('alt_terrain')} aria-hidden={view !== 'terrain' || inside} inert={view !== 'terrain' || inside} role="group"></div>
-  <div bind:this={hollowEl} class="slot" aria-label={t('alt_hollow')} aria-hidden={!inside} role="img"></div>
+  <div bind:this={closeEl} class="slot" aria-label={t(s?.frame.swimmer ? 'alt_swimmer' : 'alt_hollow')} aria-hidden={!inside} role="img"></div>
   {#if reason}
-    <PosterFallback chapter={inside ? hollowStill(s!.frame.hollow) : evening ? chapters[0].id : chapters[chapter].id} {opening} {reason} {uiStrings} onretry={retry} />
+    <PosterFallback chapter={inside ? closeStill(s!.frame) : evening ? chapters[0].id : chapters[chapter].id} {opening} {reason} {uiStrings} onretry={retry} />
   {/if}
   <!-- Shades under the text, part of the picture: behind the opening's title, where they fade with it, and at the edges, for
        age and timeline, which come as the others go. Every card brings its own (styles/global.css). -->
@@ -173,12 +173,12 @@
         onjump={jump} onstep={(delta) => story?.step(delta)}
       />
     {/if}
-    {#if s?.frame.hollow && s.rock === 'live' && !reason}<HollowScale alpha={s.frame.hollow.cover} metres={s.frame.hollow.scale} {locale} />{/if}
+    {#if s?.frame.bar && s.rock === 'live' && !reason}<ScaleBar {...s.frame.bar} {locale} />{/if}
     {#if s?.canReturn}
       <button type="button" class="btn btn-primary back" onclick={() => story?.goBack()}>{t('stage.rock.back')}</button>
     {/if}
   </div>
-  <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.frame.hollow ? s.rock === 'wait' : s?.loading ?? false} onopen={openKey} />
+  <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.frame.hollow || s?.frame.swimmer ? s.rock === 'wait' : s?.loading ?? false} onopen={openKey} />
   <p class="sr-only" aria-live="polite">{chapter > 0 ? chapters[chapter].title : ''}</p>
 </div>
 
