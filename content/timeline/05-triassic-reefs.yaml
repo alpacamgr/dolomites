@@ -30,6 +30,18 @@ facts:
     label: interpreted
     source_ref: preto-2021
     confidence: established
+  - beat: names-on
+    text:
+      en: "The two ages in which these reefs grew, rounded here from the international time chart. \"About 240 million years\" stands for this span."
+      de: "Die beiden Zeitstufen, in denen diese Riffe wuchsen, hier gerundet nach der internationalen Zeittafel. „Rund 240 Millionen Jahre“ steht für diese Spanne."
+      it: "Le due età in cui crebbero queste scogliere, qui arrotondate dalla scala internazionale del tempo. «Circa 240 milioni di anni» sta per questo intervallo."
+    value:
+      en: "Anisian 247.0 to 241.5, Ladinian 241.5 to 237.0 million years ago"
+      de: "Anisium 247,0 bis 241,5, Ladinium 241,5 bis 237,0 Millionen Jahre vor heute"
+      it: "Anisico da 247,0 a 241,5, Ladinico da 241,5 a 237,0 milioni di anni fa"
+    label: interpreted
+    source_ref: ics-2026
+    confidence: established
   - beat: reef-rock
     text:
       en: "Units chosen by this project from four public maps by their unit codes: South Tyrol, Trentino, Veneto and Italy 1:100,000. No geologist has reviewed the choice yet."
@@ -52,9 +64,9 @@ facts:
     confidence: established
   - beat: depth-beside-the-schlern
     text:
-      en: "An estimate for the end of reef growth before the volcanoes, without an error margin (p. 94). Lava and mud later filled the deep water."
-      de: "Eine Schätzung für das Ende des Riffwachstums vor den Vulkanen, ohne Fehlerspanne (S. 94). Lava und Schlamm füllten das tiefe Wasser später auf."
-      it: "Una stima per la fine della crescita della scogliera, prima dei vulcani, senza margine d'errore (p. 94). In seguito lava e fango riempirono le acque profonde."
+      en: "About 50 m of beds in the deep water are as old as about 800 m of reef platform. An estimate for the end of reef growth before the volcanoes, without an error margin (p. 94). Lava and mud later filled the deep water."
+      de: "Rund 50 m Schichten im tiefen Wasser sind gleich alt wie rund 800 m Riffplattform. Eine Schätzung für das Ende des Riffwachstums vor den Vulkanen, ohne Fehlerspanne (S. 94). Lava und Schlamm füllten das tiefe Wasser später auf."
+      it: "Circa 50 m di strati in acque profonde hanno la stessa età di circa 800 m di piattaforma. Una stima per la fine della crescita della scogliera, prima dei vulcani, senza margine d'errore (p. 94). In seguito lava e fango riempirono le acque profonde."
     value:
       en: "about 800 m"
       de: "rund 800 m"
@@ -68,9 +80,9 @@ facts:
       de: "Gemessen am Rio Sacuz, in gleich alten Tiefwasserschichten. Die Studie vergleicht Zyklen in den Schichten mit dem Rhythmus der Erdbahn. Nach ihrer Zusammenfassung."
       it: "Misurato a Rio Sacuz, in strati di mare profondo della stessa età. Lo studio confronta i cicli negli strati con il ritmo dell'orbita terrestre. Letto nel riassunto."
     value:
-      en: "about 1 million years; 1 to 2 from magnetic reversals alone"
-      de: "rund 1 Million Jahre; 1 bis 2 aus den Umpolungen allein"
-      it: "circa 1 milione di anni; da 1 a 2 con le sole inversioni magnetiche"
+      en: "about 1 million years for most of 670 m; 1 to 2 from magnetic reversals alone"
+      de: "rund 1 Million Jahre für den Großteil von 670 m; 1 bis 2 aus den Umpolungen allein"
+      it: "circa 1 milione di anni per gran parte dei 670 m; da 1 a 2 con le sole inversioni magnetiche"
     label: interpreted
     source_ref: spahn-2013
     confidence: debated
@@ -111,7 +123,7 @@ scene:
       camera: { lon: 11.67, lat: 46.45, zoom: 11, pitch: 62, bearing: 78 }
       camera_phone: { lon: 11.655, lat: 46.45, zoom: 9.8, pitch: 58, bearing: 50 }
       labels: [schlern, rosengarten, latemar, marmolada]
-      sources: [bosellini-2003, preto-2021]
+      sources: [bosellini-2003, preto-2021, ics-2026]
     - id: reef-rock
       camera: { lon: 11.68, lat: 46.445, zoom: 10.9, pitch: 58, bearing: 40 }
       camera_phone: { lon: 11.675, lat: 46.45, zoom: 9.7, pitch: 54, bearing: 35 }

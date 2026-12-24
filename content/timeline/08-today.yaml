@@ -10,9 +10,9 @@ ics_chart_version: "ICS 2026/06"
 facts:
   - beat: glaciers-then-and-now
     text:
-      en: "Area and volume of all glaciers of the Alps, around 1850 and in 2015. The volume fell by 64 %."
-      de: "Fläche und Volumen aller Alpengletscher um 1850 und 2015. Das Volumen schrumpfte um 64 %."
-      it: "Superficie e volume di tutti i ghiacciai alpini, intorno al 1850 e nel 2015. Il volume è calato del 64 %."
+      en: "Area and volume of all glaciers of the Alps, around 1850 and in 2015: minus 57 % and minus 64 %. The authors call 1,938 lost glaciers a lower limit."
+      de: "Fläche und Volumen aller Alpengletscher um 1850 und 2015: minus 57 % und minus 64 %. Die 1.938 verschwundenen Gletscher nennen die Autoren eine Untergrenze."
+      it: "Superficie e volume di tutti i ghiacciai alpini, intorno al 1850 e nel 2015: meno 57 % e meno 64 %. Gli autori considerano i 1.938 ghiacciai scomparsi un limite minimo."
     value:
       en: "4,244 ± 214 to 1,806 km²; 280 ± 43 to 100 ± 17 km³"
       de: "4244 ± 214 auf 1806 km²; 280 ± 43 auf 100 ± 17 km³"
@@ -34,9 +34,9 @@ facts:
     confidence: established
   - beat: nine-glaciers-left
     text:
-      en: "Nine glaciers, mapped by hand on aerial photos from the 1980s to 2023. The start year differs from glacier to glacier. Their surface sank by 28.7 ± 2.6 m on average. Two thirds of the lost volume was Marmolada ice."
-      de: "Neun Gletscher, von Hand auf Luftbildern von den 1980er-Jahren bis 2023 kartiert. Das Anfangsjahr ist von Gletscher zu Gletscher verschieden. Ihre Oberfläche sank im Mittel um 28,7 ± 2,6 m. Zwei Drittel des verlorenen Volumens waren Eis der Marmolada."
-      it: "Nove ghiacciai, cartografati a mano su foto aeree dagli anni Ottanta al 2023. L'anno iniziale cambia da ghiacciaio a ghiacciaio. In media la superficie si è abbassata di 28,7 ± 2,6 m. Due terzi del volume perso erano ghiaccio della Marmolada."
+      en: "Nine glaciers, mapped by hand on aerial photos from the 1980s to 2023. The start year differs from glacier to glacier. Their surface sank by 28.7 ± 2.6 m on average. Two thirds of the lost volume was Marmolada ice. The count of 33 comes from the Italian inventory of the late 1950s, which gives 8.19 km² for all of them."
+      de: "Neun Gletscher, von Hand auf Luftbildern von den 1980er-Jahren bis 2023 kartiert. Das Anfangsjahr ist von Gletscher zu Gletscher verschieden. Ihre Oberfläche sank im Mittel um 28,7 ± 2,6 m. Zwei Drittel des verlorenen Volumens waren Eis der Marmolada. Die Zahl 33 stammt aus dem italienischen Inventar der späten 1950er-Jahre, das für alle zusammen 8,19 km² nennt."
+      it: "Nove ghiacciai, cartografati a mano su foto aeree dagli anni Ottanta al 2023. L'anno iniziale cambia da ghiacciaio a ghiacciaio. In media la superficie si è abbassata di 28,7 ± 2,6 m. Due terzi del volume perso erano ghiaccio della Marmolada. Il numero 33 viene dal catasto italiano della fine degli anni Cinquanta, che indica 8,19 km² in tutto."
     value:
       en: "4.11 to 1.81 km², minus 56 %"
       de: "4,11 auf 1,81 km², minus 56 %"

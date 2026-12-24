@@ -12,9 +12,9 @@ ics_chart_version: "ICS 2026/06"
 facts:
   - beat: ice-comes-and-goes
     text:
-      en: "Times with ice over Bolzano, read by this project from the published 1,000-year steps (run with the EPICA climate record and reduced precipitation). Shorter advances can fall between two steps."
-      de: "Zeiten mit Eis über Bozen, von diesem Projekt aus den veröffentlichten 1000-Jahr-Schritten gelesen (Lauf mit der Klimakurve EPICA und verringertem Niederschlag). Kürzere Vorstöße können zwischen zwei Schritte fallen."
-      it: "Periodi con ghiaccio su Bolzano, letti da questo progetto nei passi pubblicati di 1000 anni (simulazione con la curva climatica EPICA e precipitazioni ridotte). Avanzate più brevi possono sfuggire tra un passo e l'altro."
+      en: "Times with ice over Bolzano, out of the 120,000 years of the model, read by this project from the published 1,000-year steps (run with the EPICA climate record and reduced precipitation). Shorter advances can fall between two steps."
+      de: "Zeiten mit Eis über Bozen in den 120.000 Jahren des Modells, von diesem Projekt aus den veröffentlichten 1000-Jahr-Schritten gelesen (Lauf mit der Klimakurve EPICA und verringertem Niederschlag). Kürzere Vorstöße können zwischen zwei Schritte fallen."
+      it: "Periodi con ghiaccio su Bolzano nei 120.000 anni del modello, letti da questo progetto nei passi pubblicati di 1000 anni (simulazione con la curva climatica EPICA e precipitazioni ridotte). Avanzate più brevi possono sfuggire tra un passo e l'altro."
     value:
       en: "about 68-61, 42-39 and 35-16 thousand years ago"
       de: "vor etwa 68-61, 42-39 und 35-16 tausend Jahren"
@@ -60,9 +60,9 @@ facts:
     confidence: established
   - beat: did-the-peaks-stand-free
     text:
-      en: "Highest cell of the Langkofel on this map; the official height is 3,181 m."
-      de: "Höchste Zelle des Langkofels auf dieser Karte; die amtliche Höhe ist 3181 m."
-      it: "Cella più alta del Sassolungo in questa mappa; la quota ufficiale è 3181 m."
+      en: "Highest cell of the Langkofel on this map, 338 m above the model's ground; the official height is 3,181 m."
+      de: "Höchste Zelle des Langkofels auf dieser Karte, 338 m über dem Boden des Modells; die amtliche Höhe ist 3181 m."
+      it: "Cella più alta del Sassolungo in questa mappa, 338 m sopra il terreno del modello; la quota ufficiale è 3181 m."
     value:
       en: "3,171 m in the 10 m relief"
       de: "3171 m im 10-m-Relief"

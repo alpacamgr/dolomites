@@ -20,6 +20,18 @@ facts:
     label: interpreted
     source_ref: bosellini-2003
     confidence: established
+  - beat: guess-the-latitude
+    text:
+      en: "The moment is our choice: one of the globe's maps falls exactly on it, and the reefs were growing. The four answers come with the next card."
+      de: "Den Zeitpunkt haben wir gewählt: Genau auf ihn fällt eine der Karten des Globus, und die Riffe wuchsen. Die vier Antworten stehen auf der nächsten Karte."
+      it: "Il momento lo abbiamo scelto noi: vi cade esattamente una delle carte del globo, e le scogliere stavano crescendo. Le quattro risposte arrivano con la scheda successiva."
+    value:
+      en: "240 million years ago"
+      de: "vor 240 Millionen Jahren"
+      it: "240 milioni di anni fa"
+    label: interpreted
+    source_ref: scotese-2018
+    confidence: established
   - beat: answers-disagree
     text:
       en: "Müller et al. 2019, at 240 million years ago. Computed by this project on 2026-09-06 with pygplates 1.0 from the published rotation file, for 46.5° N, 11.8° E today."
@@ -46,9 +58,9 @@ facts:
     confidence: debated
   - beat: answers-disagree
     text:
-      en: "Merdith et al. 2021, same method and age. The three models measure against different reference frames."
-      de: "Merdith et al. 2021, gleiche Methode, gleiches Alter. Die drei Modelle messen gegen verschiedene Bezugssysteme."
-      it: "Merdith et al. 2021, stesso metodo e stessa età. I tre modelli usano sistemi di riferimento diversi."
+      en: "Merdith et al. 2021, same method and age. The three models measure against different reference frames. From 1.4° to 27.5° is about 2,900 km."
+      de: "Merdith et al. 2021, gleiche Methode, gleiches Alter. Die drei Modelle messen gegen verschiedene Bezugssysteme. Von 1,4° bis 27,5° sind es rund 2900 km."
+      it: "Merdith et al. 2021, stesso metodo e stessa età. I tre modelli usano sistemi di riferimento diversi. Da 1,4° a 27,5° ci sono circa 2900 km."
     value:
       en: "11.8° N"
       de: "11,8° N"

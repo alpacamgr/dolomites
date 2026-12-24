@@ -32,9 +32,9 @@ facts:
     confidence: established
   - beat: strongest-lift
     text:
-      en: "The phase is on p. 92, the 4 km on p. 80 (both after earlier papers by Castellarin and colleagues). Erosion has removed part of the lifted rock since."
-      de: "Die Phase steht auf S. 92, die 4 km auf S. 80 (beides nach älteren Arbeiten von Castellarin und Kollegen). Ein Teil des gehobenen Gesteins ist seither abgetragen."
-      it: "La fase è a p. 92, i 4 km a p. 80 (entrambi da lavori precedenti di Castellarin e colleghi). Da allora l'erosione ha asportato parte della roccia sollevata."
+      en: "The phase is on p. 92, the 4 km on p. 80 (both after earlier papers by Castellarin and colleagues). Erosion has removed part of the lifted rock since. The reefs, at least 237 million years old today, were then at least 224."
+      de: "Die Phase steht auf S. 92, die 4 km auf S. 80 (beides nach älteren Arbeiten von Castellarin und Kollegen). Ein Teil des gehobenen Gesteins ist seither abgetragen. Die Riffe, heute mindestens 237 Millionen Jahre alt, waren damals mindestens 224."
+      it: "La fase è a p. 92, i 4 km a p. 80 (entrambi da lavori precedenti di Castellarin e colleghi). Da allora l'erosione ha asportato parte della roccia sollevata. Le scogliere, che oggi hanno almeno 237 milioni di anni, allora ne avevano almeno 224."
     value:
       en: "13 to 7 million years ago; about 4 km"
       de: "vor 13 bis 7 Millionen Jahren; rund 4 km"
