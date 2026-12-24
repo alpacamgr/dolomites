@@ -201,8 +201,8 @@ out vec2 v_pos;
 out vec4 v_at;
 void main() {
   v_pos = a_pos.xy;
-  float height = ground(a_pos.xy);
-  gl_Position = u_matrix * vec4(a_pos.xy, height - a_pos.z * u_skirt, 1.);
+  float height = ground(a_pos.xy) - a_pos.z * u_skirt;
+  gl_Position = u_matrix * vec4(a_pos.xy, height, 1.);
   v_at = vec4(a_pos.xy * u_place.xy + u_place.zw, height - u_down, gl_Position.w);
 }`;
 
@@ -263,7 +263,7 @@ void main() {
     vec3 sea = above(d, v_at.xy * t, distance * t, bed, deep);
     // a thin line of light where the water meets the rock; from far away the coast is all line, so it fades there
     float px = depth / blur;
-    float foam = smoothstep(.2, 1., px) * (1. - smoothstep(1.4, 3.2, px)) * (1. - smoothstep(60., 260., blur)) * (1. - smoothstep(2., 4.5, blur / (distance * u_px)));
+    float foam = smoothstep(.2, 1., px) * (1. - smoothstep(1.4, 3.2, px)) * (1. - smoothstep(60., 260., blur)) * (1. - smoothstep(1.3, 3., blur / (distance * u_px)));
     sea = mix(sea, u_foam * (1. - .5 * u_mood.x), foam * .62);
     sea = seaHaze(fogged(sea, v_at.w * t), d);
     result = alpha > 0. ? mix(dry, sea, wet) : sea;
