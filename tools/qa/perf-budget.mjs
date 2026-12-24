@@ -51,8 +51,10 @@ const PROBE = `(() => {
   const shown = window.__shown = new Map();
   __story.subscribe((s) => {
     const g = s.frame.cameras?.globe, t = s.frame.cameras?.terrain;
-    shown.set(document.timeline.currentTime, [s.chapter, s.ink ? 1 : 0, s.shownMa, s.frame.view === 'globe' ? 0 : 1,
-      ...(s.frame.view === 'globe' ? [s.frame.time.value, g?.lat ?? 0, g?.lon ?? 0, (g?.distance ?? 0) * 20] : [(t?.lat ?? 0) * 100, (t?.lon ?? 0) * 70, (t?.zoom ?? 0) * 20, (t?.pitch ?? 0), (t?.bearing ?? 0)])]);
+    // behind a close scene the map changes unseen
+    const close = s.frame.swimmer?.cover === 1 && s.frame.swimmer;
+    shown.set(document.timeline.currentTime, [s.chapter, s.ink ? 1 : 0, s.shownMa, close ? 2 : s.frame.view === 'globe' ? 0 : 1,
+      ...(close ? [close.at * 100] : s.frame.view === 'globe' ? [s.frame.time.value, g?.lat ?? 0, g?.lon ?? 0, (g?.distance ?? 0) * 20] : [(t?.lat ?? 0) * 100, (t?.lon ?? 0) * 70, (t?.zoom ?? 0) * 20, (t?.pitch ?? 0), (t?.bearing ?? 0)])]);
   });
 })()`;
 const FRAMES = `(() => { const f = __qa.stop().map((t) => [t, __shown.get(t) ?? null]); __shown.clear(); return f; })()`;

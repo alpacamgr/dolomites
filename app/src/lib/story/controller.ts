@@ -92,7 +92,7 @@ const DRIFT_MS = 9000;
 const NAMES_ON_PHONES = 4;
 /** A close scene is made this many cards before its first one, and given back further away than that. The rock of the find needs 8 s the first time. */
 const CLOSE_AHEAD = 6;
-const CLOSE_FAR = 6;
+const CLOSE_FAR = 4;
 /** The start runs through the flight into space in this time, unless the reader takes over. */
 const RIDE_MS = 8000;
 
