@@ -1,0 +1,30 @@
+{
+ "dataset_id": "scotese-wright-2018-model",
+ "source_datasets": [
+  "scotese-wright-2018-model",
+  "scotese-paleodem-2018-v2",
+  "noaa-etopo2022-60s"
+ ],
+ "label": "modeled",
+ "labels": {
+  "relief at a full 5 Myr, 5-300 Ma": "interpreted",
+  "relief at 0 Ma": "observed",
+  "movement between the slices": "modeled"
+ },
+ "source_ref": [
+  "scotese-2018",
+  "noaa-etopo2022"
+ ],
+ "attribution": {
+  "0Ma": "NOAA National Centers for Environmental Information (2022), ETOPO 2022 Global Relief Model (60 arc-second, ice-surface and bedrock), doi:10.25921/fd45-gt74. Public domain (modified: averaged to 0.1 degree).",
+  "5..300Ma": "Scotese, C. R. and Wright, N. M. (2018), PALEOMAP Paleodigital Elevation Models (PaleoDEMS) for the Phanerozoic, 0.1 deg, Zenodo, doi:10.5281/zenodo.5460860. CC BY 4.0 (modified: moved between the slices with the rotations of the PALEOMAP plate model)."
+ },
+ "license": "CC BY 4.0",
+ "generated": "2026-12-24",
+ "script": "data/scripts/plates/build_motion.py",
+ "extension": {
+  "shelf_m": -1000.0,
+  "ocean_deg": 8.0
+ },
+ "caveats": "At every full 5 Myr the picture is the slice itself. In between, each cell is moved with the rotation of its plate and the two neighbouring slices are blended, so a coast that changes between two slices fades from one to the other; no coastline is drawn that is in neither slice. The model's polygons mark continental crust. Rock above -1000 m outside them, and sea floor within 8 degrees of them, is moved with the nearest plate: a choice of this project, supported by the comparison in check.json. Sea floor further out is blended in place. PaleoDEM names round the ages of the maps to 5 Myr (the '205 Ma' map states 204.9 Ma, the '50 Ma' map 52.2 Ma). Elevations are stored as 8-bit codes for colour and shading and must not be read as measurements."
+}

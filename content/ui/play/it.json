@@ -1,0 +1,19 @@
+{
+  "marker": "Dolomiti",
+  "equator": "Equatore",
+  "handle": "Latitudine delle Dolomiti 240 milioni di anni fa",
+  "guess": "La tua ipotesi",
+  "latitude": {
+    "title": "Indovina la latitudine",
+    "question": "Dov'erano le Dolomiti 240 milioni di anni fa?",
+    "how": "Trascina il segno sul globo verso nord o verso sud, oppure muovi il cursore.",
+    "slider": "La tua ipotesi, in gradi di latitudine",
+    "show": "Mostra le risposte",
+    "again": "Prova di nuovo",
+    "model": "Modello a placche di {author}",
+    "rock": "Magnetismo delle rocce dell'Alpe di Siusi, di circa 238 milioni di anni",
+    "closing": "Quattro risposte accurate, e non vanno d'accordo. I modelli usano sistemi di riferimento diversi, e anche le rocce hanno i loro errori.",
+    "method": "I tre valori dei modelli sono stati calcolati per questo sito: la placca su cui si trovano oggi le Dolomiti è stata riportata indietro di 240 milioni di anni con le rotazioni pubblicate di ciascun modello.",
+    "source": "Fonte"
+  }
+}

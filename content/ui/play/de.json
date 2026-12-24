@@ -1,0 +1,19 @@
+{
+  "marker": "Dolomiten",
+  "equator": "Äquator",
+  "handle": "Breitengrad der Dolomiten vor 240 Millionen Jahren",
+  "guess": "Dein Tipp",
+  "latitude": {
+    "title": "Rate den Breitengrad",
+    "question": "Wo lagen die Dolomiten vor 240 Millionen Jahren?",
+    "how": "Zieh die Markierung auf dem Globus nach Norden oder Süden, oder bewege den Regler.",
+    "slider": "Dein Tipp in Breitengraden",
+    "show": "Antworten zeigen",
+    "again": "Noch einmal raten",
+    "model": "Plattenmodell von {author}",
+    "rock": "Magnetismus von Gesteinen der Seiser Alm, rund 238 Millionen Jahre alt",
+    "closing": "Vier sorgfältige Antworten, und sie widersprechen sich. Modelle nutzen verschiedene Bezugssysteme, und auch Gesteine haben ihre Messfehler.",
+    "method": "Die drei Modellwerte wurden für diese Website berechnet: Die Platte, auf der die Dolomiten heute liegen, wurde mit den veröffentlichten Rotationen jedes Modells um 240 Millionen Jahre zurückgedreht.",
+    "source": "Quelle"
+  }
+}

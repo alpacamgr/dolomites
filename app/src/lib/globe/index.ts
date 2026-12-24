@@ -1,213 +1,148 @@
 /**
- * Globe engine: a whole-Earth three.js scene that plays 300 Myr of
- * paleogeography (5 Myr texture slices) with plate-model overlays.
- * Implements SceneEngine (../scene-api.ts), kind 'globe'.
+ * Globe engine: the whole Earth through 300 million years. Implements SceneEngine (../scene-api.ts), kind 'globe'.
  *
- * Crossfade: for time t Ma, a = floor(t/5)*5, b = a+5, mix = (t-a)/5. The
- * shader samples both slices and mixes. The displayed pair only changes when
- * both textures of the new pair are on the GPU; until then the last valid pair
- * stays (leaning on the slice it shares with the wanted pair), and before the
- * first pair arrives the globe is a neutral shaded sphere that fades into the
- * paleogeography.
- *
- * Rendering on demand: requestAnimationFrame runs only while the camera
- * moves, a fade runs or a texture waits for upload; setTime/setCamera/loads
- * schedule single frames. Idle = no GPU work. The frame path allocates nothing.
+ *  - The relief of the PALEOMAP elevation maps, one slice per 5 Myr. Between two slices the ground moves
+ *    with the rotations of the same plate model, so continents glide (shaders.ts, docs/04 section 1.4).
+ *  - If a slice is late, the nearest ones that are here keep moving to where their plates are now.
+ *  - The caller owns time and camera (one motion clock, docs/04 section 6): setTime and setCamera are
+ *    drawn as they come. The engine only adds what the reader does to the globe (controls.ts).
+ *  - Draws on demand: idle = no frames, no GPU work.
  */
 import * as THREE from 'three';
-import type { SceneEngine, SceneState, EngineStatus, TimeUnit, GlobeCamera, TerrainCamera, LayerRef } from '../scene-api';
-import { createStubEngine } from '../stub-engine';
-import { globeVertexShader, globeFragmentShader, atmosphereVertexShader, atmosphereFragmentShader } from './shaders';
-import { TextureStore, type TexturesIndex, type TexRequest } from './textures';
+import type { SceneEngine, SceneState, EngineStatus, TimeUnit, GlobeCamera, TerrainCamera, LayerRef, ViewPadding } from '../scene-api';
+import {
+  globeVertexShader, globeFragmentShader, atmosphereVertexShader, atmosphereFragmentShader, MAX_LATITUDES,
+} from './shaders';
+import { SliceStore, type MotionIndex, type Slice } from './slices';
+import { Rotations } from './rotations';
 import { GlobeControls, type GlobeView } from './controls';
 import { createStars } from './stars';
-import { Overlays, type OverlaysConfig } from './overlays';
+import { Boundaries } from './boundaries';
+import { Marker } from './marker';
+import { Labels } from './labels';
+import { paletteTexture } from './palette';
+import { DEG } from './geo';
 import { fetchJson } from './fetch-json';
 
-export type { OverlaysConfig };
+export { BOUNDARY_STYLE, OLDEST_BOUNDARY_MA } from './boundaries';
 
 export interface GlobeOptions {
-  /** base URL of the data directory, default '/data'. '/data/_sample' selects the labelled stand-in set. */
+  /** base URL of the data directory, default '/data' */
   dataBase?: string;
-  /** force texture size; default picks by device */
-  textureSize?: '4k' | '2k';
-  /** atmosphere glow, default true */
-  atmosphere?: boolean;
-  /** normal-map lighting when the pipeline provides normal maps, default true */
-  normalMaps?: boolean;
-  /** procedural star background, default true */
-  stars?: boolean;
-  /** camera distance limits in Earth radii, default 1.6 and 4.0; the minimum is raised per viewport and texture size (ADR 0004, see applyDistanceLimits) */
-  minDistance?: number;
-  maxDistance?: number;
-  /** disable user camera input (story controller), default false */
-  locked?: boolean;
-  /** devicePixelRatio cap, default and maximum 2 */
-  maxPixelRatio?: number;
-  /** expose internals as window.__globeDebug (dev page only) */
-  debug?: boolean;
-  /** prefers-reduced-motion: chapter camera changes jump instead of easing, default false */
+  /** relief size; default by device */
+  size?: '3k6' | '2k';
+  /** prefers-reduced-motion: single flights (setCamera with a duration) jump, default false */
   reduceMotion?: boolean;
-  /** flat UI strings (content/ui) for the gesture hint; English fallbacks are built in */
+  /** flat UI strings; the globe uses play.marker, play.equator, play.handle and play.guess */
   strings?: Record<string, string>;
+  /** expose internals as window.__globe (dev page and QA) */
+  debug?: boolean;
 }
 
 export interface GlobeStats {
-  renders: number;
-  lastRenderMs: number;
+  frames: number;
   uploads: number;
-  lastUploadMs: number;
   maxUploadMs: number;
-  shownPair: [number, number] | null;
-  overlayAge: number | null;
-  /** plate line objects attached to the scene (0 when nothing to draw) */
-  lineObjects: number;
+  /** the two slices on screen, Ma */
+  shown: [number, number] | null;
+  textureMB: number;
+  pixelRatio: number;
   loading: boolean;
-  size: '4k' | '2k';
 }
 
-/** Extra controls used by the dev page; the story controller only needs SceneEngine. */
 export interface GlobeRuntime {
-  setTextureSize(size: '4k' | '2k'): void;
-  currentSize(): '4k' | '2k';
-  setAtmosphereEnabled(v: boolean): void;
-  setNormalMapsEnabled(v: boolean): void;
-  setStarsEnabled(v: boolean): void;
-  setOverlayConfig(c: Partial<OverlaysConfig>): void;
-  setLocked(v: boolean): void;
   stats(): GlobeStats;
-  /** reset the max upload time (dev scrub test) */
-  resetUploadStats(): void;
+  /** where the marker is on screen, CSS pixels (QA) */
+  markerScreen(): { x: number; y: number } | null;
+  /** middle and radius of the globe on screen, CSS pixels (QA) */
+  frameOnScreen(): { x: number; y: number; r: number };
+  /** the latitude toy's marker, moved by the slider in the card; no callback */
+  setLatitudeGuess(lat: number): void;
+  setLocked(v: boolean): void;
 }
 
 const SLICE_MA = 5;
 const FOV_DEG = 45;
-const NORMAL_AMOUNT = 0.8;
-const CAMERA_EASE_MS = 1200;
-/** Framing floor: at least this much stage height is empty around the sphere (rail + legend + air).
- *  distance >= 1 / (FIT_FRACTION * tan(FOV / 2)) keeps the sphere at ≤ FIT_FRACTION of stage height. */
-const FIT_FRACTION = 0.72;
-/** Normal maps are requested only once a slice pair has been stable this long: halves GPU uploads while scrubbing. */
-const NORMAL_DELAY_MS = 300;
-const DEFAULT_VIEW: GlobeView = { lat: 20, lon: 10, distance: 2.6 };
+const HALF_TAN = Math.tan((FOV_DEG * Math.PI) / 360);
+const MAX_RATIO = 1.5;
+/** From this distance on, a chapter means "the whole Earth": it is then fitted into the free part of the stage. */
+const WHOLE = 2.2;
+const NEAREST = 1.25;
+/** The reader's zoom stops where one texel of relief covers this many CSS pixels. The coast stays sharp (shaders.ts). */
+const MAX_TEXEL_PX = 4;
+/** Slices further away than this are not used as a stand-in for a late one. */
+const REACH_MA = 40;
+const INK = 0x12151c;
 
-interface TexMeta { attribution?: unknown; label?: unknown }
-interface AttrEntry { min: number; max: number; text: string }
+const NO_PADDING: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
+const isTouch = () => window.matchMedia('(pointer: coarse)').matches;
 
-/** 4k where the drawing buffer is large enough to show it, 2k otherwise or on low-memory devices. */
-export function pickTextureSize(): '4k' | '2k' {
-  if (typeof window === 'undefined') return '2k';
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
-  const longSide = Math.max(window.screen?.width ?? 0, window.screen?.height ?? 0) * dpr;
-  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory;
-  if (mem !== undefined && mem < 4) return '2k';
-  return longSide >= 2000 ? '4k' : '2k';
-}
-
-function parseAgeRange(key: string): [number, number] | null {
-  const m = /^(\d+(?:\.\d+)?)(?:\.\.(\d+(?:\.\d+)?))?\s*ma$/i.exec(key.trim());
-  if (!m) return null;
-  const a = parseFloat(m[1]);
-  const b = m[2] ? parseFloat(m[2]) : a;
-  return [Math.min(a, b), Math.max(a, b)];
-}
-
-/** meta.json attribution/label may be plain strings or objects keyed by age range ("0Ma", "5..300Ma"). */
-function textureAttributions(meta: TexMeta | null): AttrEntry[] {
-  if (!meta || meta.attribution == null) return [];
-  const labels = meta.label;
-  const labelOf = (k: string | null) =>
-    typeof labels === 'string' ? labels
-      : k && labels && typeof labels === 'object' ? String((labels as Record<string, unknown>)[k] ?? '') : '';
-  if (typeof meta.attribution === 'string') {
-    return [{ min: -Infinity, max: Infinity, text: `Paleogeography: ${meta.attribution} (${labelOf(null) || 'interpreted'})` }];
-  }
-  const out: AttrEntry[] = [];
-  for (const [k, v] of Object.entries(meta.attribution as Record<string, unknown>)) {
-    const r = parseAgeRange(k);
-    const name = !r ? 'Paleogeography' : r[1] === 0 ? 'Present-day relief (0 Ma)' : `Paleogeography (${r[0]}-${r[1]} Ma)`;
-    out.push({ min: r ? r[0] : -Infinity, max: r ? r[1] : Infinity, text: `${name}: ${String(v)} (${labelOf(k) || 'unlabelled'})` });
-  }
-  return out;
-}
+interface MotionMeta { attribution: Record<string, string>; labels: Record<string, string> }
 
 export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & GlobeRuntime {
   const dataBase = (options.dataBase ?? '/data').replace(/\/+$/, '');
-  const globeBase = `${dataBase}/globe`;
-  const maxPixelRatio = Math.min(2, options.maxPixelRatio ?? 2);
-  const minDistance = options.minDistance ?? 1.6;
-  const maxDistance = options.maxDistance ?? 4.0;
+  const text = (k: string, fallback: string) => options.strings?.[`play.${k}`] ?? fallback;
+  const touch = isTouch();
+  const size = options.size ?? (touch ? '2k' : '3k6');
+  const capacity = touch ? 4 : 6;
 
-  let fallback: SceneEngine | null = null;
   let container: HTMLElement | null = null;
   let renderer: THREE.WebGLRenderer | null = null;
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 0.05, 200);
-  const lightDir = new THREE.Vector3(-0.5, 0.5, 0.7).normalize();
-  let globeMat: THREE.ShaderMaterial | null = null;
-  let atmoMat: THREE.ShaderMaterial | null = null;
-  let globeMesh: THREE.Mesh | null = null;
-  let atmoMesh: THREE.Mesh | null = null;
+  const lightDir = new THREE.Vector3(0, 0, 1);
+  const disposables: Array<{ dispose(): void }> = [];
+  let globe: THREE.ShaderMaterial | null = null;
   let stars: THREE.Points | null = null;
-  let blankTex: THREE.DataTexture | null = null;
-  let flatNormalTex: THREE.DataTexture | null = null;
   let controls: GlobeControls | null = null;
-  let overlays: Overlays | null = null;
-  let store: TextureStore | null = null;
+  let boundaries: Boundaries | null = null;
+  let marker: Marker | null = null;
+  let labels: Labels | null = null;
+  let store: SliceStore | null = null;
+  let rotations: Rotations | null = null;
+  let spin: THREE.DataTexture | null = null;
+  let index: MotionIndex | null = null;
+  let meta: MotionMeta | null = null;
   let ro: ResizeObserver | null = null;
-  let viewportH = 1;
-  let locked = !!options.locked;
+  let failed = false;
 
-  let texIndex: TexturesIndex | null = null;
-  let ageSet = new Set<number>();
-  let minAge = 0;
-  let maxAge = 300;
-  let texAttr: AttrEntry[] = [];
-  let indexState: 'idle' | 'loading' | 'ready' | 'failed' = 'idle';
-  let indexPromise: Promise<void> | null = null;
+  let width = 1;
+  let height = 1;
+  let padding = NO_PADDING;
+  let storyView: GlobeCamera = { lat: 20, lon: 10, distance: 2.6 };
+  let disc = { x: 0, y: 0, r: 1 };
 
-  let size: '4k' | '2k' = options.textureSize ?? pickTextureSize();
-  let normalsOn = options.normalMaps !== false;
-  let pendingView: GlobeView | null = null;
-  let pendingLayers: LayerRef[] | null = null;
-  let hadState = false;
-
-  let timeKnown = false;
-  let targetMa = 0;
+  let ma = Number.NaN;
   let direction: 1 | -1 = -1;
-  let wantA = 0;
-  let wantB = SLICE_MA;
-  let wantMix = 0;
-  let wA = -1, wB = -1, wDir = 0, wNormals = false; // last wanted-list inputs
-  let shownA = -1;
-  let shownB = -1;
-  let readyFade = 0;
-  const normalStrength = new Map<number, number>();
-  let sliceChangedAt = 0;
-  let normalTimer: ReturnType<typeof setTimeout> | null = null;
-  let preloadAges: number[] = [];
-  let preloadWaiters: Array<{ ages: number[]; resolve: () => void }> = [];
-  let protA: THREE.Texture | null = null, protB: THREE.Texture | null = null;
-  let protNA: THREE.Texture | null = null, protNB: THREE.Texture | null = null;
+  let shownA: Slice | null = null;
+  let shownB: Slice | null = null;
+  let ready = 0;
+  let wantedKey = '';
+  let preloadMa: number | null = null;
 
-  let rafId = 0;
+  let raf = 0;
   let dirty = true;
   let paused = false;
-  let mounted = false;
+  let lost = false;
   let disposed = false;
   let lastFrame = 0;
-  let renders = 0;
-  let lastRenderMs = 0;
+  let frames = 0;
+  const pace: number[] = [];
+  let ratioCap = MAX_RATIO;
 
-  const listeners = new Set<(s: EngineStatus) => void>();
+  const statusListeners = new Set<(s: EngineStatus) => void>();
+  const contextListeners = new Set<(s: 'lost' | 'restored') => void>();
   let status: EngineStatus = { loading: true, attributions: [] };
-  let statusKey = -1;
   let waiters: Array<() => void> = [];
 
-  const capacity = (s: '4k' | '2k') => (s === '4k' ? 6 : 10);
-  const toMa = (unit: TimeUnit, value: number) => (unit === 'ka' ? value / 1000 : value);
+  // toy
+  let guess: number | null = null;
+  let onGuess: ((lat: number) => void) | undefined;
+  let guessGoal: number | null = null;
+  let guessLabel: ReturnType<Labels['add']> | null = null;
+  let answers: Array<{ lat: number; label: ReturnType<Labels['add']>; shown: number; target: number; slot: number }> = [];
 
-  // ------------------------------------------------------------ loop
+  // ------------------------------------------------------------ frames
 
   function markDirty() {
     dirty = true;
@@ -215,280 +150,234 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   }
 
   function schedule() {
-    if (rafId || disposed || !mounted) return;
-    if (paused && !(store && store.pendingUploads() > 0)) return;
-    rafId = requestAnimationFrame(frame);
+    if (raf || disposed || lost || !renderer || (paused && !store?.pendingUploads())) return;
+    raf = requestAnimationFrame(frame);
   }
 
   function frame(now: number) {
-    rafId = 0;
-    if (!renderer || disposed) return;
-    const dt = lastFrame ? Math.min(64, now - lastFrame) : 16.7;
+    raf = 0;
+    if (!renderer || disposed || lost) return;
+    const dt = lastFrame ? now - lastFrame : 16.7;
+    if (lastFrame) watchPace(dt);
     lastFrame = now;
-    // One texture upload per frame at most, never in the same frame as a big swap.
-    let uploadsLeft = false;
-    if (store && store.pendingUploads() > 0) {
-      store.uploadOne(renderer);
-      uploadsLeft = store.pendingUploads() > 0;
-    }
+    const step = Math.min(64, dt);
+    // one slice per frame, and never in the frame that starts to show it
+    const uploading = !!store?.pendingUploads();
+    if (uploading) store!.uploadOne(renderer);
     if (paused) {
       lastFrame = 0;
-      if (uploadsLeft) schedule();
+      schedule();
       return;
     }
-    if (controls && controls.step(dt, now)) {
-      onCameraChanged();
-      dirty = true;
-    }
-    const fading = stepFades(dt);
-    if (fading) dirty = true;
-    if (dirty) {
-      const t0 = performance.now();
-      renderer.render(scene, camera);
-      lastRenderMs = performance.now() - t0;
-      renders++;
+    if (!uploading) bind();
+    const fading = stepFades(step);
+    if (controls?.step(step, now)) dirty = true;
+    if (dirty || fading) {
       dirty = false;
+      draw();
+      frames++;
     }
-    if (uploadsLeft || fading || (controls !== null && controls.isAnimating())) schedule();
+    if (dirty || fading || uploading || store?.pendingUploads() || controls?.isAnimating()) schedule();
     else lastFrame = 0;
   }
 
-  function onCameraChanged() {
-    if (!controls) return;
+  function draw() {
+    if (!renderer || !controls) return;
     controls.writeCamera(camera);
     camera.updateMatrixWorld();
-    // Key light fixed relative to the view (upper left, in front): the visible
-    // hemisphere is always lit, so the story never shows a night side by accident.
+    // The sun stays at the upper left of the view, so the middle of the globe is always lit and the
+    // evening edge always falls on the lower right. Decoration: it makes no claim about a time of day.
     const e = camera.matrixWorld.elements;
     lightDir.set(
-      -0.55 * e[0] + 0.5 * e[4] + 0.67 * e[8],
-      -0.55 * e[1] + 0.5 * e[5] + 0.67 * e[9],
-      -0.55 * e[2] + 0.5 * e[6] + 0.67 * e[10],
+      -0.62 * e[0] + 0.42 * e[4] + 0.60 * e[8],
+      -0.62 * e[1] + 0.42 * e[5] + 0.60 * e[9],
+      -0.62 * e[2] + 0.42 * e[6] + 0.60 * e[10],
     ).normalize();
-    overlays?.setMarkerScale(worldPerPx());
+    marker?.frame(camera, (2 * HALF_TAN) / height);
+    labels?.frame(camera, guess === null ? null : marker?.at ?? null);
+    renderer.render(scene, camera);
   }
 
-  function worldPerPx(): number {
-    const alt = Math.max(0.05, (controls?.view.distance ?? 2.6) - 1);
-    return (alt * FOV_DEG * Math.PI) / 180 / Math.max(1, viewportH);
-  }
-
-  function stepStrength(age: number, target: number, dt: number): boolean {
-    if (age < 0) return false;
-    const cur = normalStrength.get(age) ?? 0;
-    if (cur === target) return false;
-    normalStrength.set(age, target > cur ? Math.min(target, cur + dt / 350) : Math.max(target, cur - dt / 350));
-    return true;
-  }
-
+  /** Fades that belong to the engine: relief over the neutral sphere, and the lines of the toy. */
   function stepFades(dt: number): boolean {
-    if (!globeMat || shownA < 0) return false;
-    const u = globeMat.uniforms;
-    let changed = false;
-    if (readyFade < 1) {
-      readyFade = Math.min(1, readyFade + dt / 500);
-      u.texturesReady.value = readyFade * readyFade * (3 - 2 * readyFade);
-      changed = true;
+    if (!globe) return false;
+    const u = globe.uniforms;
+    let moving = false;
+    if (shownA && ready < 1) {
+      ready = Math.min(1, ready + dt / 500);
+      u.ready.value = ready * ready * (3 - 2 * ready);
+      moving = true;
+      if (ready === 1) refreshStatus();
     }
-    const flat = flatNormalTex;
-    if (stepStrength(shownA, u.normalA.value !== flat ? 1 : 0, dt)) changed = true;
-    if (shownB !== shownA && stepStrength(shownB, u.normalB.value !== flat ? 1 : 0, dt)) changed = true;
-    if (changed) {
-      u.normalStrengthA.value = normalStrength.get(shownA) ?? 0;
-      u.normalStrengthB.value = normalStrength.get(shownB) ?? 0;
+    if (guess !== null && guessGoal !== null) {
+      const d = guessGoal - guess;
+      moveGuess(Math.abs(d) < 0.05 ? guessGoal : guess + d * (1 - Math.exp(-dt / 180)));
+      if (guess === guessGoal) guessGoal = null;
+      moving = true;
     }
-    return changed;
+    for (const a of answers) {
+      if (a.shown === a.target) continue;
+      a.shown = a.target > a.shown ? Math.min(a.target, a.shown + dt / 400) : a.target;
+      u.latitudes.value[a.slot].z = Math.max(0, a.shown) * 0.95;
+      a.label.el.style.visibility = a.shown > 0 ? 'visible' : 'hidden';
+      moving = true;
+    }
+    return moving;
   }
 
-  // ------------------------------------------------------------ textures
-
-  function updateWanted(force = false) {
-    if (!store || !texIndex) return;
-    const normalsNow = normalsOn && performance.now() - sliceChangedAt >= NORMAL_DELAY_MS;
-    if (!force && wantA === wA && wantB === wB && direction === wDir && normalsNow === wNormals) return;
-    wA = wantA; wB = wantB; wDir = direction; wNormals = normalsNow;
-    const list: TexRequest[] = [];
-    const add = (kind: 'color' | 'normal', age: number) => {
-      if (ageSet.has(age) && !list.some((r) => r.kind === kind && r.age === age)) list.push({ kind, age });
-    };
-    add('color', wantA);
-    add('color', wantB);
-    if (normalsNow && store.hasNormals()) { add('normal', wantA); add('normal', wantB); }
-    // next two slices in the direction of time movement, then the previous one
-    if (direction < 0) { add('color', wantA - SLICE_MA); add('color', wantA - 2 * SLICE_MA); add('color', wantB + SLICE_MA); }
-    else { add('color', wantB + SLICE_MA); add('color', wantB + 2 * SLICE_MA); add('color', wantA - SLICE_MA); }
-    for (const a of preloadAges) if (list.length < capacity(size)) add('color', a);
-    store.setWanted(list);
+  /** One step down to pixel ratio 1 if the median of 60 moving frames is slower than 24 ms. */
+  function watchPace(dt: number) {
+    if (ratioCap === 1 || dt > 250) return;
+    pace.push(dt);
+    if (pace.length < 60) return;
+    const median = pace.sort((a, b) => a - b)[30];
+    pace.length = 0;
+    if (median > 24) { ratioCap = 1; resize(); }
   }
 
-  /** Bind the best available pair. Called on time changes and when textures settle. */
-  function sync() {
-    if (!globeMat || !store) return;
-    const u = globeMat.uniforms;
-    const ta = store.get('color', wantA);
-    const tb = wantB === wantA ? ta : store.get('color', wantB);
-    if (ta && tb) {
-      if (shownA !== wantA || shownB !== wantB) {
-        u.mapA.value = ta;
-        u.mapB.value = tb;
-        shownA = wantA;
-        shownB = wantB;
-        for (const k of Array.from(normalStrength.keys())) if (k !== shownA && k !== shownB) normalStrength.delete(k);
-      }
-      u.mixAmount.value = wantMix;
-    } else if (shownA >= 0) {
-      // keep the last valid pair; if it shares a slice with the wanted pair, show that slice
-      if (shownA === wantB) u.mixAmount.value = 0;
-      else if (shownB === wantA) u.mixAmount.value = 1;
-    }
-    if (shownA >= 0) {
-      const na = normalsOn ? store.get('normal', shownA) : null;
-      const nb = normalsOn ? store.get('normal', shownB) : null;
-      u.normalA.value = na ?? flatNormalTex;
-      u.normalB.value = nb ?? flatNormalTex;
-      u.normalStrengthA.value = normalStrength.get(shownA) ?? 0;
-      u.normalStrengthB.value = normalStrength.get(shownB) ?? 0;
-      const a = u.mapA.value as THREE.Texture, b = u.mapB.value as THREE.Texture;
-      if (a !== protA || b !== protB || na !== protNA || nb !== protNB) {
-        protA = a; protB = b; protNA = na; protNB = nb;
-        store.protect([a, b, na, nb].filter((t): t is THREE.Texture => !!t));
-      }
-    }
+  // ------------------------------------------------------------ slices
+
+  function slicePair(t: number): [number, number] {
+    const a = Math.floor(t / SLICE_MA) * SLICE_MA;
+    return [a, a === t ? a : a + SLICE_MA];
   }
 
-  function onTextureSettled() {
-    sync();
-    if (preloadWaiters.length && store) {
-      const s = store;
-      preloadWaiters = preloadWaiters.filter((w) => {
-        const done = w.ages.every((age) => s.get('color', age) || s.failed('color', age));
-        if (done) w.resolve();
-        return !done;
-      });
+  function updateWanted() {
+    if (!store || !index || paused || !(ma >= 0)) return;
+    const [a, b] = slicePair(ma);
+    const key = `${a},${b},${direction},${preloadMa}`;
+    if (key === wantedKey) return;
+    wantedKey = key;
+    const ahead = direction < 0 ? [a - SLICE_MA, a - 2 * SLICE_MA, b + SLICE_MA] : [b + SLICE_MA, b + 2 * SLICE_MA, a - SLICE_MA];
+    const list = [a, b, ...(preloadMa === null ? [] : slicePair(preloadMa)), ...ahead];
+    store.setWanted([...new Set(list)].filter((x) => index!.ages_ma.includes(x)).slice(0, capacity));
+  }
+
+  /** Bind the two best slices for the current time and the rotations onto them. */
+  function bind() {
+    if (!globe || !store || !rotations || !spin || !(ma >= 0)) return;
+    const u = globe.uniforms;
+    const a = store.nearest(ma, -1, REACH_MA) ?? store.nearest(ma, 1, REACH_MA);
+    const b = store.nearest(ma, 1, REACH_MA) ?? a;
+    if (a && b && (a !== shownA || b !== shownB)) {
+      shownA = a;
+      shownB = b;
+      store.setShown(a.age, b.age);
+      u.reliefA.value = a.relief;
+      u.reliefB.value = b.relief;
+      u.platesA.value = a.plates;
+      u.platesB.value = b.plates;
+      u.ice.value.set(a.age === 0 ? 1 : 0, b.age === 0 ? 1 : 0);
+      dirty = true;
     }
+    if (!shownA || !shownB) return;
+    u.mixAmount.value = shownA === shownB ? 0 : (ma - shownA.age) / (shownB.age - shownA.age);
+    const data = spin.image.data as Float32Array;
+    const w = spin.image.width;
+    rotations.toSlice(ma, shownA.age, data, 0, w);
+    rotations.toSlice(ma, shownB.age, data, 1, w);
+    spin.needsUpdate = true;
+  }
+
+  function applyTime(value: number) {
+    const t = Math.min(300, Math.max(0, value));
+    if (t === ma) return;
+    if (ma >= 0) direction = t < ma ? -1 : 1;
+    ma = t;
+    updateWanted();
+    marker?.setAge(t);
+    if (guess !== null) moveGuess(guess);
+    boundaries?.setAge(t, direction);
     markDirty();
     refreshStatus();
   }
 
-  function applyTime(ma: number) {
-    const m = Math.min(maxAge, Math.max(minAge, ma));
-    if (timeKnown && m !== targetMa) direction = m < targetMa ? -1 : 1;
-    timeKnown = true;
-    targetMa = m;
-    const a = Math.floor(m / SLICE_MA) * SLICE_MA;
-    const b = a + SLICE_MA > maxAge ? a : a + SLICE_MA;
-    if (a !== wantA || b !== wantB) sliceChangedAt = performance.now();
-    wantA = a;
-    wantB = b;
-    wantMix = b === a ? 0 : (m - a) / SLICE_MA;
-    updateWanted();
-    if (normalsOn && !normalTimer && store?.hasNormals()) normalTimer = setTimeout(normalCheck, NORMAL_DELAY_MS);
-    sync();
-    overlays?.setAge(m, direction);
+  async function load() {
+    try {
+      const base = `${dataBase}/globe/motion`;
+      const [idx, info] = await Promise.all([fetchJson<MotionIndex>(`${base}/index.json`), fetchJson<MotionMeta>(`${base}/meta.json`)]);
+      if (disposed || !renderer || !globe) return;
+      index = idx;
+      meta = info;
+      const c = idx.elevation_code;
+      const palette = paletteTexture(c);
+      disposables.push(palette);
+      globe.uniforms.palette.value = palette;
+      globe.uniforms.coastCode.value.set(c.sea_top / 255, c.coast / 255, c.land_low / 255);
+      startStore();
+      const [rot] = await Promise.all([Rotations.load(`${dataBase}/${idx.rotations}`, idx.plate_ids), loadIce()]);
+      if (disposed) return;
+      rotations = rot;
+      const w = idx.plate_ids.length + 1;
+      spin = new THREE.DataTexture(new Float32Array(w * 2 * 4), w, 2, THREE.RGBAFormat, THREE.FloatType);
+      disposables.push(spin);
+      globe.uniforms.spin.value = spin;
+      marker = new Marker(rot, idx.plate_ids.indexOf(idx.dolomites.plate_id), idx.dolomites.lat, idx.dolomites.lon);
+      scene.add(marker.group);
+      const name = labels!.add(text('marker', 'Dolomites'), 18, 0, '#fff6e8', 14);
+      name.at = marker.at;
+      nameLabel = name;
+      if (ma >= 0) marker.setAge(ma);
+      if (guess !== null) moveGuess(guess);
+    } catch (err) {
+      console.warn('[globe] relief data unavailable; the globe stays plain', err);
+      failed = true;
+    }
     markDirty();
     refreshStatus();
   }
+  let nameLabel: ReturnType<Labels['add']> | null = null;
 
-  function normalCheck() {
-    normalTimer = null;
-    if (disposed) return;
-    const wait = NORMAL_DELAY_MS - (performance.now() - sliceChangedAt);
-    if (wait > 0) { normalTimer = setTimeout(normalCheck, wait + 10); return; }
+  function startStore() {
+    if (!index || !renderer) return;
+    store = new SliceStore(dataBase, index, size, capacity, Math.min(8, renderer.capabilities.getMaxAnisotropy()), schedule, () => {
+      markDirty();
+      refreshStatus();
+    });
+    wantedKey = '';
     updateWanted();
   }
 
-  function ensureIndex(): Promise<void> {
-    if (indexPromise) return indexPromise;
-    indexState = 'loading';
-    indexPromise = (async () => {
-      try {
-        const [idx, meta] = await Promise.all([
-          fetchJson<TexturesIndex>(`${globeBase}/textures/index.json`),
-          fetchJson<TexMeta>(`${globeBase}/textures/meta.json`).catch(() => null),
-        ]);
-        if (disposed) return;
-        texIndex = idx;
-        ageSet = new Set(idx.ages_ma);
-        minAge = Math.min(...idx.ages_ma);
-        maxAge = Math.max(...idx.ages_ma);
-        texAttr = textureAttributions(meta);
-        if (!(size in idx.sizes)) {
-          const alt = Object.keys(idx.sizes).find((k) => k === '4k' || k === '2k');
-          if (alt) { size = alt as '4k' | '2k'; applyDistanceLimits(); }
-        }
-        const maxAniso = renderer ? renderer.capabilities.getMaxAnisotropy() : 1;
-        store = new TextureStore({
-          globeBase, index: idx, size, colorCapacity: capacity(size), anisotropy: Math.min(8, maxAniso),
-          onDecoded: schedule, onSettled: onTextureSettled,
-        });
-        indexState = 'ready';
-      } catch (err) {
-        console.warn('[globe] textures index unavailable; showing the neutral globe', err);
-        indexState = 'failed';
-      }
-      if (timeKnown) applyTime(targetMa);
-      else refreshStatus();
-    })();
-    return indexPromise;
+  async function loadIce() {
+    const blob = await (await fetch(`${dataBase}/${index!.ice}`)).blob();
+    const tex = new THREE.Texture(await createImageBitmap(blob, { colorSpaceConversion: 'none' }));
+    tex.flipY = false;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.minFilter = THREE.LinearMipmapLinearFilter;
+    tex.needsUpdate = true;
+    disposables.push(tex);
+    if (globe) globe.uniforms.iceMap.value = tex;
   }
 
   // ------------------------------------------------------------ status
 
-  function computeLoading(): boolean {
-    if (indexState === 'idle' || indexState === 'loading') return true;
-    if (!timeKnown) return false;
-    if (overlays?.isLoading()) return true;
-    if (indexState === 'failed' || !store) return false;
-    if (shownA === wantA && shownB === wantB) return false;
-    return !(store.failed('color', wantA) || store.failed('color', wantB));
+  function isLoading(): boolean {
+    if (failed || !(ma >= 0)) return false;
+    if (!store || !rotations) return true;
+    const [a, b] = slicePair(ma);
+    return [a, b].some((x) => !store!.get(x) && !store!.failed(x)) || ready < 1;
   }
 
-  /** Bitmask of which attribution lines apply; strings are rebuilt only when it changes. */
-  function attributionKey(): number {
-    let key = 0;
-    for (let i = 0; i < texAttr.length && i < 20; i++) {
-      if (texAttr[i].max >= wantA && texAttr[i].min <= wantB) key |= 1 << i;
+  function refreshStatus() {
+    const loading = isLoading();
+    const attributions: string[] = [];
+    if (meta && ma >= 0) {
+      if (ma < SLICE_MA) attributions.push(`${meta.attribution['0Ma']} (observed)`);
+      if (ma > 0) attributions.push(`${meta.attribution['5..300Ma']} (relief interpreted, movement modeled)`);
     }
-    if (overlays) {
-      if (overlays.anyVisible() && overlays.attribution()) key |= 1 << 21;
-      if (overlays.boundaryNote()) key |= 1 << 22;
+    if (loading !== status.loading || attributions.join() !== status.attributions.join()) {
+      status = { loading, attributions };
+      for (const cb of statusListeners) cb(status);
     }
-    return key;
-  }
-
-  function buildAttributions(): string[] {
-    const out: string[] = [];
-    for (const e of texAttr) if (e.max >= wantA && e.min <= wantB) out.push(e.text);
-    const plates = overlays?.attribution();
-    if (overlays && plates && overlays.anyVisible()) out.push(plates);
-    const note = overlays?.boundaryNote();
-    if (note) out.push(note);
-    return out;
-  }
-
-  function refreshStatus(force = false) {
-    const loading = computeLoading();
-    const key = attributionKey() | (loading ? 1 << 25 : 0);
-    if (key !== statusKey || force) {
-      statusKey = key;
-      status = { loading, attributions: buildAttributions() };
-      for (const cb of listeners) cb(status);
-    }
-    if (!loading && waiters.length) {
-      const w = waiters;
-      waiters = [];
-      for (const f of w) f();
-    }
+    if (!loading) for (const w of waiters.splice(0)) w();
   }
 
   function whenSettled(): Promise<void> {
     refreshStatus();
     if (!status.loading || disposed) return Promise.resolve();
     return new Promise((resolve) => {
-      let done = false;
-      const fin = () => { if (!done) { done = true; resolve(); } };
-      waiters.push(fin);
-      setTimeout(fin, 15000);
+      waiters.push(resolve);
+      setTimeout(resolve, 15000);
     });
   }
 
@@ -499,333 +388,364 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     const w = container.clientWidth;
     const h = container.clientHeight;
     if (w < 1 || h < 1) return;
-    const pr = Math.min(window.devicePixelRatio || 1, maxPixelRatio);
+    width = w;
+    height = h;
+    const pr = Math.min(window.devicePixelRatio || 1, ratioCap);
     if (renderer.getPixelRatio() !== pr) renderer.setPixelRatio(pr);
     renderer.setSize(w, h, false);
-    viewportH = h;
-    applyDistanceLimits();
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    overlays?.setResolution(w, h);
+    boundaries?.setResolution(w, h);
     if (stars) (stars.material as THREE.ShaderMaterial).uniforms.pixelRatio.value = pr;
-    overlays?.setMarkerScale(worldPerPx());
+    labels?.resize(w, h);
+    layout();
+  }
+
+  /**
+   * Where the globe sits: in the middle of the part no card covers. On an upright phone or tablet it
+   * fits the width instead, with its middle at 38 % of the height, because cards scroll over it there.
+   */
+  function layout() {
+    const p = padding;
+    const upright = width <= 900 && height > width;
+    let r: number;
+    if (upright) {
+      disc = { x: width / 2, y: height * 0.38, r: 0 };
+      r = Math.min(width * 0.46, disc.y - p.top - 10);
+    } else {
+      const w = width - p.left - p.right;
+      const h = height - p.top - p.bottom;
+      disc = { x: p.left + w / 2, y: p.top + h / 2, r: 0 };
+      r = Math.min(w, h) * 0.45;
+    }
+    disc.r = r;
+    camera.aspect = width / height;
+    camera.setViewOffset(width, height, width / 2 - disc.x, height / 2 - disc.y, width, height);
+    camera.updateProjectionMatrix();
+    if (controls) {
+      const texel = 360 / (size === '3k6' ? 3600 : 2048);
+      controls.limits.min = 1 + (texel * height) / (MAX_TEXEL_PX * FOV_DEG);
+      controls.limits.max = Math.max(4, fitDistance() * 1.25);
+      controls.place(frameView(storyView));
+    }
     markDirty();
   }
 
-  // ADR 0004: at most two CSS pixels per texture texel at the sub-camera point.
-  // px per texel = (360 / texW) / ((d - 1) * FOV_DEG / viewportH)  =>  d >= 1 + 360 * H / (2 * FOV_DEG * texW)
-  // Also enforce a framing floor so the sphere fits with air around it (2026-09-13 pass).
-  function applyDistanceLimits() {
-    if (!controls) return;
-    const texW = size === '4k' ? 4096 : 2048;
-    const rule = 1 + (360 * Math.max(1, viewportH)) / (2 * FOV_DEG * texW);
-    const fit = fitDistance();
-    controls.setDistanceLimits(Math.min(Math.max(minDistance, rule, fit), maxDistance - 0.3), maxDistance);
-  }
-
+  /** Distance at which the globe has the radius `disc.r` on screen. */
   function fitDistance(): number {
-    const half = (FOV_DEG * Math.PI) / 360;
-    return 1 / (FIT_FRACTION * Math.tan(half));
+    return 1 / Math.sin(Math.atan((disc.r * 2 * HALF_TAN) / height));
   }
 
-  /** Lift a chapter's declared distance to the framing floor so the sphere always sits inside the stage. */
-  function frameView(v: GlobeCamera): { lat: number; lon: number; distance: number } {
-    return { lat: v.lat, lon: v.lon, distance: Math.max(v.distance, fitDistance()) };
+  /**
+   * A chapter's `distance` means the same on every screen: from 2.2 on the whole Earth, as large as the
+   * free part of the stage allows; below that proportionally closer, down to the surface.
+   */
+  function frameView(v: GlobeCamera): GlobeView {
+    const fit = fitDistance();
+    const distance = v.distance >= WHOLE ? Math.max(v.distance, fit) : 1 + ((fit - 1) * (v.distance - 1)) / (WHOLE - 1);
+    return { lat: v.lat, lon: v.lon, distance: Math.max(NEAREST, distance) };
   }
 
   function applyLayers(layers: LayerRef[]) {
-    if (!overlays) { pendingLayers = layers; return; }
-    const tokens = new Set<string>();
-    for (const l of layers) for (const t of (l.style ?? '').split('+')) if (t.trim()) tokens.add(t.trim());
-    // ADR 0005: outlines only on explicit request ("landmass", "blocks"); "continents"
-    // alone draws nothing. Without any plate style the defaults stay (boundaries,
-    // marker and trail on). The marker and trail are not controlled by layers.
-    if (!['continents', 'landmass', 'blocks', 'coastlines', 'boundaries'].some((t) => tokens.has(t))) return;
-    overlays.setConfig({
-      showLandmass: tokens.has('landmass'),
-      showBlocks: tokens.has('blocks'),
-      showCoastlines: tokens.has('coastlines'),
-      showBoundaries: tokens.has('boundaries'),
+    const styles = layers.flatMap((l) => (l.style ?? '').split('+'));
+    boundaries?.setVisible(styles.includes('boundaries'));
+  }
+
+  // ------------------------------------------------------------ latitude toy
+
+  function moveGuess(lat: number) {
+    guess = lat;
+    marker?.setGuess(lat);
+    if (guessLabel && marker) {
+      guessLabel.at = marker.at;
+      guessLabel.el.textContent = `${text('guess', 'Your guess')}: ${formatLat(lat)}`;
+    }
+    if (globe) globe.uniforms.latitudes.value[MAX_LATITUDES - 1].set(lat * DEG, 0, 0.8, 1.5);
+    labels?.handle.setAttribute('aria-valuenow', String(Math.round(lat)));
+    labels?.handle.setAttribute('aria-valuetext', formatLat(lat));
+    markDirty();
+  }
+
+  function readerGuess(lat: number) {
+    guessGoal = null;
+    moveGuess(Math.min(80, Math.max(-60, lat)));
+    onGuess?.(guess!);
+  }
+
+  function setupHandle(el: HTMLElement) {
+    el.setAttribute('role', 'slider');
+    el.setAttribute('tabindex', '0');
+    el.setAttribute('aria-orientation', 'vertical');
+    el.setAttribute('aria-valuemin', '-60');
+    el.setAttribute('aria-valuemax', '80');
+    el.setAttribute('aria-label', text('handle', 'Latitude of the Dolomites'));
+    let grab = 0;
+    el.addEventListener('pointerdown', (e) => {
+      if (!marker || !labels) return;
+      e.preventDefault();
+      el.setPointerCapture(e.pointerId);
+      el.focus({ preventScroll: true });
+      const s = labels.project(marker.at, camera);
+      grab = s ? e.clientY - s.y : e.clientY;
+    });
+    el.addEventListener('pointermove', (e) => {
+      if (!el.hasPointerCapture(e.pointerId) || guess === null || !marker || !labels) return;
+      // the marker follows the finger: solve for the latitude whose place on screen is at the pointer
+      const want = e.clientY - grab;
+      const lon = Math.atan2(-marker.at.z, marker.at.x) / DEG;
+      let lo = Math.max(-60, storyView.lat - 80);
+      let hi = Math.min(80, storyView.lat + 80);
+      const v = new THREE.Vector3();
+      for (let i = 0; i < 18; i++) {
+        const mid = (lo + hi) / 2;
+        v.copy(Labels.onParallel(mid, lon, v)).project(camera);
+        if (((1 - v.y) / 2) * height > want) lo = mid;
+        else hi = mid;
+      }
+      readerGuess((lo + hi) / 2);
+    });
+    el.addEventListener('keydown', (e) => {
+      const step = { ArrowUp: 1, ArrowRight: 1, ArrowDown: -1, ArrowLeft: -1, PageUp: 5, PageDown: -5 }[e.key];
+      if (!step || guess === null) return;
+      e.preventDefault();
+      e.stopPropagation();
+      readerGuess(Math.round(guess) + step);
     });
   }
 
   // ------------------------------------------------------------ engine
 
+  function onLost(e: Event) {
+    e.preventDefault(); // allows the browser to restore it
+    lost = true;
+    cancelAnimationFrame(raf);
+    raf = 0;
+    for (const cb of contextListeners) cb('lost');
+  }
+
+  function onRestored() {
+    lost = false;
+    // the pixels of the slices are gone from the GPU and were not kept in memory: fetch them again
+    store?.dispose();
+    shownA = shownB = null;
+    ready = 0;
+    if (globe) globe.uniforms.ready.value = 0;
+    startStore();
+    markDirty();
+    void whenSettled().then(() => { for (const cb of contextListeners) cb('restored'); });
+  }
+
   const engine: SceneEngine & GlobeRuntime = {
     kind: 'globe',
 
-    async mount(el: HTMLElement) {
-      if (mounted || disposed || fallback) return;
+    async mount(el) {
       container = el;
-      try {
-        renderer = new THREE.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance', stencil: false });
-      } catch (err) {
-        console.warn('[globe] WebGL unavailable; using the placeholder engine', err);
-        fallback = createStubEngine('globe');
-        await fallback.mount(el);
-        for (const cb of listeners) fallback.onStatus(cb);
-        return;
-      }
-      mounted = true;
-      renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.setClearColor(0x03050b, 1);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxPixelRatio));
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance', stencil: false });
+      renderer.setClearColor(INK, 1);
       const canvas = renderer.domElement;
-      canvas.style.display = 'block';
-      canvas.style.width = '100%';
-      canvas.style.height = '100%';
-      el.appendChild(canvas);
+      canvas.style.cssText = 'display:block;width:100%;height:100%';
+      canvas.addEventListener('webglcontextlost', onLost);
+      canvas.addEventListener('webglcontextrestored', onRestored);
+      el.append(canvas);
 
-      // 1x1 stand-ins keep every sampler bound before real textures arrive.
-      blankTex = new THREE.DataTexture(new Uint8Array([46, 58, 78, 255]), 1, 1);
-      blankTex.colorSpace = THREE.SRGBColorSpace;
-      blankTex.needsUpdate = true;
-      flatNormalTex = new THREE.DataTexture(new Uint8Array([128, 128, 255, 255]), 1, 1);
-      flatNormalTex.needsUpdate = true;
-
-      globeMat = new THREE.ShaderMaterial({
+      const blank = new THREE.DataTexture(new Uint8Array(4), 1, 1);
+      const still = new THREE.DataTexture(new Float32Array([0, 0, 0, 1, 0, 0, 0, 1]), 1, 2, THREE.RGBAFormat, THREE.FloatType);
+      blank.needsUpdate = still.needsUpdate = true;
+      const v = (value: unknown) => ({ value });
+      globe = new THREE.ShaderMaterial({
         vertexShader: globeVertexShader,
         fragmentShader: globeFragmentShader,
         uniforms: {
-          mapA: { value: blankTex },
-          mapB: { value: blankTex },
-          normalA: { value: flatNormalTex },
-          normalB: { value: flatNormalTex },
-          mixAmount: { value: 0 },
-          normalStrengthA: { value: 0 },
-          normalStrengthB: { value: 0 },
-          normalAmount: { value: normalsOn ? NORMAL_AMOUNT : 0 },
-          texturesReady: { value: 0 },
-          baseColor: { value: new THREE.Color(0x3a4a60) },
-          lightDir: { value: lightDir },
-          ambient: { value: 0.42 },
-          wrap: { value: 0.6 },
-          rimColor: { value: new THREE.Color(0xb4d0ff) },
-          rimStrength: { value: 0.22 },
+          reliefA: v(blank), reliefB: v(blank), platesA: v(blank), platesB: v(blank), spin: v(still), palette: v(blank), iceMap: v(blank),
+          ice: v(new THREE.Vector2()), mixAmount: v(0), ready: v(0), coastCode: v(new THREE.Vector3()), lightDir: v(lightDir),
+          latitudes: v(Array.from({ length: MAX_LATITUDES }, () => new THREE.Vector4())),
+          latitudeColor: v(Array.from({ length: MAX_LATITUDES }, () => new THREE.Color())),
+          equator: v(0.34),
         },
       });
-      globeMesh = new THREE.Mesh(new THREE.SphereGeometry(1, 256, 128), globeMat);
-      scene.add(globeMesh);
+      const ball = new THREE.SphereGeometry(1, 192, 96);
+      scene.add(new THREE.Mesh(ball, globe));
 
-      atmoMat = new THREE.ShaderMaterial({
+      const air = new THREE.ShaderMaterial({
         vertexShader: atmosphereVertexShader,
         fragmentShader: atmosphereFragmentShader,
-        uniforms: {
-          glowColor: { value: new THREE.Color(0x8fbfff) },
-          intensity: { value: 0.6 },
-          innerRadius: { value: 1.0 },
-          outerRadius: { value: 1.055 },
-          lightDir: { value: lightDir },
-        },
-        side: THREE.BackSide,
-        transparent: true,
-        depthWrite: false,
-        blending: THREE.AdditiveBlending,
+        uniforms: { outerRadius: v(1.07), lightDir: v(lightDir) },
+        side: THREE.BackSide, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
       });
-      atmoMesh = new THREE.Mesh(new THREE.SphereGeometry(1.06, 128, 64), atmoMat);
-      atmoMesh.renderOrder = 10;
-      atmoMesh.visible = options.atmosphere !== false;
-      scene.add(atmoMesh);
+      const shell = new THREE.SphereGeometry(1.08, 96, 48);
+      scene.add(new THREE.Mesh(shell, air));
 
       stars = createStars();
-      stars.visible = options.stars !== false;
       scene.add(stars);
+      disposables.push(blank, still, globe, ball, air, shell, stars.geometry, stars.material as THREE.Material);
 
-      overlays = new Overlays(globeBase, () => { markDirty(); refreshStatus(); });
-      scene.add(overlays.group);
-      if (pendingLayers) { applyLayers(pendingLayers); pendingLayers = null; }
+      boundaries = new Boundaries(dataBase, markDirty);
+      scene.add(boundaries.group);
+      labels = new Labels();
+      setupHandle(labels.handle);
+      if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+      el.append(labels.root);
 
-      // No gesture hint: plain wheel scrolls the page silently; the reader discovers Ctrl/⌘ + wheel.
-      // The full-stage veil the previous hint painted was a constant dark flash while reading
-      // (docs/ux/2026-09-13-motion-and-framing.md).
-      controls = new GlobeControls(canvas, markDirty, { minDistance, maxDistance, fovDeg: FOV_DEG });
-      controls.setLocked(locked);
-      controls.jumpTo(pendingView ?? DEFAULT_VIEW);
-      pendingView = null;
+      controls = new GlobeControls(canvas, markDirty, FOV_DEG, { min: 1.5, max: 4 });
+      if (options.debug) (window as unknown as { __globe?: unknown }).__globe = { engine, camera, scene, renderer, getStore: () => store };
 
-      ro = new ResizeObserver(() => resize());
+      ro = new ResizeObserver(resize);
       ro.observe(el);
       resize();
-      onCameraChanged();
-
-      if (options.debug) {
-        (window as unknown as { __globeDebug?: unknown }).__globeDebug = { renderer, scene, camera, controls, overlays, getStore: () => store };
-      }
-
-      void ensureIndex();
-      void overlays.load();
-      if (timeKnown) applyTime(targetMa);
-      markDirty();
-      refreshStatus(true);
+      void load();
     },
 
     async setState(state: SceneState) {
-      if (fallback) return fallback.setState(state);
-      const v = state.camera.globe;
-      if (v) {
-        const view = frameView(v);
-        if (!controls) pendingView = view;
-        else if (hadState && !options.reduceMotion) controls.easeTo(view, CAMERA_EASE_MS, performance.now());
-        else controls.jumpTo(view);
-        markDirty();
-      }
-      hadState = true;
-      applyLayers(state.layers ?? []);
-      preloadAges = [];
-      applyTime(toMa(state.time.unit, state.time.value));
-      if (!mounted) return;
-      await ensureIndex();
+      if (state.camera.globe) storyView = state.camera.globe;
+      padding = state.padding ?? NO_PADDING;
+      preloadMa = null;
+      layout();
+      applyLayers(state.layers);
+      applyTime(state.time.unit === 'ka' ? state.time.value / 1000 : state.time.value);
       await whenSettled();
     },
 
     setTime(unit: TimeUnit, value: number) {
-      if (fallback) { fallback.setTime(unit, value); return; }
-      applyTime(toMa(unit, value));
+      applyTime(unit === 'ka' ? value / 1000 : value);
     },
 
     setCamera(cam: GlobeCamera | TerrainCamera, durationMs = 0) {
-      if (fallback) { fallback.setCamera(cam, durationMs); return; }
       if (!('distance' in cam)) return;
-      const view = frameView(cam);
-      if (!controls) { pendingView = view; return; }
-      if (durationMs > 0) controls.easeTo(view, durationMs, performance.now());
-      else controls.jumpTo(view);
+      storyView = cam;
+      if (durationMs > 0 && !options.reduceMotion) controls?.fly(frameView(cam), durationMs, performance.now());
+      else controls?.place(frameView(cam));
       markDirty();
     },
 
     async preload(state: SceneState) {
-      if (fallback) return fallback.preload(state);
-      if (!mounted) return;
-      await ensureIndex();
-      if (!store) return;
-      const m = Math.min(maxAge, Math.max(minAge, toMa(state.time.unit, state.time.value)));
-      const a = Math.floor(m / SLICE_MA) * SLICE_MA;
-      const b = Math.min(maxAge, a + SLICE_MA);
-      preloadAges = a === b ? [a] : [a, b];
-      updateWanted(true);
-      const s = store;
-      if (preloadAges.every((age) => s.get('color', age) || s.failed('color', age))) return;
-      await new Promise<void>((resolve) => {
-        const w = { ages: preloadAges.slice(), resolve };
-        preloadWaiters.push(w);
-        setTimeout(() => { preloadWaiters = preloadWaiters.filter((x) => x !== w); resolve(); }, 20000);
-      });
+      preloadMa = state.time.unit === 'ka' ? state.time.value / 1000 : state.time.value;
+      if (!(ma >= 0)) applyTime(preloadMa);
+      wantedKey = '';
+      updateWanted();
     },
 
     pause() {
-      if (fallback) { fallback.pause(); return; }
       paused = true;
-      if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
+      cancelAnimationFrame(raf);
+      raf = 0;
       lastFrame = 0;
-      store?.releaseUnprotected();
-      overlays?.releaseCache();
+      store?.release();
     },
 
     resume() {
-      if (fallback) { fallback.resume(); return; }
       if (!paused) return;
       paused = false;
-      updateWanted(true);
+      wantedKey = '';
+      updateWanted();
       markDirty();
     },
 
-    onStatus(cb: (s: EngineStatus) => void) {
-      if (fallback) return fallback.onStatus(cb);
-      listeners.add(cb);
+    onStatus(cb) {
+      statusListeners.add(cb);
       cb(status);
-      return () => { listeners.delete(cb); };
+      return () => { statusListeners.delete(cb); };
     },
 
-    resize() {
-      if (fallback) fallback.resize();
-      else resize();
+    onContext(cb) {
+      contextListeners.add(cb);
+      return () => { contextListeners.delete(cb); };
     },
+
+    resize,
+
+    latitudeGuess(on, cb) {
+      onGuess = cb;
+      if (!on) {
+        guess = guessGoal = null;
+        marker?.setGuess(null);
+        if (guessLabel) { labels?.remove(guessLabel); guessLabel = null; }
+        if (globe) globe.uniforms.latitudes.value[MAX_LATITUDES - 1].z = 0;
+        if (nameLabel) nameLabel.el.style.visibility = 'visible';
+        markDirty();
+        return;
+      }
+      if (guess !== null || !globe || !labels) return;
+      globe.uniforms.latitudeColor.value[MAX_LATITUDES - 1].set('#f0a067');
+      guessLabel = labels.add('', 20, -16, '#f0a067');
+      if (nameLabel) nameLabel.el.style.visibility = 'hidden';
+      // start where the Dolomites are today: a neutral place that gives no answer away
+      moveGuess(marker ? Math.asin(marker.at.y) / DEG : TODAY_LAT);
+      guessGoal = options.reduceMotion ? null : TODAY_LAT;
+      if (options.reduceMotion) moveGuess(TODAY_LAT);
+    },
+
+    setLatitudeGuess(lat) {
+      if (guess === null) return;
+      guessGoal = null;
+      moveGuess(lat);
+    },
+
+    showLatitudes(lines) {
+      for (const a of answers) {
+        labels?.remove(a.label);
+        if (globe) globe.uniforms.latitudes.value[a.slot].z = 0;
+      }
+      answers = [];
+      markDirty();
+      if (!lines || !globe || !labels) return;
+      const p = marker?.at ?? new THREE.Vector3(1, 0, 0);
+      const lon = Math.atan2(-p.z, p.x) / DEG;
+      lines.slice(0, MAX_LATITUDES - 1).forEach((l, slot) => {
+        // a band with an error comes from measurements, a plain line from a model: the colours of the labels
+        const color = l.err ? '#a9cf8c' : '#9dbcf5';
+        globe!.uniforms.latitudes.value[slot].set(l.lat * DEG, (l.err ?? 0) * DEG, 0, 2);
+        globe!.uniforms.latitudeColor.value[slot].set(color);
+        const label = labels!.add(l.label, 0, 0, color);
+        Labels.onParallel(l.lat, lon + 9, label.at);
+        label.el.style.visibility = 'hidden';
+        // one after the other, 250 ms apart
+        answers.push({ lat: l.lat, label, shown: options.reduceMotion ? 0.99 : -slot * 0.65, target: 1, slot });
+      });
+    },
+
+    stats: () => ({
+      frames,
+      uploads: store?.uploads ?? 0,
+      maxUploadMs: store?.maxUploadMs ?? 0,
+      shown: shownA && shownB ? [shownA.age, shownB.age] : null,
+      textureMB: (store?.textureBytes() ?? 0) / 1e6,
+      pixelRatio: renderer?.getPixelRatio() ?? 0,
+      loading: status.loading,
+    }),
+    markerScreen: () => (marker && labels ? labels.project(marker.at, camera) : null),
+    frameOnScreen: () => ({ ...disc }),
+    setLocked(v) { controls?.setLocked(v); },
 
     dispose() {
       if (disposed) return;
       disposed = true;
-      fallback?.dispose();
-      fallback = null;
-      if (rafId) cancelAnimationFrame(rafId);
-      rafId = 0;
-      if (normalTimer) clearTimeout(normalTimer);
+      cancelAnimationFrame(raf);
       ro?.disconnect();
       controls?.dispose();
-      overlays?.dispose();
+      boundaries?.dispose();
+      marker?.dispose();
       store?.dispose();
-      globeMesh?.geometry.dispose();
-      globeMat?.dispose();
-      atmoMesh?.geometry.dispose();
-      atmoMat?.dispose();
-      if (stars) { stars.geometry.dispose(); (stars.material as THREE.Material).dispose(); }
-      blankTex?.dispose();
-      flatNormalTex?.dispose();
+      for (const d of disposables) d.dispose();
+      labels?.root.remove();
       scene.clear();
       if (renderer) {
+        const canvas = renderer.domElement;
+        canvas.removeEventListener('webglcontextlost', onLost);
+        canvas.removeEventListener('webglcontextrestored', onRestored);
         renderer.dispose();
-        try { renderer.forceContextLoss(); } catch { /* already lost */ }
-        renderer.domElement.remove();
+        renderer.forceContextLoss(); // frees the GPU memory now, not at the next garbage collection
+        canvas.remove();
       }
-      renderer = null; controls = null; overlays = null; store = null; ro = null;
-      globeMesh = null; atmoMesh = null; globeMat = null; atmoMat = null; stars = null;
-      listeners.clear();
-      for (const w of waiters) w();
-      waiters = [];
-      for (const w of preloadWaiters) w.resolve();
-      preloadWaiters = [];
-      if (options.debug) delete (window as unknown as { __globeDebug?: unknown }).__globeDebug;
-      mounted = false;
+      renderer = null;
+      statusListeners.clear();
+      contextListeners.clear();
+      for (const w of waiters.splice(0)) w();
     },
-
-    // ---- GlobeRuntime (dev page)
-    setTextureSize(s: '4k' | '2k') {
-      if (s === size) return;
-      size = s;
-      applyDistanceLimits();
-      if (!store) return;
-      store.setSize(s, capacity(s));
-      updateWanted(true);
-      sync();
-      markDirty();
-      refreshStatus();
-    },
-    currentSize: () => size,
-    setAtmosphereEnabled(v: boolean) {
-      if (atmoMesh) atmoMesh.visible = v;
-      markDirty();
-    },
-    setNormalMapsEnabled(v: boolean) {
-      normalsOn = v;
-      if (globeMat) globeMat.uniforms.normalAmount.value = v ? NORMAL_AMOUNT : 0;
-      updateWanted(true);
-      sync();
-      markDirty();
-    },
-    setStarsEnabled(v: boolean) {
-      if (stars) stars.visible = v;
-      markDirty();
-    },
-    setOverlayConfig(c: Partial<OverlaysConfig>) {
-      overlays?.setConfig(c);
-      refreshStatus();
-    },
-    setLocked(v: boolean) {
-      locked = v;
-      controls?.setLocked(v);
-    },
-    resetUploadStats() { if (store) store.maxUploadMs = 0; },
-    stats: (): GlobeStats => ({
-      renders,
-      lastRenderMs,
-      uploads: store?.uploads ?? 0,
-      lastUploadMs: store?.lastUploadMs ?? 0,
-      maxUploadMs: store?.maxUploadMs ?? 0,
-      shownPair: shownA >= 0 ? [shownA, shownB] : null,
-      overlayAge: overlays?.shownPlatesAge() ?? null,
-      lineObjects: overlays?.lineObjects() ?? 0,
-      loading: status.loading,
-      size,
-    }),
   };
   return engine;
+}
+
+const TODAY_LAT = 46.5;
+
+function formatLat(lat: number): string {
+  const n = Math.round(Math.abs(lat));
+  return n === 0 ? '0°' : `${n}° ${lat > 0 ? 'N' : 'S'}`;
 }

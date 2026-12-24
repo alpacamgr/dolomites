@@ -1,97 +1,165 @@
 /**
- * GLSL for the globe. All three materials are ShaderMaterial (not Raw), so
- * three.js prepends cameraPosition, the matrices and the colour-space
- * helpers; each fragment shader ends with the tonemapping/colorspace chunks
- * so output is encoded to renderer.outputColorSpace (sRGB). Colour textures
- * use SRGBColorSpace and are decoded to linear by the GPU on sampling.
+ * GLSL for the globe (ShaderMaterial, so three.js adds cameraPosition, the matrices and the
+ * colour-space helpers; every fragment shader ends with the colour-space chunk).
+ *
+ * How the ground moves (docs/04 section 1.4). A slice is a picture of the Earth at a full 5 Myr with,
+ * for every cell, the plate that carries it. For a point p on the globe at time t between slices A and B:
+ *   1. the plates at p in A and in B are the candidates;
+ *   2. each candidate's rotation takes p back to where that ground lay in A, and on to where it lies in B;
+ *   3. if A (or B) shows the same plate there, the candidate really is at p now, and its colour is the
+ *      mix of the two slices at those two places, so features coincide instead of ghosting;
+ *   4. ground that exists in only one of the two slices fades out or in; if nothing claims p, the two
+ *      slices blend in place.
+ * At t = A or t = B this returns slice A or B unchanged.
  */
 
 export const globeVertexShader = /* glsl */ `
-  varying vec2 vUv;
-  varying vec3 vNormalW;
-  varying vec3 vPosW;
+  varying vec3 vPos;
   void main() {
-    vUv = uv;
-    vec4 wp = modelMatrix * vec4(position, 1.0);
-    vPosW = wp.xyz;
-    vNormalW = normalize(mat3(modelMatrix) * normal);
-    gl_Position = projectionMatrix * viewMatrix * wp;
+    vPos = position;
+    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
   }
 `;
 
-export const globeFragmentShader = /* glsl */ `
-  uniform sampler2D mapA;
-  uniform sampler2D mapB;
-  uniform sampler2D normalA;
-  uniform sampler2D normalB;
-  uniform float mixAmount;       // (t - a) / 5
-  uniform float normalStrengthA; // 0 while slice a has no normal map yet
-  uniform float normalStrengthB;
-  uniform float normalAmount;    // global normal-map toggle / relief scale
-  uniform float texturesReady;   // 0 = neutral shaded sphere, 1 = paleogeography
-  uniform vec3 baseColor;
-  uniform vec3 lightDir;         // world space, unit, surface -> light
-  uniform float ambient;
-  uniform float wrap;
-  uniform vec3 rimColor;
-  uniform float rimStrength;
+export const MAX_LATITUDES = 5;
 
-  varying vec2 vUv;
-  varying vec3 vNormalW;
-  varying vec3 vPosW;
+export const globeFragmentShader = /* glsl */ `
+  precision highp float;
+  uniform sampler2D reliefA;   // R elevation code, G shading (0.5 = flat)
+  uniform sampler2D reliefB;
+  uniform sampler2D platesA;   // plate index of each cell, 0 = none
+  uniform sampler2D platesB;
+  uniform highp sampler2D spin; // row 0: rotation of each plate from now to slice A, row 1: to slice B
+  uniform sampler2D palette;   // colour of each elevation code
+  uniform sampler2D iceMap;    // ice cover today (observed); only the 0 Ma slice has it
+  uniform vec2 ice;            // 1 where slice A, B is today
+  uniform float mixAmount;     // 0 = slice A, 1 = slice B
+  uniform float ready;         // 0 = neutral sphere, 1 = relief
+  uniform vec3 coastCode;      // highest sea code, coast, lowest land code
+  uniform vec3 lightDir;       // from the ground to the light
+  uniform vec4 latitudes[${MAX_LATITUDES}]; // latitude, half width of the band (radians), opacity, line width (px)
+  uniform vec3 latitudeColor[${MAX_LATITUDES}];
+  uniform float equator;       // opacity of the equator line
+
+  varying vec3 vPos;
+
+  const float PI = 3.14159265359;
+
+  vec3 turn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
+
+  vec2 lonLat01(vec3 p) {
+    return vec2(atan(-p.z, p.x) / (2.0 * PI) + 0.5, 0.5 - asin(clamp(p.y, -1.0, 1.0)) / PI);
+  }
+
+  int plateAt(sampler2D plates, vec3 p) {
+    ivec2 size = textureSize(plates, 0);
+    ivec2 c = ivec2(floor(lonLat01(p) * vec2(size) + 0.5));
+    c.x = c.x % size.x;
+    c.y = min(c.y, size.y - 1);
+    return int(texelFetch(plates, c, 0).r * 255.0 + 0.5);
+  }
+
+  /** Colour of the ground of one slice at p, before the sun; alpha 1 = land. dx, dy: change of p per screen pixel. */
+  vec4 ground(sampler2D relief, float isToday, vec3 p, vec3 dx, vec3 dy) {
+    // texture gradients from the position itself: exact, and without a seam at the date line
+    vec2 size = vec2(textureSize(relief, 0));
+    float r2 = max(p.x * p.x + p.z * p.z, 1e-4);
+    float ir = 1.0 / (PI * sqrt(r2));
+    vec2 gx = vec2((p.z * dx.x - p.x * dx.z) / (2.0 * PI * r2), -dx.y * ir);
+    vec2 gy = vec2((p.z * dy.x - p.x * dy.z) / (2.0 * PI * r2), -dy.y * ir);
+    vec2 uv = lonLat01(p) + 0.5 / size;
+    vec2 t = textureGrad(relief, uv, gx, gy).rg;
+    // the coast is where the elevation code crosses sea level: a sharp line at every zoom
+    float w = 0.05 * clamp(length(gx * size) + length(gy * size), 0.2, 2.5);
+    float land = smoothstep(coastCode.y - w, coastCode.y + w, t.r);
+    vec3 sea = texture2D(palette, vec2(min(t.r, coastCode.x), 0.5)).rgb;
+    vec3 soil = texture2D(palette, vec2(max(t.r, coastCode.z), 0.5)).rgb;
+    float s = clamp((t.g - 0.502) * 3.2, -1.0, 1.0);
+    float iced = isToday > 0.0 ? textureGrad(iceMap, uv, gx, gy).r * isToday : 0.0;
+    soil = mix(soil, vec3(0.80, 0.84, 0.87), iced);
+    sea = mix(sea, vec3(0.74, 0.80, 0.85), iced);
+    vec3 col = mix(sea, soil, land);
+    // relief light: warm on slopes that face it, cool in their shade
+    col = s > 0.0 ? mix(col, col * 1.45 + vec3(0.10, 0.072, 0.042), s * mix(0.35, 0.9, land))
+                  : mix(col, col * vec3(0.16, 0.19, 0.32), -s * mix(0.5, 0.85, land));
+    return vec4(col, max(land, iced));
+  }
+
+  vec4 claim(int plate, vec3 p, vec3 dx, vec3 dy, inout float sum) {
+    vec4 qa = texelFetch(spin, ivec2(plate, 0), 0);
+    vec4 qb = texelFetch(spin, ivec2(plate, 1), 0);
+    vec3 a = turn(qa, p);
+    vec3 b = turn(qb, p);
+    bool inA = plateAt(platesA, a) == plate;
+    bool inB = plateAt(platesB, b) == plate;
+    float weight = inA && inB ? 1.0 : 0.3 * (inA ? 1.0 - mixAmount : inB ? mixAmount : 0.0);
+    if (weight <= 0.0) return vec4(0.0);
+    sum += weight;
+    float f = inA && inB ? mixAmount : inA ? 0.0 : 1.0;
+    vec4 ca = ground(reliefA, ice.x, a, turn(qa, dx), turn(qa, dy));
+    vec4 cb = ground(reliefB, ice.y, b, turn(qb, dx), turn(qb, dy));
+    return weight * mix(ca, cb, f);
+  }
 
   void main() {
-    vec3 N0 = normalize(vNormalW);
-    vec3 V = normalize(cameraPosition - vPosW);
+    vec3 p = normalize(vPos);
+    vec3 dx = dFdx(p);
+    vec3 dy = dFdy(p);
 
-    // Always sample (no texture reads inside branches: keeps mip selection valid).
-    vec3 ca = texture2D(mapA, vUv).rgb;
-    vec3 cb = texture2D(mapB, vUv).rgb;
-    // PaleoDEM is honest at 5 Myr steps: hold slice A for most of the interval and dissolve to B
-    // only in the last ~22 % (2026-09-13). A linear mix produced a permanent double image of the
-    // continents that read as "weird plate movements".
-    float sliceMix = smoothstep(0.78, 1.0, mixAmount);
-    vec3 albedo = mix(baseColor, mix(ca, cb, sliceMix), texturesReady);
+    int plateA = plateAt(platesA, p);
+    int plateB = plateAt(platesB, p);
+    float sum = 0.0;
+    vec4 g = claim(plateA, p, dx, dy, sum);
+    if (plateB != plateA) g += claim(plateB, p, dx, dy, sum);
+    if (sum > 0.001) g /= sum;
+    else g = mix(ground(reliefA, ice.x, p, dx, dy), ground(reliefB, ice.y, p, dx, dy), mixAmount);
+    vec3 albedo = mix(vec3(0.030, 0.045, 0.066), g.rgb, ready);
+    float land = g.a * ready;
 
-    // Tangent-space normals. The pipeline (data/scripts/textures/render.py)
-    // encodes green as +dz toward image-down (south); flip to north-up.
-    vec3 na = texture2D(normalA, vUv).xyz * 2.0 - 1.0;
-    vec3 nb = texture2D(normalB, vUv).xyz * 2.0 - 1.0;
-    na.y = -na.y;
-    nb.y = -nb.y;
-    const vec3 flatN = vec3(0.0, 0.0, 1.0);
-    // Normals follow the same smoothstep dissolve as the colour so relief and colour agree.
-    vec3 nts = mix(mix(flatN, na, normalStrengthA), mix(flatN, nb, normalStrengthB), sliceMix);
-    // render.py divides dz/dx by cos(lat) (clamped at 0.05), which exaggerates
-    // relief toward the poles and draws a radial fan there: fade normals out
-    // poleward of ~70 degrees (|sin lat| 0.94..0.995).
-    float polarFade = 1.0 - smoothstep(0.94, 0.995, abs(N0.y));
-    nts.xy *= normalAmount * texturesReady * polarFade;
-    nts = normalize(nts);
-    vec3 t = cross(vec3(0.0, 1.0, 0.0), N0);          // east
-    float tl = length(t);
-    vec3 T = tl > 1e-4 ? t / tl : vec3(0.0, 0.0, -1.0);
-    vec3 B = cross(N0, T);                            // north
-    vec3 N = normalize(T * nts.x + B * nts.y + N0 * nts.z);
+    vec3 V = normalize(cameraPosition - p);
+    float facing = clamp(dot(p, V), 0.0, 1.0);
+    float ndl = dot(p, lightDir);
 
-    // Soft wrap diffuse: no hard terminator, relief stays readable.
-    float diffuse = max(0.0, (dot(N, lightDir) + wrap) / (1.0 + wrap));
-    vec3 color = albedo * (ambient + (1.0 - ambient) * diffuse);
+    // low evening sun: warm where it grazes, ink blue where it has set
+    float day = smoothstep(-0.18, 0.72, ndl);
+    vec3 sun = mix(vec3(1.10, 0.62, 0.36), vec3(1.06, 0.99, 0.90), smoothstep(0.0, 0.6, ndl));
+    vec3 night = vec3(0.10, 0.125, 0.19);
+    vec3 color = albedo * (night + day * sun * 1.02);
 
-    // Subtle fresnel rim toward the limb.
-    float fres = pow(1.0 - clamp(dot(N0, V), 0.0, 1.0), 4.0);
-    color = mix(color, rimColor, fres * rimStrength);
+    // a broad, soft glint on open water gives the oceans depth
+    vec3 H = normalize(lightDir + V);
+    float glint = pow(max(dot(p, H), 0.0), 26.0) * (1.0 - land) * ready;
+    color += glint * vec3(0.050, 0.060, 0.070) * day;
+
+    // air: a thin haze that thickens towards the limb on the lit side
+    float air = pow(1.0 - facing, 4.0);
+    vec3 haze = mix(vec3(0.60, 0.30, 0.17), vec3(0.30, 0.40, 0.52), smoothstep(0.05, 0.7, ndl));
+    color = mix(color, haze, air * 0.75 * smoothstep(-0.25, 0.45, ndl));
+
+    // reference lines
+    float lat = asin(clamp(p.y, -1.0, 1.0));
+    float px = max(length(vec2(dFdx(lat), dFdy(lat))), 1e-6);
+    float lon = atan(-p.z, p.x);
+    float dash = smoothstep(0.42, 0.5, abs(fract(lon * 90.0 / PI) - 0.5) * 2.0);
+    color = mix(color, vec3(0.90, 0.84, 0.76), equator * dash * (1.0 - smoothstep(0.4, 1.2, abs(lat) / px)));
+    for (int i = 0; i < ${MAX_LATITUDES}; i++) {
+      vec4 l = latitudes[i];
+      if (l.z <= 0.0) continue;
+      float d = abs(lat - l.x) / px;
+      float line = 1.0 - smoothstep(l.w * 0.5 - 0.4, l.w * 0.5 + 0.6, d);
+      float edge = l.y > 0.0 ? 1.0 - smoothstep(0.3, 1.3, abs(abs(lat - l.x) - l.y) / px) : 0.0;
+      float band = l.y > 0.0 ? 1.0 - smoothstep(-0.5, 0.5, (abs(lat - l.x) - l.y) / px) : 0.0;
+      color = mix(color, latitudeColor[i], l.z * max(line, max(edge * 0.7, band * 0.24)));
+    }
 
     gl_FragColor = vec4(color, 1.0);
-    #include <tonemapping_fragment>
     #include <colorspace_fragment>
   }
 `;
 
 /**
- * Atmosphere: back faces of a shell slightly larger than the Earth, additive.
- * Glow depends on how close the view ray passes to the Earth's centre, so it
- * is brightest at the limb and fades to exactly zero at the shell edge.
+ * Atmosphere: back faces of a shell slightly larger than the Earth, additive. The glow depends on how
+ * close the view ray passes to the Earth's centre: brightest at the limb, zero at the edge of the shell.
  */
 export const atmosphereVertexShader = /* glsl */ `
   varying vec3 vPosW;
@@ -103,21 +171,17 @@ export const atmosphereVertexShader = /* glsl */ `
 `;
 
 export const atmosphereFragmentShader = /* glsl */ `
-  uniform vec3 glowColor;
-  uniform float intensity;
-  uniform float innerRadius;
   uniform float outerRadius;
   uniform vec3 lightDir;
   varying vec3 vPosW;
   void main() {
     vec3 rd = normalize(vPosW - cameraPosition);
-    float b = length(cross(cameraPosition, rd));      // ray distance to centre
-    float x = clamp((outerRadius - b) / (outerRadius - innerRadius), 0.0, 1.0);
-    float glow = x * x * x;
-    vec3 closest = cameraPosition + rd * dot(-cameraPosition, rd);
-    float lit = 0.55 + 0.45 * dot(normalize(closest), lightDir);
-    gl_FragColor = vec4(glowColor * glow * intensity * lit, 1.0);
-    #include <tonemapping_fragment>
+    vec3 closest = cameraPosition - rd * dot(cameraPosition, rd);
+    float x = clamp((outerRadius - length(closest)) / (outerRadius - 1.0), 0.0, 1.0);
+    float ndl = dot(normalize(closest), lightDir);
+    float glow = (exp(5.0 * (x - 1.0)) - exp(-5.0)) * 0.34 * smoothstep(-0.45, 0.65, ndl);
+    vec3 col = mix(vec3(0.95, 0.42, 0.20), vec3(0.42, 0.55, 0.72), smoothstep(-0.05, 0.55, ndl));
+    gl_FragColor = vec4(col * glow, 1.0);
     #include <colorspace_fragment>
   }
 `;
@@ -140,7 +204,7 @@ export const starsFragmentShader = /* glsl */ `
   void main() {
     float d = length(gl_PointCoord - 0.5);
     float a = smoothstep(0.5, 0.1, d);
-    gl_FragColor = vec4(vec3(0.85, 0.9, 1.0) * vBright * a * opacity, 1.0);
+    gl_FragColor = vec4(vec3(1.0, 0.93, 0.84) * vBright * a * opacity, 1.0);
     #include <colorspace_fragment>
   }
 `;
