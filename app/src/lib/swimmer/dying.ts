@@ -170,7 +170,7 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
     const target = gl.getRenderTarget();
     floor.visible = water.visible = drift.visible = false;
     for (const b of bodies) if (b.tiny) b.mesh.visible = false;
-    // the view from above changes only while a storm is on
+    // the view from above is that of still water, so it changes only while a storm is on
     const state = BLOWS.reduce((s, b) => s + THREE.MathUtils.clamp(t - b + 0.05, 0, 0.2), 0);
     if (mudOf !== state) {
       mudOf = state;
@@ -178,7 +178,10 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
       gl.setRenderTarget(above);
       gl.setClearColor(0x000000, 0);
       gl.clear();
+      const [clock, blow] = [u.clock.value, u.blow.value];
+      u.clock.value = u.blow.value = 0;
       gl.render(scene, camera);
+      [u.clock.value, u.blow.value] = [clock, blow];
     }
     sunView.position.copy(SUN).multiplyScalar(200).add(new THREE.Vector3(2, u.level.value, -24));
     sunView.lookAt(2, u.level.value, -24);
@@ -203,6 +206,20 @@ export const createDying: MakePart = ({ gl, light, shared }) => {
       await shared.compiled(scene, shadow);
       drawn('high');
       await shared.compiled(scene, above);
+      // the first draw of a mesh and of a program takes its time: one at a time
+      const small = new THREE.WebGLRenderTarget(8, 8);
+      disposables.push(small);
+      for (const o of scene.children) o.visible = false;
+      for (const o of scene.children) for (const which of ['high', 'dark', 'seen'] as const) {
+        if (disposed) return;
+        drawn(which);
+        o.visible = true;
+        gl.setRenderTarget(small);
+        gl.render(scene, camera);
+        gl.setRenderTarget(null);
+        o.visible = false;
+        await shared.rest();
+      }
       drawn('seen');
     },
     draw(t, clock, view) {

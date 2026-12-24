@@ -230,6 +230,9 @@ export async function beings(light: boolean, rest: Rest): Promise<Record<Kind, B
   for (const [kind, x, z, size, heading, storm] of HAND) {
     all[kind].push({ x, z, size, turn: turned((heading * Math.PI) / 180, kind === 'crinoid' || kind === 'mizzia' ? 0.08 : 0.14), seed: r(), storm });
     taken.push([x, z, size * REACH[kind]]);
+    // nor may anything lie on the tips of its wings
+    const a = (heading * Math.PI) / 180;
+    if (kind === 'comelicania') for (const s of [-1, 1]) taken.push([x + s * Math.cos(a) * size, z - s * Math.sin(a) * size, 0.2 * size]);
   }
   // they stand in groups, with mud between them
   const lumps = Array.from({ length: 34 }, () => [r() * 6.28, 0.02 + 0.09 * r(), r() * 6.28]);
