@@ -1,6 +1,6 @@
 {
   "site_title": "Dolomiten, tiefe Zeit",
-  "site_tagline": "Diese Berge wuchsen in einem Meer. 300 Millionen Jahre Dolomiten auf einer Reise, vom ganzen Planeten bis zu einem Kristall. Aus Daten erzählt.",
+  "site_tagline": "1968 fanden zwei Männer nahe dem Gipfel der Seceda ein Tier aus dem Meer. Scrolle zurück durch 300 Millionen Jahre Dolomiten: Wie lebte es, und wie kam es auf den Berg?",
   "language": {
     "en": "Englisch",
     "de": "Deutsch",
@@ -99,6 +99,9 @@
   },
   "alt_globe": "Globus mit Land, Meer und Platten der gewählten Zeit. Ein Punkt markiert die Dolomiten.",
   "alt_terrain": "Dreidimensionales Relief der Dolomiten mit Gipfelnamen und den Ebenen dieses Kapitels.",
+  "alt_dying": "Zeichnung eines flachen Meeresbodens voller Schalen. Eine nach der anderen erlischt, bis nur kahler Schlamm und eine Art kleiner Schalen bleiben.",
+  "alt_animal": "Zeichnung von unten, im Meer zwischen den Riffen: kleine Fische, dann die dunkle Gestalt eines Fischsauriers gegen das Licht. Er stirbt und sinkt, Schlamm bedeckt seine Knochen, und Lava breitet sich auf dem Meeresboden aus.",
+  "alt_find": "Zeichnung eines grauen Steinblocks mit Reihen von Wirbeln und Stücken von Rippen. Einen Augenblick lang ergänzt Licht den Körper des Tieres, dann bleibt nur der Stein.",
   "alt_hollow": "Zeichnung eines Hohlraums in dunkler Lava. Eine grüne Schicht breitet sich aus, dann wachsen weiße Kristalle, Nadeln und dünne Tafeln.",
   "credits_title": "Daten & Nachweise",
   "rail": {

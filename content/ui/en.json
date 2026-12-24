@@ -1,6 +1,6 @@
 {
   "site_title": "Dolomites, deep time",
-  "site_tagline": "These mountains grew in a sea. 300 million years of the Dolomites in one scroll, from the whole planet down to a crystal. Told from data.",
+  "site_tagline": "In 1968, two men found a creature of the sea near the top of the Seceda. Scroll back through 300 million years of the Dolomites, to when it was alive and why it lies in a mountain.",
   "language": {
     "en": "English",
     "de": "German",
@@ -57,6 +57,9 @@
   },
   "alt_globe": "Globe with the land, sea and plates of the chosen time. A dot marks the Dolomites.",
   "alt_terrain": "Three-dimensional relief of the Dolomites, with the names of peaks and the layers of this chapter.",
+  "alt_dying": "Drawing of a shallow sea floor full of shells. One after the other they go dark, until bare mud and one kind of small shell are left.",
+  "alt_animal": "Drawing seen from below, in the sea between the reefs: small fish, then the dark shape of an ichthyosaur against the light. It dies and sinks, mud covers its bones, and lava spreads over the sea floor.",
+  "alt_find": "Drawing of a grey block of stone with rows of vertebrae and pieces of rib. For a moment light completes the body of the animal, then only the stone is left.",
   "alt_hollow": "Drawing of a hollow in dark lava. A green lining spreads, then white crystals, needles and thin plates grow in it.",
   "credits_title": "Data & credits",
   "rail": {
