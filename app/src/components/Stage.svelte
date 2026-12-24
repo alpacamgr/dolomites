@@ -153,11 +153,10 @@
   {#if reason}
     <PosterFallback chapter={inside ? hollowStill(s!.frame.hollow) : evening ? chapters[0].id : chapters[chapter].id} {opening} {reason} {uiStrings} onretry={retry} />
   {/if}
-  <!-- Shades under the text, part of the picture: behind the opening's title, where they fade with it; at the edges, for age
-       and timeline; and at the side of the card that is being read (class .reading, NarrativeSection.astro). -->
+  <!-- Shades under the text, part of the picture: behind the opening's title, where they fade with it, and at the edges, for
+       age and timeline, which come as the others go. Every card brings its own (styles/global.css). -->
   <div class="shade" data-opening-text></div>
-  <div class={['shade edges', { gone: opening }]}></div>
-  <div class="shade side"></div>
+  <div class="shade edges" data-edges></div>
   <div class="ink" class:closed={s?.ink}></div>
 </div>
 
@@ -170,12 +169,12 @@
         onjump={jump} onstep={(delta) => story?.step(delta)}
       />
     {/if}
-    {#if s?.frame.hollow && !reason}<HollowScale alpha={s.frame.hollow.cover} metres={s.frame.hollow.scale} {locale} />{/if}
+    {#if s?.frame.hollow && s.rock === 'live' && !reason}<HollowScale alpha={s.frame.hollow.cover} metres={s.frame.hollow.scale} {locale} />{/if}
     {#if s?.canReturn}
       <button type="button" class="btn btn-primary back" onclick={() => story?.goBack()}>{t('stage.rock.back')}</button>
     {/if}
   </div>
-  <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.loading ?? false} onopen={openKey} />
+  <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={inside ? s?.rock === 'wait' : s?.loading ?? false} onopen={openKey} />
   <p class="sr-only" aria-live="polite">{chapter > 0 ? chapters[chapter].title : ''}</p>
 </div>
 
@@ -221,20 +220,12 @@
       radial-gradient(ellipse 480px 190px at 100% 100%, rgba(var(--s), 0.76) 40%, rgba(var(--s), 0.68) 52%, rgba(var(--s), 0.49) 64%, rgba(var(--s), 0.27) 76%, rgba(var(--s), 0.08) 88%, transparent 100%);
   }
   .edges {
-    --low: var(--edge);
+    --low: var(--edge); opacity: 0;
     background:
       linear-gradient(rgba(var(--s), 0.62), rgba(var(--s), 0.55) 60px, rgba(var(--s), 0.41) 120px, rgba(var(--s), 0.23) 180px, rgba(var(--s), 0.08) 240px, transparent 300px),
       radial-gradient(ellipse calc(var(--edge) + 620px) calc(var(--edge) + 300px) at 100% 0, rgba(var(--s), 0.55) 25%, rgba(var(--s), 0.49) 40%, rgba(var(--s), 0.35) 55%, rgba(var(--s), 0.19) 70%, rgba(var(--s), 0.06) 85%, transparent 100%),
       linear-gradient(to top, rgba(var(--s), 0.72) calc(var(--low) + 10px), rgba(var(--s), 0.65) calc(var(--low) + 34px), rgba(var(--s), 0.47) calc(var(--low) + 58px), rgba(var(--s), 0.25) calc(var(--low) + 82px), rgba(var(--s), 0.07) calc(var(--low) + 106px), transparent calc(var(--low) + 130px));
-    transition: opacity 300ms ease-out;
   }
-  .edges.gone { opacity: 0; }
-  .side {
-    opacity: 0; transition: opacity 300ms 350ms ease-out;
-    background: radial-gradient(ellipse calc(var(--card-left) + var(--card-w) + 340px) 105svh at 0 38svh, rgba(var(--s), 0.68) 50%, rgba(var(--s), 0.61) 60%, rgba(var(--s), 0.44) 70%, rgba(var(--s), 0.24) 80%, rgba(var(--s), 0.07) 90%, transparent 100%);
-  }
-  :global(.reading) .side { opacity: 1; transition-delay: 0s; }
-  @media (scripting: none) { .side { opacity: 1; } }
   @media (max-width: 900px) and (orientation: portrait) {
     /* the upper half ends with the text, wherever that is: Hero.astro */
     .shade { background: linear-gradient(to top, rgba(var(--s), 0.82) 14%, rgba(var(--s), 0.74) 19%, rgba(var(--s), 0.53) 24%, rgba(var(--s), 0.29) 30%, rgba(var(--s), 0.08) 35%, transparent 40%); }
@@ -243,7 +234,6 @@
         linear-gradient(rgba(var(--s), 0.72) calc(var(--rail-end) - 24px), rgba(var(--s), 0.65) calc(var(--rail-end) - 5px), rgba(var(--s), 0.47) calc(var(--rail-end) + 14px), rgba(var(--s), 0.25) calc(var(--rail-end) + 32px), rgba(var(--s), 0.07) calc(var(--rail-end) + 51px), transparent calc(var(--rail-end) + 70px)),
         linear-gradient(to top, rgba(var(--s), 0.74) calc(env(safe-area-inset-bottom) + 44px), rgba(var(--s), 0.67) calc(env(safe-area-inset-bottom) + 63px), rgba(var(--s), 0.48) calc(env(safe-area-inset-bottom) + 82px), rgba(var(--s), 0.26) calc(env(safe-area-inset-bottom) + 102px), rgba(var(--s), 0.07) calc(env(safe-area-inset-bottom) + 121px), transparent calc(env(safe-area-inset-bottom) + 140px));
     }
-    .side { display: none; }
   }
   @media (orientation: landscape) and (max-height: 500px) {
     .shade { background: linear-gradient(rgba(var(--s), 0.8) 38%, rgba(var(--s), 0.2) 72%, rgba(var(--s), 0.75)); }
@@ -252,7 +242,6 @@
         radial-gradient(ellipse 380px 160px at 100% 0, rgba(var(--s), 0.72) 40%, rgba(var(--s), 0.65) 52%, rgba(var(--s), 0.47) 64%, rgba(var(--s), 0.25) 76%, rgba(var(--s), 0.07) 88%, transparent 100%),
         linear-gradient(to top, rgba(var(--s), 0.74) 30px, rgba(var(--s), 0.67) 44px, rgba(var(--s), 0.48) 58px, rgba(var(--s), 0.26) 72px, rgba(var(--s), 0.07) 86px, transparent 100px);
     }
-    .side { background: linear-gradient(90deg, rgba(var(--s), 0.72) calc(var(--card-left) + var(--card-w) - 30px), rgba(var(--s), 0.65) calc(var(--card-left) + var(--card-w) + 6px), rgba(var(--s), 0.47) calc(var(--card-left) + var(--card-w) + 42px), rgba(var(--s), 0.25) calc(var(--card-left) + var(--card-w) + 78px), rgba(var(--s), 0.07) calc(var(--card-left) + var(--card-w) + 114px), transparent calc(var(--card-left) + var(--card-w) + 150px)); }
   }
   .ink { background: var(--ink); opacity: 0; pointer-events: none; transition: opacity 380ms; }
   .ink.closed { opacity: 1; transition-duration: 200ms; }
@@ -269,7 +258,7 @@
   @media (max-width: 900px), (orientation: landscape) and (max-height: 500px) { .back { bottom: calc(60px + env(safe-area-inset-bottom)); } }
   @media (prefers-reduced-motion: reduce) {
     .ink, .ink.closed { transition-duration: 150ms; }
-    .shade, .controls, .poster { transition: none !important; }
+    .controls, .poster { transition: none !important; }
   }
 
   /* above the line that opens it; only as tall as its text */

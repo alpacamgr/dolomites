@@ -10,13 +10,15 @@
  *    same CSS value places native `#chapter-…` links, so jumps, links and the track agree.
  *  - Whoever scrolls sees the film run, however hard the wheel or the finger throws the page: the camera only runs
  *    faster. Jumps of up to six screens fly. Longer ones, and scrollbar drags, Home or End, cut through ink.
+ *  - A source note makes the page longer, not the film: from where it was opened the film rests until the reader has
+ *    scrolled as far as the note is long. `y` and the track count in film, `scrollY` in page (`filmOf`, `pageOf`).
  *  - A turned phone or a new window size makes the page longer or shorter: the reader keeps the place in the
  *    story, not the scroll position. A browser bar that folds changes neither the stage nor the cards.
  *  - The hash follows the chapter (`replaceState`), so the language links keep the place.
  */
 import type { EngineStatus, SceneState, ViewPadding } from '../scene-api';
 import { createEngineManager, type EngineManager, type Health } from './engineManager';
-import { createHollowSlot, type HollowSlot } from './hollowSlot';
+import { createHollowSlot, type HollowSlot, type RockState } from './hollowSlot';
 import { buildTrack, type Frame, type Place, type Track, type View } from './track';
 import type { ClientChapter } from './types';
 
@@ -29,6 +31,8 @@ export interface StoryState {
   /** what the age numeral reads, Ma */
   shownMa: number;
   loading: boolean;
+  /** the hollow at the end: not there yet, or its live rock, or only its still picture */
+  rock: RockState;
   attributions: string[];
   health: Health;
   /** the live map covers the opening's still picture */
@@ -86,6 +90,9 @@ const INK_MS = 200;
 const DRIFT_DEG = 5;
 const DRIFT_MS = 9000;
 const NAMES_ON_PHONES = 4;
+/** The hollow is made this many cards before its first one, and given back further away than that. */
+const HOLLOW_AHEAD = 6;
+const HOLLOW_FAR = 8;
 
 const PORTRAIT = '(max-width: 900px)';
 const LANDSCAPE_PHONE = '(orientation: landscape) and (max-height: 500px)';
@@ -101,16 +108,16 @@ export function startStory(opts: StartOptions): StoryController {
   const coarse = window.matchMedia('(pointer: coarse)');
   const sections = [...narrative.querySelectorAll<HTMLElement>('[data-chapter]')];
   const cards = sections.map((s) => [...s.querySelectorAll<HTMLElement>('[data-shot]')]);
-  /** title and shade of the opening */
+  const flat = cards.flat();
+  /** title and shade of the opening, and the shade at the edges that comes as they go */
   const title = document.querySelectorAll<HTMLElement>('[data-opening-text]');
+  const edges = stage.querySelector<HTMLElement>('[data-edges]')!;
   const lastGlobe = chapters.findLastIndex((c) => c.view === 'globe');
 
   const em = opts.threeD
     ? createEngineManager({ globe: opts.globeEl, terrain: opts.terrainEl }, { reduceMotion: reduced.matches, engineOptions: opts.engineOptions })
     : null;
-  const hollow = em && createHollowSlot(opts.hollowEl, { light: coarse.matches, reduced: reduced.matches });
-  /** from this many cards before the hollow on it is made ready */
-  const HOLLOW_AHEAD = 4;
+  const hollow = em && createHollowSlot(opts.hollowEl, { light: coarse.matches, reduced: reduced.matches, onState: (rock) => { state.rock = rock; emit(); } });
 
   // ---- layout ----------------------------------------------------------------------------
   let screen = 1;
@@ -120,8 +127,40 @@ export function startStory(opts: StartOptions): StoryController {
   let track: Track;
   let padding: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 
+  /** An open source note: its card, the place in the film where it was opened, and how much longer it makes the page. */
+  interface Note { card: number; at: number; extra: number }
+  let notes: Note[] = [];
+  const filmOf = (top: number) => notes.reduce((film, n) => film - Math.min(n.extra, Math.max(0, film - n.at)), top);
+  const pageOf = (film: number) => notes.reduce((top, n) => top + (n.at < film ? n.extra : 0), film);
+
   /** Measure the cards. True when the framing changed, not only the length of the page. */
   function layout(): boolean {
+    const place = filmOf(window.scrollY);
+    const before = notes.map((n) => ({ ...n, mark: anchorAt(n.at) }));
+    const open = flat.flatMap((el, card) => (el.querySelector('.source[open]') ? [card] : []));
+    if (!open.length) { notes = []; return measure(); }
+    // the track is that of the page with all notes closed
+    const nextTop = () => open.map((card) => flat[card + 1]?.offsetTop ?? narrative.offsetHeight);
+    const [top, long] = [window.scrollY, nextTop()];
+    narrative.classList.add('no-notes');
+    const changed = measure();
+    const short = nextTop();
+    narrative.classList.remove('no-notes');
+    // the shorter page may have cut it
+    if (window.scrollY !== top) window.scrollTo({ top, behavior: 'instant' });
+    notes = open.map((card, i) => {
+      const known = before.find((n) => n.card === card);
+      const [from, to] = [stopY(card - 1), stopY(card + 1)];
+      return {
+        card, extra: long[i] - short[i] - (i ? long[i - 1] - short[i - 1] : 0),
+        // one that was opened from afar (search in the page) rests at its card
+        at: known ? topOf(known.mark) : place > from && place < to ? place : stopY(card),
+      };
+    });
+    return changed;
+  }
+
+  function measure(): boolean {
     const before = JSON.stringify([phone, padding]);
     screen = stage.offsetHeight;
     width = stage.offsetWidth;
@@ -157,7 +196,17 @@ export function startStory(opts: StartOptions): StoryController {
   }
   const topOf = ({ stop, way }: Anchor) => stopY(stop) + way * (stopY(stop + 1) - stopY(stop));
 
+  /** One frame of the page after a change of its length: the film stays where it is, and a card that moves for it glides. */
+  function keepFilm(place: number, before: Note[]) {
+    const by = window.scrollY - pageOf(place);
+    if (Math.abs(filmOf(window.scrollY) - place) < 1) return;
+    window.scrollTo({ top: pageOf(place), behavior: 'instant' });
+    const closed = before.find((n) => !notes.some((m) => m.card === n.card));
+    if (closed && !reduced.matches) flat[closed.card].animate([{ transform: `translateY(${-by}px)` }, { transform: 'none' }], { duration: 300, easing: 'cubic-bezier(0.2, 0, 0, 1)' });
+  }
+
   // ---- state -----------------------------------------------------------------------------
+  /** place in the film */
   let y = window.scrollY;
   let velocity = 0;
   /** the reader scrolls by hand, or a jump is flown: the camera follows and never cuts, until it has caught up */
@@ -183,7 +232,7 @@ export function startStory(opts: StartOptions): StoryController {
 
   layout();
   const state: StoryState = {
-    chapter: 0, frame: track!.sample(y), opening: true, shownMa: 0, loading: false, attributions: [], health: 'ok',
+    chapter: 0, frame: track!.sample(y), opening: true, shownMa: 0, loading: false, rock: 'wait', attributions: [], health: 'ok',
     live: false, ink: false, canReturn: false,
   };
   const subs: ((s: StoryState) => void)[] = [];
@@ -225,15 +274,19 @@ export function startStory(opts: StartOptions): StoryController {
       // the opening warms the globe itself, while its picture stands still
       if (em.isMounted(other.view) || f.chapter > 0) whenIdle(load);
     }
-    const toHollow = track.stops.findIndex((s) => s.shot.hollow) - f.stop;
-    if (toHollow <= HOLLOW_AHEAD) whenIdle(() => { void hollow!.warm(); });
-    else if (toHollow > 2 * HOLLOW_AHEAD) hollow!.release();
-    if (coarse.matches && f.chapter >= lastGlobe + 2) em.release('globe');
-    else if (f.view === 'terrain' && f.chapter === lastGlobe + 1) {
+    if (f.view === 'terrain' && f.chapter === lastGlobe + 1) {
       // the way back up needs today's map and the sharp Alps before the globe is seen
       const last = track.stops.findLast((s) => s.chapter === lastGlobe)!;
       whenIdle(() => { void em.warm('globe').then(() => em.preload(sceneState(track.sample(last.y)))); });
     }
+  }
+
+  /** By distance alone, however fast the reader is: the hollow is made and given back, and on phones the globe before it. */
+  function makeRoom(f: Frame) {
+    const toHollow = () => track.stops.findIndex((s) => s.shot.hollow) - state.frame.stop;
+    if (coarse.matches && f.chapter >= lastGlobe + 2) em!.release('globe');
+    if (toHollow() > HOLLOW_FAR) hollow!.release();
+    else if (toHollow() <= HOLLOW_AHEAD) whenIdle(() => { if (toHollow() <= HOLLOW_AHEAD) void hollow!.warm(); });
   }
 
   // ---- one frame ---------------------------------------------------------------------------
@@ -248,7 +301,7 @@ export function startStory(opts: StartOptions): StoryController {
     if (em) {
       if (instant) em.cut();
       em.frame(f);
-      hollow!.frame(f.hollow);
+      hollow!.frame(f.hollow, instant);
       for (const view of ['globe', 'terrain'] as const) {
         if (f.stops[view] === undefined || f.stops[view] === shown[view]) continue;
         if (view !== f.view && !state.live) continue; // the first picture comes first
@@ -266,12 +319,16 @@ export function startStory(opts: StartOptions): StoryController {
         el.style.opacity = String(1 - gone);
         el.style.visibility = gone === 1 ? 'hidden' : '';
       }
+      // never less shade than either has alone
+      edges.style.opacity = String(Math.min(1, 1.5 * gone));
       titleGone = gone === 1;
     }
     if (f.chapter !== placed) keepPlace(f.chapter);
     if (state.canReturn && f.view === 'terrain' && !state.ink) { returnTo = null; state.canReturn = false; }
+    const moved = instant || f.stop !== state.frame.stop;
     state.chapter = f.chapter;
     state.frame = f;
+    if (em && moved) makeRoom(f);
     state.shownMa = f.shownMa;
     state.opening = f.chapter === 0 && y < 0.4 * screen;
     emit();
@@ -282,7 +339,7 @@ export function startStory(opts: StartOptions): StoryController {
     if (destroyed) return;
     const dt = lastT ? Math.min(0.064, (now - lastT) / 1000) : 1 / 60;
     lastT = now;
-    const target = window.scrollY;
+    const target = filmOf(window.scrollY);
     if (!hold && !anchor) {
       if (!follow && Math.abs(target - y) > CUT_SCREENS * screen) void cut(null);
       else if (reduced.matches) { y = target; follow = null; }
@@ -321,7 +378,7 @@ export function startStory(opts: StartOptions): StoryController {
     await wait(reduced.matches ? 0 : INK_MS);
     if (id !== cutId || destroyed) return;
     if (to !== null) window.scrollTo({ top: to, behavior: 'instant' });
-    y = window.scrollY;
+    y = filmOf(window.scrollY);
     velocity = 0;
     hold = false;
     render(performance.now(), true);
@@ -339,7 +396,7 @@ export function startStory(opts: StartOptions): StoryController {
 
   function goToChapter(index: number) {
     const i = Math.max(0, Math.min(chapters.length - 1, index));
-    const top = track.stops.find((s) => s.chapter === i)!.y;
+    const top = pageOf(track.stops.find((s) => s.chapter === i)!.y);
     pending = Math.abs(top - window.scrollY) < 1 ? null : i;
     goTo(top);
   }
@@ -348,7 +405,7 @@ export function startStory(opts: StartOptions): StoryController {
     // chapters passed on the way to a jump's target are not the place
     if (pending !== null && chapter !== pending) return;
     // below the story the hash belongs to the sources
-    if (window.scrollY > track.stops.at(-1)!.y + 1.5 * screen) return;
+    if (filmOf(window.scrollY) > track.stops.at(-1)!.y + 1.5 * screen) return;
     placed = chapter;
     history.replaceState(null, '', chapter === 0 ? location.pathname + location.search : `#${cards[chapter][0].id}`);
   }
@@ -381,13 +438,14 @@ export function startStory(opts: StartOptions): StoryController {
     if (stage.offsetWidth !== width || stage.offsetHeight !== screen) anchor ??= anchorAt(y);
   }, { signal });
   const ro = new ResizeObserver(() => {
+    const [place, before] = [filmOf(window.scrollY), notes];
     if (layout()) shown = { globe: -1, terrain: -1 };
     if (anchor) {
-      window.scrollTo({ top: topOf(anchor), behavior: 'instant' });
+      window.scrollTo({ top: pageOf(topOf(anchor)), behavior: 'instant' });
       anchor = null;
-      y = window.scrollY;
+      y = filmOf(window.scrollY);
       velocity = 0;
-    }
+    } else keepFilm(place, before);
     em?.resize();
     hollow?.resize();
     schedule();
@@ -420,18 +478,18 @@ export function startStory(opts: StartOptions): StoryController {
     hollow,
     subscribe(cb) { subs.push(cb); cb(state); },
     goToChapter,
-    sample: (at) => track.sample(at),
+    sample: (at) => track.sample(filmOf(at)),
     step(delta) { goToChapter((pending ?? state.chapter) + delta); },
     goToTime(ma) {
       const top = track.yAt(ma);
       if (top === null) return false;
-      returnTo = anchorAt(window.scrollY);
-      void cut(Math.round(top)).then(() => { state.canReturn = returnTo !== null; emit(); });
+      returnTo = anchorAt(filmOf(window.scrollY));
+      void cut(Math.round(pageOf(top))).then(() => { state.canReturn = returnTo !== null; emit(); });
       return true;
     },
     goBack() {
       if (returnTo === null) return;
-      const top = Math.round(topOf(returnTo));
+      const top = Math.round(pageOf(topOf(returnTo)));
       returnTo = null;
       state.canReturn = false;
       void cut(top);
