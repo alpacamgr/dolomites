@@ -975,6 +975,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const steps = [
       () => install('peaks').then(() => warm('peaks')),
       () => install(GROUPS).then(() => warm(GROUPS)),
+      // a reader who does not stop at the mountains' rise meets the ice without a pause to compile it in
+      () => install(ICE).then(() => warm(ICE)),
       ...Object.entries(OVERLAYS).filter(([, o]) => !o.tiles).map(([id, o]) => () => { addSpeck(id, o); return warm(id); }),
     ];
     for (const step of steps) {
