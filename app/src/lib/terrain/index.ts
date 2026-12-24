@@ -214,6 +214,8 @@ const GAP_MIN_WIDTH_M = 200;
 /** Fades: 95 % of the way after this time (ease.ts). */
 const LOOK_MS = 900;
 const COLOR_MS = 600;
+/** Every new colour paints the drape of all tiles again. A phone has no time for that in every frame of a scroll. */
+const DRAPE_MS = 60;
 const LABEL_DELAY_MS = 250;
 const REDUCED_MS = 150;
 /** time constants of the soft parts of the camera */
@@ -350,7 +352,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   function setLoading(v: boolean) { if (v !== loading) { loading = v; emitStatus(); } }
 
   // ---------- fades: one value per thing that can appear, each turns round where it is ----------
-  interface Fade extends Eased { to: number; ms: number; draw(value: number): void }
+  interface Fade extends Eased { to: number; ms: number; draw(value: number): void; stale?: boolean }
   const fades = new Map<string, Fade>();
   /** strengths the caller sets itself */
   const held = new Map<string, number>();
@@ -362,7 +364,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const to = held.get(key) ?? goal;
     if (!f || f.to === to) return;
     f.to = to;
-    if (held.has(key)) { f.value = to; f.speed = 0; f.draw(to); }
+    if (held.has(key)) { f.value = to; f.speed = 0; f.stale = true; }
     wake();
   }
   /** Layers that are switched off when fully transparent, so MapLibre does not load or draw them. */
@@ -375,8 +377,9 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   }
   /** Look, distance and painted rock share these properties: set them once per frame. */
   let lookChanged = false;
+  /** ms since colours changed last */
+  let waited = 0;
   function drawLook() {
-    lookChanged = false;
     const quiet = Math.max(...Object.keys(HIGHLIGHTS).map((id) => fades.get(id)?.value ?? 0));
     const v = mixLooks(fades.get('look')!.value, quiet, fades.get('space')!.value, fades.get('evening')!.value);
     const m = map!;
@@ -397,12 +400,18 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (!live) return;
     const dt = unseen ? Infinity : lastFrame ? Math.min(64, now - lastFrame) : 16;
     let busy = false;
-    for (const f of fades.values()) {
-      if (f.value === f.to) continue;
-      if (easeTo(f, f.to, dt, f.ms)) busy = true;
+    waited += dt;
+    const due = !touch || waited >= DRAPE_MS;
+    for (const [key, f] of fades) {
+      if (f.value === f.to && !f.stale) continue;
+      // the ice does not lie in the drape
+      if (!due && key !== ICE) { busy = true; continue; }
+      if (easeTo(f, f.to, key === ICE ? dt : waited, f.ms)) busy = true;
+      f.stale = false;
       f.draw(f.value);
     }
-    if (lookChanged) drawLook();
+    if (due) waited = 0;
+    if (lookChanged) { lookChanged = false; drawLook(); }
     if (stepCamera()) busy = true;
     if (labels?.step(now, dt, padding)) busy = true;
     lastFrame = busy ? now : 0;
@@ -1015,8 +1024,9 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       ...Object.entries(OVERLAYS).filter(([, o]) => !o.tiles).map(([id, o]) => () => { addSpeck(id, o); return warm(id); }),
     ];
     for (const step of steps) {
-      while (Number(document.timeline.currentTime) - steppedAt < 400) await new Promise((go) => setTimeout(go, 200));
-      if (!live || paused) return;
+      // also behind the globe, whenever the reader stops to read
+      for (let y = -1; y !== scrollY || Number(document.timeline.currentTime) - steppedAt < 400;) { y = scrollY; await new Promise((go) => setTimeout(go, 300)); }
+      if (!live) return;
       await step();
     }
   }

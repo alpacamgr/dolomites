@@ -255,20 +255,20 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     const all = await crystals(light, rest);
     await breathe();
     if (disposed) return;
-    analcimeFaces.forEach((faces, i) => {
+    for (const [i, faces] of analcimeFaces.entries()) {
       const list = all.analcime.filter((_, k) => k % analcimeFaces.length === i);
-      add(scene, bodies(analcimeBody(faces), list), material(bodyVertex, analcimeFragment, { faces: { value: faces } }), bodyVertex, firstOf(list));
-    });
+      add(scene, bodies(await analcimeBody(faces, rest), list), material(bodyVertex, analcimeFragment, { faces: { value: faces } }), bodyVertex, firstOf(list));
+    }
     const n = all.natrolite;
     add(scene, instanced(needleBody(), {
       root: { size: 3, values: n.flatMap((c) => c.root.toArray()) }, way: { size: 3, values: n.flatMap((c) => c.way.toArray()) },
       size: { size: 2, values: n.flatMap((c) => [c.length, c.width]) }, span: { size: 2, values: n.flatMap((c) => c.span) }, seed: { size: 1, values: n.map((c) => c.seed) },
     }, n.length), material(needleVertex, needleFragment), needleVertex, firstOf(n));
     await breathe();
-    PLATES.forEach((flatness, i) => {
+    for (const [i, flatness] of PLATES.entries()) {
       const list = all.plates.filter((c) => c.flat === i);
-      add(plates, bodies(apophylliteBody(flatness), list), material(bodyVertex, apophylliteFragment, { flatness: { value: flatness } }), bodyVertex, firstOf(list));
-    });
+      add(plates, bodies(await apophylliteBody(flatness, rest), list), material(bodyVertex, apophylliteFragment, { flatness: { value: flatness } }), bodyVertex, firstOf(list));
+    }
     lampView.position.copy(LAMP);
     lampView.lookAt(TARGET);
     lampView.updateMatrixWorld();

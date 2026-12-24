@@ -227,7 +227,9 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
   /** oldest first, as in the array texture */
   private readonly ages: number[];
   private readonly loaded = new Set<number>();
+  /** waiting for the graphics card */
   private arrived: IceReply[] = [];
+  private uploading = 0;
   private ka = Number.NaN;
   private drawnKa = Number.NaN;
   private opacity = 0;
@@ -241,6 +243,7 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
     this.worker.onmessage = (ev: MessageEvent<IceReply>) => {
       this.arrived.push(ev.data);
       if ('ages' in ev.data) ev.data.ages.forEach((a) => this.loaded.add(a));
+      this.uploadLater(map.painter.context.gl);
       map.triggerRepaint();
       if (this.complete()) this.waiting.splice(0).forEach((f) => f());
     };
@@ -277,6 +280,7 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
 
   dispose() {
     this.worker.terminate();
+    cancelAnimationFrame(this.uploading);
     this.waiting.splice(0).forEach((f) => f());
   }
 
@@ -311,25 +315,41 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
     };
   }
 
-  /** Before the picture: take in what the worker sent, and make the surface of this moment if the time has changed. */
+  /** One part of the heights, or the flow, to the graphics card. Outside of `prerender` too: MapLibre expects that of a custom layer. */
+  private upload(gl: GL, m: IceReply) {
+    const gpu = this.gpu!;
+    const [w, h] = this.index.size;
+    gl.activeTexture(gl.TEXTURE0);
+    gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 2);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
+    gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+    if ('flow' in m) {
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, gpu.flow);
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, 0, ...this.index.flow.size, this.index.flow.ages_ka.length, gl.RG, gl.BYTE, m.flow);
+      return;
+    }
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, gpu.snapshots);
+    gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, this.ages.indexOf(m.ages[0]), w, h, m.ages.length, gl.RED_INTEGER, gl.SHORT, m.heights);
+  }
+
+  /** All parts at once would hold up a frame: one at a time, also while the ice is not drawn. */
+  private uploadLater(gl: GL) {
+    if (this.uploading || !this.gpu || !this.arrived.length) return;
+    this.uploading = requestAnimationFrame(() => {
+      this.uploading = 0;
+      const m = this.arrived.shift();
+      if (m) this.upload(gl, m);
+      this.uploadLater(gl);
+    });
+  }
+
+  /** Before the picture: make the surface of this moment if the time has changed. */
   prerender(gl: GL) {
     const gpu = this.gpu ??= this.setUp(gl);
     if (!gpu) return;
     const [w, h] = this.index.size;
-    gl.activeTexture(gl.TEXTURE0);
-    for (const m of this.arrived.splice(0)) {
-      gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
-      gl.pixelStorei(gl.UNPACK_ALIGNMENT, 2);
-      gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-      gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      if ('flow' in m) {
-        gl.bindTexture(gl.TEXTURE_2D_ARRAY, gpu.flow);
-        gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, 0, ...this.index.flow.size, this.index.flow.ages_ka.length, gl.RG, gl.BYTE, m.flow);
-        continue;
-      }
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, gpu.snapshots);
-      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, this.ages.indexOf(m.ages[0]), w, h, m.ages.length, gl.RED_INTEGER, gl.SHORT, m.heights);
-    }
+    this.uploadLater(gl);
     if (this.ka === this.drawnKa || !this.complete()) return;
     this.drawnKa = this.ka;
     gl.disable(gl.BLEND);
@@ -338,6 +358,7 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
     gl.disable(gl.SCISSOR_TEST);
     gl.disable(gl.CULL_FACE);
     gl.colorMask(true, true, true, true);
+    gl.activeTexture(gl.TEXTURE0);
     const pass = ({ program }: Program, to: Target, texture: WebGLTexture, kind: number) => {
       gl.useProgram(program);
       gl.bindFramebuffer(gl.FRAMEBUFFER, to.buffer);
@@ -345,6 +366,10 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
       gl.bindTexture(kind, texture);
     };
     const { layers, t } = this.around();
+    // what this moment needs cannot wait
+    const now = (m: IceReply) => 'ages' in m && layers.some((l) => m.ages.includes(this.ages[l]));
+    this.arrived.filter(now).forEach((m) => this.upload(gl, m));
+    this.arrived = this.arrived.filter((m) => !now(m));
     pass(gpu.blend, gpu.heights, gpu.snapshots, gl.TEXTURE_2D_ARRAY);
     gl.uniform4iv(gpu.blend.at.u_layers, layers);
     gl.uniform1f(gpu.blend.at.u_t, t);
