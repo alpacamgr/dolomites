@@ -287,7 +287,9 @@ void main() {
     vec4 g = texture(pits, (vPos.xy + land.xy * 160.0) / 760.0 + 0.17);
     vec2 at = vPos.xy + land.xy * 160.0 + (g.xy - 0.5) * 34.0;
     tuft = (1.0 - g.b) * turf * smoothstep(1.9, 0.6, zoom);
-    slope.xy = slope.xy * (1.0 - 0.4 * turf) - (g.xy * 2.0 - 1.0) * 0.9 * turf * smoothstep(1.9, 0.6, zoom);
+    slope.xy = slope.xy * (1.0 - 0.4 * turf) - (g.xy * 2.0 - 1.0) * 0.12 * turf * smoothstep(1.9, 0.6, zoom);
+    // blades: a fine, dull grain; without it the tufts look like water
+    float blades = ((texture(rock, vPos.yx / 390.0).b - 0.5) * smoothstep(1.9, 0.9, zoom) + (texture(rock, mat2(0.8, 0.6, -0.6, 0.8) * vPos.xy / 83.0).b - 0.5) * smoothstep(1.1, 0.3, zoom)) * turf;
     vec4 s = texture(pits, at / 4300.0 + 0.4);
     // in fields below the rock, not everywhere
     float here = come * smoothstep(500.0, 1100.0, away) * smoothstep(0.9, 0.5, bare) * smoothstep(-0.03, 0.05, texture(rock, vPos.xy / 5200.0 + 0.71).b - 0.5);
@@ -295,7 +297,7 @@ void main() {
     slope.xy -= (s.xy * 2.0 - 1.0) * 1.7 * here;
     turf *= 1.0 - block; tuft *= 1.0 - block;
     dim = 1.0 - 0.6 * smoothstep(0.05, 0.2, 1.0 - texture(pits, (at + vec2(-70.0, 60.0)) / 4300.0 + 0.4).b) * here * (1.0 - block);
-    hv.y += 0.3 * block - 0.1 * turf + 0.5 * tuft;
+    hv.y += 0.3 * block - 0.1 * turf + 0.25 * tuft + 2.2 * blades * (1.0 - block);
   }
   // the heap of pillows: as large as a cushion, in patches, and the hollow lies in the middle of one
   if (vInside < 1.0 && zoom < 2.2) {
@@ -331,7 +333,7 @@ void main() {
   albedo = mix(albedo, vec3(0.03, 0.052, 0.041), smoothstep(0.38, 0.05, fill));
   albedo = mix(albedo, vec3(0.015, 0.0262, 0.0215) * (1.0 + 1.6 * hv.y) * (1.0 + 0.9 * hv.x), green);
 
-  albedo = mix(albedo, vec3(0.036, 0.042, 0.021) * (0.7 + 1.6 * tuft + hv.y), turf);
+  albedo = mix(albedo, vec3(0.036, 0.042, 0.021) * max(0.2, 0.8 + 0.7 * tuft + hv.y), turf);
 
   // From afar the lamp hangs higher, and its pool of light keeps the size of a small lamp on the mountain: that is where the way leads.
   float far = 1.0 + 11.0 * pow(4.0, zoom) * mix(3.2, 1.0, smoothstep(-0.6, 3.6, zoom));
@@ -342,7 +344,7 @@ void main() {
   float diffuse = max(0.0, dot(n, L));
   float sky = mix(1.0, openness(vPos, n), vInside);
   vec3 H = normalize(L + V);
-  float gloss = pow(max(0.0, dot(n, H)), 38.0) * 0.05 * (1.0 - green) * cavity;
+  float gloss = pow(max(0.0, dot(n, H)), 38.0) * 0.05 * (1.0 - green) * (1.0 - turf) * cavity;
 
   vec3 c = albedo * WARM * diffuse * lit * 3.6 * cavity + WARM * gloss * lit * 2.0;
   c += albedo * COOL * sky * cavity * 0.42;
