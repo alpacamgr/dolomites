@@ -182,8 +182,9 @@ type GL = WebGL2RenderingContext;
 interface Target { texture: WebGLTexture; buffer: WebGLFramebuffer; width: number; height: number }
 export interface Program { program: WebGLProgram; at: Record<string, WebGLUniformLocation> }
 
-/** Starts to compile at once, in the driver's own threads; the function it returns waits for the rest of it. */
-export function link(gl: GL, vertex: string, fragment: string): () => Program {
+/** A program on its way: the driver compiles it in threads of its own, and only `finish` waits for that. */
+export interface Linking { done(): boolean; finish(): Program }
+export function link(gl: GL, vertex: string, fragment: string): Linking {
   const program = gl.createProgram();
   for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]] as const) {
     const shader = gl.createShader(type)!;
@@ -192,7 +193,8 @@ export function link(gl: GL, vertex: string, fragment: string): () => Program {
     gl.attachShader(program, shader);
   }
   gl.linkProgram(program);
-  return () => finish(gl, program);
+  const parallel = gl.getExtension('KHR_parallel_shader_compile');
+  return { done: () => !parallel || gl.getProgramParameter(program, parallel.COMPLETION_STATUS_KHR), finish: () => finish(gl, program) };
 }
 function finish(gl: GL, program: WebGLProgram): Program {
   if (!gl.getProgramParameter(program, gl.LINK_STATUS) && !gl.isContextLost()) {
@@ -234,7 +236,7 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
   /** waiting for the graphics card */
   private arrived: IceReply[] = [];
   private uploading = 0;
-  private readonly programs: Record<'blend' | 'shape' | 'draw', () => Program>;
+  private readonly programs: Record<'blend' | 'shape' | 'draw', Linking>;
   private ka = Number.NaN;
   private drawnKa = Number.NaN;
   private opacity = 0;
@@ -317,7 +319,7 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     const fine = this.touch ? FINE.touch : FINE.mouse;
     return {
-      snapshots, blend: this.programs.blend(), shape: this.programs.shape(), draw: this.programs.draw(),
+      snapshots, blend: this.programs.blend.finish(), shape: this.programs.shape.finish(), draw: this.programs.draw.finish(),
       heights: target(gl, gl.R16F, w, h), surface: target(gl, gl.RGBA16F, w * fine, h * fine), flow, noise, mesh: gl.createVertexArray(),
     };
   }
@@ -353,6 +355,7 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
 
   /** Before the picture: make the surface of this moment if the time has changed. */
   prerender(gl: GL) {
+    if (!this.gpu && !Object.values(this.programs).every((p) => p.done())) { this.map.triggerRepaint(); return; }
     const gpu = this.gpu ??= this.setUp(gl);
     if (!gpu) return;
     const [w, h] = this.index.size;

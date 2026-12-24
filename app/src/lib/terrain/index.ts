@@ -676,8 +676,28 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
         if (tile.tileID.equals(id) || id.isChildOf(tile.tileID) || (tile.tileID.isChildOf(id) && !hidden(id, tile.tileID))) tile.releaseRTT(painter);
       }
     };
-    // MapLibre keeps every drape of the busiest moment for ever, 4 to 8 MB each
-    map!.on('render', () => { while (painter._rttObjectRecyclePool.length > SPARE_DRAPES) painter._rttObjectRecyclePool.pop()!.texture.destroy(); });
+    // The shading is stronger the closer the view, and MapLibre paints it into the drape once, for the zoom of that moment.
+    // Paint again what is too far from the zoom of now, the worst first, one in a frame
+    const paintedAt = new WeakMap<object, number>();
+    const giveBack = painter.releaseRTT.bind(painter);
+    painter.releaseRTT = (drape) => { paintedAt.delete(drape); giveBack(drape); };
+    let before = 0;
+    map!.on('render', () => {
+      const zoom = map!.getZoom();
+      let off = zoom === before ? 0.02 : 0.25;
+      before = zoom;
+      let worst: maplibregl.Tile | null = null;
+      for (const tile of drawn.getRenderableTiles()) {
+        const drape = tile.rttObjects[0];
+        if (!drape) continue;
+        if (!paintedAt.has(drape)) paintedAt.set(drape, zoom);
+        const by = Math.abs(zoom - paintedAt.get(drape)!);
+        if (by > off) { off = by; worst = tile; }
+      }
+      if (worst) { worst.releaseRTT(painter); map!.triggerRepaint(); }
+      // MapLibre keeps every drape of the busiest moment for ever, 4 to 8 MB each
+      while (painter._rttObjectRecyclePool.length > SPARE_DRAPES) painter._rttObjectRecyclePool.pop()!.texture.destroy();
+    });
   }
 
   function begin(c: TerrainCamera) {
@@ -951,17 +971,22 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     return true;
   }
 
-  /** Added while the picture stands still: its first, dry frame compiles the shaders. */
-  function installSea() {
-    if (sea || !live || !map) return;
-    sea = new SeaLayer(map, touch, reduceMotion);
-    sea.set(seaState);
-    sea.setLook(fades.get('look')!.value);
-    addOrdered(sea);
-    requestAnimationFrame(() => requestAnimationFrame(showSea));
+  /** Made ready while the picture stands still; `now`: the story is at the sea already. */
+  function installSea(now = false) {
+    if (!live || !map || map.getLayer('sea') || (sea && !now)) return;
+    const layer = sea ??= new SeaLayer(map, touch, reduceMotion);
+    layer.set(seaState);
+    layer.setLook(fades.get('look')!.value);
+    const add = () => {
+      if (!live || sea !== layer || map!.getLayer('sea')) return;
+      addOrdered(layer);
+      // one dry frame
+      requestAnimationFrame(() => requestAnimationFrame(showSea));
+    };
+    if (now) add(); else void layer.prepare().then(add);
   }
   function showSea() {
-    if (!live || !sea) return;
+    if (!live || !map?.getLayer('sea') || !sea) return;
     const visibility = sea.visible ? 'visible' : 'none';
     if (map!.getLayoutProperty('sea', 'visibility') !== visibility) map!.setLayoutProperty('sea', 'visibility', visibility);
   }
@@ -1342,7 +1367,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       const named = relief >= 0.96;
       seaState = next;
       if (!live || !map?.terrain) return;
-      if (next.level > DRY || next.relief < 1) installSea();
+      if (next.level > DRY || next.relief < 1) installSea(true);
       sea?.set(next);
       showSea();
       if (map.terrain.exaggeration !== next.relief) {

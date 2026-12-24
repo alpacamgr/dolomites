@@ -16,7 +16,7 @@
  */
 import type * as maplibregl from 'maplibre-gl';
 import type { SeaState } from '../scene-api';
-import { link, mercatorY, rgb, type Program } from './ice';
+import { link, mercatorY, rgb, type Linking, type Program } from './ice';
 import { SEA_COLORS, SEA_SKY } from './palette';
 
 const EARTH_M = 40075017;
@@ -342,8 +342,8 @@ void main() {
 
 type GL = WebGL2RenderingContext;
 
-/** A field of waves that repeats: slope in red and green, height in blue, all around the middle. */
-function waveTexture(gl: GL): WebGLTexture {
+/** A field of waves that repeats: slope in red and green, height in blue, all around the middle. Stops after each part. */
+function* waveBytes(): Generator<undefined, Uint8Array<ArrayBuffer>> {
   let seed = 7;
   const random = () => { seed = (seed * 48271) % 2147483647; return seed / 2147483647; };
   const parts = Array.from({ length: 46 }, () => {
@@ -356,17 +356,23 @@ function waveTexture(gl: GL): WebGLTexture {
   const most = [0, 0, 0];
   const turn = (Math.PI * 2) / NOISE;
   for (const { x, y, phase, height } of parts) {
-    for (let j = 0; j < NOISE; j++) for (let i = 0; i < NOISE; i++) {
-      const w = (x * i + y * j) * turn + phase;
-      const [s, c] = [Math.sin(w) * height, Math.cos(w) * height];
-      const o = (j * NOISE + i) * 3;
-      field[o] += c * x; field[o + 1] += c * y; field[o + 2] += s;
+    yield;
+    // a wave has the same heights again and again
+    const sin = Float32Array.from({ length: NOISE }, (_, n) => Math.sin(n * turn + phase) * height);
+    const cos = Float32Array.from({ length: NOISE }, (_, n) => Math.cos(n * turn + phase) * height);
+    for (let j = 0, o = 0; j < NOISE; j++) for (let i = 0; i < NOISE; i++, o += 3) {
+      const n = (x * i + y * j) & (NOISE - 1);
+      field[o] += cos[n] * x; field[o + 1] += cos[n] * y; field[o + 2] += sin[n];
     }
   }
+  yield;
   for (let i = 0; i < field.length; i++) most[i % 3] = Math.max(most[i % 3], Math.abs(field[i]));
   most[0] = most[1] = Math.max(most[0], most[1]);
   const bytes = new Uint8Array(NOISE * NOISE * 4);
   for (let i = 0; i < NOISE * NOISE; i++) for (let k = 0; k < 3; k++) bytes[i * 4 + k] = 127.5 + (field[i * 3 + k] / most[k]) * 127;
+  return bytes;
+}
+function waveTexture(gl: GL, bytes: Uint8Array): WebGLTexture {
   const texture = gl.createTexture();
   gl.bindTexture(gl.TEXTURE_2D, texture);
   gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
@@ -390,7 +396,9 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
   /** 0 day, 1 dusk */
   private look = 1;
   private gpu: { land: Program; beyond: Program; waves: WebGLTexture; mesh: WebGLVertexArrayObject } | null = null;
-  private readonly programs: Record<'land' | 'beyond', () => Program>;
+  private readonly programs: Record<'land' | 'beyond', Linking>;
+  private readonly waves = waveBytes();
+  private bytes: Uint8Array | null = null;
   private timer = 0;
   /** seconds of moving water: it stands still with reduced motion */
   private clock = 0;
@@ -413,10 +421,20 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
 
   onRemove() { window.clearTimeout(this.timer); }
 
-  /** Compile and draw once, so that the first water of the story costs nothing. */
+  private makeWaves() { const { value } = this.waves.next(); if (value) this.bytes = value; }
+  /** Before the layer is added: compile, and compute the waves, without holding up a frame. */
+  async prepare() {
+    while (!this.bytes || !this.programs.land.done() || !this.programs.beyond.done()) {
+      for (const until = performance.now() + 4; !this.bytes && performance.now() < until;) this.makeWaves();
+      await new Promise((go) => setTimeout(go, 16));
+    }
+  }
+
+  /** What `prepare` had no time for is done at once. */
   prerender(gl: GL) {
     if (this.gpu) return;
-    this.gpu = { land: this.programs.land(), beyond: this.programs.beyond(), waves: waveTexture(gl), mesh: gl.createVertexArray() };
+    while (!this.bytes) this.makeWaves();
+    this.gpu = { land: this.programs.land.finish(), beyond: this.programs.beyond.finish(), waves: waveTexture(gl, this.bytes), mesh: gl.createVertexArray() };
   }
 
   render(gl: GL) {
