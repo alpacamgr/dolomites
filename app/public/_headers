@@ -12,6 +12,28 @@
 /data/*
   Cache-Control: public, max-age=86400
 
+# Files that hold indexes into one another, or describe a folder of tiles: ask at every visit whether they changed
+# (a 304 without a body if not), so that nobody mixes yesterday's index with today's data. The values of all matching
+# rules are joined, so each of these first drops the value above.
+/data/globe/motion/:file
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+/data/crystals/*
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+/data/terrain/:file
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+/data/terrain/:set/tiles.json
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+/data/terrain/ice/index.json
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+/data/terrain/ice/meta.json
+  ! Cache-Control
+  Cache-Control: public, max-age=0, must-revalidate
+
 # Astro puts a hash of the content into these file names, so a changed file gets a new address.
 /_astro/*
   Cache-Control: public, max-age=31536000, immutable
