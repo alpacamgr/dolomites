@@ -43,6 +43,21 @@ const OBSERVE = `(() => {
   P.stop = () => { P.on = false; return P.frames; };
 })();`;
 
+/**
+ * The page's story controller, there with ?debug=1: __s its state, __made the animation frame that made it, __n how
+ * many there were, __e the mounted engines. Hooked at the moment the page sets it, so that no engine is missed.
+ */
+const WATCH_STORY = `(() => {
+  let story;
+  Object.defineProperty(window, '__story', { get: () => story, set(v) {
+    story = v;
+    window.__n = 0;
+    window.__e = {};
+    v.subscribe((s) => { window.__s = s; __n++; window.__made = document.timeline.currentTime; });
+    for (const k of ['globe', 'terrain']) v.engines?.onEngine(k, (e) => { __e[k] = e; });
+  } });
+})();`;
+
 /** Counts texture memory and draw calls of every WebGL context (4/3 for mipmaps; renderbuffers apart). */
 const WATCH_GL = `(() => {
   const S = window.__gl = { ctx: [] };
@@ -161,7 +176,7 @@ export async function launch(view, opts = {}) {
   await setView(view);
   if (view.cpu > 1) await send('Emulation.setCPUThrottlingRate', { rate: view.cpu });
   if (opts.reducedMotion) await send('Emulation.setEmulatedMedia', { features: [{ name: 'prefers-reduced-motion', value: 'reduce' }] });
-  await send('Page.addScriptToEvaluateOnNewDocument', { source: OBSERVE + WATCH_GL });
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: OBSERVE + WATCH_STORY + WATCH_GL });
 
   /**
    * A fresh profile compiles Chrome's own drawing code for text, rounded boxes, shadows and moving layers the first

@@ -30,8 +30,6 @@ function check(where, what, ok, detail = '') {
 async function open(b, lang, hash = '') {
   await b.goto(`${base}/${lang}/?debug=1${hash}`);
   if (await b.until('window.__story && document.readyState === "complete"', 20000) === null) throw new Error('window.__story is missing: does the page know ?debug=1, and did its script load?');
-  await b.ev(`(() => { window.__n = 0; __story.subscribe((s) => { window.__s = s; __n++; }); window.__e = {};
-    for (const k of ['globe', 'terrain']) __story.engines.onEngine(k, (e) => { __e[k] = e; }); })()`);
 }
 
 /** Until nothing moves for 300 ms. */

@@ -9,8 +9,8 @@
  *   ... --slow      also draws the globe and terrain chapters without a GPU (software rendering) and reports
  *                   that run without judging it: a floor for visitors with weak graphics
  *
- * How it reads the page: `?debug=1` exposes window.__story, whose state holds the shown age and camera of
- * every frame. The story is read with real wheel steps or finger swipes: fast through the whole page, fast
+ * How it reads the page: `?debug=1` exposes window.__story, whose state holds the age and camera of every
+ * frame. The story is read with real wheel steps or finger swipes: fast through the whole page, fast
  * back up, and slowly through a stretch of every chapter.
  *
  * Smoothness, per chapter: the share of moving frames in which the picture neither stalls nor jumps.
@@ -46,13 +46,11 @@ function check(where, what, value, limit, unit = '', atLeast = false) {
   console.log(`${ok ? 'pass' : 'FAIL'}  ${where.padEnd(8)} ${what.padEnd(34)} ${String(value ?? 'not reached').padStart(9)} ${unit.padEnd(3)} limit ${atLeast ? '>=' : '<='} ${limit}`);
 }
 
+/** The state is read with the time of the frame that made it: the story may draw after this probe has run. */
 const PROBE = `(() => {
-  // the time of the animation frame that made the state: it may show one frame later here
-  let made = 0;
-  __story.subscribe((s) => { window.__s = s; made = document.timeline.currentTime; });
   __qa.probe = () => {
     const s = window.__s, g = s.frame.cameras?.globe, t = s.frame.cameras?.terrain;
-    return [made, s.chapter, s.ink ? 1 : 0, s.shownMa, s.frame.view === 'globe' ? 0 : 1,
+    return [__made, s.chapter, s.ink ? 1 : 0, s.shownMa, s.frame.view === 'globe' ? 0 : 1,
       ...(s.frame.view === 'globe' ? [s.frame.time.value, g?.lat ?? 0, g?.lon ?? 0, (g?.distance ?? 0) * 20] : [(t?.lat ?? 0) * 100, (t?.lon ?? 0) * 70, (t?.zoom ?? 0) * 20, (t?.pitch ?? 0), (t?.bearing ?? 0)])];
   };
 })()`;

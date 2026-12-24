@@ -32,7 +32,7 @@ const ONLY_THE_PICTURE = `(() => {
   s.textContent = 'body * { visibility: hidden !important; } .slot canvas { visibility: visible !important; } .slot { transition: none !important; }';
   document.head.append(s);
 })()`;
-const NO_NAMES = `(() => { const m = __e?.getMap?.(); if (!m) return;
+const NO_NAMES = `(() => { const m = __e.terrain?.getMap(); if (!m) return;
   for (const l of m.getStyle().layers) if (l.type === 'symbol') m.setLayoutProperty(l.id, 'visibility', 'none'); })()`;
 
 let bad = 0;
@@ -43,7 +43,6 @@ for (const [kind, { view, max }] of Object.entries(KINDS)) {
   try {
     await b.goto(`${base}/en/?debug=1`);
     if (await b.until('window.__story && document.readyState === "complete"', 30000) === null) throw new Error('window.__story is missing');
-    await b.ev(`__story.subscribe((s) => { window.__s = s; }); __story.engines.onEngine('terrain', (e) => { window.__e = e; })`);
     await b.until('__s.live', 30000);
     await b.ev(ONLY_THE_PICTURE);
     const chapters = await b.ev(`[...document.querySelectorAll('[data-chapter]')].map((c) => c.dataset.chapter)`);
@@ -51,7 +50,7 @@ for (const [kind, { view, max }] of Object.entries(KINDS)) {
       if (args.only && !args.only.split(',').includes(id)) continue;
       await b.ev(`__story.goToChapter(${i})`);
       await sleep(600);
-      const ready = await b.until(`__s.chapter === ${i} && !__s.ink && !__s.loading && __s.health === 'ok' && (__s.frame.view === 'globe' || __e.getMap().areTilesLoaded())`, 30000);
+      const ready = await b.until(`__s.chapter === ${i} && !__s.ink && !__s.loading && __s.health === 'ok' && (__s.frame.view === 'globe' || __e.terrain.getMap().areTilesLoaded())`, 30000);
       await b.ev(NO_NAMES);
       await sleep(1800); // fades of look and tiles
       const { data } = await b.send('Page.captureScreenshot', { format: 'png' });
