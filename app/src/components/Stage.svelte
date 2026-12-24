@@ -90,26 +90,28 @@
       terrain?.onGeologyKey?.((k) => (geology = k));
       clearPick = () => terrain?.clearPick?.();
     });
-    story.engines?.onEngine('globe', mountToy);
+    story.engines?.onEngine('globe', (engine) => (globe = engine));
     if (debug) (window as unknown as { __story?: StoryController }).__story = story;
   }
 
-  // The latitude toy (WP-C) lives in the card of its beat and needs the running globe.
-  const toys = import.meta.glob<{ default: Component<Record<string, unknown>> }>('./play/LatitudeGuess.svelte');
+  // The latitude toy sits in the card of its beat and plays on the running globe.
+  const toys = import.meta.glob<{ default: Component<{ engine: SceneEngine | null; active: boolean; uiStrings: Record<string, string> }> }>('./play/LatitudeGuess.svelte');
+  let globe = $state.raw<SceneEngine | null>(null);
   let toy: Record<string, unknown> | null = null;
-  async function mountToy(engine: SceneEngine | null) {
-    if (toy) void unmount(toy);
-    toy = null;
+  async function mountToy() {
     const target = document.querySelector('[data-latitude-guess]');
     const load = Object.values(toys)[0];
-    if (!engine || !target || !load) return;
-    const { default: LatitudeGuess } = await load();
-    toy = mount(LatitudeGuess, { target, props: { engine, uiStrings, locale } });
+    if (toy || !target || !load) return;
+    toy = mount((await load()).default, {
+      target,
+      props: { get engine() { return globe; }, get active() { return shot.guess; }, uiStrings },
+    });
   }
 
   onMount(() => {
     debug = new URLSearchParams(location.search).get('debug') === '1';
     start(false);
+    void mountToy();
     const focusMap = (e: MouseEvent) => {
       if (!(e.target as Element).closest('[data-focus-map]')) return;
       terrainEl.querySelector<HTMLElement>('[tabindex="0"]')?.focus({ preventScroll: true });
@@ -117,6 +119,7 @@
     document.addEventListener('click', focusMap);
     return () => {
       document.removeEventListener('click', focusMap);
+      if (toy) void unmount(toy);
       story?.destroy();
     };
   });

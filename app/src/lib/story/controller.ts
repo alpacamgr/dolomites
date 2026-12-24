@@ -12,7 +12,7 @@
  */
 import type { EngineStatus, SceneState, TerrainCamera, ViewPadding } from '../scene-api';
 import { createEngineManager, type EngineManager, type Health } from './engineManager';
-import { buildTrack, type Frame, type Track } from './track';
+import { buildTrack, type Frame, type Place, type Track } from './track';
 import type { ClientChapter } from './types';
 
 export interface StoryState {
@@ -108,9 +108,14 @@ export function startStory(opts: StartOptions): StoryController {
     const portrait = !landscape && window.matchMedia(PORTRAIT).matches;
     phone = landscape || portrait;
     const top = window.scrollY;
-    const ys = cards.map((list) => list.map((el) =>
-      Math.max(0, Math.round(el.getBoundingClientRect().top + top - parseFloat(getComputedStyle(el).scrollMarginTop)))));
-    track = buildTrack(chapters, ys, screen, phone);
+    const places = cards.map((list) => list.map((el): Place => {
+      const box = el.getBoundingClientRect();
+      const reading = parseFloat(getComputedStyle(el).scrollMarginTop);
+      return [Math.max(0, Math.round(box.top + top - reading)), Math.max(0, Math.round(reading + box.height + 60 - screen))];
+    }));
+    // the opening fills the screen and leaves at the first touch of the wheel
+    places[0][0][1] = 0;
+    track = buildTrack(chapters, places, screen, phone);
     // the camera centres in what the card column and the rail leave free
     const card = cards.at(-1)!.at(-1)!;
     const column = card.getBoundingClientRect();

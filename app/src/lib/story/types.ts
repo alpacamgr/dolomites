@@ -23,6 +23,8 @@ export interface Shot {
   highlight: HighlightId | null;
   labels: string[];
   layers: ClientLayer[];
+  /** the latitude toy is in this card */
+  guess: boolean;
   /** time anchor in the chapter's unit */
   time: number | null;
 }

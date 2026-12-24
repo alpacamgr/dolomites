@@ -3,6 +3,7 @@
  *
  *  - Every card is a stop. While a card is at the reading position the camera and an anchored clock rest;
  *    in the gap to the next card they travel. Both follow the scroll, so they run backwards just as well.
+ *    A card taller than the screen (the toy, an opened Source note) holds the picture until its end is visible.
  *  - Look, highlight, names and layers change once, late in the gap, when the camera has almost arrived.
  *    The engines fade them.
  *  - Between a globe and a terrain chapter the outgoing camera falls (or rises) and the incoming one settles,
@@ -27,7 +28,9 @@ export interface Frame {
   interval: { start_ma: number; end_ma: number } | null;
 }
 
-interface Stop { chapter: number; shot: Shot; view: 'globe' | 'terrain'; camera: GlobeCamera | TerrainCamera; y: number; rest: number }
+interface Stop { chapter: number; shot: Shot; view: 'globe' | 'terrain'; camera: GlobeCamera | TerrainCamera; y: number; hold: number; rest: number }
+/** Scroll position at which a card is at the reading position, and how much further until its end is visible. */
+export type Place = [y: number, hold: number];
 type Point = [y: number, value: number];
 
 export interface Track {
@@ -107,15 +110,17 @@ function along(points: Point[], y: number): number {
   return points[points.length - 1][1];
 }
 
-/** `ys[c][s]`: scroll position at which card `s` of chapter `c` is at the reading position. */
-export function buildTrack(chapters: ClientChapter[], ys: number[][], screen: number, phone: boolean): Track {
+/** `places[c][s]`: where card `s` of chapter `c` is read. */
+export function buildTrack(chapters: ClientChapter[], places: Place[][], screen: number, phone: boolean): Track {
   const stops: Stop[] = chapters.flatMap((ch, chapter) => ch.shots.map((shot, s) => {
     let camera = (phone && shot.cameraPhone) || shot.camera;
     if (phone && !shot.cameraPhone && 'zoom' in camera) camera = { ...camera, zoom: camera.zoom - PHONE_ZOOM };
-    return { chapter, shot, view: ch.view, camera, y: ys[chapter][s], rest: 0 };
+    const [y, hold] = places[chapter][s];
+    return { chapter, shot, view: ch.view, camera, y, hold, rest: 0 };
   }));
   stops.forEach((s, i) => {
-    const room = Math.min(s.y - (stops[i - 1]?.y ?? -Infinity), (stops[i + 1]?.y ?? Infinity) - s.y);
+    const before = stops[i - 1];
+    const room = Math.min(before ? s.y - before.y - before.hold : Infinity, (stops[i + 1]?.y ?? Infinity) - s.y - s.hold);
     // the opening leaves at the first touch of the wheel
     s.rest = s.y <= 0 ? 0 : Math.min(REST * screen, room * 0.3);
   });
@@ -126,8 +131,9 @@ export function buildTrack(chapters: ClientChapter[], ys: number[][], screen: nu
     const last = own[own.length - 1];
     const next = stops[stops.indexOf(last) + 1];
     const points: Point[] = [[own[0].y, ch.time.start]];
-    for (const s of own) if (s.shot.time !== null) points.push([s.y - s.rest, s.shot.time], [s.y + s.rest, s.shot.time]);
-    const end = last.shot.time === null ? last.y : last.y + (next ? (next.y - last.y) * 0.45 : screen * 0.5);
+    for (const s of own) if (s.shot.time !== null) points.push([s.y - s.rest, s.shot.time], [s.y + s.hold + s.rest, s.shot.time]);
+    const left = last.y + last.hold;
+    const end = last.shot.time === null ? last.y : left + (next ? (next.y - left) * 0.45 : screen * 0.5);
     points.push([Math.max(end, points[points.length - 1][0]), ch.time.end]);
     return points;
   });
@@ -155,7 +161,7 @@ export function buildTrack(chapters: ClientChapter[], ys: number[][], screen: nu
     while (i < stops.length - 1 && stops[i + 1].y <= y) i++;
     const a = stops[i];
     const b = stops[i + 1];
-    const from = a.y + a.rest;
+    const from = a.y + a.hold + a.rest;
     const t = b ? clamp01((y - from) / Math.max(1, b.y - b.rest - from)) : 0;
     const cameras: Frame['cameras'] = {};
     let arrived = t >= ARRIVE;
