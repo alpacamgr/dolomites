@@ -401,24 +401,12 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     layout();
   }
 
-  /**
-   * Where the globe sits: in the middle of the part no card covers. On an upright phone or tablet it
-   * fits the width instead, with its middle at 38 % of the height, because cards scroll over it there.
-   */
+  /** Where the globe sits: in the middle of the part no card covers, as large as fits with its glow. */
   function layout() {
     const p = padding;
-    const upright = width <= 900 && height > width;
-    let r: number;
-    if (upright) {
-      disc = { x: width / 2, y: height * 0.38, r: 0 };
-      r = Math.min(width * 0.46, disc.y - p.top - 10);
-    } else {
-      const w = width - p.left - p.right;
-      const h = height - p.top - p.bottom;
-      disc = { x: p.left + w / 2, y: p.top + h / 2, r: 0 };
-      r = Math.min(w, h) * 0.45;
-    }
-    disc.r = r;
+    const w = width - p.left - p.right;
+    const h = height - p.top - p.bottom;
+    disc = { x: p.left + w / 2, y: p.top + h / 2, r: Math.min(w, h) * (width < height ? 0.48 : 0.45) };
     camera.aspect = width / height;
     camera.setViewOffset(width, height, width / 2 - disc.x, height / 2 - disc.y, width, height);
     camera.updateProjectionMatrix();
