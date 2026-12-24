@@ -183,7 +183,8 @@
   "sources_list": {
     "license": "Lizenz",
     "data_files": "Datendateien",
-    "data_files_note": "Diese Kurvendateien liegen im Datenordner der Seite; derzeit stellt keine Seite sie dar."
+    "data_files_note": "Diese Kurvendateien liegen im Datenordner der Seite; derzeit stellt keine Seite sie dar.",
+    "software": "Lizenzen des Programmcodes dieser Website"
   },
   "language_nav": "Sprache"
 }

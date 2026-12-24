@@ -141,7 +141,8 @@
   "sources_list": {
     "license": "Licence",
     "data_files": "Data files",
-    "data_files_note": "These curve files ship in the site's data folder; no page draws them at present."
+    "data_files_note": "These curve files ship in the site's data folder; no page draws them at present.",
+    "software": "Licences of the program code in this website"
   },
   "language_nav": "Language"
 }
