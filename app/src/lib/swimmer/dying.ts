@@ -1,0 +1,240 @@
+/**
+ * The great dying: the floor of a warm shallow sea at the end of the Permian, full of life. Three storms go over it, and
+ * after each one fewer stand again, until there is bare mud with one kind of flat shell.
+ *
+ *  - Illustrative. dying-shapes.ts says what is invented and what follows a source.
+ *  - Starts in even water of BLUE and ends in even water of DARK: the pictures that the neighbours show too.
+ *  - Drawn from t and the clock and from nothing else, so it runs backwards as well.
+ */
+import * as THREE from 'three';
+import type { Part, PartContext, View } from './part';
+import {
+  aboveFragment, bodyFragment, driftFragment, driftVertex, floorFragment, floorVertex, noiseFragment, plantVertex, shadowFragment, shellVertex, waterFragment, waterVertex,
+} from './dying-shaders';
+import { AVICULOPECTEN, beings, bellerophon, CLARAIA, COMELICANIA, crinoid, grain, mizzia, ORTHOTHETINA, valves, type Being, type Kind } from './dying-shapes';
+
+const FOV_DEG = 36.86989764584402;
+const BLUE = [0x4f, 0x93, 0xa8];
+const DARK = [0x0f, 0x3a, 0x4e];
+/** The storms: middle of each in the act, and the height of the mud after it, cm. */
+const BLOWS = [0.4, 0.525, 0.65];
+const MUD = [0, 1.7, 3.6, 8.4];
+const SUN = new THREE.Vector3(0.66, 0.68, -0.32).normalize();
+
+const { lerp, smoothstep } = THREE.MathUtils;
+const breathe = () => new Promise((r) => setTimeout(r, 16));
+
+export function createDying({ gl, light }: PartContext): Part {
+  const camera = new THREE.PerspectiveCamera(FOV_DEG, 1, 2, 1200);
+  /** the sun's view, and the view from above that tells the mud what stands in it */
+  const sunView = new THREE.OrthographicCamera(-95, 95, 85, -85, 1, 420);
+  const aboveBox = new THREE.Vector4(0, -28, 1 / 190, 1 / 190);
+  const scene = new THREE.Scene();
+  const disposables: { dispose(): void }[] = [];
+  let disposed = false;
+  let mudOf = -1;
+
+  const shadow = new THREE.WebGLRenderTarget(light ? 1024 : 1536, light ? 1024 : 1536);
+  const depth = new THREE.DepthTexture(shadow.width, shadow.height, THREE.UnsignedShortType);
+  depth.compareFunction = THREE.LessEqualCompare;
+  depth.minFilter = depth.magFilter = THREE.LinearFilter;
+  shadow.depthTexture = depth;
+  const above = new THREE.WebGLRenderTarget(light ? 384 : 768, light ? 384 : 768, { type: THREE.HalfFloatType, format: THREE.RedFormat, generateMipmaps: true, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter });
+  const noise = new THREE.WebGLRenderTarget(512, 512, { depthBuffer: false, generateMipmaps: true, wrapS: THREE.RepeatWrapping, wrapT: THREE.RepeatWrapping, minFilter: THREE.LinearMipmapLinearFilter, magFilter: THREE.LinearFilter, anisotropy: 4 });
+  disposables.push(shadow, depth, above, noise);
+
+  const srgb = (c: number[]) => new THREE.Vector3(...c).divideScalar(255);
+  const u = {
+    noise: { value: noise.texture as THREE.Texture | null }, clock: { value: 0 }, eye: { value: new THREE.Vector3() }, sun: { value: SUN }, day: { value: 1 }, dead: { value: 0 },
+    storm: { value: new THREE.Vector2() }, level: { value: 0 }, levels: { value: new THREE.Vector3(...MUD.slice(0, 3)) }, haze: { value: 1 }, at: { value: 0 }, blows: { value: new THREE.Vector3(...BLOWS) },
+    joinLow: { value: srgb(BLUE) }, joinHigh: { value: srgb(BLUE) }, join: { value: 0 },
+    shadowMap: { value: depth }, shadowMatrix: { value: new THREE.Matrix4() }, above: { value: above.texture }, aboveBox: { value: aboveBox }, unproject: { value: new THREE.Matrix4() }, pixels: { value: 900 },
+  };
+  function material(vertexShader: string, fragmentShader: string, own: Record<string, THREE.IUniform> = {}, defines: Record<string, number> = {}, options: THREE.ShaderMaterialParameters = {}) {
+    const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms: { ...u, ...own }, defines: { STEPS: light ? 4 : 7, TAPS: light ? 4 : 8, ...defines }, ...options });
+    disposables.push(m);
+    return m;
+  }
+
+  /** everything that stands on the floor, with its materials for the picture, for the sun and from above */
+  const bodies: { mesh: THREE.Mesh; seen: THREE.Material; dark: THREE.Material; high: THREE.Material; late: boolean }[] = [];
+  function add(shape: THREE.BufferGeometry, list: Being[], kind: number, own: { lift: number; gape?: [number, number]; supple?: [number, number] }) {
+    const g = new THREE.InstancedBufferGeometry();
+    for (const name of ['position', 'normal', 'skin']) g.setAttribute(name, shape.getAttribute(name));
+    g.setIndex(shape.getIndex());
+    // the nearest first: what they hide is then not computed
+    const near = [...list].sort((a, b) => b.z - a.z);
+    const column = (name: string, size: number, f: (b: Being) => number[]) => g.setAttribute(name, new THREE.InstancedBufferAttribute(new Float32Array(near.flatMap(f)), size));
+    column('root', 4, (b) => [b.x, b.z, b.size, b.seed]);
+    column('spin', 4, (b) => b.turn.toArray());
+    column('fate', 2, (b) => [b.storm, (b.seed * 13.7) % 1]);
+    g.instanceCount = near.length;
+    disposables.push(g);
+    const vertex = own.supple ? plantVertex : shellVertex;
+    const uniforms = { lift: { value: own.lift }, gape: { value: new THREE.Vector2(...(own.gape ?? [0, 0])) }, supple: { value: new THREE.Vector2(...(own.supple ?? [1, 0])) } };
+    const seen = material(vertex, bodyFragment, uniforms, { KIND: kind }, { side: THREE.DoubleSide, alphaToCoverage: kind === 5 });
+    const mesh = new THREE.Mesh(g, seen);
+    mesh.frustumCulled = false;
+    scene.add(mesh);
+    bodies.push({ mesh, seen, dark: material(vertex, shadowFragment, uniforms, {}, { side: THREE.DoubleSide }), high: material(vertex, aboveFragment, uniforms, { FROM_ABOVE: 1 }, { side: THREE.DoubleSide }), late: kind === 7 });
+  }
+  const drawn = (which: 'seen' | 'dark' | 'high') => { for (const b of bodies) b.mesh.material = b[which]; };
+
+  /** Compile in the driver's own threads. A program belongs to the kind of target it draws into. */
+  async function compiled(target: THREE.WebGLRenderTarget | null, o: THREE.Object3D) {
+    gl.setRenderTarget(target);
+    const job = gl.compileAsync(o, camera);
+    gl.setRenderTarget(null);
+    await job;
+    await breathe();
+  }
+
+  let floor: THREE.Mesh, water: THREE.Mesh, drift: THREE.Points;
+  /** A net over the floor, finer where it is near: rows from the reader to the distance, as wide as the picture is there. */
+  function floorGeometry() {
+    const [across, rows] = light ? [150, 190] : [260, 320];
+    const position = new Float32Array((across + 1) * (rows + 1) * 3);
+    const index: number[] = [];
+    for (let j = 0; j <= rows; j++) {
+      const z = 95 - 150 * (j / rows) - 620 * (j / rows) ** 4;
+      const wide = 80 + 0.95 * (95 - z);
+      for (let i = 0; i <= across; i++) position.set([((i / across) * 2 - 1) * wide, 0, z], (j * (across + 1) + i) * 3);
+    }
+    for (let j = rows - 1; j >= 0; j--) for (let i = 0; i < across; i++) {
+      const a = (rows - 1 - j) * (across + 1) + i;
+      index.push(a, a + 1, a + across + 1, a + 1, a + across + 2, a + across + 1);
+    }
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(position, 3));
+    g.setIndex(index);
+    return g;
+  }
+
+  async function build() {
+    let since = performance.now();
+    const rest = async () => { if (performance.now() - since > 5) { await breathe(); since = performance.now(); } };
+    const quad = new THREE.PlaneGeometry(2, 2);
+    disposables.push(quad);
+    const made = new THREE.Mesh(quad, material(waterVertex, noiseFragment, { noise: { value: null } }, {}, { depthTest: false, depthWrite: false }));
+    made.frustumCulled = false;
+    await compiled(noise, made);
+    if (disposed) return;
+    gl.setRenderTarget(noise);
+    gl.render(made, camera);
+    gl.setRenderTarget(null);
+    await breathe();
+
+    const all = await beings(light, rest);
+    const shell = async (kind: Kind, number: number, shape: THREE.BufferGeometry, own: Parameters<typeof add>[3]) => { add(shape, all[kind], number, own); await rest(); };
+    const fine = light ? 0.7 : 1;
+    const n = (k: number) => Math.round(k * fine);
+    await shell('comelicania', 0, valves(COMELICANIA, n(56), n(26)), { lift: 0.12, gape: [0.035, 0.22] });
+    await shell('orthothetina', 1, valves(ORTHOTHETINA, n(22), n(10)), { lift: 0.16, gape: [0.05, 0.7] });
+    await shell('aviculopecten', 2, valves(AVICULOPECTEN, n(34), n(12)), { lift: 0.08, gape: [0.16, 1.5] });
+    await shell('bellerophon', 3, bellerophon(n(42), n(22)), { lift: 0.4 });
+    // three tufts and three sea lilies, each used many times at different sizes and turns
+    for (let i = 0; i < 3; i++) {
+      add(mizzia(5 + i, n(17), 17), all.mizzia.filter((_, k) => k % 3 === i), 4, { lift: 0, supple: [1, 0.7] });
+      await rest();
+      add(crinoid(8 + i, light ? 14 : 20), all.crinoid.filter((_, k) => k % 3 === i), 5, { lift: 0, supple: [0.66, 0.75] });
+      await rest();
+    }
+    add(grain(), all.grain, 6, { lift: 0.25 });
+    add(valves(ORTHOTHETINA, 8, 4), all.chip, 6, { lift: 0.1, gape: [1, 1] });
+    await shell('claraia', 7, valves(CLARAIA, n(30), n(14)), { lift: 0.05 });
+    if (disposed) return;
+
+    const ground = floorGeometry();
+    disposables.push(ground);
+    floor = new THREE.Mesh(ground, material(floorVertex, floorFragment));
+    water = new THREE.Mesh(quad, material(waterVertex, waterFragment));
+    const count = light ? 260 : 620;
+    let s = 7;
+    const chance = () => (s = (s * 16807) % 2147483647) / 2147483647;
+    const dots = new THREE.BufferGeometry();
+    for (const name of ['position', 'seed']) dots.setAttribute(name, new THREE.BufferAttribute(Float32Array.from({ length: count * 3 }, chance), 3));
+    disposables.push(dots);
+    drift = new THREE.Points(dots, material(driftVertex, driftFragment, {}, {}, { transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
+    for (const [i, o] of [floor, water, drift].entries()) { o.frustumCulled = false; o.renderOrder = 1 + i; scene.add(o); }
+  }
+
+  /** The way of the camera: down through the blue, along the floor, up into the dark. */
+  function look(t: number, view: View) {
+    const phone = view.width < view.height;
+    const down = 1 - smoothstep(t, 0, 0.19);
+    const up = smoothstep(t, 0.86, 1);
+    const slow = smoothstep(t, 0.1, 0.9);
+    const far = (phone ? 84 : 68) - 5 * slow + 260 * down * down + 25 * down;
+    const pitch = ((phone ? 38 : 28) + 38 * down - 3 * slow - 46 * up * up) * Math.PI / 180;
+    const aim = new THREE.Vector3(phone ? 5 : 4, u.level.value + 3 + 70 * up, phone ? 0 : -4);
+    camera.position.set(aim.x - 3 + 3 * slow, aim.y + Math.sin(pitch) * far, aim.z + Math.cos(pitch) * far);
+    camera.lookAt(aim);
+    camera.aspect = view.width / view.height;
+    camera.setViewOffset(view.width, view.height, (view.padding.right - view.padding.left) / 2, (view.padding.bottom - view.padding.top) / 2, view.width, view.height);
+    camera.updateProjectionMatrix();
+    camera.updateMatrixWorld();
+  }
+
+  function drawMaps(t: number) {
+    const target = gl.getRenderTarget();
+    floor.visible = water.visible = drift.visible = false;
+    if (mudOf !== t) {
+      mudOf = t;
+      drawn('high');
+      gl.setRenderTarget(above);
+      gl.setClearColor(0x000000, 0);
+      gl.clear();
+      gl.render(scene, camera);
+    }
+    sunView.position.copy(SUN).multiplyScalar(200).add(new THREE.Vector3(2, u.level.value, -24));
+    sunView.lookAt(2, u.level.value, -24);
+    sunView.updateMatrixWorld();
+    u.shadowMatrix.value.multiplyMatrices(sunView.projectionMatrix, sunView.matrixWorldInverse);
+    drawn('dark');
+    gl.setRenderTarget(shadow);
+    gl.clear();
+    gl.render(scene, sunView);
+    drawn('seen');
+    floor.visible = water.visible = drift.visible = true;
+    gl.setRenderTarget(target);
+  }
+
+  return {
+    async warm() {
+      await build();
+      if (disposed) return;
+      await compiled(null, scene);
+      drawn('dark');
+      await compiled(shadow, scene);
+      drawn('high');
+      await compiled(above, scene);
+      drawn('seen');
+    },
+    draw(t, clock, view) {
+      const blow = (i: number) => Math.exp(-(((t - BLOWS[i]) / 0.034) ** 2));
+      u.at.value = t;
+      u.clock.value = clock;
+      u.level.value = BLOWS.reduce((h, b, i) => h + (MUD[i + 1] - MUD[i]) * smoothstep(t, b - 0.02, b + 0.035), 0);
+      u.storm.value.set(Math.min(1, blow(0) * 0.85 + blow(1) * 0.95 + blow(2) * 1.1), 900 * t + clock * 5);
+      u.dead.value = 0.3 * smoothstep(t, BLOWS[0] - 0.02, BLOWS[0] + 0.03) + 0.32 * smoothstep(t, BLOWS[1] - 0.02, BLOWS[1] + 0.03) + 0.38 * smoothstep(t, BLOWS[2] - 0.02, BLOWS[2] + 0.04);
+      u.day.value = 1 - 0.16 * smoothstep(t, 0.38, 0.46) - 0.18 * smoothstep(t, 0.5, 0.58) - 0.2 * smoothstep(t, 0.62, 0.72) - 0.2 * smoothstep(t, 0.72, 0.95);
+      u.haze.value = 1 + 1.6 * (1 - smoothstep(t, 0.02, 0.2)) + 0.7 * u.dead.value;
+      const end = t > 0.5;
+      u.join.value = end ? smoothstep(t, 0.9, 0.995) : 1 - smoothstep(t, 0.005, 0.12);
+      u.joinLow.value.copy(srgb(end ? DARK : BLUE));
+      u.joinHigh.value.copy(srgb(end ? DARK.map((c) => c * 1.3) : BLUE));
+      look(t, view);
+      u.eye.value.copy(camera.position);
+      u.unproject.value.copy(camera.matrixWorld).multiply(camera.projectionMatrixInverse);
+      u.pixels.value = (view.height * gl.getPixelRatio()) / (2 * Math.tan(lerp(FOV_DEG, FOV_DEG, 1) * Math.PI / 360));
+      for (const b of bodies) b.mesh.visible = b.late ? t > BLOWS[2] : t < BLOWS[2] + 0.06;
+      drawMaps(t);
+      gl.render(scene, camera);
+    },
+    dispose() {
+      disposed = true;
+      for (const d of disposables) d.dispose();
+      scene.clear();
+    },
+  };
+}
