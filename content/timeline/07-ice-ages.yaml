@@ -113,13 +113,13 @@ scene:
       labels: [marmolada, schlern, langkofel, latemar]
       sources: [seguinot-2018]
     - id: ice-above-bolzano
-      time: 25
+      time: 26
       camera: { lon: 11.45, lat: 46.49, zoom: 10.7, pitch: 64, bearing: 80 }
       camera_phone: { lon: 11.45, lat: 46.455, zoom: 9.5, pitch: 60, bearing: 75 }
       labels: [schlern, rosengarten, latemar, langkofel]
       sources: [seguinot-2018, tarquini-2023]
     - id: did-the-peaks-stand-free
-      time: 21.5
+      time: 23
       camera: { lon: 11.75, lat: 46.52, zoom: 11.3, pitch: 65, bearing: 165 }
       camera_phone: { lon: 11.78, lat: 46.505, zoom: 10.35, pitch: 60, bearing: 155 }
       labels: [langkofel, piz-boe, marmolada, plattkofel, rosengarten]

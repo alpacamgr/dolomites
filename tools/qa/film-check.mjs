@@ -83,10 +83,10 @@ for (const size of arg('size', '1440x900,390x844').split(',')) {
     const known = speeds.filter((s) => s.v !== null);
     const top = known.reduce((a, c) => (c.v > a.v ? c : a));
     const jerk = known.slice(1).map((s, i) => ({ y: s.y, d: Math.abs(s.v - known[i].v) })).reduce((a, c) => (c.d > a.d ? c : a));
-    let rest = 0;
-    for (let i = 10; i < known.length; i++) if (known.slice(i - 10, i).reduce((a, s) => a + s.v * STEP, 0) < LIMIT.rest) rest += STEP;
+    let rest = 0, restAt = 0;
+    for (let i = 10; i < known.length; i++) if (known.slice(i - 10, i).reduce((a, s) => a + s.v * STEP, 0) < LIMIT.rest) { rest += STEP; restAt = known[i].y; }
     row('camera: cuts between the views', blind, blind === 0, `(${cuts} changes of view)`);
-    row('camera: scroll at rest, px', rest, rest === 0);
+    row('camera: scroll at rest, px', rest, rest === 0, rest ? `until ${restAt}` : '');
     row('camera: highest speed, px per px', top.v.toFixed(2), top.v <= LIMIT.speed, `at ${top.y}`);
     row('camera: largest change between samples', jerk.d.toFixed(2), jerk.d <= LIMIT.jerk, `at ${jerk.y}`);
     if (process.argv.includes('--speeds')) for (let i = 0; i < known.length; i += 20) console.log(known[i].y, known[i].v.toFixed(2));

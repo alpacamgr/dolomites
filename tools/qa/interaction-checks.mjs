@@ -314,9 +314,9 @@ async function timeJump(b, where) {
     await sleep(600);
     await settle(b);
     const s = await b.ev(`({ beat: document.querySelectorAll('[data-shot]')[__s.frame.stop].dataset.beat, ma: Math.round(__s.shownMa) })`);
-    if (s.beat !== 'too-small-to-see' || s.ma !== 240) bad.push(`${ma} Ma: ${s.beat} at ${s.ma} Ma`);
+    if (s.beat === 'guess-the-latitude' || Math.abs(s.ma - ma) > 3) bad.push(`${ma} Ma: ${s.beat} at ${s.ma} Ma`);
   }
-  check(where, 'a time jump never lands in the latitude toy', bad.length === 0, bad.join('; '));
+  check(where, 'a time jump lands within 3 Myr, never in the latitude toy', bad.length === 0, bad.join('; '));
 }
 
 /** Turn the phone and back at every kind of place; then fold the browser bar. */

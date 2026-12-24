@@ -66,7 +66,7 @@ interface StartOptions {
 }
 
 /** Spring rate per second. A wheel sends steps that need smoothing; a finger already moves smoothly. */
-const SPRING_WHEEL = 6.5;
+const SPRING_WHEEL = 8;
 const SPRING_TOUCH = 13;
 /** Further behind than this many screens the camera does not chase the page, it cuts. */
 const CUT_SCREENS = 2.2;
