@@ -31,7 +31,7 @@
   "places": {
     "outside": "Außerhalb der Schutzgebiete",
     "outside_note": "Nur Südtirol: Im Trentino gelten andere Regeln. Du brauchst trotzdem eine persönliche Ermächtigung vom Land, und der Grundeigentümer kann es verbieten.",
-    "none": "Dafür liegt in Südtirol keiner unserer Orte außerhalb der Schutzgebiete. In den Naturparks und auf der Seiser Alm darfst du nur schauen.",
+    "none": "Dafür liegt in Südtirol keiner unserer Orte außerhalb der Schutzgebiete. In den Naturparks und auf der Seiser Alm darfst du nur schauen. Im Trentino gelten andere Regeln.",
     "all": "Alle {n} Orte",
     "search": "Ort, Gipfel oder Kristall suchen",
     "found": "{n} Orte auf der Liste",

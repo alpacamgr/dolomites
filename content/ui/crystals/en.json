@@ -31,7 +31,7 @@
   "places": {
     "outside": "Outside protected areas",
     "outside_note": "South Tyrol only: other rules apply in Trentino. You still need a personal permit from the Province, and the landowner can refuse.",
-    "none": "In South Tyrol, none of our places for this lies outside the protected areas. In nature parks and on the Seiser Alm you can only look.",
+    "none": "In South Tyrol, none of our places for this lies outside the protected areas. In nature parks and on the Seiser Alm you can only look. Other rules apply in Trentino.",
     "all": "All {n} places",
     "search": "Search a place, peak or crystal",
     "found": "{n} places on the list",

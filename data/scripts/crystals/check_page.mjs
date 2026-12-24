@@ -274,6 +274,7 @@ await step('back', async () => {
     await until(LIST, 8000);
     check(`${w}: Back returns to the card in the first language, then to its list`, (await inList()).url === '/en/crystals/');
   }
+  await ev('sessionStorage.clear()'); // the story notes how its 3D start went; "nothing stored" is about this page
 });
 
 await step('faults', async () => {

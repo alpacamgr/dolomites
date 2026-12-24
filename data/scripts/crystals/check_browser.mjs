@@ -34,7 +34,7 @@ for (const p of places) {
   const [s, n] = [Math.min(...flat.map((q) => q[1])), Math.max(...flat.map((q) => q[1]))];
   const hits = new Map();
   for (let lon = w; lon <= e; lon += 8 / 76500) for (let lat = s; lat <= n; lat += 8 / 111300) {
-    const spot = describe(grid, [p], own, [lon, lat]);
+    const spot = describe(grid, { places: [p], finds }, own, [lon, lat]);
     if (!spot) continue; // the outline touches the edge of the area
     const i = grid.indexAt([lon, lat]);
     const h = hits.get(i) ?? [0, 0];
@@ -58,6 +58,7 @@ for (const f of finds.filter((x) => x.display === 'ring')) {
   const c = grid.cell(grid.indexAt([f.lon, f.lat]));
   assert.equal(c.law, 'monument', f.id);
   assert.ok(c.unit, f.id);
+  assert.equal(describe(grid, { places, finds }, outlines, [f.lon, f.lat]).site?.id, f.id);
 }
 globalThis.ImageData = class { constructor(w, h) { this.data = new Uint8ClampedArray(4 * w * h); } };
 const drawn = (kind) => { const d = grid.draw(kind, false).data; return new Set(Array.from({ length: d.length / 4 }, (_, i) => i).filter((i) => d[4 * i + 3])); };

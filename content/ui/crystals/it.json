@@ -31,7 +31,7 @@
   "places": {
     "outside": "Fuori dalle aree protette",
     "outside_note": "Solo Alto Adige: in Trentino valgono altre regole. Serve comunque un'autorizzazione personale della Provincia, e il proprietario può vietarlo.",
-    "none": "Per questo in Alto Adige nessuno dei nostri luoghi è fuori dalle aree protette. Nei parchi naturali e sull'Alpe di Siusi si può solo guardare.",
+    "none": "Per questo in Alto Adige nessuno dei nostri luoghi è fuori dalle aree protette. Nei parchi naturali e sull'Alpe di Siusi si può solo guardare. In Trentino valgono altre regole.",
     "all": "Tutti i {n} luoghi",
     "search": "Cerca luogo, cima o cristallo",
     "found": "{n} luoghi in elenco",

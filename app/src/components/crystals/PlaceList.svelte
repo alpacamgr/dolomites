@@ -81,7 +81,7 @@
   </label>
   {#if shown.length}<span aria-hidden="true">{t('mark.rock')}</span><span aria-hidden="true">{t('mark.finds')}</span>{/if}
 </div>
-{#if choice.outside}<p class="note">{t('places.outside_note')}</p>{/if}
+{#if choice.outside && rows.length}<p class="note">{t('places.outside_note')}</p>{/if}
 
 <ol bind:this={list} onpointerleave={() => onpoint(null)}>
   {#each shown as r (r.place.id)}
@@ -122,7 +122,7 @@
   .search input:focus-visible { outline: 2px solid var(--glow); outline-offset: 0; }
 
   .heads, .row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 46px 48px; }
-  .heads:lang(it), .heads:lang(it) ~ ol .row { grid-template-columns: 28px minmax(0, 1fr) 46px 78px; } /* Ritrovamenti */
+  .heads:lang(it), .heads:lang(it) ~ ol .row { grid-template-columns: 28px minmax(0, 1fr) 46px 86px; } /* Ritrovamenti */
   .heads { align-items: center; margin-top: 4px; font: var(--type-note); color: var(--paper-2); }
   .heads span { text-align: right; }
   .heads label { position: relative; grid-column: 1 / 3; display: flex; align-items: center; min-height: 44px; cursor: pointer; }

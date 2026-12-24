@@ -450,7 +450,12 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
     cover(c: ViewPadding) { cover = c; layout(); },
 
     resize() { engine.resize(); },
-    dispose() { cancelAnimationFrame(fade); cancelAnimationFrame(naming); engine.dispose(); },
+    dispose() {
+      cancelAnimationFrame(fade);
+      cancelAnimationFrame(naming);
+      lands.length = 0; // the pointer can still leave a number, and layout() would fade the names again
+      engine.dispose();
+    },
   };
 }
 export type CrystalMap = Awaited<ReturnType<typeof createCrystalMap>>;

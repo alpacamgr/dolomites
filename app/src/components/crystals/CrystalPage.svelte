@@ -465,8 +465,8 @@
 
 <style>
   .explorer { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#2b3a52, #6f5f62 34%, #4a4552 46%, #2a2c38); color: var(--paper); }
-  .map { position: absolute; inset: 0; isolation: isolate; opacity: 0; forced-color-adjust: none; transition: opacity 300ms ease-out; }
-  .map.ready { opacity: 1; }
+  .map { position: absolute; inset: 0; isolation: isolate; opacity: 0; pointer-events: none; forced-color-adjust: none; transition: opacity 300ms ease-out; }
+  .map.ready { opacity: 1; pointer-events: auto; }
   .map :global(canvas:focus-visible) { outline: 2px solid var(--glow); outline-offset: -3px; }
 
   .cross { position: absolute; display: none; inset: 0 var(--side) var(--cover) 0; place-items: center; pointer-events: none; }
@@ -528,6 +528,7 @@
   .foot button { min-width: 44px; min-height: 44px; margin: -13px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: rgba(244, 237, 226, 0.5); text-underline-offset: 4px; cursor: pointer; pointer-events: auto; }
   .foot button:hover { text-decoration-color: currentColor; }
   .credit button { margin-left: 2px; text-align: right; }
+  .key button { margin-left: 8px; }
   .key i { forced-color-adjust: none; width: 10px; height: 10px; margin: 0 6px 0 10px; border-radius: 3px; }
   .key .good { background: var(--crystal); }
   .key .possible { background: #397370; }
