@@ -193,4 +193,4 @@ mineral and map position but never the user's location; clear offline behaviour,
 - Texture estimate under 150 MB at 390x844 and under 200 MB at 820x1180.
 - At 844x390 at least 60% of the stage height is clear of panels.
 
-Measuring scripts and captures (temporary): `C:/Users/Supm3n/AppData/Local/Temp/claude/s/485322450243/scratchpad/mobile/`.
+Measuring scripts and captures (temporary): `<temporary folder>/mobile/`.

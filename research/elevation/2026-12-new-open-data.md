@@ -5,7 +5,7 @@ Research date: 2026-12-24. Test window: Val Gardena, 11.55-11.95 E, 46.45-46.68 
 Refutation pass 2026-12-24 (second reader): corrections are marked **[rechecked]**, **[corrected]** or **[not confirmed]**. Details in section 11.
 
 Tags: `[verified 2026-12-24]` = request run or page opened in this pass. `[from search, not opened]` = seen only in search results.
-Samples: `C:/Users/Supm3n/AppData/Local/Temp/claude/s/485322450243/scratchpad/open-data/` (called `S/` below, 159 MB, temporary folder: copy anything worth keeping).
+Samples: `<temporary folder>/open-data/` (called `S/` below, 159 MB, temporary folder: copy anything worth keeping).
 
 ## 0. Read first: a licence conflict that affects the live site
 
@@ -185,7 +185,7 @@ Phones: about 180 KB per terrain tile plus about 75 KB per photo tile is heavy o
 
 ## 11. Refutation pass (2026-12-24)
 
-Method: repeated live requests and read licence records myself. Temp files: `C:/Users/Supm3n/AppData/Local/Temp/claude/s/485322450243/scratchpad/verify-data/`.
+Method: repeated live requests and read licence records myself. Temp files: `<temporary folder>/verify-data/`.
 
 ### Confirmed on repeat `[verified 2026-12-24]`
 

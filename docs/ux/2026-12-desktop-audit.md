@@ -4,7 +4,7 @@ Scope: the live site at 1440x900, 1920x1080 and 1280x720, English only, headless
 (so nothing here says anything about frame rate on normal hardware). No app code was changed.
 Prototype pictures were made by changing paint values on the live page through its own `?debug=1` hook.
 
-Captures: `C:/Users/Supm3n/AppData/Local/Temp/claude/s/485322450243/scratchpad/desktop/`
+Captures: `<temporary folder>/desktop/`
 (`a1440`, `b1920`, `c1280` = current site; `proto`, `proto2`, `proto4` = prototypes; `refs` = other sites).
 The scratchpad is temporary: copy anything worth keeping. Best three: `proto4/hero-title.jpg`,
 `proto2/reefs-rock.jpg`, `proto4/vg-host.jpg`.

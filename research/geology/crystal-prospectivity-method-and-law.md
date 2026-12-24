@@ -194,7 +194,7 @@ For "No known reason", say: "The map gives no hint of crystal cavities in this r
 
 ## A7. Reproducing this
 
-Scripts in `C:/Users/Supm3n/AppData/Local/Temp/claude/s/485322450243/scratchpad/method-law/`: `proto.py` (layers), `test2.py` (four-term test), `final.py` (recommended recipe, preview.png), `st.py` (permit overlap). Second pass: `../verify-law/chk.py`, `chk2.py`, `chk3.py` (new formula, pit filling, check table), `b.py` (split by province). `final.py` still holds the first formula. Temporary folder: port into `data/scripts/terrain/` if the feature goes ahead. Run time under two minutes. At this size the result can ship as small static tiles or vector polygons.
+Scripts in `<temporary folder>/method-law/`: `proto.py` (layers), `test2.py` (four-term test), `final.py` (recommended recipe, preview.png), `st.py` (permit overlap). Second pass: `../verify-law/chk.py`, `chk2.py`, `chk3.py` (new formula, pit filling, check table), `b.py` (split by province). `final.py` still holds the first formula. Temporary folder: port into `data/scripts/terrain/` if the feature goes ahead. Run time under two minutes. At this size the result can ship as small static tiles or vector polygons.
 
 ---
 
