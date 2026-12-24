@@ -51,15 +51,31 @@ img { max-width: 100%; height: auto; display: block; }
 .title-card + .beat { margin-top: 45svh; }
 
 @media (max-width: 900px) {
-  /* the card before has left the screen when the next one is at its reading position */
-  .story { --read-top: 52svh; --gap: 52svh; --gap-chapter: 70svh; }
-  .card { margin-inline: auto; padding: 16px 18px; }
+  /* A card is read low on the screen, just clear of the key button, and the one before it has faded out below the rail. */
+  .story { --rail-end: calc(max(8px, env(safe-area-inset-top)) + 72px); --read-top: max(52svh, 100svh - 330px); --gap: calc(var(--read-top) - 60px); --gap-chapter: 70svh; }
+  .card { margin-inline: auto; padding: 16px 18px; border: 1px solid var(--line); }
   .card p { margin-bottom: 10px; }
   .title-card p { font-size: 17px; margin-bottom: 8px; }
   .beat { padding-bottom: 14px; }
-  .title-card + .beat { margin-top: 44svh; }
+  .title-card + .beat { margin-top: var(--gap); }
   .narrative { padding-bottom: 40svh; }
 }
+/* A card that reaches the rail stays there and fades out over the next 110 px of scroll. A tall one moves on until its
+   end is in the upper half. Older browsers: class .past, set in NarrativeSection.astro. */
+@media (max-width: 900px) and (min-height: 501px), (max-width: 900px) and (orientation: portrait) {
+  @supports (animation-timeline: view()) {
+    .card {
+      animation: card-leaves linear both, card-gone linear both; animation-timeline: view(block var(--rail-end) 0px);
+      animation-range: exit-crossing max(0%, 100% - 45svh) exit-crossing max(110px, 100% - 45svh + 110px);
+    }
+  }
+  @supports not (animation-timeline: view()) {
+    .card { transition: opacity 200ms; }
+    .card.past { opacity: 0; pointer-events: none; }
+  }
+}
+@keyframes card-leaves { to { opacity: 0; transform: translateY(110px); } }
+@keyframes card-gone { to { pointer-events: none; } }
 @media (orientation: landscape) and (max-height: 500px) {
   .story {
     --card-w: calc(44vw - env(safe-area-inset-left) - 12px); --card-left: max(12px, env(safe-area-inset-left));
