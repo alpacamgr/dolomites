@@ -53,8 +53,8 @@ export const createLava: MakePart = ({ gl, light, shared }) => {
   const camera = new THREE.PerspectiveCamera(44, 1, 0.03, 40);
   const geometries: THREE.BufferGeometry[] = [];
   const own = {
-    flesh: { value: null as THREE.Texture | null }, crust: { value: null as THREE.Texture | null }, lamp: { value: new THREE.Vector4(-2.1, 1.75, -2.6, 0.12) }, spot: { value: new THREE.Vector2(0.3, 0.1) },
-    mud: { value: LOW.mud }, crack: { value: new THREE.Vector2() }, travel: { value: 0 }, lens: { value: new THREE.Vector3() }, black: { value: 0 }, ember: { value: 1 },
+    flesh: { value: null as THREE.Texture | null }, crust: { value: null as THREE.Texture | null }, lamp: { value: new THREE.Vector4(-2.1, 1.75, -2.6, 0.14) }, spot: { value: new THREE.Vector2(0.3, 0.1) },
+    mud: { value: LOW.mud }, crack: { value: new THREE.Vector2() }, travel: { value: 0 }, lens: { value: new THREE.Vector3() }, black: { value: 0 }, aside: { value: 0 }, ember: { value: 1 },
     lights: { value: Array.from({ length: LIGHTS }, () => new THREE.Vector4()) }, from: { value: new THREE.Matrix4() }, into: { value: new THREE.Matrix4() },
   };
   let u: Awaited<ReturnType<typeof shared.water>>;
@@ -111,7 +111,8 @@ export const createLava: MakePart = ({ gl, light, shared }) => {
       own.crack.value.set(smooth(0.0, 0.22, t), 0.075 * open);
       const out = smooth(0.84, 0.97, t);
       own.black.value = smooth(0.92, 0.99, t);
-      own.ember.value = 1 - 0.9 * out;
+=      own.aside.value = 0.8 * smooth(0.03, 0.3, t);
+      own.ember.value == 1 - 0.9 * out;
       u.clock.value = clock;
       u.bright.value = 0;
       // first the crack shines, then the front of the flow
