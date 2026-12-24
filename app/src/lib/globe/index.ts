@@ -52,20 +52,16 @@ export interface GlobeRuntime {
   stats(): GlobeStats;
   /** where the marker is on screen, CSS pixels (QA) */
   markerScreen(): { x: number; y: number } | null;
-  /** middle and radius of the globe on screen, CSS pixels (QA) */
-  frameOnScreen(): { x: number; y: number; r: number };
   /** the latitude toy's marker, moved by the slider in the card; no callback */
   setLatitudeGuess(lat: number): void;
   setLocked(v: boolean): void;
 }
 
 const SLICE_MA = 5;
-const FOV_DEG = 45;
+/** the field of view of MapLibre, so that both engines draw the same picture from the same place (story/track.ts) */
+const FOV_DEG = 36.86989764584402;
 const HALF_TAN = Math.tan((FOV_DEG * Math.PI) / 360);
 const MAX_RATIO = 1.5;
-/** From this distance on, a chapter means "the whole Earth": it is then fitted into the free part of the stage. */
-const WHOLE = 2.2;
-const NEAREST = 1.25;
 /** The reader's zoom stops where one texel of relief covers this many CSS pixels. The coast stays sharp (shaders.ts). */
 const MAX_TEXEL_PX = 4;
 const TEXEL_DEG = 360 / 2048;
@@ -111,7 +107,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   let height = 1;
   let padding = NO_PADDING;
   let storyView: GlobeCamera = { lat: 20, lon: 10, distance: 2.6 };
-  let disc = { x: 0, y: 0, r: 1 };
 
   let ma = Number.NaN;
   let direction: 1 | -1 = -1;
@@ -170,7 +165,12 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       // preloading behind the terrain: draw the result once, so that the first visible frame has nothing left to set up
       lastFrame = 0;
       if (store?.pendingUploads()) schedule();
-      else { bind(); draw(); }
+      else {
+        bind();
+        // nobody sees it: no fade from the plain sphere when the globe comes on screen
+        if (shownA && ready < 1) { ready = 1; globe!.uniforms.ready.value = 1; refreshStatus(); }
+        draw();
+      }
       return;
     }
     if (!uploading) bind();
@@ -188,6 +188,8 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   function draw() {
     if (!renderer || !controls) return;
     controls.writeCamera(camera);
+    const near = (controls.view.distance - 1) * 0.2;
+    if (Math.abs(near / camera.near - 1) > 0.05) { camera.near = near; camera.updateProjectionMatrix(); }
     camera.updateMatrixWorld();
     // The sun stays at the upper left of the view, so the middle of the globe is always lit and the
     // evening edge always falls on the lower right. Decoration: it makes no claim about a time of day.
@@ -445,37 +447,20 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     layout();
   }
 
-  /** Where the globe sits: in the middle of the part no card covers, as large as fits with its glow. */
+  /** The camera looks at the middle of the part no card covers. */
   function layout() {
-    const p = padding;
-    const w = width - p.left - p.right;
-    const h = height - p.top - p.bottom;
-    disc = { x: p.left + w / 2, y: p.top + h / 2, r: Math.min(w, h) * (width < height ? 0.48 : 0.45) };
+    const { top, right, bottom, left } = storyView.padding ?? padding;
     camera.aspect = width / height;
-    camera.setViewOffset(width, height, width / 2 - disc.x, height / 2 - disc.y, width, height);
+    camera.setViewOffset(width, height, (right - left) / 2, (bottom - top) / 2, width, height);
     camera.updateProjectionMatrix();
     if (controls) {
       controls.limits.min = 1 + (TEXEL_DEG * height) / (MAX_TEXEL_PX * FOV_DEG);
-      controls.limits.max = Math.max(4, fitDistance() * 1.25);
-      controls.place(frameView(storyView));
+      controls.place(viewOf(storyView));
     }
     markDirty();
   }
 
-  /** Distance at which the globe has the radius `disc.r` on screen. */
-  function fitDistance(): number {
-    return 1 / Math.sin(Math.atan((disc.r * 2 * HALF_TAN) / height));
-  }
-
-  /**
-   * A chapter's `distance` means the same on every screen: from 2.2 on the whole Earth, as large as the
-   * free part of the stage allows; below that proportionally closer, down to the surface.
-   */
-  function frameView(v: GlobeCamera): GlobeView {
-    const fit = fitDistance();
-    const distance = v.distance >= WHOLE ? Math.max(v.distance, fit) : 1 + ((fit - 1) * (v.distance - 1)) / (WHOLE - 1);
-    return { lat: v.lat, lon: v.lon, distance: Math.max(NEAREST, distance) };
-  }
+  const viewOf = ({ lat, lon, distance, pitch = 0, bearing = 0 }: GlobeCamera): GlobeView => ({ lat, lon, distance, pitch, bearing });
 
   function applyLayers(layers: LayerRef[]) {
     const styles = layers.flatMap((l) => (l.style ?? '').split('+'));
@@ -597,7 +582,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
           equator: v(0.34),
         },
       });
-      const ball = new THREE.SphereGeometry(1, 128, 64);
+      const ball = new THREE.SphereGeometry(1, 256, 128);
       scene.add(new THREE.Mesh(ball, globe));
 
       const air = new THREE.ShaderMaterial({
@@ -620,7 +605,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
       el.append(labels.root);
 
-      controls = new GlobeControls(canvas, markDirty, FOV_DEG, { min: 1.5, max: 4 });
+      controls = new GlobeControls(canvas, markDirty, FOV_DEG, { min: 1.5, max: 6 });
       if (options.debug) (window as unknown as { __globe?: unknown }).__globe = { engine, camera, scene, renderer, getStore: () => store };
 
       ro = new ResizeObserver(resize);
@@ -657,8 +642,8 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     setCamera(cam: GlobeCamera | TerrainCamera, durationMs = 0) {
       if (!('distance' in cam)) return;
       storyView = cam;
-      if (durationMs > 0 && !options.reduceMotion) controls?.fly(frameView(cam), durationMs, performance.now());
-      else controls?.place(frameView(cam));
+      if (durationMs > 0 && !options.reduceMotion) controls?.fly(viewOf(cam), durationMs, performance.now());
+      else layout();
       markDirty();
     },
 
@@ -763,7 +748,6 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       loading: status.loading,
     }),
     markerScreen: () => (marker && labels ? labels.project(marker.at, camera) : null),
-    frameOnScreen: () => ({ ...disc }),
     setLocked(v) { controls?.setLocked(v); },
 
     dispose() {

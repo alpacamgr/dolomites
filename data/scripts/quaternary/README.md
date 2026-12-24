@@ -16,11 +16,11 @@ python build_lgm_extent.py          # -> terrain/lgm-extent.geojson
 python build_faults.py              # -> terrain/faults.geojson
 python build_curves.py              # -> curves/*.json
 python build_ics_chart.py           # -> ics-chart.json
-python build_ice_frames.py          # -> terrain/ice/{ka}.webp, thickness/{ka}.png, index.json, meta.json
+python build_ice_surface.py         # -> terrain/ice/base.bin, part-*.bin, flow.bin, index.json, meta.json
 ```
 
-`build_ice_frames.py` writes all frames to `terrain/ice.part` and swaps the
-folder in at the end. It streams the NetCDF one snapshot at a time.
+`build_ice_surface.py` needs the elevation tiles of `data/scripts/terrain/` at zoom 9. It
+writes to `terrain/ice.part` and swaps the folder in at the end.
 
 Downloads for RGI 7.0 (5 MB), Reinthaler & Paul LIA (14 MB), DISS 3.3.1
 (WFS GeoJSON, sub-MB), and the small curve text files are performed inline
@@ -30,8 +30,8 @@ in `data/manifests/`.
 
 Python environment: `E:/Projects/Dolomites/.venv/Scripts/python.exe`. All
 packages already installed in the venv (see the pip install log at
-`data/pip-install.log`). No external rasterio, no external GDAL; ice-frame
-reprojection is `pyproj + scipy.ndimage.map_coordinates` on a regular UTM ->
+`data/pip-install.log`). No external rasterio, no external GDAL; the
+reprojection of the ice is `pyproj + scipy.ndimage.map_coordinates` on a regular UTM ->
 Web Mercator target grid.
 
 ## Seguinot NetCDF - findings that drove the ice pipeline
@@ -51,7 +51,8 @@ per the run rationale below) opens with:
   PISM writes it). x in [150000, 1050000] m, y in [4820000, 5420000] m.
 - Data variables include `thk` (ice thickness, m), `topg` (bed elevation, m),
   surface / basal ice-velocity components, basal-temperate-ice thickness and
-  pressure-adjusted basal ice temperature. This pipeline only uses `thk`.
+  pressure-adjusted basal ice temperature. This pipeline uses `thk`,
+  `topg` and, for the stripes, `uvelsurf` and `vvelsurf`.
 - Ice-thickness range at the LGM (25 ka): trunk-glacier maxima ~2.2-2.3 km,
   consistent with the ~2 km figure quoted for the Bolzano basin in the
   research notes.
@@ -64,15 +65,11 @@ CENOGRID and PhanDA (both already shipped on the site).
 
 ## Coordinate system used everywhere
 
-- Ice-frame source CRS: UTM 32N (PISM run definition, see above).
-- Ice-frame target CRS: Web Mercator (EPSG:3857):
-  - **Frames**: 320 x 232 px lossless WebP at the 1 km of the model, only
-    the alpha channel filled (the app adds the colour), covering 9.5-13.5
-    deg E, 45.5-47.5 deg N. Until 2026-12-24 they were coloured and twice as
-    large (20.4 MB, now 2.7 MB).
-  - **16-bit thickness PNGs**: the same grid; whole metres (max observed
-    ~2300 m at LGM).
-  - Bilinear resampling; no detail below the 1 km of the source.
+- Ice source CRS: UTM 32N (PISM run definition, see above).
+- Ice target CRS: Web Mercator (EPSG:3857), 383 x 334 cells of the model's 1 km over
+  9-14 deg E, 45-48 deg N; bilinear resampling. What the heights mean and how the files
+  are packed: docs/04 section 2.3. Until 2026-12-24 the folder held one picture of the
+  thickness per 1,000 years.
 - Vector overlays (`glaciers-*.geojson`, `lgm-extent.geojson`,
   `faults.geojson`): WGS84 lon/lat, coordinates rounded to 5 decimals.
   Glacier outlines are simplified by 5 m in UTM 32N (`common.simplify_outline`).

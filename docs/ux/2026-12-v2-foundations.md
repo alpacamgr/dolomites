@@ -54,17 +54,15 @@ Smooth motion is a release blocker, and three packages meet here, so the split i
 
 | Who | Does |
 |---|---|
-| WP-A | Runs the only easing loop. From the eased scroll position it works out time and camera and calls `engine.setTime(unit, value)` and `engine.setCamera(camera)` once per frame while something changes. The camera rests while a card is at the reading position and travels through the gap to the next one |
+| WP-A | Runs the only easing loop. From the eased scroll position it works out time and camera and calls `engine.setTime(unit, value)` and `engine.setCamera(camera)` once per frame while something changes. Neither ever rests: the cards are points on one smooth path from the mountains into space and back (`lib/story/track.ts`), checked by `tools/qa/film-check.mjs` |
 | WP-B, WP-C | Draw what they are given, in that frame. `setState` places `state.camera` at once. Fades of look, highlight and names belong to the engine and can turn round at any moment |
 | WP-F | Has no scroll: uses `engine.setCamera(camera, 1400)` for single flights; a gesture or the next call ends them |
 
 ```ts
-// WP-A, inside its one requestAnimationFrame loop; from and to are two entries of loadBeats()
-engine.setTime(unit, timeAt(eased));
-engine.setCamera(mix(from.camera, to.camera, eased));   // bearing the short way round
+// WP-A, inside its one requestAnimationFrame loop
+const f = track.sample(eased);   // cameras, time, lights and layers, opacity of the terrain over the globe
+engines.frame(f);
 ```
-
-Today's terrain engine still flies on `setState` and eases `setCamera`; WP-B changes that. Until both are merged the camera can look wrong in the other package's build.
 
 ## Sheet
 

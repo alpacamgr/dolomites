@@ -50,6 +50,9 @@ caveats: |
   Time axis is cftime NoLeap years, converted to integer ka using ka = round(-year/1000);
   the initial (120 ka) state is not written, so labelled ages are 119..0 ka.
 processing:
-  - step: reproject to Web Mercator 320 x 232 (the 1 km of the model), write thickness as transparency (alpha-only WebP) and as 16-bit PNG in whole metres
-    script: data/scripts/quaternary/build_ice_frames.py
-    output: app/public/data/terrain/ice/{ka}.webp, app/public/data/terrain/ice/thickness/{ka}.png
+  - step: >
+      reproject to Web Mercator 383 x 334 (the 1 km of the model); height of the ice surface from topg (first snapshot,
+      without ice load) + thk, ice under 300 m increasingly filled into the 105 m relief of the map with the same volume;
+      surface velocity (uvelsurf, vvelsurf) averaged to 3 km every 5 kyr; steps of 6 m, tolerance 12 m
+    script: data/scripts/quaternary/build_ice_surface.py
+    output: app/public/data/terrain/ice/{base,part-*,flow}.bin

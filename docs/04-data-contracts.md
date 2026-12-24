@@ -97,12 +97,19 @@ Geometry (2026-09-12): all sources form one polygon coverage (boundaries noded t
 
 Until the merged archive exists, `geology-suedtirol.pmtiles` stays in place with the same layer and properties. Properties: `unit_name`, `unit_code`, `age_min_ma` (younger bound) and `age_max_ma` (older bound), both in Ma, null unless the unit is dated; `age_label`, the source's own age text, present when `age_basis` is `source` or `withheld` and null otherwise; `age_basis`, one of `source` (dated with the age stated by the polygon's own map), `legend_join` (the map names formations without a usable age, dated by joining the formation names to another cited legend, envelope of their ages), `class_rule` (dated by a deposit-type rule with a cited basis, e.g. Veneto Quaternary deposit classes), `withheld` (the source states an age that this site does not use for colour) or `none` (the source gives no usable age: no age, water, ice, anthropic or unmappable ground); `age_withheld_reason`, only for `withheld` (else null), one of `metamorphic_event` (the stated age is a metamorphic, deformation or subduction event: ISPRA metamorphicProcess/faulting, GeoSphere subduction), `contradiction` (the source's attributes contradict each other: the per-unit ISPRA review by `data/scripts/terrain/review_ispra_100k_units.py`, swisstopo descriptions or legends that contradict the age fields), `young_bedrock` (ISPRA gives a Cenozoic or Quaternary age to volcanic, plutonic, dyke, metamorphic or lithified bedrock, e.g. the Bolzano porphyries as 'Cenozoic'), `unmappable_interval` (no ICS chart interval for the stated younger bound, e.g. 'Terziario (?)', 'frühes Paläozoikum', 'Unknown') or `open_range` (an age open on one side or spanning eons, e.g. 'pre-Permiano', Proterozoikum-Känozoikum); `lithology`; `color` (hex, official ICS colour of the younger interval of a dated unit; null for `withheld` and `none`); `source`. Numbers and colour of withheld units stay null. Ages are derived from the sources' stage names via the ICS chart and the mapping table `data/scripts/terrain/geology_age_mapping.json`, which lists the cited `authorities`, the evidence of every join and rule and the `age_basis_contract`; the maps themselves carry no numeric ages. The geology layer is labelled `interpreted` (docs/03): a geological map is drawn by researchers from field evidence, and its ages are derived by this project. Other provinces stay WMS overlays in v0.1, listed in `terrain/wms.json`.
 
-### 2.3 Ice frames — `terrain/ice/`
+### 2.3 Ice surface — `terrain/ice/`
 
-- `index.json`: `{ "ages_ka": [120, 119, "...", 0], "path_pattern": "terrain/ice/{ka}.webp", "bounds": [minLon, minLat, maxLon, maxLat], "crs": "EPSG:3857", "size": [w, h], "thickness_size": [w, h], "native_resolution_m": 1000, "render_scale": 2, "encoding": "rgba-colorized", "thickness_stops_m": [[0, "transparent"], [50, "..."], "..."], "run": "alpcyc.1km.epica.pp", "resolution_m": 1000 }`
-- `{ka}.webp`: lossless WebP, RGBA at twice the native 1 km model resolution (bilinear), already colorized and alpha-blended by thickness so the app can drop it into a MapLibre `image` source using `bounds` as the four corners (in lon/lat, but the image itself must be rendered in Web Mercator so it drapes correctly). Areas with thickness below 10 m are fully transparent.
-- Also `thickness/{ka}.png`: 16-bit grayscale PNG (metres, 0..65535) at native 1 km resolution (`thickness_size`), same bounds, for numeric readouts. The app reads `path_pattern` and sizes from `index.json` and never hardcodes them.
-- **v2:** `encoding: "alpha"`, `size: [320, 232]`, `render_scale: 1`. The colour channels are all 0 and the alpha channel is the same function of thickness as before (the fourth value of each entry in `thickness_stops_m`). The app colours the frame from alpha. Everything else in `index.json` stays.
+Height of the modelled ice surface every 1,000 years, 119 to 0 ka, on a grid of 383 x 334 cells of about 1 km in Web Mercator (rows from north, 9-14° E, 45-48° N: the whole relief, so the ice has no edge of its own). Written by `data/scripts/quaternary/build_ice_surface.py`; label `modeled`. The files belong together and are rewritten together.
+
+- `index.json`: `{ "run", "bounds": [minLon, minLat, maxLon, maxLat], "crs": "EPSG:3857", "size": [w, h], "native_resolution_m", "step_m": 6, "tolerance_m": 12, "base": "base.bin", "flow": { "file", "size": [w, h], "ages_ka": [...] }, "parts": [{ "file": "part-0.bin", "ages_ka": [119, "...", 110] }, "..."] }`. Ages run from old to young, without gaps.
+- All `.bin` files: zlib. Unpacked, one byte per symbol; 255 means that the value is the next of the 16-bit little-endian numbers that follow the bytes. `zigzag` maps 0, -1, 1, -2 ... to 0, 1, 2, 3 ...
+- `base.bin`: `w * h` symbols, zigzag of the difference to the cell above and then to the left. In `step_m`: the height at which the first ice of the cell appears.
+- `part-<n>.bin`: `w * h` symbols per age. Per row, 0 = the cell has not changed since the age before in the same file; otherwise zigzag of (change minus the change of the cell to the left) plus 1. The sum of the changes is the height of the surface above `base` in `step_m`, 0 = no ice. The first age of a file counts from 0.
+- `flow.bin`: velocity at the ice surface, every 5,000 years, 3 km cells: per age the plane of the east, then of the south component, -127..127, zigzag of the difference to the age before. The vector points along the flow; its length is `asinh(v / 10) / asinh(600) * 127` with v in metres per year.
+
+What the height is: from 300 m of ice on, the ground of the model plus its thickness. Up to 80 m, the same volume of ice filled into the finer relief of this map within the cell, lowest places first; in between a mix of both. Without this every ravine would drown under ice that is a few metres thick in the model. `meta.json` compares the volume (`ice_volume_check_ka`). The ground is taken without the sinking under the ice (up to 162 m in the file). Every height lies within `tolerance_m` of this rule.
+
+What the app draws (`app/src/lib/terrain/ice.ts`): a surface in space that meets the relief by depth. Between two snapshots the height, not the picture, is interpolated in a straight line, with the corner at a snapshot rounded over 250 years on both sides, where it can miss the snapshot by a sixteenth of the change of slope. Outside the ice the surface goes on below the ground, so that the edge travels; its path between two snapshots is interpolated, not modelled. 120 ka shows the first snapshot, 119 ka. **A peak that stands out of the ice does so because the map's relief is higher there than the ground of the model.** The model itself covers, for example, the Langkofel cell with 72 m at 24 ka. The stripes follow the modelled direction of flow and are strongest where the ice is fast; a single stripe is drawn noise, not a crevasse or moraine. The light on the surface exaggerates its slope.
 
 ### 2.4 Vector overlays — `terrain/`
 
@@ -183,7 +190,7 @@ scene:
   time:
     unit: ma | ka
     start: 300        # time at chapter entry
-    end: 250          # time at chapter exit; scrolling interpolates linearly
+    end: 250          # time at chapter exit; it runs with the scroll, see Time in 5.2
   camera:
     globe:   { lat: 20, lon: 15, distance: 2.6 }                      # distance in Earth radii
     terrain: { lon: 11.8, lat: 46.5, zoom: 10, pitch: 60, bearing: 20 }
@@ -224,7 +231,7 @@ scene:
 
 Only `id` and `sources` are required. **A field that is left out keeps what the previous beat showed**; the first beat starts from the chapter's scene, with no highlight and no names. `highlight: null` and `labels: []` switch off again. A new `camera` without `camera_phone` also ends the previous beat's phone camera. `time`, `sources` and `action` are never carried over.
 
-**Time.** A beat with `time` is an anchor: that time is shown when its card is at the reading position. Before the first anchor, between anchors and after the last one, time runs linearly with the scroll distance, from `scene.time.start` to `scene.time.end`. Two beats with the same `time` hold the clock.
+**Time.** A beat with `time` is an anchor: the clock reads about that time when its card is at the reading position. Time never stands still in a chapter with a clock. Neighbouring chapters of one unit share one clock, a smooth curve through their anchors (`app/src/lib/story/track.ts`), and the page gives more scroll to a gap in which more time passes (`--ma` and `--ka` in `global.css`, pixels per million and per thousand years). Where the cards of a screen size stand too close for an even speed, their times give way by a few steps, so a text must hold for a few million years around its anchor (a few thousand in the ice ages). Give two beats different times. `tools/qa/film-check.mjs` fails when the fastest turn of the wheel passes more than three times as much time as the slowest.
 
 **Text.** In `content/narrative/<lang>/<file>.md`, matched by the front matter `chapter`:
 
@@ -269,9 +276,14 @@ Both engines implement `SceneEngine` from that file. The story controller only t
 | `SceneState.padding` | both | pixels covered at each edge; the camera centres in the rest |
 | `onPick` | terrain | the rock under a press, or null when the pick is cleared |
 | `onContext` | both | WebGL context `lost`; globe only: base data `failed` to load; `restored` after either |
+| `GlobeCamera.pitch`, `bearing` | globe | as in MapLibre, around the point in the middle; both engines look through the same field of view (36.87 degrees), so the same camera gives the same picture |
+| `GlobeCamera.padding`, `TerrainCamera.padding` | both | like `SceneState.padding`, for a caller that moves it with the camera |
+| `setLayerProgress` | terrain | strength of a light or layer, set by the caller (below) |
 | `latitudeGuess`, `showLatitudes` | globe | the latitude toy |
 
-**One motion clock.** The caller (the story shell, or the crystal page) runs the only loop that eases scroll into time and camera. On every frame in which something changes it calls `setTime` and `setCamera(camera)` with the values for that frame. Engines draw them as they are: no easing, no flight started by `setState`. Two things stay in the engine: the short fades of look, highlight and names, which can turn round at any moment, and `setCamera(camera, durationMs)` for a single flight, for example on the crystal page.
+**One motion clock.** The caller (the story shell, or the crystal page) runs the only loop that eases scroll into time and camera. On every frame in which something changes it calls `setTime` and `setCamera(camera)` with the values for that frame. Engines draw them as they are: no easing, no flight started by `setState`. `GlobeCamera.distance` is drawn as it is; the story fits the whole Earth into the free part of the screen itself. Between globe and terrain the story flies one camera and cross-fades the two pictures (`engineManager.ts`). Two things stay in the engine: the short fades of look, layers, highlight and names, which can turn round at any moment, and `setCamera(camera, durationMs)` for a single flight, for example on the crystal page.
+
+A caller that wants a layer to follow the scroll itself calls `setLayerProgress(id, 0..1)` on the terrain engine, on every frame if need be, for a dataset id, a highlight, `look` or `space` (1 = the light and colours of the globe, for the cross-fade). The story does so for all of them; `null` gives the layer back to the engine's own fade.
 
 `RockPick` copies the tile attributes of section 2.2: `ageBasis` is `age_basis`; both ages are null for `withheld` and `none`. The interval is always shown as an interval, never as one year.
 

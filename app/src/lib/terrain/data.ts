@@ -44,16 +44,20 @@ interface TerrainMeta extends Meta {
   ring_max_zoom?: number;
 }
 
+/** Contract 2.3 */
 export interface IceIndex {
-  ages_ka: number[];
-  path_pattern: string;
   bounds: Bounds;
-  size?: [number, number];
-  render_scale?: number;
-  run?: string;
-  /** [thickness_m, [r, g, b, a 0..255]] used to colourise the published frames */
-  thickness_stops_m?: Array<[number, unknown]>;
+  size: [number, number];
+  /** metres per unit in the files */
+  step_m: number;
+  base: string;
+  flow: { file: string; size: [number, number]; ages_ka: number[] };
+  /** oldest first, and so are the ages in each */
+  parts: Array<{ file: string; ages_ka: number[] }>;
 }
+
+/** The ice worker hands over heights as whole numbers in this many units per metre. */
+export const ICE_HEIGHT_UNITS = 4;
 
 export interface Meta {
   dataset_id?: string;

@@ -67,7 +67,7 @@ const uiStrings = pickUi(strings, ['stage.', 'play.', 'sheet.', 'label.', 'nav.'
       </Stage>
       <div class="narrative" data-narrative>
         <Hero locale={locale} chapter={opening.chapter.id} start={start} />
-        {story.map(({ chapter, beats }) => <NarrativeSection chapter={chapter} beats={beats} locale={locale} />)}
+        {story.map(({ chapter, beats }, i) => <NarrativeSection chapter={chapter} beats={beats} locale={locale} next={story[i + 1]?.chapter} />)}
       </div>
     </div>
     <AboutData locale={locale} />

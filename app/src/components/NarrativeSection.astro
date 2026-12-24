@@ -1,5 +1,9 @@
 ---
-/** A chapter: its title card, then its beats. Each card is one shot of the story controller. */
+/**
+ * A chapter: its title card, then its beats. Each card is one shot of the story controller. A leg is the stretch of
+ * scroll from one card to the next. Where time runs it is at least as long as the time that passes on it (`--d`), so that
+ * no turn of the wheel rushes through the ages (lib/story/track.ts).
+ */
 import Beat from './story/Beat.astro';
 import type { Beat as BeatData } from '@/lib/content/beats';
 import type { LoadedChapter } from '@/lib/content/chapters';
@@ -9,21 +13,30 @@ import { loadUi, type Locale } from '@/lib/i18n';
 import { createAgeReader } from '@/lib/story/age';
 import { toMa } from '@/lib/story/types';
 
-interface Props { chapter: LoadedChapter; beats: BeatData[]; locale: Locale }
+interface Props { chapter: LoadedChapter; beats: BeatData[]; locale: Locale; next?: LoadedChapter }
 
-const { chapter, beats, locale } = Astro.props;
+const { chapter, beats, locale, next } = Astro.props;
 const { unit, start, end } = chapter.scene.time;
 const age = createAgeReader(locale, loadUi(locale), loadIcs())(0, {
   start_ma: chapter.subject_age_start_ma ?? toMa(unit, start),
   end_ma: chapter.subject_age_end_ma ?? toMa(unit, end),
 });
+const flight = next && next.scene.view !== chapter.scene.view;
+/** time at each card, as far as it is set, and at the end of the chapter */
+const times = [start, ...beats.map((b) => b.time), end];
+const legs = times.slice(1).map((t, i) => {
+  if (flight && i === beats.length) return '--d: var(--flight)';
+  return start === end || t === null || times[i] === null ? undefined : `--d: calc(${times[i] - t} * var(--${unit}))`;
+});
 ---
-<section class="chapter" data-chapter={chapter.id}>
-  <header class="card title-card" data-shot id={`chapter-${chapter.id}`} tabindex="-1">
-    <p>{age.numeral} {age.unit}</p>
-    <h2>{chapter.title[locale]}</h2>
-  </header>
-  {beats.map((beat) => <Beat beat={beat} locale={locale} />)}
+<section class:list={['chapter', { clocked: start !== end }]} data-chapter={chapter.id}>
+  <div class="leg" style={legs[0]}>
+    <header class="card title-card" data-shot id={`chapter-${chapter.id}`} tabindex="-1">
+      <p>{age.numeral} {age.unit}</p>
+      <h2>{chapter.title[locale]}</h2>
+    </header>
+  </div>
+  {beats.map((beat, i) => <div class="leg" style={legs[i + 1]}><Beat beat={beat} locale={locale} /></div>)}
   {/* a chapter that is not split into beats yet */}
   {beats.length === 0 && <article class="card beat" set:html={loadNarrative(chapter.id, locale)?.html} />}
 </section>

@@ -27,10 +27,7 @@
 /data/terrain/:set/tiles.json
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
-/data/terrain/ice/index.json
-  ! Cache-Control
-  Cache-Control: public, max-age=0, must-revalidate
-/data/terrain/ice/meta.json
+/data/terrain/ice/*
   ! Cache-Control
   Cache-Control: public, max-age=0, must-revalidate
 

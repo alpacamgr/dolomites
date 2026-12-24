@@ -27,18 +27,18 @@ export interface LookSpec {
   blend: { sky: number; horizonFog: number; ground: number };
 }
 
-const HEIGHTS = [1, 400, 900, 1300, 1800, 2100, 2400, 2700, 3000, 3400];
+const HEIGHTS = [1, 12, 400, 900, 1300, 1800, 2100, 2400, 2700, 3000, 3400];
 const VEIL_HEIGHTS = [1, 1000, 1600, 2100, 2600];
 
 /**
  * Start values came from the brief, section 3.3; changed after comparing variants on screen
  * (2026-12-24): the brief's dusk was brown and flat, its day milky; the next day was olive and noisy.
  */
-export const LOOKS: Record<Look, LookSpec> = {
+export const LOOKS: Record<Look | 'space', LookSpec> = {
   // Morning: the sun is on the rock, forests and valleys still lie in cool shade. Greener than ice, so that
   // no valley floor and no plain is taken for water.
   day: {
-    relief: ['#3a4e5a', '#435861', '#55696e', '#707f7e', '#9d988c', '#c0ab99', '#dcc1aa', '#f0d6c0', '#fbe9d9', '#fffaf4'],
+    relief: ['#3a4e5a', '#3a4e5a', '#435861', '#55696e', '#707f7e', '#9d988c', '#c0ab99', '#dcc1aa', '#f0d6c0', '#fbe9d9', '#fffaf4'],
     light: { direction: 285, altitude: 34, exaggeration: [0.3, 0.5], highlight: 'rgba(255,206,164,.6)', shadow: 'rgba(40,46,88,.62)' },
     veil: ['rgba(58,82,90,.8)', 'rgba(66,90,96,.66)', 'rgba(90,108,110,.38)', 'rgba(138,132,130,.14)', 'rgba(160,150,145,0)'],
     sky: '#5a84b4', horizon: '#fdd5b8', fog: '#93a6b8',
@@ -46,10 +46,18 @@ export const LOOKS: Record<Look, LookSpec> = {
   },
   // Enrosadira: only the high rock still has the low western sun, the valleys lie in blue shade.
   dusk: {
-    relief: ['#1c2839', '#25344a', '#38485f', '#525e74', '#777788', '#a0898f', '#ca9a90', '#eeb09a', '#ffcdb2', '#fff4e6'],
+    relief: ['#1c2839', '#1c2839', '#25344a', '#38485f', '#525e74', '#777788', '#a0898f', '#ca9a90', '#eeb09a', '#ffcdb2', '#fff4e6'],
     light: { direction: 255, altitude: 30, exaggeration: [0.5, 0.5], highlight: 'rgba(255,160,125,.6)', shadow: 'rgba(30,36,72,.62)' },
     veil: ['rgba(30,44,68,.82)', 'rgba(34,47,72,.7)', 'rgba(44,54,82,.5)', 'rgba(66,64,90,.22)', 'rgba(80,60,74,0)'],
     sky: '#2f4064', horizon: '#f6b296', fog: '#66698c',
+    blend: { sky: 0.6, horizonFog: 0.8, ground: 0.5 },
+  },
+  // Seen from space: the globe's own colours (globe/palette.ts) under its light, for the cross-fade between the two.
+  space: {
+    relief: ['#8fb0b0', '#7d7a60', '#9a8e6f', '#b19c79', '#bca27d', '#c9ad87', '#d2b790', '#dcc09b', '#e4cdac', '#ead7ba', '#f0e1c9'],
+    light: { direction: 304, altitude: 39, exaggeration: [0.35, 0.45], highlight: 'rgba(255,240,215,.35)', shadow: 'rgba(40,36,44,.6)' },
+    veil: ['rgba(60,56,44,0)', 'rgba(60,56,44,0)', 'rgba(60,56,44,0)', 'rgba(60,56,44,0)', 'rgba(60,56,44,0)'],
+    sky: '#2f4064', horizon: '#c9b7a6', fog: '#66698c',
     blend: { sky: 0.6, horizonFog: 0.8, ground: 0.5 },
   },
 };
@@ -63,38 +71,38 @@ const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /**
  * Style values of a light between day (0) and dusk (1). `quiet` (0..1) takes colour and some brightness out
- * of the rock, so that a painted rock group is the only thing that glows.
+ * of the rock, so that a painted rock group is the only thing that glows. `far` (0..1) leads to the globe's light.
  */
-export function mixLooks(t: number, quiet = 0) {
-  const { day, dusk } = LOOKS;
-  const n = (a: number, b: number) => lerp(a, b, t);
+export function mixLooks(t: number, quiet = 0, far = 0) {
+  const { day, dusk, space } = LOOKS;
+  const n = (a: number, b: number, c: number) => lerp(lerp(a, b, t), c, far);
   const css = (c: number[]) => `rgba(${c.map((v) => +v.toFixed(3)).join()})`;
-  const mix = (a: string, b: string) => { const q = rgba(b); return rgba(a).map((v, i) => n(v, q[i])); };
+  const mix = (a: string, b: string, c: string) => { const [q, r] = [rgba(b), rgba(c)]; return rgba(a).map((v, i) => n(v, q[i], r[i])); };
   const calm = ([r, g, b, a]: number[]) => {
     const grey = (0.3 * r + 0.59 * g + 0.11 * b) * 0.88;
     return [lerp(r, grey * 0.97, quiet * 0.7), lerp(g, grey, quiet * 0.7), lerp(b, grey * 1.1, quiet * 0.7), a];
   };
-  const ramp = (heights: number[], a: string[], b: string[], f = (c: number[]) => c) => ['interpolate', ['linear'], ['elevation'],
-    ...heights.flatMap((m, i) => [m, css(f(mix(a[i], b[i])))])];
+  const ramp = (heights: number[], a: string[], b: string[], z: string[], f = (c: number[]) => c) => ['interpolate', ['linear'], ['elevation'],
+    ...heights.flatMap((m, i) => [m, css(f(mix(a[i], b[i], z[i])))])];
   return {
-    relief: ramp(HEIGHTS, day.relief, dusk.relief, calm),
-    veil: ramp(VEIL_HEIGHTS, day.veil, dusk.veil),
+    relief: ramp(HEIGHTS, day.relief, dusk.relief, space.relief, calm),
+    veil: ramp(VEIL_HEIGHTS, day.veil, dusk.veil, space.veil),
     hillshade: {
-      'hillshade-illumination-direction': n(day.light.direction, dusk.light.direction),
-      'hillshade-illumination-altitude': n(day.light.altitude, dusk.light.altitude),
+      'hillshade-illumination-direction': n(day.light.direction, dusk.light.direction, space.light.direction),
+      'hillshade-illumination-altitude': n(day.light.altitude, dusk.light.altitude, space.light.altitude),
       'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'],
-        8.5, n(day.light.exaggeration[0], dusk.light.exaggeration[0]), 11.5, n(day.light.exaggeration[1], dusk.light.exaggeration[1])],
-      'hillshade-highlight-color': css(calm(mix(day.light.highlight, dusk.light.highlight))),
-      'hillshade-shadow-color': css(mix(day.light.shadow, dusk.light.shadow)),
+        8.5, n(day.light.exaggeration[0], dusk.light.exaggeration[0], space.light.exaggeration[0]), 11.5, n(day.light.exaggeration[1], dusk.light.exaggeration[1], space.light.exaggeration[1])],
+      'hillshade-highlight-color': css(calm(mix(day.light.highlight, dusk.light.highlight, space.light.highlight))),
+      'hillshade-shadow-color': css(mix(day.light.shadow, dusk.light.shadow, space.light.shadow)),
     },
-    background: css(mix(day.fog, dusk.fog)),
+    background: css(mix(day.fog, dusk.fog, space.fog)),
     sky: {
-      'sky-color': css(mix(day.sky, dusk.sky)),
-      'horizon-color': css(mix(day.horizon, dusk.horizon)),
-      'fog-color': css(mix(day.fog, dusk.fog)),
-      'sky-horizon-blend': n(day.blend.sky, dusk.blend.sky),
-      'horizon-fog-blend': n(day.blend.horizonFog, dusk.blend.horizonFog),
-      'fog-ground-blend': n(day.blend.ground, dusk.blend.ground),
+      'sky-color': css(mix(day.sky, dusk.sky, space.sky)),
+      'horizon-color': css(mix(day.horizon, dusk.horizon, space.horizon)),
+      'fog-color': css(mix(day.fog, dusk.fog, space.fog)),
+      'sky-horizon-blend': n(day.blend.sky, dusk.blend.sky, space.blend.sky),
+      'horizon-fog-blend': n(day.blend.horizonFog, dusk.blend.horizonFog, space.blend.horizonFog),
+      'fog-ground-blend': n(day.blend.ground, dusk.blend.ground, space.blend.ground),
       'atmosphere-blend': 0,
     },
   };
@@ -145,17 +153,7 @@ export function faultColorExpression(): unknown[] {
 }
 
 /**
- * Display ramp for modelled ice thickness (metres to RGBA, alpha 0..1). The published frames carry the
- * thickness in their alpha channel; ice.ts inverts that and colours it with these stops, so no thickness
- * value is invented. White and thin on the ridges, bluer where thick; never opaque, so the relief below
- * still models the surface and rock above the ice stands out warm.
+ * Modelled ice in the light of `day` (the ice is not drawn at dusk): snow in the sun, snow in the shade of the
+ * sky, level snow between the two, and the colour of the stripes. Illustrative, like the light itself.
  */
-export const ICE_DISPLAY_STOPS: Array<[number, Rgba]> = [
-  [0, [244, 249, 252, 0]],
-  [10, [244, 249, 252, 0.3]],
-  [80, [236, 244, 250, 0.62]],
-  [250, [220, 234, 245, 0.78]],
-  [600, [190, 215, 235, 0.84]],
-  [1200, [150, 187, 220, 0.87]],
-  [2000, [108, 154, 202, 0.9]],
-];
+export const ICE_COLORS = { lit: '#fffbf5', level: '#e6edf3', shade: '#9db5d0', stripe: '#b7cbdd' };

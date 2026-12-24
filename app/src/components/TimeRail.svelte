@@ -64,12 +64,14 @@
     <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2 3.5 6l4 4" /></svg>
   </button>
 
+  {#key interval}
   <div class={['age', { ranged: interval }]}>
     <span class="numeral">{age.numeral}</span>
     <span class="unit">{age.unit}</span>
     <span class="period">{#if age.color}<i style:background={age.color}></i>{/if}<span>{age.period}</span></span>
     {#if interval}<span class="map-today">{t('age.map_today')}</span>{/if}
   </div>
+  {/key}
 
   <nav class="axis" aria-label={t('rail.timeline')} bind:clientWidth={axisW}>
     <div class="ticks" aria-hidden="true">
@@ -120,7 +122,10 @@
   .seg b { display: block; overflow: hidden; color: var(--paper-2); font: 400 12px/14px var(--font-sans); white-space: nowrap; text-overflow: ellipsis; }
   em { position: absolute; top: -3px; height: 10px; background: repeating-linear-gradient(105deg, transparent 0 4px, var(--paper-2) 4px 5.5px); }
   .marker { position: absolute; left: -1px; top: 0; width: 2px; height: 31px; background: var(--paper); pointer-events: none; will-change: transform; }
+  .marker { transition: opacity 400ms; }
   .marker.off { opacity: 0; }
+  .numeral, .unit, .period, .map-today, .span { animation: come 400ms; }
+  @keyframes come { from { opacity: 0; } }
   .span { position: absolute; top: 22px; height: 10px; min-width: 4px; border: 2px solid var(--paper); border-radius: 4px; pointer-events: none; }
 
   .stop { position: absolute; top: 0; width: 24px; height: 25px; margin-left: -12px; }

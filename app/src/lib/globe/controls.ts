@@ -5,9 +5,10 @@
  * the story's view as soon as the story moves on, so the two never fight.
  */
 import type { PerspectiveCamera } from 'three';
-import { lonLatToVec3 } from './geo';
+import { DEG, lonLatToVec3 } from './geo';
 
-export interface GlobeView { lat: number; lon: number; distance: number }
+/** `pitch` and `bearing` in degrees, as in MapLibre: they turn the camera around the point in the middle. */
+export interface GlobeView { lat: number; lon: number; distance: number; pitch: number; bearing: number }
 
 const INERTIA_MS = 240;  // velocity e-folding time after release
 const RETURN_MS = 260;   // the reader's turn fades out with this time constant
@@ -19,7 +20,7 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 
 
 export class GlobeControls {
   /** what is drawn: story view plus the reader's own turn */
-  readonly view: GlobeView = { lat: 20, lon: 10, distance: 2.6 };
+  readonly view: GlobeView = { lat: 20, lon: 10, distance: 2.6, pitch: 0, bearing: 0 };
   private readonly story: GlobeView = { ...this.view };
   /** the reader's turn: degrees, and the logarithm of the change in altitude */
   private readonly own = { lat: 0, lon: 0, zoom: 0 };
@@ -74,8 +75,8 @@ export class GlobeControls {
 
   private setStory(v: GlobeView) {
     const s = this.story;
-    if (Math.abs(s.lat - v.lat) + Math.abs(wrapLon(s.lon - v.lon)) + Math.abs(s.distance - v.distance) < 1e-6) return;
-    s.lat = v.lat; s.lon = v.lon; s.distance = v.distance;
+    if (Math.abs(s.lat - v.lat) + Math.abs(wrapLon(s.lon - v.lon)) + Math.abs(s.distance - v.distance) + Math.abs(s.pitch - v.pitch) + Math.abs(s.bearing - v.bearing) < 1e-6) return;
+    Object.assign(s, v);
     if (this.pointers.size === 0) { this.returning = true; this.vLat = this.vLon = 0; }
     this.changed = true;
   }
@@ -91,6 +92,8 @@ export class GlobeControls {
         lat: from.lat + (to.lat - from.lat) * k,
         lon: from.lon + (to.lon - from.lon) * k,
         distance: 1 + (from.distance - 1) * ((to.distance - 1) / (from.distance - 1)) ** k,
+        pitch: from.pitch + (to.pitch - from.pitch) * k,
+        bearing: from.bearing + wrapLon(to.bearing - from.bearing) * k,
       });
       if (t >= 1) this.flight = null;
     }
@@ -111,6 +114,8 @@ export class GlobeControls {
     v.lat = clamp(this.story.lat + o.lat, -MAX_LAT, MAX_LAT);
     v.lon = wrapLon(this.story.lon + o.lon);
     v.distance = 1 + (this.story.distance - 1) * Math.exp(o.zoom);
+    v.pitch = this.story.pitch;
+    v.bearing = this.story.bearing;
     return true;
   }
 
@@ -119,9 +124,16 @@ export class GlobeControls {
   }
 
   writeCamera(camera: PerspectiveCamera) {
-    lonLatToVec3(this.view.lon, this.view.lat, this.view.distance, camera.position);
-    camera.up.set(0, 1, 0);
-    camera.lookAt(0, 0, 0);
+    const { lat, lon, distance, pitch, bearing } = this.view;
+    const at = lonLatToVec3(lon, lat, 1, camera.position).clone();
+    const [b, p] = [bearing * DEG, pitch * DEG];
+    // the heading on the ground: north turned clockwise by the bearing
+    const north = lonLatToVec3(lon, lat + 90, 1, at.clone());
+    const east = north.clone().cross(at);
+    const ahead = north.multiplyScalar(Math.cos(b)).addScaledVector(east, Math.sin(b));
+    camera.position.copy(at).multiplyScalar(1 + (distance - 1) * Math.cos(p)).addScaledVector(ahead, -(distance - 1) * Math.sin(p));
+    camera.up.copy(ahead).multiplyScalar(Math.cos(p)).addScaledVector(at, Math.sin(p));
+    camera.lookAt(at);
   }
 
   dispose() {

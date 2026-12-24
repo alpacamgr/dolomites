@@ -3,7 +3,7 @@
   then sees three plate models and one measurement disagree. Nobody wins. The question itself is the text of the beat.
 
   <LatitudeGuess engine={globeEngine} active={beatIsCurrent} {uiStrings} />   uiStrings: play.*, label.*
-  While `active`, the globe shows the guess; hold the story at 240 Ma for as long (beat time: 240).
+  While `active`, the globe shows the guess. The answers are for 240 Ma; the clock of the story runs slowly past it.
 -->
 <script lang="ts">
   import { untrack } from 'svelte';

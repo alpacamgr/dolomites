@@ -1,208 +1,319 @@
 /**
  * The film: turns a scroll position into the picture that belongs to it. Pure and browser-safe.
  *
- *  - Every card is a stop. While a card is at the reading position the camera and an anchored clock rest;
- *    in the gap to the next card they travel. Both follow the scroll, so they run backwards just as well.
- *    A card taller than the screen (the toy, an opened Source note) holds the picture until its end is visible.
- *  - Look, highlight, names and layers change once, late in the gap, when the camera has almost arrived.
- *    The engines fade them.
- *  - Between a globe and a terrain chapter the outgoing camera falls (or rises) and the incoming one settles,
- *    with the cut in the middle. The engine manager does the fade through ink.
- *  - `shownMa` is what the age numeral reads. It also runs in the gap between two chapters, while the maps
- *    already hold the time of their own chapter.
+ *  - One camera for the whole story, from the mountains into space and back: a point on the ground in the middle of the
+ *    free part of the screen, the size of a pixel there, tilt and heading. The path is a uniform cubic B-spline through
+ *    the cards and a few waypoints. It is smooth everywhere, never overshoots, never rests, and does not pass exactly
+ *    through a card's camera: at its reading position a card has two thirds of the weight, its neighbours one sixth each.
+ *  - Where the story changes between globe and terrain the flight goes straight up or down over the Alps. Both engines
+ *    draw the same camera there, and `alpha` cross-fades them while both can show the whole screen.
+ *  - Time runs with every pixel of a chapter that has a clock, from its first to its last anchor. The cards are anchors
+ *    of a monotone curve, not stops; the distance between two cards grows with the time between them (NarrativeSection).
+ *  - Between the opening and the first globe card the globe turns back from today to 300 Ma.
+ *  - Light, painted rock and data layers ease along the same spline as the camera. Names, key and the card of the
+ *    moment change once, in the middle of a gap.
  */
-import type { GlobeCamera, TerrainCamera, TimeUnit } from '../scene-api';
+import type { GlobeCamera, TerrainCamera, TimeUnit, ViewPadding } from '../scene-api';
 import { toMa, type ClientChapter, type Shot } from './types';
 
+export type View = 'globe' | 'terrain';
 export interface Frame {
-  /** index into `Track.stops`: the card whose map state is shown */
+  /** index into `Track.stops`: the card of the moment */
   stop: number;
   chapter: number;
   shot: Shot;
-  view: 'globe' | 'terrain';
-  /** camera of each view that is on screen or about to be */
+  view: View;
+  /** camera of each view that is on screen or about to be, and the card whose state it shows */
   cameras: { globe?: GlobeCamera; terrain?: TerrainCamera };
+  stops: { globe?: number; terrain?: number };
+  /** opacity of the terrain over the globe */
+  alpha: number;
+  /** strengths of the terrain's lights, painted rock and layers (`setLayerProgress`), 0 to 1 */
+  strengths: Record<string, number>;
   time: { unit: TimeUnit; value: number };
+  /** what the age numeral reads, Ma */
   shownMa: number;
   /** the numeral reads the chapter's subject interval instead of one age */
   interval: { start_ma: number; end_ma: number } | null;
 }
 
-interface Stop { chapter: number; shot: Shot; view: 'globe' | 'terrain'; camera: GlobeCamera | TerrainCamera; y: number; hold: number; rest: number }
+interface Stop { chapter: number; shot: Shot; view: View; y: number }
 /** Scroll position at which a card is at the reading position, and how much further until its end is visible. */
 export type Place = [y: number, hold: number];
-type Point = [y: number, value: number];
+type Point = [x: number, value: number];
+type Curve = (x: number) => number;
+
+export interface Screen { width: number; height: number; phone: boolean; padding: ViewPadding }
 
 export interface Track {
   stops: Stop[];
-  /** `still`: reduced motion, the camera cuts from stop to stop */
+  /** `still`: reduced motion, the picture changes once between two cards */
   sample(y: number, still?: boolean): Frame;
-  /** scroll position in a globe chapter where the globe shows this age, or null */
+  /** scroll position in the globe chapters where the globe shows this age, or null */
   yAt(ma: number): number | null;
 }
 
-/** Part of the screen height the reader can scroll on each side of the reading position before the camera leaves. */
-const REST = 0.16;
-/** Where in the gap the map state changes; the camera is almost there (smoothstep(0.7) = 0.78). */
-const ARRIVE = 0.7;
+const EARTH_KM = 6371;
+/** Distance of the camera from the ground in screen heights: the 36.87 degrees that MapLibre and the globe look through. */
+const CAMERA_HEIGHTS = 1.5;
+/** km per pixel at the equator at zoom 0 */
+const KM_PER_PX = 40075.017 / 512;
+/** Extent of the elevation tiles: the terrain can be shown while the whole screen lies inside. */
+const DATA = { west: 9, south: 45, east: 14, north: 48 };
+const ALPS = { lon: 11.62, lat: 46.5 };
+const NONE: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
+/** From this distance on a chapter means "the whole Earth": it is then fitted into the free part of the screen. */
+const WHOLE = 2.2;
 const PHONE_ZOOM = 0.7;
-const DOLOMITES = { lat: 46.5, lon: 11.8 };
+/** Zoom levels over which the two pictures fade into each other, and over which the terrain then finds its own light. */
+const FADE_LEVELS = 1.4;
+const LIGHT_LEVELS = 1.7;
+/** The flights between the views, by share of the way: scale 1 = where the terrain covers the screen. */
+const DIVE = [{ at: 0.36, scale: 5.5, pad: 0.5 }, { at: 0.68, scale: 0.8, pad: 0 }];
+const RISE = [{ at: 0.19, scale: 0.62, turn: 0.75 }, { at: 0.38, scale: 3, turn: 0.35 }, { at: 0.52, scale: 13, turn: 0.1 }, { at: 0.66, scale: 0, turn: 0 }];
+/** Share of the way from the opening to the first globe card in which time runs back. */
+const REWIND = [0.5, 1];
+/** The first card of the globe has the whole Earth of today before it. */
+const SPACE: GlobeCamera = { lat: 24, lon: 14, distance: 2.7 };
+/** Rates of time between two pairs of cards differ at most this much; between them the curve adds a little. */
+const RATE_SPREAD = 2.2;
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
-const smooth = (t: number) => t * t * (3 - 2 * t);
-const unsmooth = (v: number) => 0.5 - Math.sin(Math.asin(1 - 2 * v) / 3);
+const ramp = (a: number, b: number, x: number) => { const t = clamp01((x - a) / (b - a)); return t * t * (3 - 2 * t); };
 const wrap180 = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
+const cosLat = (lat: number) => Math.cos((lat * Math.PI) / 180);
+/** even speed between two soft ends */
+const glide = (t: number) => { const r = 0.2, v = 1 / (1 - r); return t < r ? (v * t * t) / (2 * r) : t > 1 - r ? 1 - (v * (1 - t) ** 2) / (2 * r) : v * (t - r / 2); };
 
-function mixGlobe(a: GlobeCamera, b: GlobeCamera, t: number): GlobeCamera {
-  return {
-    lat: lerp(a.lat, b.lat, t),
-    lon: a.lon + wrap180(b.lon - a.lon) * t,
-    distance: a.distance * (b.distance / a.distance) ** t,
+/** Monotone cubic through the points: no overshoot, continuous slope. `ends`: slope at both ends as a share of the first and last secant. */
+function curve(points: Point[], ends = [1, 1]): Curve {
+  const n = points.length - 1;
+  const h = Array.from({ length: n }, (_, i) => points[i + 1][0] - points[i][0]);
+  const d = h.map((w, i) => (points[i + 1][1] - points[i][1]) / w);
+  const m = points.map((_, i) => {
+    if (i === 0) return d[0] * ends[0];
+    if (i === n) return d[n - 1] * ends[1];
+    const [w0, w1] = [2 * h[i] + h[i - 1], h[i] + 2 * h[i - 1]];
+    return d[i - 1] * d[i] <= 0 ? 0 : (w0 + w1) / (w0 / d[i - 1] + w1 / d[i]);
+  });
+  return (x) => {
+    if (x <= points[0][0]) return points[0][1];
+    if (x >= points[n][0]) return points[n][1];
+    let i = 0;
+    while (x > points[i + 1][0]) i++;
+    const t = (x - points[i][0]) / h[i];
+    const [a, b] = [points[i][1], points[i + 1][1]];
+    return a + h[i] * m[i] * t + (3 * (b - a) - h[i] * (2 * m[i] + m[i + 1])) * t * t + (h[i] * (m[i] + m[i + 1]) - 2 * (b - a)) * t ** 3;
   };
 }
 
-/** A move that zooms keeps one point of the ground still, as a lens would; a far one rises on the way. */
-function mixTerrain(a: TerrainCamera, b: TerrainCamera, t: number): TerrainCamera {
-  const dz = b.zoom - a.zoom;
-  const u = Math.abs(dz) < 0.01 ? t : (1 - 2 ** (-dz * t)) / (1 - 2 ** -dz);
-  const km = Math.hypot((b.lon - a.lon) * 76.5, (b.lat - a.lat) * 111.2);
-  // screen-widths travelled at the wider of the two zooms (about 27 km across at zoom 11)
-  const screens = km / (27 * 2 ** (11 - Math.min(a.zoom, b.zoom)));
-  const rise = Math.min(0.8, 0.5 * Math.max(0, screens - 0.4));
-  return {
-    lon: lerp(a.lon, b.lon, u),
-    lat: lerp(a.lat, b.lat, u),
-    zoom: lerp(a.zoom, b.zoom, t) - rise * 4 * t * (1 - t),
-    pitch: lerp(a.pitch, b.pitch, t),
-    bearing: a.bearing + wrap180(b.bearing - a.bearing) * t,
-  };
+/** Where the cards of a layout are too close or too far for an even clock, their ages give way by a few steps. */
+function even(points: Point[]): Point[] {
+  const gaps = points.slice(1).map(([y, v], i) => ({ px: y - points[i][0], rate: (points[i][1] - v) / (y - points[i][0]) }));
+  const total = points[0][1] - points.at(-1)![1];
+  const run = (slowest: number) => gaps.map((g) => g.px * Math.min(slowest * RATE_SPREAD, Math.max(slowest, g.rate)));
+  let [lo, hi] = [0, Math.max(...gaps.map((g) => g.rate))];
+  for (let i = 0; i < 40; i++) {
+    const mid = (lo + hi) / 2;
+    if (run(mid).reduce((a, b) => a + b) < total) lo = mid; else hi = mid;
+  }
+  let value = points[0][1];
+  return [points[0], ...run(hi).map((dv, i): Point => [points[i + 1][0], (value -= dv)])];
 }
 
-const mix = (a: Stop, b: Stop, t: number) =>
-  (a.view === 'globe' ? mixGlobe(a.camera as GlobeCamera, b.camera as GlobeCamera, t) : mixTerrain(a.camera as TerrainCamera, b.camera as TerrainCamera, t));
-
-/** `t` 0 = at rest in its chapter, 1 = far along the way to the other view. */
-function leaving(s: Stop, t: number): GlobeCamera | TerrainCamera {
-  if (s.view === 'globe') {
-    const c = s.camera as GlobeCamera;
-    return mixGlobe(c, { ...DOLOMITES, distance: c.distance * 0.72 }, t);
-  }
-  const c = s.camera as TerrainCamera;
-  return { ...c, zoom: c.zoom - 0.7 * t, pitch: Math.max(0, c.pitch - 10 * t) };
-}
-function arriving(s: Stop, t: number): GlobeCamera | TerrainCamera {
-  if (s.view === 'globe') {
-    const c = s.camera as GlobeCamera;
-    return { ...c, lon: c.lon - 14 * (1 - t), distance: c.distance * (1 + 0.22 * (1 - t)) };
-  }
-  const c = s.camera as TerrainCamera;
-  return { ...c, zoom: c.zoom - 0.45 * (1 - t), bearing: c.bearing - 8 * (1 - t) };
-}
-
-/** Eased like the camera between two points, so that time and camera start and stop together. */
-function along(points: Point[], y: number): number {
-  if (y <= points[0][0]) return points[0][1];
-  for (let i = 1; i < points.length; i++) {
-    const [y1, v1] = points[i];
-    if (y > y1) continue;
-    const [y0, v0] = points[i - 1];
-    return y1 === y0 ? v1 : lerp(v0, v1, smooth((y - y0) / (y1 - y0)));
-  }
-  return points[points.length - 1][1];
-}
+/** Everything that eases with the scroll, as plain numbers: the camera, and the strengths. */
+type Pose = Record<string, number>;
+interface Node { y: number; pose: Pose }
 
 /** `places[c][s]`: where card `s` of chapter `c` is read. */
-export function buildTrack(chapters: ClientChapter[], places: Place[][], screen: number, phone: boolean): Track {
+export function buildTrack(chapters: ClientChapter[], places: Place[][], screen: Screen): Track {
+  const { width, height, phone } = screen;
   const stops: Stop[] = chapters.flatMap((ch, chapter) => ch.shots.map((shot, s) => {
-    let camera = (phone && shot.cameraPhone) || shot.camera;
-    if (phone && !shot.cameraPhone && 'zoom' in camera) camera = { ...camera, zoom: camera.zoom - PHONE_ZOOM };
     const [y, hold] = places[chapter][s];
-    return { chapter, shot, view: ch.view, camera, y, hold, rest: 0 };
+    return { chapter, shot, view: ch.view, y: y + hold / 2 };
   }));
+
+  // ---- cameras in one space -------------------------------------------------------------------
+  const layerIds = [...new Set(stops.flatMap((s) => s.shot.layers.map((l) => l.id)))];
+  const strengthsOf = ({ look, highlight, layers }: Shot): Pose => ({
+    look: look === 'dusk' ? 1 : 0, reefs: highlight === 'reefs' ? 1 : 0, volcanics: highlight === 'volcanics' ? 1 : 0,
+    ...Object.fromEntries(layerIds.map((id) => { const l = layers.find((x) => x.id === id); return [id, l ? l.opacity ?? 1 : 0]; })),
+  });
+  const scaleOfDistance = (d: number) => Math.log2(((d - 1) * EARTH_KM) / (CAMERA_HEIGHTS * height));
+  const scaleOfZoom = (zoom: number, lat: number) => Math.log2((KM_PER_PX * cosLat(lat)) / 2 ** zoom);
+
+  function fitted(distance: number, p: ViewPadding): number {
+    const r = Math.min(width - p.left - p.right, height - p.top - p.bottom) * (width < height ? 0.48 : 0.45);
+    const fit = 1 / Math.sin(Math.atan(r / (CAMERA_HEIGHTS * height)));
+    return distance >= WHOLE ? Math.max(distance, fit) : 1 + ((fit - 1) * (distance - 1)) / (WHOLE - 1);
+  }
+  const globePose = (c: GlobeCamera, p: ViewPadding): Pose => ({ lon: c.lon, lat: c.lat, scale: scaleOfDistance(fitted(c.distance, p)), pitch: 0, bearing: 0, ...p });
+
+  function poseOf(s: Stop): Pose {
+    const p = s.chapter === 0 ? NONE : screen.padding;
+    const own = phone && s.shot.cameraPhone;
+    const c = own || s.shot.camera;
+    if ('distance' in c) return { ...globePose(c, p), ...strengthsOf(s.shot) };
+    const zoom = c.zoom - (phone && !own ? PHONE_ZOOM : 0);
+    return { lon: c.lon, lat: c.lat, scale: scaleOfZoom(zoom, c.lat), pitch: c.pitch, bearing: c.bearing, ...p, ...strengthsOf(s.shot) };
+  }
+
+  /** The scale at which the terrain just covers the screen, straight from above the Alps. MapLibre keeps the middle of the whole screen inside too. */
+  const kmPerDeg = (EARTH_KM * Math.PI) / 180;
+  const kmEast = kmPerDeg * cosLat(ALPS.lat);
+  const cover = Math.log2(0.97 * Math.min(
+    (kmEast * Math.min(ALPS.lon - DATA.west, DATA.east - ALPS.lon)) / (width / 2),
+    (kmPerDeg * Math.min(ALPS.lat - DATA.south, DATA.north - ALPS.lat)) / (height / 2),
+  ));
+
+  const nodes: Node[] = [];
+  /** the stretch of scroll in which one view gives way to the other */
+  const legs: { from: number; to: number; y0: number; y1: number; ready?: Record<View, Pose> }[] = [];
+  /** index in `nodes` of each card */
+  const nodeOf: number[] = [];
   stops.forEach((s, i) => {
+    const pose = poseOf(s);
     const before = stops[i - 1];
-    const room = Math.min(before ? s.y - before.y - before.hold : Infinity, (stops[i + 1]?.y ?? Infinity) - s.y - s.hold);
-    // the opening leaves at the first touch of the wheel
-    s.rest = s.y <= 0 ? 0 : Math.min(REST * screen, room * 0.3);
+    if (before && before.view !== s.view) {
+      const from = nodes.at(-1)!.pose;
+      const y = (t: number) => lerp(before.y, s.y, t);
+      if (s.view === 'terrain') {
+        for (const w of DIVE) {
+          const pad = Object.fromEntries(Object.keys(NONE).map((k) => [k, from[k] * w.pad]));
+          nodes.push({ y: y(w.at), pose: { ...pose, ...ALPS, scale: cover + Math.log2(w.scale), pitch: 0, bearing: 0, ...pad } });
+        }
+      } else {
+        for (const w of RISE) {
+          const over = w.scale ? { ...ALPS, scale: cover + Math.log2(w.scale), ...NONE } : globePose(SPACE, screen.padding);
+          nodes.push({ y: y(w.at), pose: { ...from, ...over, pitch: 0, bearing: wrap180(from.bearing) * w.turn } });
+        }
+      }
+      legs.push({ from: i - 1, to: i, y0: before.y, y1: s.y });
+    }
+    // the short way round from the camera before
+    const last = nodes.at(-1)?.pose.bearing ?? pose.bearing;
+    pose.bearing = last + wrap180(pose.bearing - last);
+    nodeOf.push(nodes.push({ y: s.y, pose }) - 1);
   });
+  const keys = Object.keys(nodes[0].pose);
+  /** beyond both ends: the path starts and ends exactly in the first and the last camera */
+  const mirror = (a: Pose, b: Pose): Pose => Object.fromEntries(keys.map((k) => [k, 2 * a[k] - b[k]]));
+  const control = [mirror(nodes[0].pose, nodes[1].pose), ...nodes.map((n) => n.pose), mirror(nodes.at(-1)!.pose, nodes.at(-2)!.pose)];
+  const along = curve(nodes.map((n, i): Point => [n.y, i]));
 
-  /** time in the chapter's unit along the scroll: a glide between the anchors, still while an anchored card is read */
-  const clocks: Point[][] = chapters.map((ch, c) => {
-    const own = stops.filter((s) => s.chapter === c);
-    const last = own[own.length - 1];
-    const next = stops[stops.indexOf(last) + 1];
-    const points: Point[] = [[own[0].y, ch.time.start]];
-    for (const s of own) if (s.shot.time !== null) points.push([s.y - s.rest, s.shot.time], [s.y + s.hold + s.rest, s.shot.time]);
-    const left = last.y + last.hold;
-    const end = last.shot.time === null ? last.y : left + (next ? (next.y - left) * 0.45 : screen * 0.5);
-    points.push([Math.max(end, points[points.length - 1][0]), ch.time.end]);
-    return points;
+  function poseAt(y: number): Pose {
+    const u = along(y);
+    const i = Math.min(nodes.length - 2, Math.floor(u));
+    const t = u - i;
+    const w = [(1 - t) ** 3 / 6, (3 * t ** 3 - 6 * t * t + 4) / 6, (-3 * t ** 3 + 3 * t * t + 3 * t + 1) / 6, t ** 3 / 6];
+    return Object.fromEntries(keys.map((k) => [k, w.reduce((sum, x, j) => sum + x * control[i + j][k], 0)]));
+  }
+
+  const paddingOf = ({ top, right, bottom, left }: Pose): ViewPadding => ({ top, right, bottom, left });
+  const globeCamera = (p: Pose): GlobeCamera => ({
+    lat: p.lat, lon: p.lon, distance: 1 + (2 ** p.scale * CAMERA_HEIGHTS * height) / EARTH_KM, pitch: p.pitch, bearing: p.bearing, padding: paddingOf(p),
   });
+  /** never from higher up than the elevation data reach, in a flight between the views */
+  const terrainCamera = (p: Pose, highest = Infinity): TerrainCamera => ({
+    lon: p.lon, lat: p.lat, zoom: Math.log2((KM_PER_PX * cosLat(p.lat)) / 2 ** Math.min(highest, p.scale)), pitch: p.pitch, bearing: p.bearing, padding: paddingOf(p),
+  });
+  /** a card has two thirds of the weight at its reading position: that is all of its own light and colours */
+  const share = (v: number) => ramp(0.34, 0.66, v);
+  const eased = Object.keys(strengthsOf(stops[0].shot));
 
-  /** what the numeral reads, across all chapters */
-  const shown: Point[] = [];
+  // ---- time -----------------------------------------------------------------------------------
+  /** One clock for neighbouring chapters whose time runs in the same unit. */
+  const runs: { first: number; last: number; unit: TimeUnit; from: number; to: number; at: Curve }[] = [];
   chapters.forEach((ch, c) => {
-    const clock = clocks[c];
-    const own = ch.subject && ch.time.start === ch.time.end;
-    const first = own ? ch.subject!.start_ma : toMa(ch.time.unit, ch.time.start);
-    const last = own ? ch.subject!.end_ma : toMa(ch.time.unit, ch.time.end);
-    const y0 = clock[0][0];
-    const y1 = Math.max(clock[clock.length - 1][0], stops.filter((s) => s.chapter === c).at(-1)!.y);
-    if (shown.length) {
-      // run between the chapters, clear of both cards
-      const [from, value] = shown[shown.length - 1];
-      shown.push([lerp(from, y0, 0.1), value], [lerp(from, y0, 0.8), first]);
-    }
-    if (own) shown.push([y0, first], [y1, first], [y1, last]);
-    else shown.push(...clock.map(([y, v]): Point => [y, toMa(ch.time.unit, v)]), [y1, last]);
+    if (ch.time.start === ch.time.end) return;
+    const run = runs.at(-1);
+    if (run && run.last === c - 1 && run.unit === ch.time.unit) run.last = c;
+    else runs.push({ first: c, last: c, unit: ch.time.unit, from: 0, to: 0, at: () => 0 });
   });
-
-  function sample(y: number, still = false): Frame {
-    let i = 0;
-    while (i < stops.length - 1 && stops[i + 1].y <= y) i++;
-    const a = stops[i];
-    const b = stops[i + 1];
-    const from = a.y + a.hold + a.rest;
-    const t = b ? clamp01((y - from) / Math.max(1, b.y - b.rest - from)) : 0;
-    const cameras: Frame['cameras'] = {};
-    let arrived = t >= ARRIVE;
-    if (still) {
-      arrived = t >= 0.5;
-      const at = arrived ? b : a;
-      cameras[at.view] = at.camera as never;
-    } else if (!b || a.view === b.view) {
-      cameras[a.view] = (b ? mix(a, b, smooth(t)) : a.camera) as never;
-    } else {
-      arrived = t >= 0.5;
-      // both keep moving through the fade: the outgoing camera gathers speed, the incoming one comes to rest
-      if (t < 0.75) cameras[a.view] = leaving(a, (t / 0.75) ** 2) as never;
-      if (t > 0.3) cameras[b.view] = arriving(b, 1 - (1 - (t - 0.3) / 0.7) ** 2) as never;
+  for (const run of runs) {
+    const own = stops.filter((s) => s.chapter >= run.first && s.chapter <= run.last);
+    const end = chapters[run.last].time.end;
+    const points: Point[] = [[own[0].y, chapters[run.first].time.start]];
+    for (const s of own) if (s.shot.time !== null) points.push([s.y, s.shot.time]);
+    const next = stops[stops.indexOf(own.at(-1)!) + 1];
+    if (points.at(-1)![1] !== end) points.push([next ? next.y : own.at(-1)!.y + 0.5 * height, end]);
+    run.from = points[0][0];
+    run.to = points.at(-1)![0];
+    const at = curve(even(points), [1, 0.55]);
+    run.at = (y) => Math.max(end, at(y));
+  }
+  const globeRun = runs.find((r) => chapters[r.first].view === 'globe');
+  const oldest = globeRun ? globeRun.at(globeRun.from) : 0;
+  const rise = legs.find((l) => stops[l.to].view === 'globe');
+  function timeOf(view: View, y: number): Frame['time'] {
+    if (view === 'globe') {
+      if (rise && y < rise.y1) return { unit: 'ma', value: oldest * glide(clamp01(((y - rise.y0) / (rise.y1 - rise.y0) - REWIND[0]) / (REWIND[1] - REWIND[0]))) };
+      return { unit: 'ma', value: globeRun!.at(y) };
     }
-    const stop = arrived ? i + 1 : i;
+    const run = runs.find((r) => chapters[r.first].view === 'terrain');
+    return run ? { unit: run.unit, value: run.at(y) } : { unit: 'ma', value: 0 };
+  }
+
+  function sample(at: number, still = false): Frame {
+    let i = Math.max(0, stops.findLastIndex((s) => s.y <= at));
+    const next = stops[i + 1];
+    let y = at;
+    if (still) {
+      if (next && at > (stops[i].y + next.y) / 2) i++;
+      y = stops[i].y;
+    }
+    const leg = still ? undefined : legs.find((l) => l.from === i);
+    const pose = still ? poseOf(stops[i]) : poseAt(y);
+    let alpha = stops[i].view === 'terrain' ? 1 : 0;
+    let space = 0;
+    const cameras: Frame['cameras'] = {};
+    const states: Frame['stops'] = {};
+    let stop = i;
+    if (leg) {
+      const depth = cover - pose.scale;
+      alpha = ramp(0, FADE_LEVELS, depth);
+      space = 1 - ramp(FADE_LEVELS, FADE_LEVELS + LIGHT_LEVELS, depth);
+      stop = (alpha < 0.5 ? 'globe' : 'terrain') === stops[leg.to].view ? leg.to : leg.from;
+      for (const s of [leg.from, leg.to]) states[stops[s].view] = s;
+      // the view that is not needed yet waits where the fade begins
+      const ready = (leg.ready ??= { globe: poseAtDepth(leg, FADE_LEVELS), terrain: poseAtDepth(leg, 0) });
+      cameras.globe = globeCamera(alpha === 1 ? ready.globe : pose);
+      cameras.terrain = terrainCamera(alpha === 0 ? ready.terrain : pose, cover);
+    } else {
+      if (!still && next && along(y) - nodeOf[i] > 0.5) stop++;
+      const { view } = stops[stop];
+      cameras[view] = (view === 'globe' ? globeCamera(pose) : terrainCamera(pose)) as never;
+      states[view] = stop;
+    }
     const { chapter, shot, view } = stops[stop];
-    const ch = chapters[chapter];
-    const own = ch.subject && ch.time.start === ch.time.end;
-    const cards = stops.filter((s) => s.chapter === chapter);
+    const time = timeOf(view, y);
+    // straight from above it is today's mountains, until the first card of a chapter about another time comes near
+    const flying = leg && y < leg.y1 - 0.55 * height;
+    const { subject, time: own } = chapters[chapter];
     return {
-      stop, chapter, shot, view, cameras,
-      time: { unit: ch.time.unit, value: along(clocks[chapter], y) },
-      shownMa: along(shown, y),
-      interval: own && y >= cards[0].y - 0.35 * screen && y <= cards[cards.length - 1].y + 0.12 * screen ? ch.subject! : null,
+      stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) }, time,
+      shownMa: view === 'globe' || own.start !== own.end ? toMa(time.unit, time.value) : 0,
+      interval: subject && own.start === own.end && !flying ? subject : null,
     };
   }
 
-  function yAt(ma: number): number | null {
-    for (let c = 0; c < chapters.length; c++) {
-      if (chapters[c].view !== 'globe') continue;
-      const clock = clocks[c];
-      for (let i = 1; i < clock.length; i++) {
-        const [y0, v0] = clock[i - 1];
-        const [y1, v1] = clock[i];
-        if (v0 >= ma && v1 <= ma) return v0 === v1 ? (y0 + y1) / 2 : lerp(y0, y1, unsmooth((v0 - ma) / (v0 - v1)));
-      }
+  /** The camera in a flight where the terrain is `depth` zoom levels deeper than at its first possible height. */
+  function poseAtDepth({ from, y0, y1 }: { from: number; y0: number; y1: number }, depth: number): Pose {
+    const down = stops[from].view === 'globe';
+    let [lo, hi] = [y0, y1];
+    for (let i = 0; i < 24; i++) {
+      const mid = (lo + hi) / 2;
+      if (cover - poseAt(mid).scale > depth === down) hi = mid; else lo = mid;
     }
-    return null;
+    return poseAt(lo);
+  }
+
+  function yAt(ma: number): number | null {
+    if (!globeRun || ma > oldest) return null;
+    let [lo, hi] = [globeRun.from, globeRun.to];
+    for (let i = 0; i < 40; i++) { const mid = (lo + hi) / 2; if (globeRun.at(mid) > ma) lo = mid; else hi = mid; }
+    return hi;
   }
 
   return { stops, sample, yAt };

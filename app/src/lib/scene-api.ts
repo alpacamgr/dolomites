@@ -21,8 +21,13 @@ export interface LayerRef {
 export interface GlobeCamera {
   lat: number;
   lon: number;
-  /** distance from Earth centre in Earth radii (1 = surface). Typical 2.2..3.5 */
+  /** distance from the Earth's centre in Earth radii (1 = surface), along the line of sight above the point in the middle */
   distance: number;
+  /** degrees away from looking straight down, and heading; absent = 0 */
+  pitch?: number;
+  bearing?: number;
+  /** as in SceneState, for a caller that moves it with the camera */
+  padding?: ViewPadding;
 }
 
 export interface TerrainCamera {
@@ -31,6 +36,8 @@ export interface TerrainCamera {
   zoom: number;
   pitch: number;
   bearing: number;
+  /** as in SceneState, for a caller that moves it with the camera */
+  padding?: ViewPadding;
 }
 
 export type TimeUnit = 'ma' | 'ka';
@@ -120,6 +127,8 @@ export interface SceneEngine {
    * on every frame. With a duration it is one eased flight, which the next call or a gesture ends where it is.
    */
   setCamera(camera: GlobeCamera | TerrainCamera, durationMs?: number): void;
+  /** Terrain: the caller sets the strength of a light, a painted rock group or a layer on every frame; null gives it back (terrain/index.ts). */
+  setLayerProgress?(id: string, value: number | null): void;
   /** Ask the engine to fetch what it will need for `state` without showing it. */
   preload(state: SceneState): Promise<void>;
   /** Stop the render loop and release GPU resources that are not needed to resume quickly. */
