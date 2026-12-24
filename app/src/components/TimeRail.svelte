@@ -67,7 +67,7 @@
   <div class={['age', { over: chapters[chapter].view === 'terrain' }]}>
     <span class="numeral">{age.numeral}</span>
     <span class="unit">{age.unit}</span>
-    <span class="period">{#if age.color}<i style:background={age.color}></i>{/if}{age.period}</span>
+    <span class="period">{#if age.color}<i style:background={age.color}></i>{/if}<span>{age.period}</span></span>
     {#if interval}<span class="map-today">{t('age.map_today')}</span>{/if}
   </div>
 
@@ -154,9 +154,10 @@
   }
   .age.over { background: var(--card); }
   .numeral { font: var(--type-age); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; white-space: nowrap; }
-  .unit { margin-top: 4px; }
-  .period { display: flex; align-items: center; gap: 8px; min-height: 18px; color: var(--paper-2); }
-  .period i { width: 10px; height: 10px; border-radius: 3px; }
+  .unit { margin-top: 4px; white-space: nowrap; }
+  .period span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .period { min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 8px; min-height: 18px; color: var(--paper-2); }
+  .period i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
   .map-today { margin-top: 2px; color: var(--paper-2); font: var(--type-note); }
 
   @media (max-width: 900px) {
