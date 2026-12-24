@@ -13,4 +13,4 @@ In questo capitolo passano 120.000 anni, e il ghiaccio va e viene. Lo disegna un
 Il Sassolungo spuntava dal ghiaccio? In questo modello no: in cima ne ha circa 70 metri [@seguinot-2018]. Ma quadrati larghi un chilometro abbassano la torre vera di oltre 300 metri [@tarquini-2023]. Se la sua vetta fosse libera, questo modello non te lo può dire.
 
 <!-- beat:ice-lets-go -->
-In Alta Badia il ghiaccio cominciò a ritirarsi più di 17.000 anni fa. Come lo sappiamo? Quando la roccia resta scoperta sotto il cielo, i raggi cosmici ne cambiano lentamente gli atomi, e questo si può contare. Due volte i ghiacciai tornarono un po' avanti. Poi rimasero solo resti [@rossato-2025].
+In Alta Badia il ghiaccio cominciò a ritirarsi più di 17.000 anni fa. Come lo sappiamo? Quando la roccia resta scoperta sotto il cielo, i raggi cosmici ne cambiano lentamente gli atomi, e questo si può misurare. Due volte i ghiacciai tornarono un po' avanti. Poi rimasero solo resti [@rossato-2025].

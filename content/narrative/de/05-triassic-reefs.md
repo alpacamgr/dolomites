@@ -13,7 +13,7 @@ Was jetzt aufleuchtet, ist Riffgestein aus jener Zeit, so wie Geologen es kartie
 Die Wiesen der Seiser Alm liegen dort, wo das Meer tief war. Rund 50 Meter dünne Schichten setzten sich hier ab, während der Schlern nebenan um etwa 800 Meter wuchs. Aus diesem Unterschied lesen Geologen die Wassertiefe: rund 800 Meter [@brandner-keim-2011].
 
 <!-- beat:pace-of-the-latemar -->
-Der Latemar wuchs Bank für Bank, jede etwa einen Meter dick. Wie schnell? Darüber wurde heftig gestritten [@bosellini-2003]. Eine Studie las den Magnetismus benachbarter Meeresschichten und gibt dem Großteil seiner 670 Meter rund eine Million Jahre [@spahn-2013]. Das ist weniger als ein Millimeter im Jahr.
+Der Latemar wuchs Bank für Bank, jede etwa einen Meter dick. Wie schnell? Darüber wurde heftig gestritten [@bosellini-2003]. Eine Studie las den Magnetismus gleich alter Schichten vom Meeresboden und gibt dem Großteil seiner 670 Meter rund eine Million Jahre [@spahn-2013]. Das ist weniger als ein Millimeter im Jahr.
 
 <!-- beat:lava-with-bubbles -->
 Vor rund 238 Millionen Jahren breitete sich Lava auf diesem Meeresboden aus und legte sich an die Riffe. Gas hinterließ Blasen in ihr. Später füllten neue Minerale sie aus, darunter Zeolithe [@brandner-2016]. Wenn du wissen willst, wo Kristalle wachsen konnten, schau dir dieses Gestein an.
