@@ -27,6 +27,7 @@ const MIDDLE_M = 1600;
  * thousand years on both sides; there the height misses the snapshot by a sixteenth of the change of slope.
  */
 const ROUND = 0.25;
+const STRIPES = { mouse: { taps: 8, gap: 1.15, gain: 7 }, touch: { taps: 5, gap: 1.55, gain: 4 } };
 /** pixels of the finished surface per 1 km cell */
 const FINE = { touch: 2, mouse: 3 };
 /** grains per tile and direction, and metres per grain at the equator */
@@ -115,7 +116,8 @@ void main() {
   v_fog = fog.z / fog.w * .5 + .5;
 }`;
 
-const FRAGMENT = `#version 300 es
+/** `taps`: samples of the noise on each side of a pixel, `gap`: grains between them, `gain`: the fewer the taps, the stronger their mean */
+const fragment = ({ taps, gap, gain }: typeof STRIPES.mouse) => `#version 300 es
 ${GROUND}
 uniform float u_opacity;
 /** metres per pixel of the elevation tile */
@@ -143,8 +145,8 @@ out vec4 color;
 float stripes(vec2 along, float scale) {
   vec2 p = v_uv * u_noise_tiles * scale;
   float sum = 0.;
-  for (int i = -8; i <= 8; i++) sum += texture(u_noise, p + along * float(i)).r;
-  return (sum / 17. - .5) * 7.;
+  for (int i = -${taps}; i <= ${taps}; i++) sum += texture(u_noise, p + along * float(i)).r;
+  return (sum / ${2 * taps + 1}. - .5) * ${gain.toFixed(1)};
 }
 void main() {
   vec3 land = ground(v_pos);
@@ -163,7 +165,7 @@ void main() {
   float speed = length(flow);
   float strength = smoothstep(.04, .45, speed) * smoothstep(40., 250., depth);
   if (strength > 0.) {
-    vec2 along = flow / speed * (1.15 / ${NOISE.size}.);
+    vec2 along = flow / speed * (${gap} / ${NOISE.size}.);
     float s = stripes(along, 1.) * .6 + stripes(along, .27) * .5;
     c = mix(c, s > 0. ? u_stripe * c : u_lit, min(abs(s), 1.) * strength * .6);
   }
@@ -304,7 +306,7 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     const fine = this.touch ? FINE.touch : FINE.mouse;
     return {
-      snapshots, blend: link(gl, SCREEN, BLEND), shape: link(gl, SCREEN, SHAPE), draw: link(gl, VERTEX, FRAGMENT),
+      snapshots, blend: link(gl, SCREEN, BLEND), shape: link(gl, SCREEN, SHAPE), draw: link(gl, VERTEX, fragment(this.touch ? STRIPES.touch : STRIPES.mouse)),
       heights: target(gl, gl.R16F, w, h), surface: target(gl, gl.RGBA16F, w * fine, h * fine), flow, noise, mesh: gl.createVertexArray(),
     };
   }
