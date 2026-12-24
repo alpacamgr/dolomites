@@ -134,8 +134,7 @@
   },
   "fault": {
     "ATCS010": "Periadriatische Naht, Westteil",
-    "ITCS048": "Judikarien-Linie",
-    "ATCS012": "Brenner"
+    "ITCS048": "Judikarien-Linie"
   },
   "still": {
     "lost": "Die 3D-Ansicht wurde angehalten.",

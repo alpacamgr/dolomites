@@ -134,8 +134,7 @@
   },
   "fault": {
     "ATCS010": "Western Periadriatic",
-    "ITCS048": "Giudicarie",
-    "ATCS012": "Brenner"
+    "ITCS048": "Giudicarie"
   },
   "still": {
     "lost": "The 3D view has stopped.",

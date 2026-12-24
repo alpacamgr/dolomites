@@ -143,8 +143,8 @@ export function startStory(opts: StartOptions): StoryController {
     padding = portrait
       ? { top: 72, right: 0, bottom: Math.round(screen - parseFloat(getComputedStyle(card).scrollMarginTop)), left: 0 }
       : { top: landscape ? 44 : 48, right: 0, bottom: landscape ? 0 : 44, left: Math.round(column.right + (landscape ? 8 : 26)) };
-    // a portrait tablet has room for the framing of the desktop
-    track = buildTrack(chapters, places, { width, height: screen, phone: landscape || (portrait && window.innerWidth <= 600), padding });
+    // a portrait tablet has room for the framing of the desktop. Not innerWidth: on a phone it can read far too wide while the page starts
+    track = buildTrack(chapters, places, { width, height: screen, phone: landscape || (portrait && width <= 600), padding });
     return before !== JSON.stringify([phone, padding]);
   }
 

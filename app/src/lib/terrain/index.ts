@@ -41,7 +41,7 @@ import { checkElevationTile, detectTerrain, fetchJson, noTile, readTileJson, typ
 import { easeTo, type Eased } from './ease';
 import { IceLayer } from './ice';
 import { DRY, SeaLayer } from './sea';
-import { drawLetters, FAULT_NAMES, faultNames, PeakLabels, PEAK_FONT } from './labels';
+import { drawLetters, FAULT_NAMES, FaultLabels, faultNames, isNamedFault, PeakLabels, PEAK_FONT } from './labels';
 import { unitKey, type GeologyFocus, type GeologyKeyData } from '../story/geologyKey';
 
 export interface TerrainOptions {
@@ -85,6 +85,7 @@ const GEOLOGY = 'geology-dolomites';
 /** the two painted groups, cut out of the geology into small tiles of their own */
 const GROUPS = 'rock-groups';
 const ICE = 'seguinot2018-alps-1km';
+const FAULTS = 'diss-3-3-1';
 /** The chapters still name the South Tyrol geology; both ids mean the merged tiles. */
 const canonical = (id: string) => (id === 'geology-suedtirol' ? GEOLOGY : id);
 
@@ -127,7 +128,7 @@ interface Overlay {
   transform?: (fc: FeatureCollection, strings: Record<string, string>) => FeatureCollection;
 }
 
-const zoomWidth = (z0: number, w0: number, z1: number, w1: number) =>
+const zoomWidth = (z0: number, w0: unknown, z1: number, w1: unknown) =>
   ['interpolate', ['linear'], ['zoom'], z0, w0, z1, w1] as never;
 
 /**
@@ -187,17 +188,17 @@ const OVERLAYS: Record<string, Overlay> = {
         paint: { 'line-color': '#1c7fb0', 'line-width': zoomWidth(9, 0.6, 12, 1.6), 'line-opacity': 1 } },
     ],
   },
-  'diss-3-3-1': {
+  [FAULTS]: {
     file: 'faults',
     transform: faultTraces,
     layers: [
       // light casing keeps the thin traces legible on dark valleys
-      { id: 'faults-casing', type: 'line', source: 'diss-3-3-1',
+      { id: 'faults-casing', type: 'line', source: FAULTS, filter: isNamedFault as never,
         layout: { 'line-cap': 'round', 'line-join': 'round' },
         paint: { 'line-color': '#fff4e4', 'line-width': zoomWidth(8, 6.5, 12, 8.5), 'line-opacity': 0.85 } },
-      { id: 'faults-line', type: 'line', source: 'diss-3-3-1',
+      { id: 'faults-line', type: 'line', source: FAULTS,
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': faultColorExpression() as never, 'line-width': zoomWidth(8, 3.8, 12, 5), 'line-opacity': 1 } },
+        paint: { 'line-color': faultColorExpression() as never, 'line-width': zoomWidth(8, ['case', isNamedFault, 3.8, 1.4], 12, ['case', isNamedFault, 5, 1.8]), 'line-opacity': 1 } },
       FAULT_NAMES,
     ],
   },
@@ -317,6 +318,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   let container: HTMLElement | null = null;
   let terrain: DetectedTerrain | null = null;
   let labels: PeakLabels | null = null;
+  let faults: FaultLabels | null = null;
   let ice: IceLayer | null = null;
   let sea: SeaLayer | null = null;
   let seaState: SeaState = { level: DRY, relief: 1, dark: 0 };
@@ -373,7 +375,9 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     layers.forEach((l, i) => {
       const visibility = value > 0 ? 'visible' : 'none';
       if (map!.getLayoutProperty(l.id, 'visibility') !== visibility) map!.setLayoutProperty(l.id, 'visibility', visibility);
-      map!.setPaintProperty(l.id, opacityOf(l.type) as 'fill-opacity', base[i] * value);
+      // each name has its own opacity too (labels.ts)
+      const opacity = l.type === 'symbol' ? ['*', base[i] * value, ['number', ['feature-state', 'opacity'], 0]] : base[i] * value;
+      map!.setPaintProperty(l.id, opacityOf(l.type) as 'fill-opacity', opacity as never);
     });
   }
   /** Look, distance and painted rock share these properties: set them once per frame. */
@@ -415,6 +419,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (lookChanged) { lookChanged = false; drawLook(); }
     if (stepCamera()) busy = true;
     if (labels?.step(now, dt, padding)) busy = true;
+    if (fades.get(FAULTS)?.value && faults?.step(dt, padding)) busy = true;
     lastFrame = busy ? now : 0;
     if (busy) wake();
   }
@@ -643,7 +648,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     // MapLibre draws the whole relief a second time, into a depth picture that only names and marks look at
     const { painter } = map!;
     const drawDepth = painter.maybeDrawDepth.bind(painter);
-    painter.maybeDrawDepth = () => { if (!pageOwnsFinger || picked || labels?.drawn || fades.get('diss-3-3-1')?.value) drawDepth(); };
+    painter.maybeDrawDepth = () => { if (!pageOwnsFinger || picked || labels?.drawn || fades.get(FAULTS)?.value) drawDepth(); };
   }
 
   /**
@@ -948,7 +953,9 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (meta) metas.set(id, meta);
     if (o.tiles) { addOverlay(id, o); return true; }
     addSpeck(id, o);
-    map.getSource<maplibregl.GeoJSONSource>(id)!.setData(fc ? o.transform!(fc, strings) as GeoJSON.GeoJSON : url);
+    const drawn = fc && o.transform!(fc, strings);
+    if (drawn && id === FAULTS) faults = new FaultLabels(map, drawn);
+    map.getSource<maplibregl.GeoJSONSource>(id)!.setData(drawn as GeoJSON.GeoJSON ?? url);
     return true;
   }
 
@@ -1170,7 +1177,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       style: emptyStyle(),
       center: [(w + e) / 2, (s + n) / 2],
       zoom: 8,
-      minZoom: 7,
+      minZoom: 6,
       // the story goes on down to where the rock of its last scene covers the map (story/track.ts)
       maxZoom: options.maxTileZoom ? maxTileZoom + 1 : 15.3,
       maxPitch: MAX_PITCH,
@@ -1239,6 +1246,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     ice = null;
     sea = null;
     labels = null;
+    faults = null;
     for (const c of [installs, installed, warmed, fades]) c.clear();
     if (state && given) state = { ...state, camera: { terrain: given } };
     given = drift = null;

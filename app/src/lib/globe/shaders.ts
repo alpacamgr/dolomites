@@ -102,13 +102,22 @@ export const globeFragmentShader = /* glsl */ `
     return mix(textureLod(overview, vec3(uv, layer), 0.0).r, textureLod(map, uv, 4.0).r, sharp);
   }
 
-  /** A finer map over a coarser one: soft at its edge, and only once the rows of the coarser one are larger than a pixel. */
+  /**
+   * A finer map over a coarser one, only once the rows of the coarser one are larger than a pixel. Towards its rounded
+   * edge it is read more and more coarsely, until it is no sharper than the map below: only there one fades into the other.
+   */
   vec3 refine(vec3 coarse, sampler2D map, vec4 box, float row, float on, Spot s) {
     vec2 q = (s.uv - 0.5 / size - box.xy) * box.zw;
-    vec2 e = min(q, 1.0 - q);
-    on *= smoothstep(0.0, 0.1, min(e.x, e.y)) * (1.0 - smoothstep(0.35, 1.0, length(vec2(s.gx.y, s.gy.y)) / row));
+    vec2 e = q * 2.0 - 1.0;
+    float edge = sqrt(length(e * e)); // 1 = the edge
+    float pixel = length(vec2(s.gx.y, s.gy.y)) / row;
+    on *= 1.0 - smoothstep(0.35, 1.0, pixel);
+    // enlarged many times, the ridges of the coarser map are only dark blots
+    coarse.y = mix(coarse.y, 0.502, 0.25 * on);
+    on *= 1.0 - smoothstep(0.4, 1.0, edge);
     if (on <= 0.0) return coarse;
-    vec4 t = textureGrad(map, q, s.gx * box.zw, s.gy * box.zw);
+    vec2 blur = box.zw * pow(max(1.0, 1.0 / pixel), smoothstep(0.6, 1.0, edge));
+    vec4 t = textureGrad(map, q, s.gx * blur, s.gy * blur);
     return mix(coarse, vec3(t.rg, coast(t.a)), on);
   }
 
