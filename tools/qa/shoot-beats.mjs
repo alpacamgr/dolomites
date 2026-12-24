@@ -20,7 +20,7 @@ const files = [];
 try {
   await b.goto(`${args.url}/${lang}/?debug=1`);
   await b.until('window.__story && document.readyState === "complete"', 30000);
-  await b.ev(`(() => { const s = document.createElement('style'); s.textContent = '. { display: none !important; }'; document.head.append(s); })()`);
+  await b.ev(`(() => { const s = document.createElement('style'); s.textContent = 'pre { display: none !important; }'; document.head.append(s); })()`);
   const n = await b.ev(`document.querySelectorAll('[data-shot]').length`);
   const from = Math.floor((n * (part - 1)) / parts), to = Math.floor((n * part) / parts);
   for (let i = from; i < to; i++) {
