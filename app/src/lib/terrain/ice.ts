@@ -154,11 +154,11 @@ void main() {
   float cover = smoothstep(-.5 * blur, 25. + .5 * blur, depth) * u_opacity;
   if (cover <= 0.) discard;
   // thin ice lies on its ground and shows it, thick ice has its own slope; both are steeper in the light than in space
-  vec2 smooth_ice = ice.gb * 5. / (1. + 2.5 * length(ice.gb));
+  vec2 smooth_ice = ice.gb * 3.4 / (1. + 1.7 * length(ice.gb));
   vec2 slope = mix(land.yz / u_dem_metres * .8, smooth_ice, smoothstep(10., 160., depth));
   float light = dot(normalize(vec3(-slope, 1.)), u_sun);
   float level = u_sun.z;
-  vec3 c = light < level ? mix(u_shade, u_level, smoothstep(-.1, level, light)) : mix(u_level, u_lit, smoothstep(level, .95, light));
+  vec3 c = light < level ? mix(u_shade, u_level, smoothstep(-.25, level, light)) : mix(u_level, u_lit, smoothstep(level, .95, light));
   vec2 flow = mix(texture(u_flow, vec3(v_uv, u_flow_at.x)).rg, texture(u_flow, vec3(v_uv, u_flow_at.y)).rg, u_flow_at.z);
   float speed = length(flow);
   float strength = smoothstep(.04, .45, speed) * smoothstep(40., 250., depth);
