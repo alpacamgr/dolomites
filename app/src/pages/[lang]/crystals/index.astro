@@ -1,16 +1,13 @@
 ---
-/** Crystals of Val Gardena: brief section 8, ADR 0007. */
-import fs from 'node:fs';
-import path from 'node:path';
+/** Crystals of Val Gardena: the crystal finder, ADR 0010. */
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import LanguageSwitcher from '@/components/ui/LanguageSwitcher.astro';
 import SiteHeader from '@/components/ui/SiteHeader.astro';
 import CrystalPage from '@/components/crystals/CrystalPage.svelte';
-import FindsList from '@/components/crystals/FindsList.astro';
+import PlacesText from '@/components/crystals/PlacesText.astro';
 import { loadLicenseLinks } from '@/lib/content/licenses';
-import { PUBLIC_DATA_DIR } from '@/lib/content/paths';
 import { loadUi, pickUi } from '@/lib/content/ui-strings';
-import type { Find, Mineral } from '@/lib/crystals/types';
+import { loadFinder } from '@/lib/crystals/load';
 import { LOCALES, type Locale } from '@/lib/i18n';
 
 export function getStaticPaths() {
@@ -20,11 +17,9 @@ export function getStaticPaths() {
 const locale = Astro.params.lang as Locale;
 // the badges need the four words only, not their definitions
 const strings = Object.fromEntries(
-  Object.entries(pickUi(loadUi(locale), ['crystals.', 'sheet.', 'label.', 'stage.rock.title.reef'])).filter(([k]) => !k.endsWith('.desc')),
+  Object.entries(pickUi(loadUi(locale), ['crystals.', 'sheet.', 'label.'])).filter(([k]) => !k.endsWith('.desc')),
 );
-const read = (f: string) => JSON.parse(fs.readFileSync(path.join(PUBLIC_DATA_DIR, 'crystals', f), 'utf8'));
-const finds = read('finds.json') as Find[];
-const minerals = read('minerals.json') as Mineral[];
+const { finder, minerals } = loadFinder(locale);
 const licenses = loadLicenseLinks();
 ---
 <BaseLayout locale={locale} title={strings['crystals.page_title']} description={strings['crystals.description']} share="crystals">
@@ -32,11 +27,11 @@ const licenses = loadLicenseLinks();
   <button type="button" class="skip" data-list-open>{strings['crystals.list.open']}</button>
   <SiteHeader locale={locale} path="/crystals/" phone={false} />
   <main>
-    <CrystalPage client:load lang={locale} uiStrings={strings} finds={finds} minerals={minerals} licenses={licenses}>
+    <CrystalPage client:load lang={locale} uiStrings={strings} finder={finder} licenses={licenses}>
       <LanguageSwitcher slot="languages" locale={locale} path="/crystals/" />
     </CrystalPage>
-    <noscript><p class="no-js">{strings['crystals.no_js']}</p></noscript>
-    <FindsList lang={locale} uiStrings={strings} finds={finds} minerals={minerals} licenses={licenses} />
+    <noscript><h1 class="no-js">{strings['crystals.page_title']}</h1><p class="no-js">{strings['crystals.no_js']}</p></noscript>
+    <PlacesText lang={locale} uiStrings={strings} finder={finder} minerals={minerals} licenses={licenses} />
   </main>
 </BaseLayout>
 
@@ -44,5 +39,6 @@ const licenses = loadLicenseLinks();
   :global(body) { background: var(--ink); }
   .skip { position: fixed; left: 12px; top: -60px; z-index: 70; min-height: 44px; padding: 8px 16px; border: 0; border-radius: var(--r-btn); background: var(--glow); color: var(--ink); font: var(--type-control); }
   .skip:focus { top: 12px; }
-  .no-js { max-width: 672px; margin: 0 auto; padding: 16px 24px; color: var(--paper); font: var(--type-beat); }
+  .no-js { max-width: 760px; margin: 0 auto; padding: 72px 20px 0; color: var(--paper); }
+  p.no-js { padding: 12px 20px 24px; font: var(--type-beat); }
 </style>

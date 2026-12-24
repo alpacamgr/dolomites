@@ -1,6 +1,6 @@
-/** Loads the crystal files. Finds and minerals come with the page; the grid follows once the map is on its way. */
-import { CrystalGrid } from './score';
-import type { CrystalMeta, Unit } from './types';
+/** The files the browser loads itself. Places, finds and texts come with the page. */
+import { FinderGrid } from './grid';
+import type { GridInfo, MapName, Unit } from './types';
 
 export const DATA = '/data/crystals';
 
@@ -9,13 +9,14 @@ async function get(file: string): Promise<Response> {
   if (!r.ok) throw new Error(`${file}: HTTP ${r.status}`);
   return r;
 }
+const unzip = async (r: Response) => new Uint8Array(await new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
 
-export async function loadGrid(): Promise<CrystalGrid> {
-  const [meta, units, bin] = await Promise.all([
-    get('meta.json').then((r) => r.json() as Promise<CrystalMeta>),
-    get('units.json').then((r) => r.json() as Promise<Unit[]>),
-    get('grid.bin'),
+export async function loadGrid(info: GridInfo): Promise<FinderGrid> {
+  const [planes, rock, units] = await Promise.all([
+    get('finder.bin').then(unzip), get('grid.bin').then(unzip), get('units.json').then((r) => r.json() as Promise<Unit[]>),
   ]);
-  const plain = new Response(bin.body!.pipeThrough(new DecompressionStream('gzip')));
-  return new CrystalGrid(new Uint8Array(await plain.arrayBuffer()), units, meta);
+  return new FinderGrid(planes, rock, units, info);
 }
+
+export const loadOutlines = () => get('places.geojson').then((r) => r.json() as Promise<GeoJSON.FeatureCollection<GeoJSON.Polygon | GeoJSON.MultiPolygon>>);
+export const loadNames = () => get('names.json').then((r) => r.json() as Promise<MapName[]>);
