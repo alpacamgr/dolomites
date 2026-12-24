@@ -120,7 +120,7 @@ scene:
     - id: lava-meadow
       camera: { lon: 11.615, lat: 46.5597, zoom: 12.35, pitch: 50, bearing: 150 }
       camera_phone: { lon: 11.615, lat: 46.5597, zoom: 11.4, pitch: 48, bearing: 150 }
-      labels: [puflatsch, plattkofel]
+      labels: [puflatsch]
       sources: [brandner-2016]
     # lib/hollow: this hollow is invented; shapes and order of growth follow the source
     - id: lining-and-analcime

@@ -51,7 +51,7 @@ async function settle(b, ms = 9000) {
 
 /** Distance of a chapter's title card from its reading position, px. */
 const offset = (b, i) => b.ev(`(() => { const c = document.querySelectorAll('[data-chapter]')[${i}].querySelector('[data-shot]');
-  return +(c.getBoundingClientRect().top - parseFloat(getComputedStyle(c).scrollMarginTop)).toFixed(1); })()`);
+  return +(c.getBoundingClientRect().top - parseFloat(getComputedStyle(c).scrollMarginTop)).toFixed(1) || 0; })()`); // -0 does not come through the protocol
 
 async function jumps(b, where, count) {
   const off = [];
