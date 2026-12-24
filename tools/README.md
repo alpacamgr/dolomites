@@ -4,7 +4,11 @@ Maintenance and QA scripts that are not part of the data pipeline or the app.
 
 | Tool | What it does | Run |
 |---|---|---|
-| `qa/screenshot-chapters.mjs` | Launches headless Chrome (GPU) over the DevTools protocol, scrolls to each chapter of the running site, and saves screenshots plus console errors. Use it for visual QA; the in-app browser pane returns blank screenshots when hidden. | `node tools/qa/screenshot-chapters.mjs --base http://localhost:4332 --lang en --out <dir> [--width 1440 --height 900] [--progress 0.3,0.85] [--only ice-ages] [--port 9333]` |
+| `qa/serve.mjs` | Serves a finished build the way the host does: brotli and the `_headers` rules. The `qa` tools below read the pages it serves. | `node tools/qa/serve.mjs --dist app/dist --port 4343` |
+| `qa/shoot-beats.mjs` | Pictures of every beat, cards and controls included, plus contact sheets of six. Use it for visual QA; the in-app browser pane returns blank screenshots when hidden. | `node tools/qa/shoot-beats.mjs --url http://localhost:4343 --port 9343 --out <dir> [--size 390x844] [--lang de] [--part 1/3]` |
+| `qa/perf-budget.mjs` | Reads the story with real wheel steps and finger swipes and compares bytes, frame times, smoothness, textures and layout shift with the budget; names the cause of every long frame. Three minutes; keep the machine quiet. | `node tools/qa/perf-budget.mjs --url http://localhost:4343 --port 9343 [--only desktop,phone,crystals] [--json <file>]` |
+| `qa/interaction-checks.mjs` | Jumps, one-finger scrolling, lost WebGL contexts, the latitude toy, the language switch, tap targets, text sizes, overflow. | `node tools/qa/interaction-checks.mjs --url http://localhost:4343 --port 9343 [--only layout,mouse,touch] [--part 1/3]` |
+| `qa/make-posters.mjs` | Takes the still pictures in `app/public/posters/` from the running build. Run it after every change of a camera, a look or the data, then build again. | `node tools/qa/make-posters.mjs --url http://localhost:4343 --port 9343 [--only <chapter id>]` |
 | `build_license_register.py` | Regenerates `research/sources/license-register.md` from `data/manifests/*.yaml` and lists manifests with a missing license, missing attribution, or invalid YAML. | `.venv/Scripts/python.exe tools/build_license_register.py` |
 
 Planned:
