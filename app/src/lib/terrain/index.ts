@@ -95,8 +95,8 @@ interface GeologyMeta extends Meta {
 /** Draw order of every style layer the engine may add (bottom to top). */
 const ORDER = [
   // rock colours sit under the hillshade so the relief keeps reading through them
-  'color-relief', 'geology-fill', 'geology-reefs', 'geology-volcanics', 'hillshade', 'geology-gaps', 'geology-line',
-  'geology-extent', 'ice', 'lgm-line', 'lia-line', 'rgi-fill', 'rgi-line', 'faults-casing', 'faults-line', 'peaks',
+  'color-relief', 'geology-fill', 'geology-reefs', 'geology-volcanics', 'hillshade', 'valley-shade', 'geology-gaps', 'geology-line',
+  'geology-extent', 'ice', 'lgm-line', 'lia-casing', 'lia-line', 'rgi-fill', 'rgi-line', 'faults-casing', 'faults-line', 'peaks',
 ];
 
 type Position = [number, number];
@@ -152,8 +152,11 @@ const OVERLAYS: Record<string, GeoJsonOverlay> = {
   'reinthaler-paul-2025-lia': {
     file: 'glaciers-lia',
     layers: [
+      // dark casing: the dashes have to read on bright scree and in blue shade
+      { id: 'lia-casing', type: 'line', source: 'reinthaler-paul-2025-lia',
+        paint: { 'line-color': '#1d3f5c', 'line-width': zoomWidth(9, 1.6, 12, 3.8), 'line-opacity': 0.6 } },
       { id: 'lia-line', type: 'line', source: 'reinthaler-paul-2025-lia',
-        paint: { 'line-color': '#1f5f86', 'line-width': zoomWidth(9, 0.7, 12, 1.8), 'line-dasharray': [2.5, 1.5], 'line-opacity': 0.95 } },
+        paint: { 'line-color': '#f2fbff', 'line-width': zoomWidth(9, 0.7, 12, 1.8), 'line-dasharray': [2.5, 1.5], 'line-opacity': 1 } },
     ],
   },
   'rgi7-region11': {
@@ -171,10 +174,10 @@ const OVERLAYS: Record<string, GeoJsonOverlay> = {
       // light casing keeps the thin traces legible on dark valleys
       { id: 'faults-casing', type: 'line', source: 'diss-3-3-1',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#fff4e4', 'line-width': zoomWidth(8, 4, 12, 6), 'line-opacity': 0.8 } },
+        paint: { 'line-color': '#fff4e4', 'line-width': zoomWidth(8, 5.5, 12, 8), 'line-opacity': 0.75 } },
       { id: 'faults-line', type: 'line', source: 'diss-3-3-1',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': faultColorExpression() as never, 'line-width': zoomWidth(8, 2, 12, 3), 'line-opacity': 1 } },
+        paint: { 'line-color': faultColorExpression() as never, 'line-width': zoomWidth(8, 3, 12, 4.5), 'line-opacity': 1 } },
     ],
   },
 };
@@ -302,10 +305,13 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       if (value > 0) map!.setPaintProperty(l.id, opacityOf(l.type) as 'fill-opacity', base[i] * value);
     });
   }
-  function drawLook(value: number) {
-    const v = mixLooks(value * value * (3 - 2 * value));
+  function drawLook() {
+    const t = fades.get('look')!.value;
+    const quiet = Math.max(...Object.keys(HIGHLIGHTS).map((id) => fades.get(id)?.value ?? 0));
+    const v = mixLooks(t * t * (3 - 2 * t), quiet);
     const m = map!;
     m.setPaintProperty('color-relief', 'color-relief-color', v.relief as never, { validate: false });
+    m.setPaintProperty('valley-shade', 'color-relief-color', v.veil as never, { validate: false });
     for (const [k, x] of Object.entries(v.hillshade)) m.setPaintProperty('hillshade', k as 'hillshade-exaggeration', x as never, { validate: false });
     m.setPaintProperty('background', 'background-color', v.background);
     m.setSky(v.sky, { validate: false });
@@ -460,7 +466,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
         { id: 'background', type: 'background', paint: { 'background-color': v.background } },
         { id: 'color-relief', type: 'color-relief', source: 'dem', layout, paint: { 'color-relief-color': v.relief as never } },
         { id: 'hillshade', type: 'hillshade', source: 'dem', layout,
-          paint: { 'hillshade-method': 'multidirectional', ...v.hillshade } as never },
+          paint: { 'hillshade-method': 'basic', ...v.hillshade } as never },
+        { id: 'valley-shade', type: 'color-relief', source: 'dem', layout, paint: { 'color-relief-color': v.veil as never } },
       ],
     };
   }
@@ -486,8 +493,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     padding = state?.padding ?? NO_PADDING;
     const m = map!;
     m.jumpTo({ center: [c.lon, c.lat], zoom: c.zoom, pitch: Math.min(MAX_PITCH, c.pitch), bearing: c.bearing, padding });
-    m.setLayoutProperty('color-relief', 'visibility', 'visible');
-    m.setLayoutProperty('hillshade', 'visibility', 'visible');
+    for (const id of ['color-relief', 'hillshade', 'valley-shade']) m.setLayoutProperty(id, 'visibility', 'visible');
     m.setTerrain({ source: 'dem', exaggeration: 1 });
     m.once('idle', () => { if (!paused) unseen = false; });
   }
@@ -570,7 +576,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
           ['all', ['==', ['get', 'source'], src], ['in', ['get', 'unit_code'], ['literal', codes]]])] as never,
         paint: { 'fill-color': ['rgba', r, g, b, weak] as never, 'fill-opacity': 0 },
       });
-      addFade(id, COLOR_MS, (v) => map!.setPaintProperty(layer, 'fill-opacity', h.opacity * v));
+      addFade(id, COLOR_MS, (v) => { map!.setPaintProperty(layer, 'fill-opacity', h.opacity * v); drawLook(); });
     }
     addOrdered({
       id: 'geology-line', type: 'line', ...source,
