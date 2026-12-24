@@ -1,0 +1,98 @@
+{
+  "hero": {
+    "title": "Queste montagne sono cresciute in un mare.",
+    "line": "Scorri 300 milioni di anni, oppure vai subito in Val Gardena e scopri dove sono cresciuti i cristalli.",
+    "start": "Inizia la storia",
+    "crystals": "Cristalli della Val Gardena",
+    "credit": "Rilievo misurato: {sources}. Luce e colore sono illustrativi.",
+    "credit_dtm": "modello del terreno dell'Alto Adige 2,5 m"
+  },
+  "skip": "Vai alla storia",
+  "map": "Mappa",
+  "age": {
+    "million_years_ago": "milioni di anni fa",
+    "million_years_to_today": "milioni di anni fa fino a oggi",
+    "years_ago": "anni fa",
+    "years_to_today": "anni fa fino a oggi",
+    "today": "Oggi",
+    "map_today": "La mappa mostra le montagne di oggi"
+  },
+  "rail": {
+    "timeline": "Capitoli sulla linea del tempo",
+    "chapter": "Capitolo {n} di {total}",
+    "prev": "Capitolo precedente",
+    "next": "Capitolo successivo",
+    "inset": "Gli ultimi {years} anni, ingranditi",
+    "today": "oggi"
+  },
+  "beat": {
+    "crystals": "Scopri dove sono cresciuti i cristalli",
+    "press_keyboard": "Scegli una roccia con la tastiera"
+  },
+  "source": {
+    "open": "Fonte",
+    "method": "Come è stato ottenuto il valore"
+  },
+  "key": {
+    "open": "Legenda",
+    "title": "Che cosa vedi",
+    "relief": "Rilievo: osservato. Luce e colore: illustrativi.",
+    "reefs": "Roccia di scogliera del Triassico Medio",
+    "reefs_note": "Colorata per unità rocciosa dalle carte geologiche. In Veneto la carta comprende anche rocce più giovani, perciò lì è più chiara.",
+    "volcanics": "Lave e altre rocce vulcaniche del Triassico",
+    "volcanics_note": "Colorate per unità rocciosa dalle carte geologiche.",
+    "ice": "Ghiaccio nel modello",
+    "ice_limit": "Limite del ghiaccio cartografato",
+    "glaciers_today": "Ghiacciai oggi",
+    "glaciers_1850": "Ghiacciai intorno al 1850",
+    "faults": "Faglie",
+    "globe": "Terre e mari del passato",
+    "globe_note": "Rilievo: PaleoDEM, ogni 5 milioni di anni. Movimento intermedio: rotazioni dello stesso modello delle placche.",
+    "plates": "Continenti e margini di placca",
+    "plates_note": "Il modello contiene i margini di placca solo a partire da 100 milioni di anni fa.",
+    "marker": "Le Dolomiti",
+    "marker_note": "Il luogo di oggi, riportato indietro nel tempo dal modello delle placche.",
+    "age_map_on": "Mostra tutte le rocce per età",
+    "age_map_off": "Nascondi le età delle rocce",
+    "age_map": "Rocce per età, secondo le carte",
+    "scales": "Carte meno dettagliate in vista: {list}.",
+    "credits": "Crediti",
+    "chapters": "Capitoli"
+  },
+  "rock": {
+    "unnamed": "Roccia senza nome sulla carta",
+    "no_map": "Qui manca una carta geologica aperta",
+    "no_map_text": "È una lacuna nei dati aperti, non un luogo senza roccia.",
+    "age": "Da {older} a {younger} milioni di anni",
+    "go": "Vai là",
+    "older": "Più antica di questa storia.",
+    "loose": "Terreno sciolto, più giovane delle rocce della storia.",
+    "undated": "La carta non indica l'età di questa roccia.",
+    "withheld": "La carta indica un'età, ma non è abbastanza affidabile.",
+    "interval": "L'intervallo vale per tutta l'unità rocciosa. Nessuno conosce l'anno esatto.",
+    "map": "Carta",
+    "basis": {
+      "source": "Età indicata dalla carta.",
+      "legend_join": "Età ricavata dalla legenda di un'altra carta.",
+      "class_rule": "Età dedotta dal tipo di deposito."
+    },
+    "back": "Torna alla montagna",
+    "source": {
+      "bz-geology-carg": "Carta geologica dell'Alto Adige (CARG)",
+      "pat-geology-carta-geologica": "Carta geologica del Trentino",
+      "veneto-litologia-250k": "Carta litologica del Veneto, 1:250.000",
+      "swisstopo-geocover": "GeoCover (swisstopo)",
+      "ispra-geologia-100k-inspire": "Carta geologica d'Italia 1:100.000 (ISPRA)",
+      "geosphere-geologicunits-500k": "Unità geologiche dell'Austria, 1:500.000 (GeoSphere Austria)"
+    }
+  },
+  "still": {
+    "lost": "La vista 3D si è fermata.",
+    "reload": "Ricarica la vista 3D",
+    "failed": "La vista 3D non si è avviata. La storia funziona anche senza.",
+    "none": "Questo browser non può mostrare la vista 3D. La storia funziona anche senza.",
+    "unclean": "La vista 3D si è interrotta due volte su questo dispositivo, perciò vedi immagini fisse.",
+    "anyway": "Carica comunque il 3D"
+  },
+  "about": "Informazioni sui dati"
+}

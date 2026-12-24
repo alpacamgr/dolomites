@@ -1,10 +1,8 @@
 /**
- * Client-side chapter shape used by the story controller. This is the
- * scene subset of the full editorial chapter, plus what the shell needs
- * to render the legend and the age readout. Kept small so it can travel
- * as JSON in the initial HTML and does not depend on Zod at runtime.
+ * What the story controller needs of each chapter: its shots, without any text. Built in
+ * pages/[lang]/index.astro and sent as JSON in the HTML, so it carries no Zod and no prose.
  */
-import type { SceneState, HonestyLabel } from '../scene-api';
+import type { GlobeCamera, HighlightId, HonestyLabel, Look, TerrainCamera, TimeUnit } from '../scene-api';
 
 export interface ClientLayer {
   id: string;
@@ -12,37 +10,34 @@ export interface ClientLayer {
   source_ref: string | string[];
   style?: string;
   opacity?: number;
-  /** short author-year citation resolved at build time from the bibliography (single source) */
-  cite?: string;
-  /** short citations of every source, in order, when `source_ref` is a list */
-  cites?: string[];
+  /** short author-year citations, resolved from the bibliography at build time */
+  cites: string[];
+}
+
+/** One held picture: the title card (or the opening) first, then one per beat. */
+export interface Shot {
+  camera: GlobeCamera | TerrainCamera;
+  /** null = derived from `camera` */
+  cameraPhone: GlobeCamera | TerrainCamera | null;
+  look: Look | null;
+  highlight: HighlightId | null;
+  labels: string[];
+  layers: ClientLayer[];
+  /** the latitude toy is in this card */
+  guess: boolean;
+  /** time anchor in the chapter's unit */
+  time: number | null;
 }
 
 export interface ClientChapter {
   id: string;
-  index: number;
-  /** localized chapter title, for the chapter navigation */
   title: string;
   view: 'globe' | 'terrain';
-  time: { unit: 'ma' | 'ka'; start: number; end: number };
-  camera: {
-    globe?: { lat: number; lon: number; distance: number };
-    terrain?: { lon: number; lat: number; zoom: number; pitch: number; bearing: number };
-  };
-  layers: ClientLayer[];
-  source_refs: string[];
-  /** past interval discussed while the scene shows another time (Ma, older first) */
+  time: { unit: TimeUnit; start: number; end: number };
+  /** past interval the chapter is about while its map shows today (Ma, older first) */
   subject?: { start_ma: number; end_ma: number };
-  /** scene.emphasis: age interval whose units the terrain geology emphasises (Ma, older first) */
-  emphasis?: { start_ma: number; end_ma: number };
+  /** same order and number as the `[data-shot]` cards of the chapter in the page */
+  shots: Shot[];
 }
 
-export function toSceneState(ch: ClientChapter, timeValue: number): SceneState {
-  return {
-    view: ch.view,
-    time: { unit: ch.time.unit, value: timeValue },
-    camera: ch.camera,
-    layers: ch.layers,
-    emphasis: ch.emphasis,
-  };
-}
+export const toMa = (unit: TimeUnit, v: number) => (unit === 'ka' ? v / 1000 : v);

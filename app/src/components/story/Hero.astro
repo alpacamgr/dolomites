@@ -1,0 +1,68 @@
+---
+import fs from 'node:fs';
+import path from 'node:path';
+/** The opening: title, one line, two doors. The picture behind it belongs to the stage. */
+import { loadUi, type Locale } from '@/lib/i18n';
+import { shortCite } from '@/lib/content/bibliography';
+import { PUBLIC_DATA_DIR } from '@/lib/content/paths';
+
+interface Props {
+  locale: Locale;
+  /** id of chapter 0 */
+  chapter: string;
+  /** hash of the first chapter */
+  start: string;
+}
+
+const { locale, chapter, start } = Astro.props;
+const t = loadUi(locale);
+const relief = [`TINITALY 10 m (${shortCite('tarquini-2023')})`, 'Copernicus DEM'];
+// the tiles say whether the province's finer model is in them
+const tiles = JSON.parse(fs.readFileSync(path.join(PUBLIC_DATA_DIR, 'terrain/elevation/tiles.json'), 'utf8'));
+if (tiles.detail_bbox) relief.unshift(t['stage.hero.credit_dtm']);
+---
+<section class="hero" data-chapter={chapter} data-opening>
+  <div class="hero-text" data-shot data-opening-text>
+    <h1>{t['stage.hero.title']}</h1>
+    <p class="line">{t['stage.hero.line']}</p>
+    <p class="doors">
+      <a class="btn btn-primary" href={start}>{t['stage.hero.start']}</a>
+      <a class="btn" href={`/${locale}/crystals/`}>{t['stage.hero.crystals']}</a>
+    </p>
+    <p class="credit">{t['stage.hero.credit'].replace('{sources}', relief.join(', '))}</p>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; height: 100svh; min-height: 480px; }
+  .hero-text {
+    position: absolute; inset: 0; padding: 72px 28px 24px var(--card-left);
+    display: flex; flex-direction: column; align-items: flex-start;
+  }
+  h1 { max-width: 9.4em; margin: 0; font: var(--type-hero); letter-spacing: -0.015em; text-wrap: balance; }
+  .line { max-width: 27em; margin: 26px 0 0; font: 400 20px/1.5 var(--font-sans); text-wrap: pretty; }
+  .doors { display: flex; flex-wrap: wrap; gap: 14px; margin: 30px 0 0; pointer-events: auto; }
+  .doors .btn { min-height: 48px; padding-inline: 22px; font-size: 16px; }
+  /* over the picture an outline alone is lost */
+  .doors .btn:not(.btn-primary) { background: rgba(18, 21, 28, 0.72); }
+  .credit { margin: auto 0 0; font: var(--type-note); }
+
+  @media (max-width: 900px) {
+    .hero-text {
+      padding: calc(env(safe-area-inset-top) + 72px) 18px calc(env(safe-area-inset-bottom) + 16px);
+    }
+    .line { margin-top: 16px; font-size: 17px; }
+    .doors { width: 100%; margin-top: auto; gap: 10px; }
+    .doors .btn { flex: 1 1 240px; }
+    .credit { margin-top: 14px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .hero { min-height: 0; }
+    .hero-text { padding: 56px max(20px, env(safe-area-inset-right)) 10px max(20px, env(safe-area-inset-left)); }
+    h1 { max-width: none; font-size: 38px; }
+    .line { margin-top: 10px; max-width: 34em; font-size: 16px; line-height: 1.4; }
+    .doors { width: auto; margin-top: 16px; }
+    .doors .btn { flex: none; }
+    .credit { margin-top: auto; }
+  }
+</style>

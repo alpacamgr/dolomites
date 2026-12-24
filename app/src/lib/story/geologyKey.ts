@@ -117,9 +117,3 @@ export function groupGeologyKey(
   out.splice(sorted.indexOf(broad[0]), 0, merged);
   return out;
 }
-
-/** Localized name of the ICS interval matching [start, end] exactly, else null. */
-export function intervalName(ics: IcsChart | null, start_ma: number, end_ma: number, tr: (n: string) => string): string | null {
-  const hit = ics?.intervals.find((i) => Math.abs(i.start_ma - start_ma) < 0.01 && Math.abs(i.end_ma - end_ma) < 0.01);
-  return hit ? tr(hit.name) : null;
-}

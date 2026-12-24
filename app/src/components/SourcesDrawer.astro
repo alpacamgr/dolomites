@@ -1,116 +1,72 @@
 ---
-import type { LoadedChapter } from '@/lib/content/chapters';
-import type { Locale } from '@/lib/i18n';
-import { loadUi } from '@/lib/i18n';
+/** Every source of the story, once, in reading order: light ground, for reading. */
+import type { Beat } from '@/lib/content/beats';
 import { bibEntry, shortCite } from '@/lib/content/bibliography';
-import { loadNarrative } from '@/lib/content/narrative';
+import type { LoadedChapter } from '@/lib/content/chapters';
 import { loadCurveFiles, loadLicenseLinks } from '@/lib/content/licenses';
+import { loadNarrative } from '@/lib/content/narrative';
+import { loadUi, type Locale } from '@/lib/i18n';
 import { splitLicenses } from '@/lib/story/licenseText';
+import { referenceHtml } from '@/lib/story/reference';
 
-interface Props {
-  chapters: LoadedChapter[];
-  locale: Locale;
-}
+interface Props { chapters: { chapter: LoadedChapter; beats: Beat[] }[]; locale: Locale }
 
 const { chapters, locale } = Astro.props;
-const strings = loadUi(locale);
-const t = (k: string, fb?: string) => strings[k] ?? fb ?? k;
+const t = loadUi(locale);
 
-// Aggregate every source_ref used anywhere in the story, preserving order.
-const refs: string[] = [];
-const seen = new Set<string>();
-function push(k: string | string[] | undefined | null) {
-  if (Array.isArray(k)) {
-    for (const x of k) push(x);
-    return;
-  }
-  if (!k || seen.has(k)) return;
-  seen.add(k);
-  refs.push(k);
+const keys = new Set<string>();
+for (const { chapter, beats } of chapters) {
+  for (const layer of [...chapter.scene.layers, ...beats.flatMap((b) => b.layers)]) [layer.source_ref].flat().forEach((k) => keys.add(k));
+  for (const key of beats.length ? beats.flatMap((b) => b.sources) : (loadNarrative(chapter.id, locale)?.citations ?? [])) keys.add(key);
 }
-for (const ch of chapters) {
-  for (const l of ch.scene.layers) push(l.source_ref);
-  for (const l of ch.map_state?.layers ?? []) push(l.source_ref);
-  for (const f of ch.facts ?? []) push(f.source_ref);
-  for (const loc of ch.localities ?? []) push(loc.source_ref);
-  for (const c of loadNarrative(ch.id, locale)?.citations ?? []) push(c);
-}
+for (const key of loadNarrative('about-data', locale)?.citations ?? []) keys.add(key);
 
-const rows = refs.map((k) => ({ key: k, entry: bibEntry(k), label: shortCite(k) }));
 const licenseLinks = loadLicenseLinks();
 const dataFiles = loadCurveFiles();
-const pending = chapters.flatMap((ch) =>
-  (ch.facts ?? [])
-    .filter((f) => f.verification === 'pending')
-    .map((f) => ({ chapter: ch, fact: f })),
-);
-
-/** Escape the reference text, then render its *Journal* emphasis. */
-function referenceHtml(s: string): string {
-  const esc = s.replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] as string);
-  return esc.replace(/\*([^*]+)\*/g, '<em>$1</em>');
-}
 ---
-<aside class="sources-drawer" id="sources" aria-labelledby="sources-title">
-  <div class="sources-inner">
-    <h2 id="sources-title">{t('nav.sources')}</h2>
-    {rows.length === 0 ? (
-      <p>{t('sources.empty')}</p>
-    ) : (
-      <ol class="sources-list">
-        {rows.map((r) => (
-          <li id={`src-${r.key}`}>
-            <span class="src-label">{r.label}</span>
-            {r.entry ? (
-              <>
-                <span class="src-ref" set:html={referenceHtml(r.entry.reference)} />
-                {r.entry.url && (
-                  <a class="src-url" href={r.entry.url} rel="noopener">{r.entry.url.replace(/^https?:\/\//, '')}</a>
-                )}
-                {r.entry.openAccess && (
-                  <span class="src-license">{t('sources_list.license')}: {splitLicenses(r.entry.openAccess, licenseLinks).map((p) => (p.url ? <a href={p.url} rel="license noopener">{p.text}</a> : p.text))}</span>
-                )}
-              </>
-            ) : (
-              <span class="unresolved">{t('sources.unresolved')}</span>
+<section class="read" id="sources" aria-labelledby="sources-title">
+  <div class="read-inner">
+    <h2 id="sources-title">{t['nav.sources']}</h2>
+    <ol>
+      {[...keys].map((key) => {
+        const entry = bibEntry(key);
+        return (
+          <li id={`src-${key}`}>
+            <strong>{shortCite(key)}</strong>
+            {entry && <span set:html={referenceHtml(entry.reference)} />}
+            {entry?.url && <a href={entry.url} rel="noopener">{entry.url.replace(/^https?:\/\//, '')}</a>}
+            {entry?.openAccess && (
+              <small>{t['sources_list.license']}: {splitLicenses(entry.openAccess, licenseLinks).map((p) => (p.url ? <a href={p.url} rel="license noopener">{p.text}</a> : p.text))}</small>
             )}
           </li>
-        ))}
-      </ol>
-    )}
+        );
+      })}
+    </ol>
 
     {dataFiles.length > 0 && (
       <>
-        <h3>{t('sources_list.data_files')}</h3>
-        <p class="sources-note">{t('sources_list.data_files_note')}</p>
-        <ul class="sources-list">
+        <h3>{t['sources_list.data_files']}</h3>
+        <p>{t['sources_list.data_files_note']}</p>
+        <ul>
           {dataFiles.map((d) => (
-            <li id={`data-${d.datasetId}`}>
-              <span class="src-label">{d.files.join(', ')}</span>
-              <span class="src-ref">{d.attribution}</span>
+            <li>
+              <strong>{d.files.join(', ')}</strong>
+              <span>{d.attribution}</span>
               {d.licenseName && (
-                <span class="src-license">{t('sources_list.license')}: {d.licenseUrl ? <a href={d.licenseUrl} rel="license noopener">{d.licenseName}</a> : d.licenseName}</span>
+                <small>{t['sources_list.license']}: {d.licenseUrl ? <a href={d.licenseUrl} rel="license noopener">{d.licenseName}</a> : d.licenseName}</small>
               )}
             </li>
           ))}
         </ul>
       </>
     )}
-
-    {pending.length > 0 && (
-      <>
-        <h3>{t('facts.verificationPending')}</h3>
-        <ul class="pending-list">
-          {pending.map((p) => (
-            <li>
-              <span class="pending-badge">{t('facts.verificationPending')}</span>
-              <span>{p.fact.text[locale] ?? p.fact.text.en}</span>
-              <a class="fact-cite" href={`#src-${p.fact.source_ref}`}>{shortCite(p.fact.source_ref)}</a>
-              <a class="pending-chapter" href={`#chapter-${p.chapter.id}`}>{p.chapter.title[locale] ?? p.chapter.title.en}</a>
-            </li>
-          ))}
-        </ul>
-      </>
-    )}
   </div>
-</aside>
+</section>
+
+<style>
+  ol, ul { margin: 0; padding: 0; list-style: none; }
+  li { padding: 14px 0; border-top: 1px solid rgba(29, 31, 38, 0.14); font: 400 16px/1.5 var(--font-sans); overflow-wrap: anywhere; scroll-margin-top: 64px; }
+  li:target { background: rgba(240, 160, 103, 0.18); }
+  strong, li > span, li > a, small { display: block; }
+  small { font-size: 13px; }
+</style>

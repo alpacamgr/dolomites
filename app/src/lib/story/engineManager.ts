@@ -1,237 +1,203 @@
 /**
- * Manages the two stacked engine containers on the stage.
+ * The two engines on the stage, one slot each.
  *
- *  - Loads each engine lazily via dynamic import so nothing three.js- or
- *    MapLibre-shaped ends up in the initial bundle. If a real engine fails to
- *    load or mount, the slot falls back to the placeholder stub engine.
- *  - On a chapter change to a different `view`, crossfades the two containers
- *    (CROSSFADE_MS, applied inline so CSS and JS cannot drift) and pauses the
- *    outgoing engine when the fade completes. The terrain engine times its camera
- *    flight to the same fade (docs/ux/2026-09-timeline-and-geology-ux.md).
- *  - Preloads (mounts + preload) the other engine on demand so the first
- *    switch is not blank.
+ *  - Engines load by dynamic import, so neither three.js nor MapLibre is in the first bundle, and are
+ *    mounted when a chapter needs them or when the controller asks for it in an idle moment (`warm`).
+ *  - A change of view fades through ink: the outgoing slot fades out first, the incoming one fades in once
+ *    its engine is mounted and holds its camera. Both engines are never visible together. A slot the reader
+ *    returns to while it is still fading comes back from its current opacity.
+ *  - The first picture of the page fades in over the poster, so it waits until its tiles are there.
+ *  - There is no stand-in engine: a failed start or a lost context is reported through `onHealth`, and the
+ *    stage shows the chapter's still picture instead.
  */
-import type { SceneEngine, SceneState, EngineStatus } from '../scene-api';
+import type { EngineStatus, GlobeCamera, SceneEngine, SceneState, TerrainCamera, TimeUnit } from '../scene-api';
 import { importWithReload } from './chunkReload';
 
-export type EngineKind = 'globe' | 'terrain';
+export type EngineKind = SceneEngine['kind'];
+export type Health = 'ok' | 'lost' | 'failed';
 
-type Slot = {
+const FADE_OUT_MS = 260;
+const FADE_IN_MS = 380;
+const FADE_REDUCED_MS = 150;
+const FIRST_FADE_MS = 900;
+/** the first picture is shown after this long even if a tile is still missing */
+const FIRST_WAIT_MS = 6000;
+const FADE_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
+
+const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
+
+interface Slot {
   el: HTMLElement;
   engine: SceneEngine | null;
-  mountPromise: Promise<SceneEngine> | null;
-};
+  mounting: Promise<SceneEngine> | null;
+  offs: (() => void)[];
+  pauseTimer: number;
+}
 
 export interface EngineManager {
-  ensureMounted(kind: EngineKind): Promise<SceneEngine>;
-  /** Call `cb` once the engine of `kind` is mounted (immediately if it already is); does not trigger a mount. */
-  onMounted(kind: EngineKind, cb: (engine: SceneEngine) => void): () => void;
-  applyState(state: SceneState): Promise<void>;
-  applyTime(unit: 'ma' | 'ka', value: number): void;
-  preload(state: SceneState): Promise<void>;
-  activeKind(): EngineKind | null;
-  /** status of the active engine (loading flag and attribution strings) */
-  onStatus(cb: (status: EngineStatus) => void): () => void;
+  /** Show this state. Resolves when the engine has everything it needs for it. */
+  apply(state: SceneState, instant?: boolean): Promise<void>;
+  /** Camera and time of this animation frame, for every view that is mounted. */
+  frame(cameras: { globe?: GlobeCamera; terrain?: TerrainCamera }, time: { unit: TimeUnit; value: number }): void;
+  /** Mount an engine without showing it. */
+  warm(kind: EngineKind): Promise<unknown>;
+  preload(state: SceneState): void;
+  /** Give back all memory of an engine that is not on screen. */
+  release(kind: EngineKind): void;
+  /** Start again after a lost context or a failed start. */
+  restart(): Promise<void>;
+  isMounted(kind: EngineKind): boolean;
+  /** Called with the engine each time one is mounted, and with null when it is gone. */
+  onEngine(kind: EngineKind, cb: (engine: SceneEngine | null) => void): void;
+  onStatus(cb: (status: EngineStatus) => void): void;
+  onHealth(cb: (health: Health) => void): void;
   resize(): void;
   destroy(): void;
 }
 
-export interface EngineManagerOptions {
-  reduceMotion?: boolean;
-  /** extra options for the engine factories */
-  engineOptions?: Record<string, unknown>;
-}
-
-/**
- * Sequenced fade: the outgoing engine fades to the stage background first, then the incoming
- * engine fades in. Both engines are never visible at once, so the two scenes cannot overlay
- * (docs/ux/2026-09-13-motion-and-framing.md). The old CROSSFADE_MS is kept as the total budget
- * for the CSS mirror in global.css (transitions only fire on inline changes anyway).
- */
-export const FADE_OUT_MS = 260;
-export const FADE_IN_MS = 380;
-export const CROSSFADE_MS = FADE_OUT_MS + FADE_IN_MS;
-const FADE_EASING = 'cubic-bezier(0.4, 0, 0.2, 1)';
-
-async function loadFactory(kind: EngineKind): Promise<(opts?: Record<string, unknown>) => SceneEngine> {
-  // a chunk missing after a deploy reloads the page once (chunkReload.ts); other failures use the stub
-  if (kind === 'globe') {
-    const m = await importWithReload(() => import('@/lib/globe'));
-    return m.createGlobeEngine;
-  }
-  const m = await importWithReload(() => import('@/lib/terrain'));
-  return m.createTerrainEngine;
+async function createEngine(kind: EngineKind, options: Record<string, unknown>): Promise<SceneEngine> {
+  // a chunk that is missing after a deploy reloads the page once
+  if (kind === 'globe') return (await importWithReload(() => import('@/lib/globe'))).createGlobeEngine(options);
+  return (await importWithReload(() => import('@/lib/terrain'))).createTerrainEngine(options);
 }
 
 export function createEngineManager(
-  globeEl: HTMLElement,
-  terrainEl: HTMLElement,
-  options: EngineManagerOptions = {},
+  els: Record<EngineKind, HTMLElement>,
+  options: { reduceMotion: boolean; engineOptions: Record<string, unknown> },
 ): EngineManager {
-  const { reduceMotion = false, engineOptions = {} } = options;
-  const slots: Record<EngineKind, Slot> = {
-    globe: { el: globeEl, engine: null, mountPromise: null },
-    terrain: { el: terrainEl, engine: null, mountPromise: null },
-  };
+  const { reduceMotion } = options;
+  const slots = Object.fromEntries((['globe', 'terrain'] as const).map((k) =>
+    [k, { el: els[k], engine: null, mounting: null, offs: [], pauseTimer: 0 }])) as unknown as Record<EngineKind, Slot>;
   let active: EngineKind | null = null;
-  const statusListeners = new Set<(s: EngineStatus) => void>();
-  const mountListeners: Record<EngineKind, Set<(e: SceneEngine) => void>> = { globe: new Set(), terrain: new Set() };
-  const lastStatus: Partial<Record<EngineKind, EngineStatus>> = {};
-  const statusOff: Partial<Record<EngineKind, () => void>> = {};
-  const pauseTimers: Partial<Record<EngineKind, number>> = {};
+  let current: SceneState | null = null;
+  /** nothing but the poster has been on screen */
+  let first = true;
+  let fadedOutAt = 0;
+  let revealTimer = 0;
+  const engineCbs: Record<EngineKind, ((e: SceneEngine | null) => void)[]> = { globe: [], terrain: [] };
+  const statusCbs: ((s: EngineStatus) => void)[] = [];
+  const healthCbs: ((h: Health) => void)[] = [];
+  const setHealth = (h: Health) => healthCbs.forEach((cb) => cb(h));
 
-  function setSlotVisible(kind: EngineKind, visible: boolean, durationMs: number) {
-    const el = slots[kind].el;
-    el.style.transition = reduceMotion ? 'none' : `opacity ${durationMs}ms ${FADE_EASING}`;
-    el.style.opacity = visible ? '1' : '0';
-    el.style.pointerEvents = visible ? 'auto' : 'none';
+  function fade(kind: EngineKind, opacity: 0 | 1, ms: number) {
+    const { style } = slots[kind].el;
+    style.transition = `opacity ${ms}ms ${FADE_EASING}`;
+    style.opacity = String(opacity);
+    style.pointerEvents = opacity ? 'auto' : 'none';
   }
 
-  async function ensureMounted(kind: EngineKind): Promise<SceneEngine> {
+  function mount(kind: EngineKind): Promise<SceneEngine> {
     const slot = slots[kind];
-    if (slot.engine) return slot.engine;
-    if (slot.mountPromise) return slot.mountPromise;
-    slot.mountPromise = (async () => {
-      let engine: SceneEngine;
-      try {
-        const factory = await loadFactory(kind);
-        engine = factory({ dataBase: '/data', reduceMotion, ...engineOptions });
-        await engine.mount(slot.el);
-      } catch (err) {
-        // The real engine could not load (module error, no WebGL). Fall back to the
-        // placeholder so the stage still shows the view and the scrolled time;
-        // stub-engine.ts documents this role and draws nothing that reads as data.
-        console.error(`[stage] ${kind} engine failed to load; using placeholder`, err);
-        slot.el.replaceChildren();
-        const { createStubEngine } = await import('@/lib/stub-engine');
-        engine = createStubEngine(kind);
-        await engine.mount(slot.el);
-      }
+    slot.mounting ??= (async () => {
+      const host = document.createElement('div');
+      host.className = 'engine';
+      slot.el.append(host);
+      const engine = await createEngine(kind, { dataBase: '/data', reduceMotion, ...options.engineOptions });
+      await engine.mount(host);
       slot.engine = engine;
-      // finished mounting after the reader already moved to the other view
+      slot.offs = [
+        engine.onStatus((s) => { if (active === kind) statusCbs.forEach((cb) => cb(s)); }),
+        engine.onContext?.((s) => { if (active === kind) setHealth(s === 'lost' ? 'lost' : 'ok'); }) ?? (() => {}),
+      ];
       if (active !== kind) engine.pause();
-      statusOff[kind] = engine.onStatus((s) => {
-        lastStatus[kind] = s;
-        if (active !== kind) return;
-        statusListeners.forEach((cb) => cb(s));
-      });
-      mountListeners[kind].forEach((cb) => cb(engine));
+      engineCbs[kind].forEach((cb) => cb(engine));
       return engine;
     })();
-    return slot.mountPromise;
+    return slot.mounting;
   }
 
-  /** Pause an outgoing engine after `afterMs`, unless the reader has come back to it meanwhile. */
-  function pauseLater(kind: EngineKind, afterMs: number) {
-    window.clearTimeout(pauseTimers[kind]);
-    pauseTimers[kind] = window.setTimeout(() => {
-      if (active !== kind) slots[kind].engine?.pause();
-    }, afterMs);
+  function unmount(kind: EngineKind) {
+    const slot = slots[kind];
+    window.clearTimeout(slot.pauseTimer);
+    slot.offs.forEach((off) => off());
+    slot.offs = [];
+    if (slot.engine) engineCbs[kind].forEach((cb) => cb(null));
+    slot.engine?.dispose();
+    slot.engine = null;
+    slot.mounting = null;
+    slot.el.replaceChildren();
   }
 
-  let revealTimer = 0;
-  /**
-   * Start a view switch: the outgoing slot fades to the stage background at once. Returns the
-   * reveal step for the incoming slot; applyState runs it only once the incoming engine is
-   * mounted and holds its chapter camera, and the reveal itself waits for the fade-out to end,
-   * so the two scenes never overlay and a camera jump is never on screen, however slow the
-   * mount. A slot the reader returns to while it is still fading out is brought straight back
-   * from its current opacity (no cut to black).
-   */
-  function beginSwap(next: EngineKind, prev: EngineKind | null): () => void {
-    window.clearTimeout(pauseTimers[next]);
-    if (!prev || prev === next || reduceMotion) {
-      setSlotVisible(next, true, 0);
-      if (prev && prev !== next) { setSlotVisible(prev, false, 0); pauseLater(prev, 0); }
-      return () => {};
-    }
-    setSlotVisible(prev, false, FADE_OUT_MS);
-    const shown = parseFloat(getComputedStyle(slots[next].el).opacity) || 0;
-    if (shown > 0) {
-      setSlotVisible(next, true, Math.round(FADE_IN_MS * (1 - shown)));
-      pauseLater(prev, FADE_OUT_MS + 40);
-      return () => {};
-    }
-    setSlotVisible(next, false, 0);
-    const fadedOutAt = performance.now() + FADE_OUT_MS;
-    return () => {
-      window.clearTimeout(revealTimer);
-      revealTimer = window.setTimeout(() => {
-        if (active !== next) return;
-        setSlotVisible(next, true, FADE_IN_MS);
-        pauseLater(prev, FADE_IN_MS + 40);
-      }, Math.max(0, fadedOutAt - performance.now()));
-    };
+  /** The outgoing view leaves at once, however long the incoming one takes to start. */
+  function leave(prev: EngineKind, instant: boolean) {
+    const ms = instant || reduceMotion ? 0 : FADE_OUT_MS;
+    first = false;
+    fade(prev, 0, ms);
+    fadedOutAt = performance.now() + ms;
+    window.clearTimeout(slots[prev].pauseTimer);
+    slots[prev].pauseTimer = window.setTimeout(() => { if (active !== prev) slots[prev].engine?.pause(); }, ms + 40);
   }
 
-  let applyToken = 0;
-  async function applyState(state: SceneState): Promise<void> {
-    const token = ++applyToken;
-    // The outgoing view leaves right away: a slow mount (tiles, textures, a backgrounded tab)
-    // must not keep the previous view on screen for a chapter it does not belong to.
-    const prev = active;
-    active = state.view;
-    let reveal = () => {};
-    if (prev !== state.view) {
-      reveal = beginSwap(state.view, prev);
-      // re-announce the incoming engine's last status so the legend swaps attributions
-      const s = lastStatus[state.view];
-      if (s) statusListeners.forEach((cb) => cb(s));
+  function reveal(kind: EngineKind, instant: boolean) {
+    window.clearTimeout(revealTimer);
+    const shown = Number(getComputedStyle(slots[kind].el).opacity);
+    const ms = instant ? 0 : reduceMotion ? FADE_REDUCED_MS : first ? FIRST_FADE_MS : FADE_IN_MS;
+    const run = () => { if (active === kind) fade(kind, 1, ms * (1 - shown)); };
+    const delay = instant || shown > 0 ? 0 : fadedOutAt - performance.now();
+    if (delay > 0) revealTimer = window.setTimeout(run, delay);
+    else run();
+    first = false;
+  }
+
+  async function apply(state: SceneState, instant = false): Promise<void> {
+    current = state;
+    const kind = state.view;
+    if (active !== kind) {
+      if (active) leave(active, instant);
+      active = kind;
+      window.clearTimeout(slots[kind].pauseTimer);
     }
-    const engine = await ensureMounted(state.view);
-    // A later chapter change superseded this one while the engine was loading.
-    if (token !== applyToken) return;
+    let engine: SceneEngine;
+    try {
+      engine = slots[kind].engine ?? (await mount(kind));
+    } catch (err) {
+      console.error(`[stage] the ${kind} engine did not start`, err);
+      unmount(kind);
+      setHealth('failed');
+      return;
+    }
+    if (current !== state) return; // the reader moved on while it was loading
     engine.resume();
-    // setState places the chapter camera synchronously before it waits for data,
-    // so the slot can be revealed right after it starts.
     const settled = engine.setState(state);
-    reveal();
+    engine.setCamera(state.camera[kind]!, 0);
+    if (first) await Promise.race([settled, wait(FIRST_WAIT_MS)]);
+    if (active === kind) reveal(kind, instant);
     await settled;
   }
 
-  function applyTime(unit: 'ma' | 'ka', value: number): void {
-    if (!active) return;
-    slots[active].engine?.setTime(unit, value);
-  }
-
-  async function preload(state: SceneState): Promise<void> {
-    const engine = await ensureMounted(state.view);
-    await engine.preload(state);
-  }
-
-  function resize() {
-    slots.globe.engine?.resize();
-    slots.terrain.engine?.resize();
-  }
-
-  function destroy() {
-    (Object.keys(slots) as EngineKind[]).forEach((k) => {
-      window.clearTimeout(pauseTimers[k]);
-      statusOff[k]?.();
-      mountListeners[k].clear();
-      slots[k].engine?.dispose();
-      slots[k].engine = null;
-      slots[k].mountPromise = null;
-    });
-  }
-
   return {
-    ensureMounted,
-    onMounted(kind, cb) {
-      const e = slots[kind].engine;
-      if (e) cb(e);
-      else mountListeners[kind].add(cb);
-      return () => { mountListeners[kind].delete(cb); };
+    apply,
+    frame(cameras, time) {
+      for (const kind of ['globe', 'terrain'] as const) {
+        const engine = slots[kind].engine;
+        const camera = cameras[kind];
+        if (!engine || !camera) continue;
+        engine.setCamera(camera, 0);
+        if (kind === active) engine.setTime(time.unit, time.value);
+      }
     },
-    applyState,
-    applyTime,
-    preload,
-    activeKind: () => active,
-    onStatus(cb) {
-      statusListeners.add(cb);
-      return () => statusListeners.delete(cb);
+    warm: (kind) => mount(kind).catch(() => {}),
+    preload(state) { slots[state.view].engine?.preload(state).catch(() => {}); },
+    release(kind) { if (kind !== active && slots[kind].engine) unmount(kind); },
+    async restart() {
+      if (!current) return;
+      const state = current;
+      unmount(state.view);
+      setHealth('ok');
+      await apply({ ...state });
     },
-    resize,
-    destroy,
+    isMounted: (kind) => slots[kind].mounting !== null,
+    onEngine(kind, cb) { engineCbs[kind].push(cb); },
+    onStatus(cb) { statusCbs.push(cb); },
+    onHealth(cb) { healthCbs.push(cb); },
+    resize() {
+      slots.globe.engine?.resize();
+      slots.terrain.engine?.resize();
+    },
+    destroy() {
+      window.clearTimeout(revealTimer);
+      unmount('globe');
+      unmount('terrain');
+    },
   };
 }

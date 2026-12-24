@@ -1,0 +1,18 @@
+---
+/** Where the data come from and what the four labels mean: light ground, for reading. */
+import { loadNarrative } from '@/lib/content/narrative';
+import { loadUi, type Locale } from '@/lib/i18n';
+
+interface Props { locale: Locale }
+
+const { locale } = Astro.props;
+const text = loadNarrative('about-data', locale);
+---
+{text && (
+  <section class="read" id="about-data" aria-labelledby="about-title">
+    <div class="read-inner">
+      <h2 id="about-title">{loadUi(locale)['stage.about']}</h2>
+      <Fragment set:html={text.html} />
+    </div>
+  </section>
+)}

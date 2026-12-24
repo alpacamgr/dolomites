@@ -1,438 +1,200 @@
 <!--
-  Time rail: the chapter's time, what the map shows, and a broken time axis (the story's
-  full span plus a magnified inset for the last ~130 ka) with ICS periods and epochs and
-  the chapters placed at their intervals in one row per map type. Names and colours come
-  only from ics-chart.json and content/ui `ics_names`.
-  Design: docs/ux/2026-09-timeline-and-geology-ux.md.
+  Time rail. One markup, three positions:
+   desktop          full-width bar at the bottom (axis with the chapter stops), age numeral as a plate at the top right
+   phone, portrait  one card at the top: arrow, age and period, arrow, and a thin timeline
+   phone, landscape one row at the top right, without the timeline
+  The axis is broken: its last fifth magnifies the last ~130,000 years. Names and colours of the periods come
+  from ics-chart.json.
 -->
 <script lang="ts">
-  import { onMount, untrack } from 'svelte';
-  import type { Locale } from '@/lib/i18n/client';
-  import { formatAge, formatPaleoLat } from '@/lib/i18n/client';
-  import type { IcsChart, IcsInterval } from '@/lib/content/ics';
+  import { untrack } from 'svelte';
+  import type { IcsChart } from '@/lib/content/ics';
+  import { createAgeReader, type AgeInterval } from '@/lib/story/age';
+  import { axisSpec, chapterInterval, relax, xPct, GAP_PCT } from '@/lib/story/timeAxis';
   import type { ClientChapter } from '@/lib/story/types';
-  import { loadPaleoPath, paleoLatAt, type PaleoPath } from '@/lib/story/paleoLat';
-  import { axisSpec, chapterInterval, damp, relax, xPct, LENS_KA, LENS_MA } from '@/lib/story/timeAxis';
 
-  let { locale, uiStrings, ics, chapters, activeIndex, progress, unit, value, reduceMotion = false, onJump, onStep }: {
-    locale: Locale;
-    uiStrings: Record<string, string>;
-    ics: IcsChart | null;
+  let { chapters, chapter, shownMa, interval, ics, locale, uiStrings, onjump, onstep }: {
     chapters: ClientChapter[];
-    activeIndex: number;
-    /** reading progress 0..1 within the active chapter */
-    progress: number;
-    unit: 'ma' | 'ka';
-    /** displayed (eased) time in `unit` */
-    value: number;
-    reduceMotion?: boolean;
-    onJump: (index: number) => void;
-    /** relative jump (stepper); the controller counts from a jump still in progress */
-    onStep: (delta: number) => void;
+    chapter: number;
+    shownMa: number;
+    /** the chapter's subject, read instead of one age */
+    interval: AgeInterval | null;
+    ics: IcsChart | null;
+    locale: string;
+    uiStrings: Record<string, string>;
+    onjump: (chapter: number) => void;
+    onstep: (delta: number) => void;
   } = $props();
 
-  const t = (k: string, fb?: string) => uiStrings[k] ?? fb ?? k;
-  /** Official localized ICS name from content/ui/<lang>.json `ics_names`, English fallback. */
-  const tr = (name: string) => uiStrings[`ics_names.${name}`] ?? name;
-  /** Localized ICS name, or null where this language has no official translation (never English in de/it). */
-  const trOpt = (name: string) => uiStrings[`ics_names.${name}`] ?? (locale === 'en' ? name : null);
-  const fill = (s: string, v: Record<string, string>) => s.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
-  const nfInt = new Intl.NumberFormat(locale, { maximumFractionDigits: 0 });
-  const nfDec = new Intl.NumberFormat(locale, { maximumFractionDigits: 2 });
-  const MA = t('time.ma', 'Ma');
-  const KA = t('time.ka', 'ka');
-  const NOW = t('time.now', 'today');
-  const cap = (s: string) => s.charAt(0).toLocaleUpperCase(locale) + s.slice(1);
-
-  // ---- static axis content ------------------------------------------------------------
-  const spec = untrack(() => axisSpec(chapters));
-  const chapterIv = untrack(() => chapters.map(chapterInterval));
-  const intervals = untrack(() => ics?.intervals ?? []);
-  const ofType = (type: string) =>
-    intervals.filter((i) => i.type === type && i.end_ma < spec.windowMa).sort((a, b) => b.start_ma - a.start_ma);
-  const periods = ofType('period');
-  const epochs = ofType('epoch');
-
-  interface Seg { name: string; color: string; older: number; younger: number; band: boolean }
-  const segs: Seg[] = [];
-  const clip = (list: IcsInterval[], lo: number, hi: number, band: boolean) => {
-    for (const i of list) {
-      const older = Math.min(i.start_ma, hi);
-      const younger = Math.max(i.end_ma, lo);
-      if (i.color && older - younger > 1e-9) segs.push({ name: i.name, color: i.color, older, younger, band });
-    }
-  };
-  if (spec.insetMa > 0) {
-    // main part: periods over epochs; magnified inset: epochs over ages
-    clip(periods, spec.insetMa, spec.windowMa, true);
-    clip(epochs, spec.insetMa, spec.windowMa, false);
-    // a hair below the inset start, so inset segments begin after the break gap (xPct maps insetMa itself to the gap's left edge)
-    clip(epochs, 0, spec.insetMa - 1e-9, true);
-    clip(ofType('age'), 0, spec.insetMa - 1e-9, false);
-  } else {
-    clip(periods, 0, spec.windowMa, true);
-    clip(epochs, 0, spec.windowMa, false);
-  }
-
-  /** Dark or light label on an ICS colour. */
-  function ink(hex: string): string {
-    const n = parseInt(hex.slice(1, 7), 16);
-    const lum = 0.2126 * ((n >> 16) & 255) + 0.7152 * ((n >> 8) & 255) + 0.0722 * (n & 255);
-    return lum < 150 ? '#fff' : '#1c1b18';
-  }
-
-  // ---- chapter lane: one row per map type, reading order kept within a row ------------------
-  /**
-   * Chapters are grouped by view (reconstruction vs today's terrain). Within a row only the
-   * longest run of chapters whose position on the axis follows reading order is placed, so
-   * every row reads 2 3 4 5 / 6 7 8 9. A chapter that would break it (the intro, which shows
-   * today before the story starts) stays reachable through the chapter stepper.
-   */
-  const lane = untrack(() => {
-    const byView = new Map<string, number[]>();
-    chapters.forEach((c, i) => byView.set(c.view, [...(byView.get(c.view) ?? []), i]));
-    const kept = new Set<number>();
-    for (const idx of byView.values()) {
-      const pos = idx.map((i) => -(chapterIv[i].start_ma + chapterIv[i].end_ma) / 2);
-      const len = pos.map(() => 1);
-      const prev = pos.map(() => -1);
-      for (let a = 0; a < pos.length; a++) {
-        for (let b = 0; b < a; b++) if (pos[b] <= pos[a] && len[b] + 1 > len[a]) { len[a] = len[b] + 1; prev[a] = b; }
-      }
-      let end = 0;
-      for (let a = 1; a < pos.length; a++) if (len[a] > len[end]) end = a;
-      for (let a = end; a >= 0; a = prev[a]) kept.add(idx[a]);
-    }
-    const first = (v: string) => Math.min(...byView.get(v)!.filter((i) => kept.has(i)));
-    const rows = [...byView.keys()].filter((v) => byView.get(v)!.some((i) => kept.has(i))).sort((a, b) => first(a) - first(b));
-    return { kept, rows };
-  });
-  const ROW_H = 21;
-  const laneH = lane.rows.length * ROW_H + 1;
-
-  // ---- text fitting -----------------------------------------------------------------------
-  let ctx: CanvasRenderingContext2D | null = null;
-  let fontReady = $state(false);
-  const widths = new Map<string, number>();
-  const textW = (s: string) => {
-    let w = widths.get(s);
-    if (w === undefined) {
-      w = ctx ? ctx.measureText(s).width : s.length * 6;
-      if (ctx) widths.set(s, w);
-    }
-    return w;
-  };
-  /** Full name if it fits, else a consistent short form (four letters, then three, with a full stop), else nothing. */
-  function fitLabel(name: string, px: number): string {
-    if (px < 12) return '';
-    if (textW(name) <= px) return name;
-    for (let k = Math.min(4, name.length - 1); k >= 3; k--) {
-      const s = `${name.slice(0, k).trimEnd()}.`;
-      if (textW(s) <= px) return s;
-    }
-    return '';
-  }
-
-  let paleoPath = $state<PaleoPath | null>(null);
-  let axisW = $state(540);
-  onMount(() => {
-    ctx = document.createElement('canvas').getContext('2d');
-    if (ctx) ctx.font = `500 10px ${getComputedStyle(document.body).fontFamily}`;
-    fontReady = true;
-    loadPaleoPath('/data').then((p) => {
-      paleoPath = p;
-    });
-  });
-
-  // ---- lens (inset share), eased only when the time unit changes --------------------------
-  const lensFor = (u: 'ma' | 'ka') => (spec.insetMa > 0 ? (u === 'ka' ? LENS_KA : LENS_MA) : 0);
-  let lens = $state(untrack(() => lensFor(unit)));
-  $effect(() => {
-    const target = lensFor(unit);
-    if (reduceMotion) {
-      lens = target;
-      return;
-    }
-    let raf = 0;
-    let last = 0;
-    const step = (now: number) => {
-      const dt = last ? Math.min(64, now - last) : 16.7;
-      last = now;
-      const cur = untrack(() => lens);
-      const next = cur + (target - cur) * damp(dt, 160);
-      if (Math.abs(target - next) < 0.001) {
-        lens = target;
-        return;
-      }
-      lens = next;
-      raf = requestAnimationFrame(step);
-    };
-    if (untrack(() => lens) !== target) raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  });
-
-  // ---- derived geometry -------------------------------------------------------------------
-  let bandSegs = $derived.by(() => {
-    void fontReady;
-    return segs.map((s) => {
-      const left = xPct(s.older, spec, lens);
-      const width = Math.max(0, xPct(s.younger, spec, lens) - left);
-      // the first band segment after the axis break keeps its label clear of the break slashes
-      const afterBreak = s.band && spec.insetMa > 0 && Math.abs(s.older - spec.insetMa) < 1e-6;
-      const label = s.band ? fitLabel(trOpt(s.name) ?? '', (width / 100) * axisW - (afterBreak ? 12 : 6)) : '';
-      return { ...s, left, width, label, afterBreak };
-    });
-  });
-  let breakLeft = $derived((100 - spec.gapPct) * (1 - lens));
-
-  let marks = $derived.by(() => {
-    const out: Array<{ row: number; parts: Array<[number, number]>; cx: number } | null> = chapters.map(() => null);
-    lane.rows.forEach((view, row) => {
-      const idx = chapters.map((_, i) => i).filter((i) => chapters[i].view === view && lane.kept.has(i));
-      const px = idx.map((i) => (xPct((chapterIv[i].start_ma + chapterIv[i].end_ma) / 2, spec, lens) / 100) * axisW);
-      // leave room for the row glyph at the left edge
-      const cx = relax(px, 19, 26, Math.max(26, axisW - 9));
-      idx.forEach((i, k) => {
-        const iv = chapterIv[i];
-        const l = xPct(iv.start_ma, spec, lens);
-        const r = xPct(iv.end_ma, spec, lens);
-        const crosses = spec.insetMa > 0 && iv.start_ma > spec.insetMa && iv.end_ma < spec.insetMa;
-        const parts: Array<[number, number]> = crosses ? [[l, breakLeft], [breakLeft + spec.gapPct, r]] : [[l, r]];
-        out[i] = { row, parts, cx: (cx[k] / axisW) * 100 };
+  const t = (k: string) => uiStrings[`stage.${k}`];
+  // chapters, strings and chart never change on a page
+  const { nf, readAge, spec, segments, stops, ticks } = untrack(() => {
+    const nf = new Intl.NumberFormat(locale);
+    const readAge = createAgeReader(locale, uiStrings, ics);
+    const spec = axisSpec(chapters);
+    const ofType = (type: string) => (ics?.intervals ?? []).filter((i) => i.type === type && i.end_ma < spec.windowMa);
+    const cut = (type: string, older: number, younger: number) => ofType(type)
+      .filter((i) => i.start_ma > younger && i.end_ma < older)
+      .map((i) => {
+        const left = xPct(Math.min(i.start_ma, older), spec);
+        return { name: uiStrings[`ics_names.${i.name}`] ?? (locale === 'en' ? i.name : ''), color: i.color, left, width: xPct(Math.max(i.end_ma, younger), spec) - left };
       });
-    });
-    return out;
+    // xPct puts the start of the inset itself on the left side of the break
+    const segments = [...cut('period', spec.windowMa, spec.insetMa), ...cut('epoch', spec.insetMa - 1e-9, 0)];
+    const stops = chapters.map((c, i) => {
+      const iv = chapterInterval(c);
+      return { i, view: c.view, title: c.title, x: xPct((iv.start_ma + iv.end_ma) / 2, spec) };
+    }).slice(1);
+    const ticks = [300, 250, 200, 150, 100, 50].map((ma) => ({ x: xPct(ma, spec), text: nf.format(ma) }));
+    if (spec.insetMa) ticks.push({ x: xPct(spec.insetMa - 1e-9, spec), text: nf.format(spec.insetMa * 1e6) });
+    ticks.push({ x: 100, text: t('rail.today') });
+    return { nf, readAge, spec, segments, stops, ticks };
   });
 
-  /** Scale labels placed by measured width: ends first, then the inset start, then round values. */
-  let ticks = $derived.by(() => {
-    void fontReady;
-    const px = (x: number) => (x / 100) * axisW;
-    const cands: Array<{ x: number; text: string; align: 'start' | 'mid' | 'end' }> = [
-      { x: 0, text: `${nfInt.format(spec.windowMa)} ${MA}`, align: 'start' },
-      { x: 100, text: NOW, align: 'end' },
-    ];
-    if (spec.insetMa > 0) cands.push({ x: breakLeft + spec.gapPct, text: `${nfInt.format(spec.insetMa * 1000)} ${KA}`, align: 'start' });
-    const step = spec.windowMa > 150 ? 50 : 10;
-    for (let m = Math.ceil(spec.windowMa / step - 1) * step; m > spec.insetMa; m -= step) {
-      cands.push({ x: xPct(m, spec, lens), text: nfInt.format(m), align: 'mid' });
-    }
-    if (spec.insetMa > 0) {
-      // the magnified part always carries its unit, so it cannot be read as Ma
-      for (let k = Math.ceil((spec.insetMa * 1000) / 50 - 1) * 50; k > 0; k -= 50) {
-        cands.push({ x: xPct(k / 1000, spec, lens), text: `${nfInt.format(k)} ${KA}`, align: 'mid' });
-      }
-    }
-    const brk = spec.insetMa > 0 ? [px(breakLeft) - 6, px(breakLeft + spec.gapPct) + 6] : null;
-    const placed: Array<[number, number]> = [];
-    const out: typeof cands = [];
-    for (const c of cands) {
-      const w = textW(c.text) * 1.04 + 2;
-      const x = px(c.x);
-      const a = c.align === 'start' ? x : c.align === 'end' ? x - w : x - w / 2;
-      const b = a + w;
-      if (a < -1 || b > axisW + 1) continue;
-      if (brk && c.align === 'mid' && a < brk[1] && b > brk[0]) continue;
-      if (placed.some(([p, q]) => a < q + 10 && b > p - 10)) continue;
-      placed.push([a, b]);
-      out.push(c);
-    }
-    return out;
-  });
-
-  // ---- readouts ---------------------------------------------------------------------------
-  const ageText = (ma: number) => (ma <= 0 ? NOW : ma < 1 ? `${nfInt.format(ma * 1000)} ${KA}` : `${nfDec.format(ma)} ${MA}`);
-  function rangeText(iv: { start_ma: number; end_ma: number }): string {
-    if (iv.start_ma === iv.end_ma) return ageText(iv.start_ma);
-    if (iv.end_ma >= 1) return `${nfDec.format(iv.start_ma)}–${nfDec.format(iv.end_ma)} ${MA}`;
-    return `${ageText(iv.start_ma)} – ${ageText(iv.end_ma)}`;
-  }
-
-  let active = $derived(chapters[activeIndex]);
-  let view = $derived<'globe' | 'terrain'>(active?.view ?? 'globe');
-  /** a past topic shown on a static map (scene time does not move); chapters that animate time show the time */
-  let subject = $derived(active?.subject && active.time.start === active.time.end ? active.subject : undefined);
-  let ageMa = $derived(unit === 'ka' ? value / 1000 : value);
-  let markerX = $derived(xPct(ageMa, spec, lens));
-  let subjectBox = $derived(subject ? { left: xPct(subject.start_ma, spec, lens), right: xPct(subject.end_ma, spec, lens) } : null);
-
-  /** Large readout: the subject interval when the map shows today's terrain for a past topic, else the eased time. */
-  let readout = $derived.by(() => {
-    if (subject) return rangeText(subject);
-    const s = formatAge(locale, uiStrings, { unit, ageValue: value });
-    return s === NOW ? cap(s) : s;
-  });
-  let readoutKey = $derived(subject ? `subject-${activeIndex}` : 'time');
-
-  let paleoLatValue = $derived(view === 'globe' ? paleoLatAt(paleoPath, ageMa) : null);
-
-  /** What the map shows: the view, then the layers that have a phrase in the UI strings. */
-  let mapLine = $derived.by(() => {
-    if (!active) return '';
-    if (active.view === 'globe') return t('rail.map_globe');
-    const parts = active.layers.map((l) => uiStrings[`rail.map_layer.${l.id}`]).filter((s): s is string => !!s);
-    const unique = [...new Set(parts)];
-    return unique.length ? `${t('rail.map_terrain')} · ${unique.join(', ')}` : t('rail.map_terrain');
-  });
-
-  const contains = (i: IcsInterval, ma: number) => ma <= i.start_ma && ma >= i.end_ma;
-  const overlaps = (i: IcsInterval, s: { start_ma: number; end_ma: number }) => i.start_ma > s.end_ma && i.end_ma < s.start_ma;
-
-  /** Interval name and swatch for the current time or the chapter's subject interval. */
-  let current = $derived.by(() => {
-    if (subject) {
-      const eps = epochs.filter((e) => overlaps(e, subject));
-      const pers = periods.filter((p) => overlaps(p, subject));
-      const use = eps.length > 0 && eps.length <= 2 ? eps : pers;
-      const names = use.length > 2 ? [use[0].name, use[use.length - 1].name] : use.map((u) => u.name);
-      return { label: names.map(tr).join(' – '), color: use[0]?.color };
-    }
-    const p = periods.find((x) => contains(x, ageMa));
-    const found = epochs.find((x) => contains(x, ageMa));
-    // an epoch without an official translation in this language is left out rather than shown in English
-    const e = found && trOpt(found.name) ? found : undefined;
-    // "Middle Triassic" already names its period: show the epoch alone (decided on the English names)
-    const label = p && e ? (e.name.includes(p.name) ? tr(e.name) : `${tr(p.name)} · ${tr(e.name)}`) : p ? tr(p.name) : e ? tr(e.name) : '';
-    return { label, color: e?.color ?? p?.color };
-  });
-
-  const viewLabel = (v: string) => t(v === 'globe' ? 'rail.view_globe' : 'rail.view_terrain');
-  const chapterLabel = (i: number) => `${i + 1}. ${chapters[i].title} (${rangeText(chapterIv[i])})`;
-
-  let tipIndex = $state<number | null>(null);
-  let tip = $derived.by(() => {
-    if (tipIndex === null) return null;
-    const ch = chapters[tipIndex];
-    const m = marks[tipIndex];
-    if (!ch || !m) return null;
-    return {
-      title: `${tipIndex + 1} · ${ch.title}`,
-      meta: `${rangeText(chapterIv[tipIndex])} · ${viewLabel(ch.view)}`,
-      x: m.cx,
-      align: m.cx < 22 ? 'start' : m.cx > 78 ? 'end' : 'mid',
-    };
-  });
+  let axisW = $state(1000);
+  let stopX = $derived(relax(stops.map((c) => (c.x / 100) * axisW), 26, 12, axisW - 12));
+  let age = $derived(readAge(shownMa, interval));
+  let marker = $derived(xPct(shownMa, spec));
+  let span = $derived(interval ? [xPct(interval.start_ma, spec), xPct(interval.end_ma, spec)] : null);
+  const label = (i: number) => `${t('rail.chapter').replace('{n}', String(i)).replace('{total}', String(chapters.length - 1))}: ${chapters[i].title}`;
 </script>
 
-{#snippet glyph(v: string)}
-  {#if v === 'globe'}
-    <circle cx="7" cy="7" r="5.6" /><ellipse cx="7" cy="7" rx="2.4" ry="5.6" /><path d="M1.6 7h10.8" />
-  {:else}
-    <path d="M1 12 5.2 4.5l2.6 4 1.6-2.2L13 12Z" />
-  {/if}
-{/snippet}
+<div class="rail">
+  <button type="button" class="arrow prev" disabled={chapter <= 1} aria-label={chapter > 1 ? `${t('rail.prev')}. ${label(chapter - 1)}` : t('rail.prev')} onclick={() => onstep(-1)}>
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2 3.5 6l4 4" /></svg>
+  </button>
 
-<div class="timerail">
-  <div class="rail-head">
-    {#key readoutKey}<span class="age">{readout}</span>{/key}
-    {#if current.label}
-      <span class="period-name" title={ics?.version}>
-        {#if current.color}<i class="swatch" style:background={current.color}></i>{/if}
-        <span class="period-text">{current.label}</span>
-      </span>
-    {/if}
-    <span class="rail-step">
-      <button
-        type="button"
-        class="step-btn"
-        disabled={activeIndex <= 0}
-        title={activeIndex > 0 ? chapterLabel(activeIndex - 1) : undefined}
-        aria-label={activeIndex > 0 ? `${t('rail.prev')}: ${chapterLabel(activeIndex - 1)}` : t('rail.prev')}
-        onclick={() => onStep(-1)}
-      ><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M6.5 1.5 3 5l3.5 3.5" /></svg></button>
-      <span class="step-count" title={fill(t('rail.chapter_n'), { n: String(activeIndex + 1), total: String(chapters.length) })}
-        >{activeIndex + 1} / {chapters.length}</span>
-      <button
-        type="button"
-        class="step-btn"
-        disabled={activeIndex >= chapters.length - 1}
-        title={activeIndex < chapters.length - 1 ? chapterLabel(activeIndex + 1) : undefined}
-        aria-label={activeIndex < chapters.length - 1 ? `${t('rail.next')}: ${chapterLabel(activeIndex + 1)}` : t('rail.next')}
-        onclick={() => onStep(1)}
-      ><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M3.5 1.5 7 5 3.5 8.5" /></svg></button>
-    </span>
+  <div class={['age', { over: chapters[chapter].view === 'terrain' }]}>
+    <span class="numeral">{age.numeral}</span>
+    <span class="unit">{age.unit}</span>
+    <span class="period">{#if age.color}<i style:background={age.color}></i>{/if}<span>{age.period}</span></span>
+    {#if interval}<span class="map-today">{t('age.map_today')}</span>{/if}
   </div>
 
-  <div class="rail-map">
-    <svg class="view-glyph" viewBox="0 0 14 14" aria-hidden="true">{@render glyph(view)}</svg>
-    <span class="map-text">{mapLine}</span>
-    {#if view === 'globe'}
-      <span class="paleolat" title={t('paleolat_model_note', '')}>
-        {t('time.paleolat')}: {paleoLatValue === null ? '—' : formatPaleoLat(locale, uiStrings, paleoLatValue)}
-      </span>
-    {/if}
-  </div>
-
-  {#if segs.length}
-    <div class="rail-axis" bind:clientWidth={axisW}>
-      <div class="rail-band" aria-hidden="true">
-        {#each bandSegs as s}
-          <span
-            class={s.band ? (s.afterBreak ? 'seg band after-break' : 'seg band') : 'seg strip'}
-            style:left="{s.left}%"
-            style:width="{s.width}%"
-            style:background={s.color}
-            style:color={s.band ? ink(s.color) : undefined}
-            title={trOpt(s.name) ?? undefined}
-          >{s.label}</span>
-        {/each}
-        {#if subjectBox}
-          <i class="rail-subject" style:left="{subjectBox.left}%" style:width="{subjectBox.right - subjectBox.left}%"></i>
-        {/if}
-        <b class="rail-marker" class:off={!!subject} style:left="{markerX}%"></b>
-      </div>
-      {#if spec.insetMa > 0}
-        <i class="rail-break" style:left="{breakLeft}%" style:width="{spec.gapPct}%"
-          title={fill(t('rail.inset'), { ka: nfInt.format(spec.insetMa * 1000) })}></i>
-      {/if}
-
-      <nav class="rail-lane" aria-label={t('rail.timeline')} style:height="{laneH}px">
-        {#each lane.rows as v, row (v)}
-          <svg class="lane-glyph" style:top="{row * ROW_H + 5}px" viewBox="0 0 14 14" aria-hidden="true"><title>{viewLabel(v)}</title>{@render glyph(v)}</svg>
-        {/each}
-        {#each chapters as ch, i (ch.id)}
-          {@const m = marks[i]}
-          {#if m}
-            {#each m.parts as [l, r]}
-              <i class="lane-bracket" class:active={i === activeIndex} class:hot={tipIndex === i}
-                style:top="{m.row * ROW_H + 1}px" style:left="{l}%" style:width="{Math.max(0, r - l)}%"></i>
-            {/each}
-          {/if}
-        {/each}
-        {#each chapters as ch, i (ch.id)}
-          {@const m = marks[i]}
-          {#if m}
-            <button
-              type="button"
-              class="lane-btn"
-              class:active={i === activeIndex}
-              class:next={i === activeIndex + 1}
-              class:terrain={ch.view === 'terrain'}
-              style:left="{m.cx}%"
-              style:top="{m.row * ROW_H + 4}px"
-              aria-current={i === activeIndex ? 'step' : undefined}
-              aria-label={chapterLabel(i)}
-              onclick={() => onJump(i)}
-              onpointerenter={() => (tipIndex = i)}
-              onpointerleave={() => (tipIndex = null)}
-              onfocus={() => (tipIndex = i)}
-              onblur={() => (tipIndex = null)}
-            >{i + 1}</button>
-          {/if}
-        {/each}
-        {#if tip}
-          <div class={`lane-tip ${tip.align}`} style:left="{tip.x}%" style:top="{laneH + 18}px" aria-hidden="true">
-            <b>{tip.title}</b><small>{tip.meta}</small>
-          </div>
-        {/if}
-      </nav>
-
-      <div class="rail-ticks" aria-hidden="true">
-        {#each ticks as tk}
-          <span class={`tick ${tk.align}`} style:left="{tk.x}%">{tk.text}</span>
-        {/each}
-      </div>
+  <nav class="axis" aria-label={t('rail.timeline')} bind:clientWidth={axisW}>
+    <div class="ticks" aria-hidden="true">
+      {#each ticks as k}<span style:left="{k.x}%">{k.text}</span>{/each}
     </div>
-  {/if}
-  <div class="rail-progress" aria-hidden="true"><i style:transform="scaleX({progress})"></i></div>
+    {#each stops as c, n (c.i)}
+      <button
+        type="button"
+        class={['stop', c.view]}
+        style:left="{stopX[n]}px"
+        aria-current={c.i === chapter ? 'step' : undefined}
+        aria-label={label(c.i)}
+        onclick={() => onjump(c.i)}
+      ><span class="dot">{c.i}</span><span class={['tip', { left: stopX[n] < 160, right: stopX[n] > axisW - 160 }]} aria-hidden="true">{c.title}</span></button>
+    {/each}
+    <div class="band" aria-hidden="true">
+      {#each segments as g}
+        <span class="seg" style:left="{g.left}%" style:width="{g.width}%"><i style:background={g.color}></i>{#if g.width > 4.5}<b>{g.name}</b>{/if}</span>
+      {/each}
+      {#if spec.insetMa}<em style:left="{xPct(spec.insetMa, spec)}%" style:width="{GAP_PCT}%" title={t('rail.inset').replace('{years}', nf.format(spec.insetMa * 1e6))}></em>{/if}
+    </div>
+    {#if span}<div class="span" style:left="{span[0]}%" style:width="{span[1] - span[0]}%"></div>{/if}
+    <div class="marker" style:transform="translateX({(marker / 100) * axisW}px)" class:off={!!span}></div>
+  </nav>
+
+  <button type="button" class="arrow next" disabled={chapter >= chapters.length - 1} aria-label={chapter < chapters.length - 1 ? `${t('rail.next')}. ${label(chapter + 1)}` : t('rail.next')} onclick={() => onstep(1)}>
+    <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M4.5 2l4 4-4 4" /></svg>
+  </button>
 </div>
+
+<style>
+  .rail {
+    position: absolute; inset: auto 0 0; height: 44px; padding: 0 12px 0 100px;
+    background: var(--card); border-top: 1px solid var(--line); pointer-events: auto;
+  }
+  button { appearance: none; padding: 0; border: 0; background: none; color: var(--glow); cursor: pointer; }
+
+  .arrow { position: absolute; top: 0; left: 4px; display: grid; place-items: center; width: 44px; height: 44px; }
+  .next { left: 48px; }
+  .arrow svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+  .arrow:disabled { opacity: 0.35; cursor: default; }
+  .arrow:hover:not(:disabled) svg { stroke-width: 2.4; }
+
+  .axis { position: relative; height: 43px; }
+  .band { position: absolute; inset: 25px 0 0; }
+  .seg { position: absolute; top: 0; padding-right: 1px; }
+  .seg i { display: block; height: 4px; }
+  .seg b { display: block; overflow: hidden; color: var(--paper-2); font: 400 12px/14px var(--font-sans); white-space: nowrap; text-overflow: ellipsis; }
+  em { position: absolute; top: -3px; height: 10px; background: repeating-linear-gradient(105deg, transparent 0 4px, var(--paper-2) 4px 5.5px); }
+  .marker { position: absolute; left: -1px; top: 0; width: 2px; height: 31px; background: var(--paper); pointer-events: none; will-change: transform; }
+  .marker.off { opacity: 0; }
+  .span { position: absolute; top: 22px; height: 10px; min-width: 4px; border: 2px solid var(--paper); border-radius: 4px; pointer-events: none; }
+
+  .stop { position: absolute; top: 0; width: 24px; height: 25px; margin-left: -12px; }
+  .dot {
+    display: grid; place-items: center; width: 20px; height: 20px; margin: 1px auto 0;
+    border: 1px solid var(--glow); border-radius: 50%; background: var(--ink); font: 600 12px/1 var(--font-sans);
+  }
+  .terrain .dot { border-radius: 5px; }
+  .stop:hover .dot, .stop[aria-current] .dot { background: var(--glow); color: var(--ink); }
+  .stop[aria-current] { z-index: 1; }
+  .tip {
+    position: absolute; bottom: 52px; left: 50%; padding: 6px 12px; border-radius: 8px; background: var(--ink); color: var(--paper);
+    font: var(--type-control); white-space: nowrap; transform: translateX(-50%); opacity: 0; transition: opacity 120ms; pointer-events: none;
+  }
+  .tip.left { left: 0; transform: none; }
+  .tip.right { left: auto; right: 0; transform: none; }
+  .stop:hover .tip, .stop:focus-visible .tip { opacity: 1; }
+  .ticks {
+    position: absolute; inset: -23px 0 auto; height: 22px;
+    opacity: 0; transition: opacity 150ms; pointer-events: none;
+  }
+  .ticks::before { content: ""; position: absolute; inset: 0 -12px 0 -100px; background: var(--card); }
+  .ticks span { position: absolute; color: var(--paper-2); font: 400 12px/22px var(--font-sans); white-space: nowrap; }
+  .ticks span:last-child { transform: translateX(-100%); }
+  .axis:hover .ticks, .axis:focus-within .ticks { opacity: 1; }
+
+  .age {
+    position: absolute; right: 16px; bottom: calc(100svh - 60px); transform: translateY(100%);
+    display: grid; justify-items: end; padding: 14px 20px 14px 24px; border-radius: var(--r-card);
+    font: var(--type-control); text-align: right; transition: background-color 300ms;
+  }
+  .age.over { background: var(--card); }
+  .numeral { font: var(--type-age); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; white-space: nowrap; }
+  .unit { margin-top: 4px; white-space: nowrap; }
+  .period span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .period { min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 8px; min-height: 18px; color: var(--paper-2); }
+  .period i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+  .map-today { margin-top: 2px; color: var(--paper-2); font: var(--type-note); }
+
+  @media (max-width: 900px) {
+    .rail {
+      inset: max(8px, env(safe-area-inset-top)) 12px auto; height: 64px; padding: 0;
+      border: 1px solid var(--line); border-radius: var(--r-card); background: var(--ink);
+    }
+    .arrow { top: 4px; left: 2px; }
+    .next { left: auto; right: 2px; }
+    .age {
+      position: static; transform: none; height: 54px; padding: 0 46px; align-content: center; justify-content: center; justify-items: center;
+      grid-template-columns: auto auto; column-gap: 8px;
+    }
+    .age.over { background: none; }
+    .unit { align-self: end; margin: 0 0 2px; font: var(--type-note); }
+    .period { grid-column: 1 / -1; min-height: 16px; font: var(--type-note); }
+    .map-today, .ticks, .stop, .seg b { display: none; }
+    .axis { height: 6px; margin: 0 14px; }
+    .band { inset: 0; }
+    .marker { top: -4px; height: 12px; }
+    .span { top: -4px; height: 12px; }
+    em { top: -2px; height: 8px; }
+  }
+  @media (orientation: landscape) and (max-height: 500px) {
+    .rail {
+      inset: 0 max(8px, env(safe-area-inset-right)) auto auto; width: calc(56vw - 24px); height: 44px; padding: 0;
+      border: 0; border-radius: 0 0 var(--r-card) var(--r-card);
+    }
+    .arrow { top: 0; left: 0; }
+    .next { left: auto; right: 0; }
+    .age {
+      position: static; transform: none; height: 44px; padding: 0 46px; display: flex; align-items: baseline; justify-content: center; gap: 8px;
+      font: var(--type-note);
+    }
+    .age.over { background: none; }
+    .numeral { font-size: 24px; line-height: 44px; }
+    .unit { align-self: auto; margin: 0; }
+    .map-today, .axis { display: none; }
+  }
+</style>

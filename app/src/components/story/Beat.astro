@@ -1,0 +1,27 @@
+---
+/** One beat: a short text, at most one door out of it, and its sources. */
+import SourceNote from './SourceNote.astro';
+import type { Beat } from '@/lib/content/beats';
+import { loadUi, type Locale } from '@/lib/i18n';
+
+interface Props { beat: Beat; locale: Locale }
+
+const { beat, locale } = Astro.props;
+const t = loadUi(locale);
+// The Source control below holds the links; numbers in the text stay numbers, too small to press.
+const html = beat.html.replace(/<a href="#src-[^>]*>(\d+)<\/a>/g, '$1');
+---
+<article class="card beat" data-shot data-beat={beat.id}>
+  <Fragment set:html={html} />
+  {beat.action === 'crystals' && <a class="btn btn-primary" href={`/${locale}/crystals/`}>{t['stage.beat.crystals']}</a>}
+  {beat.action === 'latitude-guess' && <div data-latitude-guess></div>}
+  {beat.action === 'time-machine' && (
+    <button type="button" class="btn keyboard-only" data-focus-map>{t['stage.beat.press_keyboard']}</button>
+  )}
+  <SourceNote beat={beat} locale={locale} />
+</article>
+
+<style>
+  .btn { margin-top: 4px; }
+  .keyboard-only:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; padding: 0; overflow: hidden; clip-path: inset(50%); }
+</style>
