@@ -26,7 +26,7 @@ export function foundBones(): Bone[] {
   const run = (from: number, count: number, v: number, tilt: number, tall: number, gone: number[] = []) => {
     for (let i = 0; i < count; i++) {
       const size = tall * (0.95 + 0.1 * r());
-      add(from + i * 0.0116 + (r() - 0.5) * 0.0012, v + tilt * i + (r() - 0.5) * 0.006, (r() - 0.5) * 0.1 + tilt * 9, 0, 0.026, size, gone.includes(i) ? 0.15 : 0.8 + 0.2 * r());
+      add(from + i * 0.0112 + (r() - 0.5) * 0.001, v + tilt * i + (r() - 0.5) * 0.006, (r() - 0.5) * 0.1 + tilt * 9, 0, 0.0285, size, gone.includes(i) ? 0.15 : 0.8 + 0.2 * r());
     }
   };
   run(0.459, 8, 0.012, -0.0012, 0.061, [6]);

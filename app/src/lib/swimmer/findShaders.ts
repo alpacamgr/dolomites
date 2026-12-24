@@ -45,8 +45,6 @@ float border(vec2 p, float soft, out vec2 near, out vec2 id) {
   }
   return max(gap, 0.0);
 }
-vec2 pack(float h) { h = clamp(h, 0.0, 1.0) * 65535.0; return vec2(floor(h / 256.0), mod(h, 256.0)) / 255.0; }
-float unpack(vec2 t) { return (t.r * 256.0 + t.g) / 257.0; }
 `;
 
 export const quadVertex = /* glsl */`
@@ -54,7 +52,7 @@ out vec2 vUv;
 void main() { vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }`;
 
 /**
- * Height of the slab in 0.5 m, its tint, and its white veins. Buchenstein beds: knobs of limestone a hand wide with thin
+ * Height of the slab in metres and its tint, 0 to 1; white veins go to 2. Buchenstein beds: knobs of limestone a hand wide with thin
  * clay between them, in beds a few centimetres thick that wear back in ledges and break along straight joints.
  */
 export const slabHeight = NOISE + /* glsl */`
@@ -90,7 +88,11 @@ void main() {
   vec2 w = p + 0.07 * vec2(perlin(p * 1.7), perlin(p * 1.7 + 7.5)) + 0.022 * vec2(perlin(p * 6.0), perlin(p * 6.0 + 3.5)) + 0.006 * vec2(perlin(p * 25.0), perlin(p * 25.0 + 3.5));
   float h = 0.05 * perlin(p * 0.42 + 1.3) + 0.02 * perlin(p * 1.25 + 4.2);
   // the bed above is still there in patches, with a worn edge
-  float over = 0.9 * perlin(p * 0.52 + 21.3) + 0.34 * perlin(p * 1.6 + 2.0) + 0.13 * perlin(p * 5.5 + 1.0) + 0.06 * perlin(p * 19.0) + 0.03 * perlin(p * 47.0);
+  float over = 0.9 * perlin(p * 0.52 + 21.3) + 0.34 * perlin(p * 1.6 + 2.0) + 0.13 * perlin(p * 5.5 + 1.0) + 0.045 * perlin(p * 17.0) + 0.012 * perlin(p * 47.0);
+  // it breaks along flat faces
+  vec2 e1, e2;
+  border(w * vec2(5.5, 7.0) + 2.0, 0.1, e1, e2);
+  over += 0.11 * (hash2(e2 + 3.0).x - 0.5) + 0.16 * dot(e1, hash2(e2 + 8.0) - 0.5);
   over = mix(over, -0.1, calm);
   float ledge = 0.0;
   for (int i = 0; i < 2; i++) { float e = 0.12 + 0.3 * float(i); ledge += smoothstep(e, e + 0.014, over) + 0.3 * smoothstep(e - 0.07, e, over); }
@@ -124,7 +126,7 @@ void main() {
   }
   h += 0.001 * vein;
   float tint = 0.5 + 0.24 * perlin(p * 0.7 + 3.0) + 0.2 * perlin(p * 3.1 + 8.0) + 0.14 * (id1 - 0.5) * many + 0.14 * perlin(p * 27.0) - 0.22 * clay - 0.3 * crack + 0.05 * ledge;
-  result = vec4(pack(h / 0.5 + 0.5), clamp(tint, 0.0, 1.0), vein);
+  result = vec4(h, clamp(tint, 0.0, 1.0) + vein, 0.0, 1.0);
 }`;
 
 /** Slope of the slab (r, g), how much sky a place sees (b), and whether the low sun reaches it (a). \`sun\` points to the sun. */
@@ -134,7 +136,7 @@ out vec4 result;
 uniform sampler2D source;
 uniform vec3 sun;
 const vec2 SIZE = ${v2(SLAB)};
-float at(vec2 uv) { return unpack(texture(source, uv).rg) * 0.5; }
+float at(vec2 uv) { return texture(source, uv).r; }
 void main() {
   vec2 texel = 1.0 / vec2(textureSize(source, 0)), metre = 1.0 / SIZE;
   float h = at(vUv);
@@ -164,7 +166,7 @@ uniform vec3 sun;
 float round_(vec2 p, vec2 half_, float r) { vec2 d = abs(p) - half_ + r; return length(max(d, 0.0)) + min(max(d.x, d.y), 0.0) - r; }
 /** height over the stone in x, metres; print or bone in y; its own grain in z */
 vec3 bed(vec2 p) {
-  vec2 w = p + 0.0048 * vec2(perlin(p * 31.0), perlin(p * 31.0 + 5.0)) + 0.0028 * vec2(perlin(p * 95.0), perlin(p * 95.0 + 5.0));
+  vec2 w = p + 0.0042 * vec2(perlin(p * 17.0), perlin(p * 17.0 + 5.0)) + 0.0014 * vec2(perlin(p * 80.0), perlin(p * 80.0 + 5.0));
   float h = 0.0, here = 0.0, grain = 0.5;
   for (int i = 0; i < ${count}; i++) {
     vec4 a = bones[2 * i], b = bones[2 * i + 1];
@@ -178,9 +180,9 @@ vec3 bed(vec2 p) {
       // a reel cut along its length: raised rims, a waist, and stone in the hollows of both ends
       float waist = 1.0 - 0.13 * (1.0 - k.x * k.x);
       d = round_(vec2(q.x, q.y / waist), b.xy, 0.007);
-      top = 0.0062 * smoothstep(0.35, 0.8, abs(k.x)) - 0.0035 + 0.0022 * k.y;
+      top = 0.0085 * sqrt(max(0.0, 1.0 - 0.92 * k.y * k.y)) - 0.0035 + 0.0016 * smoothstep(0.5, 0.85, abs(k.x));
       float cone = abs(k.x) - 0.36 - 0.62 * abs(k.y);
-      own = 0.5 + 0.22 * smoothstep(0.6, 1.0, abs(k.x)) - 0.3 * smoothstep(0.0, 0.1, cone) * step(0.5, fract(b.w * 7.0));
+      own = 0.56 + 0.1 * smoothstep(0.6, 0.9, abs(k.x)) - 0.4 * smoothstep(0.86, 1.02, abs(k.x)) - 0.28 * smoothstep(0.0, 0.1, cone) * step(0.72, fract(b.w * 7.0));
     } else if (a.w < 1.5) {
       float r = length(k);
       d = (r - 1.0) * b.y;
@@ -199,20 +201,19 @@ vec3 bed(vec2 p) {
       top = 0.008 * sqrt(max(0.0, 1.0 - dot(k * vec2(0.6, 0.95), k * vec2(0.6, 0.95)))) - 0.0025;
       own = 0.5 + 0.2 * (1.0 - dot(k, k));
     }
-    // stone still covers a part of it, unevenly
-    float lost = perlin(p * 21.0 + b.w * 40.0) + 0.6 * perlin(p * 63.0);
-    float cut = smoothstep(0.0018, -0.0022, d) * smoothstep(-0.62, -0.30, lost + 0.55 * (b.z - 0.5));
+    // a corner is broken off, and stone still covers a part of it
+    float way = b.w * 40.0;
+    d = max(d, dot(q, vec2(cos(way), sin(way))) - length(b.xy) * (0.5 + 0.55 * fract(b.w * 13.0)));
+    float lost = perlin(p * 11.0 + b.w * 9.0) + 0.45 * perlin(p * 34.0) + 0.2 * perlin(p * 110.0);
+    float cut = smoothstep(0.0012, -0.0024, d) * smoothstep(-0.42, -0.16, lost + 0.5 * (b.z - 0.7));
     float bone = smoothstep(0.35, 0.65, b.z + 0.22 * lost);
     // a print is a shallow mould; bone stands a little proud where the stone weathered, here and there with a groove beside it
-    float mine = mix(-0.0035 - top * 0.8, top + 0.0008, bone) * cut * smoothstep(0.0, -0.006, d) - 0.0012 * exp(-max(d, 0.0) * 260.0) * smoothstep(-0.3, 0.5, lost);
+    float mine = mix(-0.003 - top * 0.6, 0.55 * top, bone) * cut * smoothstep(0.0, -0.005, d) - 0.0009 * exp(-abs(d) * 420.0) * smoothstep(-0.2, 0.5, lost);
     if (abs(mine) > abs(h) || cut > here) h = mine;
     if (cut > here * 0.99) { here = max(here, cut * mix(0.5, 1.0, bone)); grain = mix(grain, own, cut); }
   }
-  // spongy inside
-  vec2 n1, i1;
-  float pores = border(p * 330.0, 0.1, n1, i1);
-  grain += (smoothstep(0.0, 0.3, pores) - 0.6) * 0.14 + 0.24 * perlin(p * 40.0) + 0.16 * perlin(p * 140.0);
-  h += (0.00035 * smoothstep(0.0, 0.3, pores) + 0.0009 * perlin(p * 90.0)) * here;
+  grain += 0.3 * perlin(p * 24.0) + 0.24 * perlin(p * 70.0) + 0.16 * perlin(p * 210.0);
+  h += (0.0014 * perlin(p * 60.0) + 0.0007 * perlin(p * 170.0)) * here;
   return vec3(h, here, grain);
 }
 void main() {
@@ -283,8 +284,7 @@ out vec3 vPos;
 void main() {
   vec2 uv = (position.xy - ${v2(SLAB_AT)}) / ${v2(SLAB)};
   float inside = 1.0 - smoothstep(0.4, 0.49, max(abs(uv.x), abs(uv.y)));
-  vec4 t = textureLod(slab, uv + 0.5, 1.0);
-  vPos = vec3(position.xy, inside > 0.0 ? ((t.r * 256.0 + t.g) / 257.0 - 0.5) * 0.5 * inside : 0.0);
+  vPos = vec3(position.xy, inside > 0.0 ? textureLod(slab, uv + 0.5, 0.0).r * inside : 0.0);
   gl_Position = projectionMatrix * viewMatrix * vec4(vPos, 1.0);
 }`;
 
@@ -331,28 +331,31 @@ void main() {
   float inside = (1.0 - smoothstep(0.36, 0.48, edge)) * smoothstep(1.7, 0.1, zoom);
   vec4 far = layers(p);
   float close = 1.0 - inside;
-  vec4 l = texture(light, uv + 0.5), s = texture(slab, uv + 0.5);
+  vec4 l = texture(light, uv + 0.5);
+  vec2 s = texture(slab, uv + 0.5).rg;
   vec2 slope = far.xy * mix(0.34, 1.0, close) + (l.xy * 2.0 - 1.0) * inside;
   float sky = mix(clamp(1.0 + far.z * 2.2, 0.25, 1.35), l.b, inside);
   float lit = mix(smoothstep(-0.34, -0.02, far.z + 0.2 * far.w), l.a, inside);
-  float tint = far.w * mix(0.55, 1.0, close) + (s.b - 0.5) * inside;
-  float height = mix(far.z * 0.05, ((s.r * 256.0 + s.g) / 257.0 - 0.5) * 0.5, inside);
+  float tint = far.w * mix(0.55, 1.0, close) + (min(s.g, 1.0) - 0.5) * inside;
+  float height = mix(far.z * 0.05, s.r, inside);
 
   vec3 albedo = mix(vec3(0.070, 0.086, 0.074), vec3(0.205, 0.226, 0.190), clamp(0.5 + 0.95 * tint, 0.0, 1.0));
   // rust and lichen in patches
   float worn = texture(rock, p / 3.7 + 0.31).a, spots = texture(rock, p / 0.71 + 0.6).b;
   albedo = mix(albedo, vec3(0.185, 0.150, 0.096) * (0.8 + 0.8 * tint), 0.45 * smoothstep(0.56, 0.78, worn + 0.25 * (spots - 0.5)));
-  albedo = mix(albedo, vec3(0.40, 0.40, 0.36), 0.75 * s.a * inside);
+  albedo = mix(albedo, vec3(0.40, 0.40, 0.36), 0.7 * max(0.0, s.g - 1.0) * inside);
 
   // the bones: nearly the stone, a little browner and denser
   vec2 b = (p - ${v2(FOUND_AT)}) / ${v2(FOUND)} + 0.5;
   float bone = 0.0;
   if (inside > 0.0 && all(lessThan(abs(b - 0.5), vec2(0.499)))) {
     vec4 t = texture(found, b);
+    // the stone round them has taken a little of their colour
+    albedo *= mix(vec3(1.0), vec3(0.80, 0.74, 0.66), inside * smoothstep(0.02, 0.3, textureLod(found, b, 4.5).b));
     bone = t.b * inside;
     slope = slope * (1.0 - 0.6 * smoothstep(0.3, 0.9, bone)) + (t.xy * 2.0 - 1.0) * inside;
-    vec3 stuff = mix(vec3(0.030, 0.026, 0.022), vec3(0.190, 0.166, 0.128), smoothstep(0.05, 0.85, t.a + 0.5 * (worn - 0.5)));
-    albedo = mix(albedo, mix(albedo * vec3(0.72, 0.66, 0.56), stuff, 0.85 * smoothstep(0.55, 0.9, bone)), smoothstep(0.1, 0.5, bone));
+    vec3 stuff = mix(vec3(0.020, 0.0185, 0.0155), vec3(0.142, 0.130, 0.100), smoothstep(0.05, 0.85, t.a + 0.5 * (worn - 0.5)));
+    albedo = mix(albedo, mix(albedo * vec3(0.72, 0.66, 0.56), stuff, 0.8 * smoothstep(0.55, 0.9, bone)), smoothstep(0.1, 0.5, bone));
     lit *= mix(1.0, smoothstep(0.0, 0.4, t.a), 0.5 * step(0.3, bone));
   }
 
@@ -365,26 +368,32 @@ void main() {
   vec3 V = normalize(eye - vPos);
   float out_ = length(p - spot.xy) / spot.z;
   float dim = 1.0 - 0.9 * smoothstep(0.35, 1.75, out_) * (1.0 - afar);
-  vec3 c = albedo * (warm * min(day, 3.2) * lit * mix(1.5, 1.75, afar) * dim + cool * sky * mix(0.36, 1.05, afar) * mix(1.0, dim, 0.4));
+  vec3 c = albedo * (warm * min(day, 3.2) * lit * mix(1.5, 1.75, afar) * dim + cool * sky * mix(0.36, 1.05, afar) * mix(1.0, dim, 0.4)) * (1.0 - 0.72 * sea);
 
   if (reach > 0.0) {
     // it wells up between the knobs first and spreads from the bones
     vec2 a = p - vec2(0.2, 0.24), along = vec2(1.35, 0.0);
     float away = length(a - along * clamp(a.x / along.x, 0.0, 1.0));
-    float here = reach - away - 7.0 * height - 0.35 * far.z - 0.5 * (texture(rock, p / 5.1).b - 0.5) * min(1.0, reach);
-    float wet = smoothstep(0.0, 0.10 + 0.12 * reach, here);
-    float depth = smoothstep(0.0, 1.4, here);
     float web = caustic(p + height * 1.5);
+    float here = reach - away - 4.0 * height * min(1.0, reach) + (0.5 * web - 0.25 * far.z - 0.5 * (texture(rock, p / 5.1).b - 0.5)) * min(1.0, 0.7 * reach);
+    float wet = smoothstep(0.0, 0.5 + 0.2 * reach, here);
+    float depth = smoothstep(0.0, 1.4, here);
     vec2 s1 = (p - shadeAt.xy) / shadeAt.zw + 0.5;
     float body = dark.x > 0.0 && all(lessThan(abs(s1 - 0.5), vec2(0.5))) ? dark.x * smoothstep(0.02, 0.85, textureLod(shade, s1, dark.y).r) : 0.0;
     float top = 0.45 + 0.55 * max(0.0, dot(n, normalize(vec3(-0.25, 0.35, 0.9))));
-    vec3 under = albedo * vec3(0.62, 1.0, 0.98) * top * (0.35 + 0.65 * sky) * (0.85 * (1.0 - 0.8 * body) + 7.0 * web * (1.0 - 0.97 * body));
-    under = mix(under, WATER * (0.8 + 1.3 * web) * (1.0 - 0.8 * body), 0.12 + 0.16 * depth);
+
+    vec3 under = albedo * vec3(0.48, 1.0, 1.04) * top * (0.35 + 0.65 * sky) * (0.75 * (1.0 - 0.8 * body) + 9.0 * web * (1.0 - 0.97 * body));
+    under = mix(under, WATER * (0.8 + 1.3 * web) * (1.0 - 0.8 * body), (0.10 + 0.14 * depth) * smoothstep(0.0, 2.5, reach));
+    // it comes out of the stone: brightest round the animal
+    float heart = exp(-2.6 * out_ * out_) * smoothstep(0.0, 2.0, reach);
+    under += vec3(0.075, 0.30, 0.30) * heart * (0.30 + 1.5 * web) * (0.35 + 0.65 * sky) * (0.75 + 0.5 * tint) * (1.0 - body);
+    // the bones stay to be seen in it
+    under *= 1.0 - 0.45 * smoothstep(0.4, 0.9, bone);
     // farther out the light gets less
     under *= mix(1.3, 0.1, smoothstep(0.05, 1.7, out_));
     // where it begins, the light stands in the seams
-    float rim = wet * (1.0 - smoothstep(0.05, 0.32 + 0.1 * reach, here));
-    c = mix(c, under, wet) + vec3(0.30, 0.62, 0.58) * rim * (0.10 + 0.9 * web) * 0.8;
+    float rim = wet * (1.0 - smoothstep(0.2, 0.9 + 0.2 * reach, here));
+    c = mix(c, under, wet) + vec3(0.26, 0.62, 0.60) * rim * (0.16 + 0.9 * web) * 0.8 * (1.0 - 0.95 * smoothstep(0.5, 1.6, out_));
   }
   result = film(c);
   if (cover < 1.0) {
@@ -399,7 +408,7 @@ const FILL = /* glsl */`
 in vec3 vOwn;
 /** the missing body comes back from the bones outwards: share of the spine */
 uniform float filled;
-float there() { return 1.0 - smoothstep(filled - 0.09, filled, abs(vOwn.x - 0.6) + 0.10 * vOwn.z * step(0.5, abs(vOwn.y))); }
+float there() { return 1.0 - smoothstep(filled - 0.16, filled, abs(vOwn.x - 0.6) + 0.10 * vOwn.z * step(0.5, abs(vOwn.y))); }
 `;
 
 export const shadeFragment = /* glsl */`
@@ -419,6 +428,8 @@ void main() {
   float edge = pow(1.0 - abs(dot(n, v / t)), 2.0);
   float thin = vOwn.y != 0.0 ? 0.35 * vOwn.z : 0.0;
   vec3 c = mix(vec3(0.0025, 0.0085, 0.012), WATER * 0.6, 0.35 * edge * edge + 0.5 * thin);
-  c = mix(c, WATER * 0.7, 0.16 * smoothstep(1.5, 8.0, t));
+  // the net of light just shows on its back
+  c += vec3(0.008, 0.026, 0.028) * caustic(vPos.xy * 1.3) * step(vOwn.y, 0.5) * (1.0 - edge);
+  c = mix(c, WATER * 0.7, 0.13 * smoothstep(1.5, 8.0, t));
   result = vec4(film(c).rgb, 1.0) * solid * there();
 }`;

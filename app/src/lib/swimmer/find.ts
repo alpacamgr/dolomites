@@ -66,15 +66,15 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
   let disposed = false;
 
   const size = light ? [1024, 640] : [1536, 960];
-  const texture = (w: number, h: number, format: THREE.PixelFormat, mips: boolean, wrap: THREE.Wrapping = THREE.ClampToEdgeWrapping) => {
+  const texture = (w: number, h: number, format: THREE.PixelFormat, mips: boolean, wrap: THREE.Wrapping = THREE.ClampToEdgeWrapping, type: THREE.TextureDataType = THREE.UnsignedByteType) => {
     const t = new THREE.WebGLRenderTarget(w, h, {
-      format, depthBuffer: false, wrapS: wrap, wrapT: wrap, generateMipmaps: mips, magFilter: mips ? THREE.LinearFilter : THREE.NearestFilter,
-      minFilter: mips ? THREE.LinearMipmapLinearFilter : THREE.NearestFilter, anisotropy: mips ? (light ? 2 : 4) : 1,
+      format, type, depthBuffer: false, wrapS: wrap, wrapT: wrap, generateMipmaps: mips, magFilter: THREE.LinearFilter,
+      minFilter: mips ? THREE.LinearMipmapLinearFilter : THREE.LinearFilter, anisotropy: mips ? (light ? 2 : 4) : 1,
     });
     disposables.push(t);
     return t;
   };
-  const slab = texture(size[0], size[1], THREE.RGBAFormat, false);
+  const slab = texture(size[0], size[1], THREE.RGFormat, false, THREE.ClampToEdgeWrapping, THREE.HalfFloatType);
   const lit = texture(size[0], size[1], THREE.RGBAFormat, true);
   const found = texture(light ? 768 : 1024, light ? 384 : 512, THREE.RGBAFormat, true);
   const rock = texture(512, 512, THREE.RGBAFormat, true, THREE.RepeatWrapping);
@@ -220,7 +220,7 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
       // it fills in from the bones, stirs, turns its back up and swims off
       const [x, y, z, heading, roll, pitch] = flight(t);
       const free = smooth(0.555, 0.64, t);
-      uniforms.filled.value = lerp(-0.05, 0.75, smooth(0.465, 0.56, t));
+      uniforms.filled.value = lerp(-0.05, 0.82, smooth(0.465, 0.56, t));
       uniforms.solid.value = smooth(0.545, 0.6, t);
       uniforms.swim.value.set(clock * 2.6 + t * 95, 0.25 * smooth(0.535, 0.57, t) + 0.75 * free, 1 - free);
       turn.set(rad(roll), -rad(pitch), rad(heading), 'ZYX');
