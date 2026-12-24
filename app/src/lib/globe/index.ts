@@ -518,7 +518,10 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
         },
       });
       const ball = new THREE.SphereGeometry(1, 180, 90); // its vertices are the nodes of the flow grid
+      disposables.push(blank, still, none, globe, ball);
       scene.add(new THREE.Mesh(ball, globe));
+      await new Promise((r) => setTimeout(r, 16));
+      if (disposed) return;
 
       const air = new THREE.ShaderMaterial({
         vertexShader: atmosphereVertexShader,
@@ -531,7 +534,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
 
       stars = createStars();
       scene.add(stars);
-      disposables.push(blank, still, none, globe, ball, air, shell, stars.geometry, stars.material as THREE.Material);
+      disposables.push(air, shell, stars.geometry, stars.material as THREE.Material);
 
       boundaries = new Boundaries(dataBase, markDirty);
       scene.add(boundaries.group);
@@ -542,6 +545,8 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       controls = new GlobeControls(canvas, markDirty, FOV_DEG, { min: 1.5, max: 6 });
       if (options.debug) (window as unknown as { __globe?: unknown }).__globe = { engine, camera, scene, renderer, getStore: () => store };
 
+      await new Promise((r) => setTimeout(r, 16));
+      if (disposed) return;
       ro = new ResizeObserver(resize);
       ro.observe(el);
       window.addEventListener('online', retry);

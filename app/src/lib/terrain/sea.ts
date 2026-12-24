@@ -27,6 +27,8 @@ const NOISE = 256;
 const WAVES = { finest: 60, sets: 12 };
 /** redraw for the glitter while nothing else moves, ms */
 const GLITTER_MS = 40;
+/** The water runs on for a while when the reader stops, then slows down and stands: ms, and the pace of both changes. */
+const RUN_ON = { mouse: { ms: 5000, pace: 900 }, touch: { ms: 0, pace: 350 } };
 
 const COMMON = `
 precision highp float;
@@ -391,7 +393,11 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
   private timer = 0;
   /** seconds of moving water: it stands still with reduced motion */
   private clock = 0;
+  /** 0 to 1 */
+  private pace = 0;
   private last = 0;
+  private view = '';
+  private movedAt = 0;
 
   constructor(private readonly map: maplibregl.Map, private readonly touch: boolean, private readonly still: boolean) {}
 
@@ -418,10 +424,6 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
     const { relief, level, dark } = this.state;
     const seaLevel = level * relief;
 
-    const now = performance.now();
-    if (!this.still) this.clock += Math.min(0.1, (now - this.last) / 1000);
-    this.last = now;
-
     const metres = EARTH_M * Math.cos((tr.center.lat * Math.PI) / 180);
     const at = tr.getCameraLngLat();
     const [cx, cy] = [(at.lng + 180) / 360, (1 - mercatorY(at.lat)) / 2];
@@ -433,6 +435,17 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
     const near = Math.max(tr.cameraToCenterDistance / 2, tr.cameraToCenterDistance + (tr.elevation * pxPerMetre) / Math.cos(limited));
     const far = tr.farZ;
     const b = tr.bearingInRadians, p = tr.pitchInRadians;
+
+    const now = performance.now();
+    const dt = Math.min(100, now - this.last);
+    this.last = now;
+    const view = [cx, cy, altitude, b, p, level, relief].join();
+    if (view !== this.view) { this.view = view; this.movedAt = now; }
+    const runOn = this.touch ? RUN_ON.touch : RUN_ON.mouse;
+    const running = now - this.movedAt <= runOn.ms;
+    if (!this.still) this.pace += ((running ? 1 : 0) - this.pace) * (1 - Math.exp(-dt / runOn.pace));
+    this.clock += (this.pace * dt) / 1000;
+
     /** the sun of the sea stands ahead to the left, wherever the camera turns: its path stays beside the cards */
     const sunAt = b - 0.42, sunUp = 0.3;
     const day = { at: (285 * Math.PI) / 180 + b, up: (34 * Math.PI) / 180 };
@@ -524,8 +537,8 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
     gl.depthMask(true);
     gl.bindVertexArray(null);
 
-    // the water keeps moving a little while the reader rests: a slow timer, so that the map still comes to rest in between
-    if (!this.still && level > DRY) {
+    // a slow timer, so that the map still comes to rest in between
+    if (this.pace > 0.02 && level > DRY) {
       window.clearTimeout(this.timer);
       this.timer = window.setTimeout(() => { if (!document.hidden && this.visible) this.map.triggerRepaint(); }, GLITTER_MS);
     }
