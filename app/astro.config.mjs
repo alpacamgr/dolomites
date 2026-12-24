@@ -14,8 +14,11 @@ const stripUnserved = {
   name: 'strip-unserved',
   hooks: {
     'astro:build:done': async ({ dir }) => {
-      const { rm } = await import('node:fs/promises');
-      for (const path of NOT_SERVED) await rm(new URL(path, dir), { recursive: true, force: true });
+      const { readdir, rm } = await import('node:fs/promises');
+      // the scripts of the test benches stay behind in the common folder, under the names of their pages
+      const benches = (await readdir(new URL('src/pages/en/dev/', import.meta.url))).filter((f) => f.endsWith('.astro'));
+      const scripts = (await readdir(new URL('_astro/', dir))).filter((f) => benches.some((b) => f.startsWith(`${b}_astro_type_script`)));
+      for (const path of [...NOT_SERVED, ...scripts.map((f) => `_astro/${f}`)]) await rm(new URL(path, dir), { recursive: true, force: true });
     },
   },
 };
