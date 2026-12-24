@@ -15,7 +15,9 @@
     "years_ago": "Jahre vor heute",
     "years_to_today": "Jahre vor heute bis heute",
     "today": "Heute",
-    "map_today": "Die Karte zeigt die Berge von heute"
+    "map_today": "Die Karte zeigt die Berge von heute",
+    "map_sea": "Berge von heute, Meer hineingezeichnet",
+    "map_rise": "Berge von heute, niedriger gezeichnet"
   },
   "rail": {
     "timeline": "Kapitel auf der Zeitleiste",
@@ -39,7 +41,7 @@
     "relief": "Relief: gemessen. Licht und Farbe: illustrativ.",
     "relief_note": "Höhen: ein 2,5-m-Modell rund um Gröden und die Seiser Alm, ein 10-m-Modell auf der Trentiner Seite und im übrigen Italien.",
     "sea": "Das Meer vor rund 240 Millionen Jahren",
-    "sea_note": "Die Berge von heute, das Meer von damals hineingezeichnet. Illustration. Die Küste liegt auf 2480 m an den heutigen Bergen: eine Höhe, die so gewählt ist, dass die genannten Riffe als Inseln und Bänke darin stehen.",
+    "sea_note": "Die Berge von heute, das Meer von damals hineingezeichnet. Illustration. Am höchsten Stand liegt die Küste auf 2480 m an den heutigen Bergen: eine Höhe, die so gewählt ist, dass die genannten Riffe als Inseln und Bänke darin stehen. Für die Lava zieht sich das Meer zurück.",
     "rise": "Land, das aus dem Meer steigt",
     "rise_note": "Illustration auf dem heutigen Relief. Die Gipfel wurden herausgeschnitten, während sich das Land hob, und lagen nie in heutiger Form so tief. Meer, Küste und Tempo der Hebung sind gezeichnet, nicht gemessen.",
     "reefs": "Riffgestein der Mitteltrias",

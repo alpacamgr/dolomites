@@ -140,8 +140,8 @@ scene:
       sources: [brandner-keim-2011]
     - id: pace-of-the-latemar
       lead: 4
-      camera: { lon: 11.58, lat: 46.4, zoom: 11.9, pitch: 70, bearing: 195, elevation: 2480 }
-      camera_phone: { lon: 11.585, lat: 46.4, zoom: 11, pitch: 66, bearing: 184, elevation: 2480 }
+      camera: { lon: 11.578, lat: 46.335, zoom: 12.6, pitch: 70, bearing: 197, elevation: 2480 }
+      camera_phone: { lon: 11.576, lat: 46.335, zoom: 11.9, pitch: 66, bearing: 186, elevation: 2480 }
       labels: [latemar, rosengarten, schlern, langkofel, marmolada]
       sources: [spahn-2013, bosellini-2003]
     - id: lava-with-bubbles

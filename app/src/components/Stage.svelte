@@ -20,6 +20,7 @@
   import type { GeologyKeyData } from '@/lib/story/geologyKey';
   import { keyEntries } from '@/lib/story/key';
   import type { LicenseLink } from '@/lib/story/licenseText';
+  import { SCENES } from '@/lib/story/sea';
   import { start3d } from '@/lib/story/start3d';
   import type { ClientChapter } from '@/lib/story/types';
 
@@ -168,7 +169,7 @@
     {#if s}
       <TimeRail
         {chapters} {chapter} {ics} {locale} {uiStrings}
-        shownMa={s.shownMa} interval={s.ink ? null : s.frame.interval}
+        shownMa={s.shownMa} interval={s.ink ? null : s.frame.interval} scene={SCENES[s.frame.shot.id]}
         onjump={jump} onstep={(delta) => story?.step(delta)}
       />
     {/if}

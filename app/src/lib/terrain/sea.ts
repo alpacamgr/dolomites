@@ -199,9 +199,13 @@ ${GROUND}
 out vec2 v_pos;
 /** from the camera, m; and the distance along the view, px */
 out vec4 v_at;
+/** height of the drawn ground above the edge of the tile, m from the camera; and above 0 on the skirt that hangs down there */
+out vec2 v_top;
 void main() {
   v_pos = a_pos.xy;
-  float height = ground(a_pos.xy) - a_pos.z * u_skirt;
+  float top = ground(a_pos.xy);
+  float height = top - a_pos.z * u_skirt;
+  v_top = vec2(top - u_down, a_pos.z);
   gl_Position = u_matrix * vec4(a_pos.xy, height, 1.);
   v_at = vec4(a_pos.xy * u_place.xy + u_place.zw, height - u_down, gl_Position.w);
 }`;
@@ -224,14 +228,17 @@ uniform vec3 u_high;
 uniform vec3 u_day;
 in vec2 v_pos;
 in vec4 v_at;
+in vec2 v_top;
 void main() {
   float land = ground(v_pos);
   float depth = u_level - land;
   float blur = max(fwidth(depth), .01);
   // seen from close by, the drawn triangles are coarser than the tile: the shore has to follow them
-  float drawn = -u_camera.x - v_at.z;
+  float drawn = -u_camera.x - v_top.x;
   float close = smoothstep(1.5, 4., u_dem_metres / max(length(v_at.xyz) * u_px, .01));
   if (close > 0.) { depth = mix(depth, drawn, close); blur = mix(blur, max(fwidth(drawn), .01), close); }
+  // a skirt closes the gap between two tiles. It is a pixel wide, and its slopes on the screen mean nothing: hard edges there
+  if (v_top.y > 0.) blur = .01;
   float wet = smoothstep(-.5, .5, depth / blur);
   float dive = under();
   float own = 1. - smoothstep(.5, .97, u_relief);
@@ -279,12 +286,14 @@ void main() {
       // seen from inside the water the ground has the light that is left at its depth, with the net of the waves near the surface
       vec3 n = normalize(vec3(-wide(v_pos, 2.) * 1.25, 1.));
       vec3 sun = normalize(vec3(u_sun.xy, 1.1));
-      float light = .24 + 1.5 * max(dot(n, sun), 0.);
+      float light = .16 + 1.75 * max(dot(n, sun), 0.);
       float down = max(depth, 0.);
       vec2 at = v_at.xy + u_origin;
       float net = textureGrad(u_waves, at / 420. + u_drift.xy * .12, dFdx(at) / 420., dFdy(at) / 420.).b + textureGrad(u_waves, at.yx / 610. - u_drift.zw * .12, dFdx(at.yx) / 610., dFdy(at.yx) / 610.).b - 1.;
       vec3 rock = mix(u_bed, u_rock, smoothstep(.25, .9, n.z) * .5) * (.75 + .5 * dot(drape, vec3(.33)));
-      rock *= light * exp(-vec3(.0042, .0021, .0018) * down) * (1. + net * 1.1 * exp(-down / 160.));
+      // the painted reef rock keeps a little of its colour
+      rock *= mix(vec3(1.), drape / max(dot(drape, vec3(.33)), .05), .6 * u_mood.y);
+      rock *= 1.35 * light * exp(-vec3(.0030, .0017, .0015) * down) * (1. + net * 1.1 * exp(-down / 160.));
       sea = below(rock, d, distance);
     }
     result = mix(alpha > 0. ? result : drape, sea, dive);
