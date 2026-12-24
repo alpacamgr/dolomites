@@ -74,6 +74,7 @@
   const spotTitle = $derived(spot ? t(`spot.title.${spot.cell.unit ? spot.level : 'none'}`) : t(trouble === 'outside' ? 'spot.outside' : 'spot.loading_title'));
   const title = $derived(info ? t(`${info}.open`) : view === 'place' ? place!.title : view === 'spot' ? spotTitle : t('page_title'));
   const interpreted = $derived(`${uiStrings['label.interpreted']}. ${t('about.interpreted')}`);
+  const stepping = $derived(!info && view === 'place' && rows.length > 1);
   const turned = $derived(flat || Math.abs(((bearing - REST + 540) % 360) - 180) > 4);
 
   $effect(() => { map?.places(rows.map((r, i) => ({ place: r.place, n: i + 1 }))); });
@@ -197,6 +198,13 @@
   }
   const back = () => (info ? closeInfo() : home());
 
+  /** Phones: closing a card brings the list back; closing the list shows the whole map. */
+  function moveSheet(to: SheetHeight) {
+    if (to === 'closed' && (info || view !== 'list')) back();
+    else if (to === 'closed' && searching) search();
+    else height = to;
+  }
+
   /** The search takes the place of nothing: its field opens above the kinds. Closing it forgets the words. */
   function search() {
     searching = !searching;
@@ -206,6 +214,7 @@
   }
 
   function home() {
+    showSheet();
     view = 'list';
     place = null;
     spot = null;
@@ -299,14 +308,9 @@
   <button type="button" class="icon" aria-label={t('places.search')} title={t('places.search')} aria-expanded={searching} onclick={search}><Icon name={searching ? 'close' : 'search'} /></button>
 {/snippet}
 
-{#snippet steps()}
-  <div class="steps">
-    <button type="button" class="back" onclick={back}><Icon name="back" />{t(info ? 'info.back' : 'place.back')}</button>
-    {#if !info && view === 'place' && rows.length > 1}
-      <button type="button" class="icon step" aria-label={t('place.prev')} title={t('place.prev')} onclick={() => step(-1)}><Icon name="back" /></button>
-      <button type="button" class="icon step" aria-label={t('place.next')} title={t('place.next')} onclick={() => step(1)}><Icon name="next" /></button>
-    {/if}
-  </div>
+{#snippet arrows()}
+  <button type="button" class="icon step" aria-label={t('place.prev')} title={t('place.prev')} onclick={() => step(-1)}><Icon name="up" /></button>
+  <button type="button" class="icon step" aria-label={t('place.next')} title={t('place.next')} onclick={() => step(1)}><Icon name="down" /></button>
 {/snippet}
 
 {#snippet content()}
@@ -317,7 +321,7 @@
   {:else if view === 'list'}
     <p class="honest">{t('honest')}</p>
     <PlaceList {t} {lang} {finder} {rows} {names} {searching} bind:choice={() => choice, choose} bind:query onplace={openPlace} onname={(n) => void goToSpot(n.at)} onpoint={(id) => map?.point(id)} onabout={() => openInfo('about')} />
-    {#if !wide}{@render languages?.()}{/if}
+    {#if !wide}<div class="languages">{@render languages?.()}</div>{/if}
   {:else}
     {#if place?.ladin}<p class="ladin" lang="lld">{place.ladin}</p>{/if}
     {#if view === 'place' && place}
@@ -367,7 +371,10 @@
   {#if wide}
     <aside class="panel" bind:this={panelEl} tabindex="-1">
       {#if info || view !== 'list'}
-        {@render steps()}
+        <div class="steps">
+          <button type="button" class="back" onclick={back}><Icon name="back" />{t(info ? 'info.back' : 'place.back')}</button>
+          {#if stepping}{@render arrows()}{/if}
+        </div>
         <h2>{title}</h2>
       {:else}
         <div class="name"><h1>{t('page_title')}</h1>{@render searchButton()}</div>
@@ -378,9 +385,8 @@
     <h1 class="sr-only">{t('page_title')}</h1>
     <a class="icon leave" href={`/${lang}/`} aria-label={t('back')}><Icon name="back" /></a>
     {#if height === 'closed'}<button type="button" class="btn reopen" onclick={() => (height = 'half')}>{t('place.back')}</button>{/if}
-    <Sheet bind:height {title} {uiStrings} grabFocus={false} oncover={(c) => (cover = c)} action={!info && view === 'list' ? searchButton : undefined}>
+    <Sheet bind:height={() => height, moveSheet} {title} {uiStrings} grabFocus={false} oncover={(c) => (cover = c)} action={stepping ? arrows : info || searching || view !== 'list' ? undefined : searchButton}>
       <div class="in">
-        {#if info || view !== 'list'}{@render steps()}{/if}
         {@render content()}
       </div>
     </Sheet>
@@ -415,7 +421,7 @@
   /* the column: a solid ground for the list, its left edge in line with the name of the site in the header */
   .wide { --panel: calc(var(--card-left) + 360px + 28px); --pad: 28px; }
   .panel {
-    position: absolute; inset: 0 auto 0 0; width: var(--panel); padding: calc(var(--bar-h) + 24px) var(--pad) 24px var(--card-left);
+    position: absolute; inset: 0 auto 0 0; width: var(--panel); padding: calc(var(--bar-h) + 20px) var(--pad) 16px var(--card-left);
     background: var(--ink); overflow-y: auto; scrollbar-width: thin; scrollbar-color: rgba(244, 237, 226, 0.24) transparent;
   }
   .panel:focus { outline: none; }
@@ -426,9 +432,11 @@
   .honest { margin: 2px 0 10px; font: var(--type-note); color: var(--paper-2); }
   .ladin { margin: 0; font: 400 16px/1.4 var(--font-serif); color: var(--paper-2); }
   .steps { display: flex; margin: -10px -12px 6px 0; }
-  .in .steps { margin: -8px -12px 2px 0; }
+  .step + .step { margin-left: -4px; }
   .back { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin: 0 auto 0 -6px; padding: 0 8px 0 0; border: 0; background: none; color: var(--paper-2); font: var(--type-note); cursor: pointer; }
   .back:hover { color: var(--paper); }
+
+  .languages { margin: 8px 0 16px -14px; }
 
   .leave { isolation: isolate; position: absolute; left: max(6px, env(safe-area-inset-left)); top: max(4px, env(safe-area-inset-top)); color: var(--paper); }
   .leave::before { content: ""; position: absolute; z-index: -1; inset: -30px -40px -30px -40px; background: radial-gradient(closest-side, rgba(18, 21, 28, 0.75), rgba(18, 21, 28, 0.5) 45%, transparent); pointer-events: none; }
@@ -449,6 +457,7 @@
   .foot button { min-width: 44px; min-height: 44px; margin: -13px 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline; text-decoration-color: rgba(244, 237, 226, 0.5); text-underline-offset: 4px; cursor: pointer; pointer-events: auto; }
   .foot button:hover { text-decoration-color: currentColor; }
   .credit button { margin-left: 12px; }
+  .wide .credit button { min-width: 0; }
   .key i { forced-color-adjust: none; width: 10px; height: 10px; margin: 0 6px 0 10px; border-radius: 3px; }
   .key .good { background: var(--crystal); }
   .key .possible { background: #397370; }
@@ -473,6 +482,7 @@
   :global(.crystal-mark.named span) { opacity: 1; visibility: visible; }
   :global(.crystal-mark.flip span) { left: auto; right: 42px; }
   :global(.crystal-mark.dot b) { width: 8px; height: 8px; background: var(--paper); box-shadow: 0 0 0 1.500px rgba(18, 21, 28, 0.85); font-size: 0; }
+  :global(.crystal-mark.under) { visibility: hidden; }
   :global(.crystal-mark:hover b) { background: var(--paper); color: var(--ink); }
   :global(.crystal-mark.open b) { background: var(--glow); color: var(--ink); box-shadow: 0 0 0 1.500px var(--ink); }
 

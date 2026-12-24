@@ -22,7 +22,7 @@
 <style>
   .law { display: grid; grid-template-columns: 20px 1fr; gap: 10px 12px; margin: 14px 0 0; }
   .law > :global(svg) { margin-top: 2px; }
-  p { margin: 0; font: 400 16px/1.5 var(--font-sans); }
+  p { margin: 0; font: 400 16px/1.5 var(--font-sans); text-wrap: balance; }
   p + p { margin-top: 6px; }
   span { margin-left: 8px; font: var(--type-note); color: var(--paper-2); white-space: nowrap; }
 </style>

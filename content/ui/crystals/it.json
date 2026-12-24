@@ -39,7 +39,6 @@
   "elsewhere": {
     "title": "Cubi segnalati più vicini, fuori mappa",
     "tours": "Visite guidate alla miniera",
-    "here": "In valle: {n} luoghi, niente cubi",
     "note": "In linea d'aria da Ortisei. Le segnalazioni sono vecchie; non sappiamo se ci siano ancora cubi. A parte la visita guidata, non entrare mai in vecchie miniere, gallerie o cave."
   },
   "sign": {
@@ -68,7 +67,8 @@
     "finds3": "località nota",
     "finds2": "ritrovamenti in una fonte",
     "finds1": "vecchia notizia",
-    "finds0": "nessun ritrovamento noto"
+    "finds0": "nessun ritrovamento noto",
+    "stream": "sassi nel ruscello"
   },
   "place": {
     "back": "Tutti i luoghi",
@@ -94,7 +94,8 @@
     "circle": "Il cerchio chiaro sulla mappa è la zona indicata dal museo, non un punto.",
     "ring": "L'anello tratteggiato segna la località protetta. I suoi 100 m sono una nostra stima.",
     "more_finds": "Altri {n}",
-    "details": "Altri dettagli"
+    "details": "Altri dettagli",
+    "signs": "Indizi: {signs}."
   },
   "side": {
     "N": "nord",

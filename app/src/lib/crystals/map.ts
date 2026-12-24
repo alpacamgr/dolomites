@@ -128,13 +128,16 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
   map.addSource('crystal-places', { type: 'geojson', data: outlines, tolerance: 0.2 });
   map.addSource('crystal-zones', { type: 'geojson', data: `${DATA}/zones.geojson`, tolerance: 0.2 });
   map.addSource('crystal-finds', { type: 'geojson', data: none, tolerance: 0.1 });
+  // outside our area the picture gets darker step by step, not at a hard edge
+  const middle = [0, 1].map((k) => o.grid.corners.reduce((s, c) => s + c[k], 0) / 4);
+  const wider = (by: number) => [...o.grid.corners, o.grid.corners[0]].map((c) => c.map((v, k) => middle[k] + (v - middle[k]) * by));
   map.addSource('crystal-mask', {
-    type: 'geojson',
-    data: { type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[8, 44], [15, 44], [15, 49], [8, 49], [8, 44]], [...o.grid.corners, o.grid.corners[0]]] } },
+    type: 'geojson', tolerance: 0,
+    data: { type: 'FeatureCollection', features: Array.from({ length: 12 }, (_, i) => ({ type: 'Feature', properties: {}, geometry: { type: 'Polygon', coordinates: [[[8, 44], [15, 44], [15, 49], [8, 49], [8, 44]], wider(1 + i * 0.006)] } })) },
   });
   const nothing = ['==', ['get', 'id'], ''] as never;
   const display = (d: string) => ['==', ['get', 'display'], d] as never;
-  map.addLayer({ id: 'crystal-mask', type: 'fill', source: 'crystal-mask', paint: { 'fill-color': '#12151c', 'fill-opacity': 0.45 } }, labels);
+  map.addLayer({ id: 'crystal-mask', type: 'fill', source: 'crystal-mask', paint: { 'fill-color': '#12151c', 'fill-opacity': 0.048, 'fill-antialias': false } }, labels);
   map.addLayer({ id: 'crystal-zones', type: 'line', source: 'crystal-zones', layout: { 'line-join': 'round' }, paint: { 'line-color': PAPER, 'line-opacity': 0, 'line-width': 1.3, 'line-dasharray': [4, 3] } }, labels);
   map.addLayer({ id: 'crystal-areas', type: 'fill', source: 'crystal-finds', filter: display('area'), paint: { 'fill-color': PAPER, 'fill-opacity': 0.16 } }, labels);
   map.addLayer({ id: 'crystal-places', type: 'line', source: 'crystal-places', filter: nothing, layout: { 'line-join': 'round' }, paint: { 'line-color': '#0d3b3b', 'line-width': 1.4, 'line-opacity': 0.75 } }, labels);
@@ -207,7 +210,8 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
     }
     for (const { m, at, as } of seen) {
       m.el.style.transform = `translate(${at.x - 22}px, ${at.y - 22}px)`;
-      const look = `crystal-mark ${as}${m.id === open ? ' open' : ''}`;
+      const under = m.id !== open && at.y > h - pad.bottom; // behind the lines of the page
+      const look = `crystal-mark ${as}${m.id === open ? ' open' : ''}${under ? ' under' : ''}`;
       if (look !== m.look) m.el.className = m.look = look;
     }
     let changed = false;

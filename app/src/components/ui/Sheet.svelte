@@ -240,12 +240,12 @@
   .handle { position: absolute; inset: 0; width: 100%; border-radius: inherit; touch-action: none; }
   .handle::before {
     content: ""; position: absolute; top: 5px; left: calc(50% - 20px);
-    width: 40px; height: 4px; border-radius: 2px; background: var(--glow);
+    width: 40px; height: 4px; border-radius: 2px; background: var(--paper-2); opacity: 0.6;
   }
   .handle:focus-visible { outline-offset: -4px; }
-  .close { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; color: var(--glow); }
+  .close { position: relative; flex: none; display: grid; place-items: center; width: 48px; height: 48px; color: var(--paper-2); }
   .close:focus-visible { outline-offset: -6px; }
-  .action { position: relative; flex: none; }
+  .action { position: relative; flex: none; display: flex; }
   .close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
   .content {

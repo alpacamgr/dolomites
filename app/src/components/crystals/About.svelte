@@ -9,7 +9,7 @@
   let { t, interpreted, finder, credits, licenses }: { t: T; interpreted: string; finder: Finder; credits: string[]; licenses: LicenseLink[] } = $props();
 </script>
 
-<p>{finder.rule}</p>
+<p class="first">{finder.rule}</p>
 <p class="note">{interpreted}</p>
 
 <h3>{t('about.key')}</h3>
@@ -37,8 +37,9 @@
 <style>
   h3 { margin: 28px 0 6px; font: 600 16px/1.3 var(--font-serif); }
   p { margin: 0 0 12px; font: 400 16px/1.5 var(--font-sans); }
+  .first { margin-top: 10px; }
   .note { font: var(--type-note); color: var(--paper-2); }
-  a { color: var(--paper); }
+  a, .note :global(a) { color: var(--paper); }
   button { min-height: 44px; margin: -10px 0; padding: 0; border: 0; background: none; color: var(--paper); font: inherit; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
   ul { margin: 0 0 8px; padding: 0; list-style: none; font: var(--type-note); }
   li { display: grid; grid-template-columns: 20px 1fr; gap: 12px; margin-bottom: 10px; }

@@ -26,6 +26,8 @@
   /** these say how sure we are, not why the place is on the list */
   const DOUBT = ['shadow', 'coarse', 'nofind', 'findonly'];
   const why = $derived(place.reasons.filter((r) => !DOUBT.includes(r.code)));
+  const signs = $derived(why.filter((r) => r.code === r.code.toLowerCase()));
+  const rocks = $derived(why.filter((r) => !signs.includes(r)));
   const doubt = $derived(place.reasons.filter((r) => DOUBT.includes(r.code)));
   const finds = $derived(place.finds.map((id) => finder.finds.find((f) => f.id === id)!));
   /** what the reader asked for first, then the better marks */
@@ -60,7 +62,7 @@
 {#each kinds as k (k.id)}
   <div class="kind">{t(`chip.${k.id}`)}<Marks {t} marks={place.kinds[k.id]} levels={finder.levels} /></div>
 {/each}
-<p class="why">{why.map((r) => r.text).join(' ')}</p>
+<p class="why">{rocks.map((r) => r.text).join(' ')} {#if signs.length}{t('place.signs', { signs: list.format(signs.map((r) => t(`why.${r.code}`))) })}{/if}</p>
 
 <h3>{t('place.finds')}</h3>
 {#each finds.slice(0, FINDS) as f (f.id)}{@render find(f)}
@@ -80,6 +82,7 @@
     {#if place.streams.length}{t('place.streams', { names: place.streams.join(', ') })}.{/if}
     {#if place.trails.metres === null}{t('place.trail_none')}.
     {:else}{t(place.trails.metres ? 'place.trail_near' : 'place.trails', { codes: place.trails.codes.join(', '), m: place.trails.metres })}. {t('place.no_route')}{/if}</p>
+  {#if signs.length}<p>{signs.map((r) => r.text).join(' ')}</p>{/if}
   {#each doubt.filter((r) => r.code !== 'nofind') as r (r.code)}<p>{r.text}</p>{/each}
   {#if finds.some((f) => f.display === 'ring')}<p>{t('place.ring')}</p>{/if}
   {#if finds.some((f) => f.display === 'area')}<p>{t('place.circle')}</p>{/if}
@@ -92,8 +95,9 @@
 <style>
   p { margin: 0 0 8px; font: 400 16px/1.5 var(--font-sans); }
   h3 { margin: 26px 0 4px; font: 600 16px/1.4 var(--font-serif); }
+  :global(details) + h3 { margin-top: 12px; }
   b { font-weight: 600; }
-  .heads, .kind { display: grid; grid-template-columns: 1fr 52px 48px; align-items: baseline; }
+  .heads, .kind { display: grid; grid-template-columns: 1fr 46px 48px; align-items: baseline; }
   .heads span { font: var(--type-note); color: var(--paper-2); text-align: right; }
   .kind { align-items: center; padding: 3px 0; font: 400 16px/1.4 var(--font-sans); }
   .why { margin-top: 6px; }
@@ -104,5 +108,5 @@
   figure { margin: 0; }
   img { display: block; width: 100%; height: 140px; object-fit: cover; border-radius: var(--r-btn); background: #e9e6e0; }
   figcaption { margin-top: 6px; font: var(--type-note); color: var(--paper-2); }
-  figcaption a { color: inherit; }
+  figcaption :global(a) { color: inherit; }
 </style>

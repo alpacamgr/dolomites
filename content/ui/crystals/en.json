@@ -39,7 +39,6 @@
   "elsewhere": {
     "title": "Nearest reported cubes, outside this map",
     "tours": "Guided tours of the mine",
-    "here": "In the valley: {n} places, no cubes",
     "note": "Straight line from Ortisei. The reports are old; we do not know if cubes are still there. Apart from the guided tour, never go into old mines, tunnels or quarries."
   },
   "sign": {
@@ -68,7 +67,8 @@
     "finds3": "known crystal site",
     "finds2": "finds in a report",
     "finds1": "old report",
-    "finds0": "no known find"
+    "finds0": "no known find",
+    "stream": "stones in the stream"
   },
   "place": {
     "back": "All places",
@@ -94,7 +94,8 @@
     "circle": "The soft circle on the map is the area the museum gives, not a point.",
     "ring": "The dashed ring marks the protected site. Its 100 m are our estimate.",
     "more_finds": "{n} more",
-    "details": "More details"
+    "details": "More details",
+    "signs": "Signs: {signs}."
   },
   "side": {
     "N": "north",

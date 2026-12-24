@@ -1,7 +1,7 @@
 <!-- The icons of the finder: one grid, one stroke. -->
 <script lang="ts" module>
   const PATHS = {
-    back: 'M12 4l-6 6 6 6', up: 'M4 12l6-6 6 6', down: 'M4 8l6 6 6-6', next: 'M8 4l6 6-6 6',
+    back: 'M12 4l-6 6 6 6', up: 'M4 12l6-6 6 6', down: 'M4 8l6 6 6-6',
     plus: 'M10 4v12M4 10h12', minus: 'M4 10h12', close: 'M5 5l10 10M15 5L5 15',
     search: 'M8.6 3.2a5.4 5.4 0 1 0 0 10.8 5.4 5.4 0 0 0 0-10.8zM12.6 12.6L17 17',
     /** you may look */

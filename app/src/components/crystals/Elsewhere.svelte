@@ -1,4 +1,4 @@
-<!-- Said first for a kind that people come for and that the valley hardly has: pyrite, the golden cubes. -->
+<!-- For a kind that people come for and that the valley hardly has: where the nearest ones are on record. -->
 <script lang="ts">
   import Icon from './Icon.svelte';
   import type { T } from '@/lib/crystals/text';
@@ -8,7 +8,6 @@
 </script>
 
 <section>
-  <p class="lead"><strong>{kind.answer![0]}</strong> {kind.answer![1]}</p>
   <h2>{t('elsewhere.title')}</h2>
   {#each kind.elsewhere as e (e.id)}
     <details>
@@ -25,9 +24,9 @@
 </section>
 
 <style>
-  section { margin: 8px 0 0; }
-  p { margin: 0; font: 400 16px/1.45 var(--font-sans); }
-  h2 { margin: 20px 0 4px; font: 600 16px/1.3 var(--font-serif); }
+  section { margin: 18px 0 0; }
+  p { margin: 0; }
+  h2 { margin: 0 0 4px; font: 600 16px/1.3 var(--font-serif); }
   summary { display: grid; grid-template-columns: 1fr auto 16px; align-items: center; gap: 1px 10px; min-height: 44px; padding: 7px 0; list-style: none; cursor: pointer; }
   summary::-webkit-details-marker { display: none; }
   summary :global(svg) { grid-area: 1 / 3 / 3; color: var(--paper-2); transition: transform 180ms ease-out; }

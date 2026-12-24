@@ -13,7 +13,7 @@
       <svg viewBox="0 0 48 44" aria-hidden="true">
         {#if id === 'zeolite'}
           <!-- a fan of thin leaves -->
-          <path class="f" d="M24 40L4 24l3.500-6zM24 40L17 7l7-3zM24 40l12-29.500 6 4.500z" />
+          <path class="f" d="M24 40L4 24l3.500-6zM24 40L17 7l7-3zM24 40l6.500-29.500 6 1L41 18z" />
           <path d="M24 40L4 24l3.500-6zM24 40L7.500 18l4-6.500 6 -1zM24 40L17 7l7-3 7 3zM24 40l6.500-29.500 6 1L41 18zM24 40l16.500-22L44 24zM24 40V4" />
         {:else if id === 'geode'}
           <!-- a round lump, cut: skin, bands, points that grow inwards -->
@@ -23,8 +23,8 @@
           <path d="M18 11l3 7 4.500-8.500L28 17l6-4-2 6.500 6 1.500-5.500 4 3.500 5-7-1-1.500 5.500-4-5-5 4.500-.500-6-6 .500 3-4.500-4.500-3.500 5.500-1.500z" />
         {:else if id === 'reef'}
           <!-- a dog's-tooth: calcite with a point at both ends -->
-          <path class="f" d="M24 2.500L19 24l9-5zM24 41.500L28 19l7 5z" />
-          <path d="M24 2.500L35 24 24 41.500 13 19zM13 19l6 5 9-5 7 5M24 2.500L19 24l5 17.500M24 2.500L28 19l-4 22.500" />
+          <path class="f" d="M24 2.500L18 25l11-6zM24 41.500L29 19l8 5z" />
+          <path d="M24 2.500L37 24 24 41.500 11 19zM11 19l7 6 11-6 8 5M24 2.500L18 25l6 16.500M24 2.500L29 19l-5 22.500" />
         {:else if id === 'cipit'}
           <!-- a flat table with slanting edges -->
           <path class="f" d="M12.500 21l7-6.500H33l4 4.500-7 6.500H16z" />

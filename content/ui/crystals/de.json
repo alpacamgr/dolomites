@@ -39,7 +39,6 @@
   "elsewhere": {
     "title": "Nächste gemeldete Würfel, außerhalb der Karte",
     "tours": "Führungen im Bergwerk",
-    "here": "Im Tal: {n} Orte, keine Würfel",
     "note": "Luftlinie ab St. Ulrich. Die Berichte sind alt; ob dort noch Würfel sind, wissen wir nicht. Geh außer bei der Führung nie in alte Bergwerke, Stollen oder Steinbrüche."
   },
   "sign": {
@@ -68,7 +67,8 @@
     "finds3": "bekannte Fundstelle",
     "finds2": "Funde in einem Bericht",
     "finds1": "alter Bericht",
-    "finds0": "kein bekannter Fund"
+    "finds0": "kein bekannter Fund",
+    "stream": "Steine im Bach"
   },
   "place": {
     "back": "Alle Orte",
@@ -94,7 +94,8 @@
     "circle": "Der helle Kreis auf der Karte ist das Gebiet, das das Museum nennt, kein Punkt.",
     "ring": "Der gestrichelte Ring zeigt die geschützte Fundstelle. Seine 100 m sind unsere Schätzung.",
     "more_finds": "{n} weitere",
-    "details": "Mehr Details"
+    "details": "Mehr Details",
+    "signs": "Hinweise: {signs}."
   },
   "side": {
     "N": "nördlich",

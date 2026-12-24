@@ -24,6 +24,7 @@
   h3 { margin: 28px 0 6px; font: 600 16px/1.3 var(--font-serif); }
   ul { margin: 0; padding: 0; list-style: none; }
   li { margin: 0; padding: 4px 0; font: var(--type-note); }
+  .first { margin-top: 10px; }
   .note { margin-top: 8px; font: var(--type-note); color: var(--paper-2); }
   a { color: var(--paper); }
 </style>

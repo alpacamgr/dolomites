@@ -1,7 +1,7 @@
 <!-- The first view: what are you looking for, and the places in that order. -->
 <script lang="ts">
+  import Elsewhere from './Elsewhere.svelte';
   import Icon from './Icon.svelte';
-  import KindAnswer from './KindAnswer.svelte';
   import KindChips from './KindChips.svelte';
   import Marks from './Marks.svelte';
   import { fold, meantKind, signOf, type Choice, type Ranked } from '@/lib/crystals/rank';
@@ -26,6 +26,8 @@
   const q = $derived(fold(query.trim()));
   /** the kind somebody asks for in the search field: "fool's gold" */
   const meant = $derived(meantKind(kinds, q));
+  /** pyrite: the honest answer first, then the two places here, then the nearest cubes elsewhere */
+  const answered = $derived([meant, chosen].find((k) => k?.answer));
   const found = $derived(q ? rows.filter((r) => r.place.words.includes(q) || (meant && r.place.kinds[meant.id])) : rows);
   const shown = $derived(q || all ? found : found.slice(0, FIRST));
   const spots = $derived(q.length < 2 ? [] : names.flatMap((n) => {
@@ -35,7 +37,7 @@
   const nameOf = (n: MapName) => [...new Set([n.lad, lang === 'de' ? n.de : n.it ?? n.de])].filter(Boolean).join(' / ');
   const count = $derived(
     q ? (found.length === 1 ? t('places.found_one') : found.length ? t('places.found', { n: found.length }) : t('places.found_none'))
-      : !rows.length ? t('places.none') : chosen?.answer && rows.length > 1 ? t('elsewhere.here', { n: rows.length }) : '');
+      : rows.length ? '' : t('places.none'));
 
   /** One line: the kinds; when the reader has chosen one, the reasons instead. */
   function line({ place }: Ranked) {
@@ -60,9 +62,8 @@
 
 <KindChips {t} {kinds} bind:value={() => choice.kind, (kind) => (choice = { ...choice, kind })} />
 
-{#if chosen?.answer}<KindAnswer {t} kind={chosen} />
+{#if answered}<p class="lead"><strong>{answered.answer![0]}</strong> {answered.answer![1]}</p>
 {:else if chosen}<p class="note">{chosen.look[0]}</p>{/if}
-{#if meant?.answer && meant !== chosen}<KindAnswer {t} kind={meant} />{/if}
 
 <p class={{ count: true, 'sr-only': !count }} role="status">{count}</p>
 
@@ -81,13 +82,15 @@
     <li>
       <button type="button" class="row" onclick={() => onplace(r.place.id)} onpointerenter={() => onpoint(r.place.id)}>
         <b>{rows.indexOf(r) + 1}</b>
-        <span class="title">{r.place.title}{#if !choice.outside && (sign === 'look' || sign === 'partly')}<span class="eye" role="img" aria-label={t(`sign.${sign}`)} title={t(`sign.${sign}`)}><Icon name="eye" size={16} /></span>{/if}</span>
+        <span class="title">{r.place.title}</span>
         <Marks {t} marks={r.marks} {levels} />
-        <span class="line">{line(r)}</span>
+        <span class="line">{line(r)}{#if !choice.outside && (sign === 'look' || sign === 'partly')}<span class="eye" role="img" aria-label={t(`sign.${sign}`)} title={t(`sign.${sign}`)}><Icon name="eye" size={16} /></span>{/if}</span>
       </button>
     </li>
   {/each}
 </ol>
+
+{#if answered}<Elsewhere {t} kind={answered} />{/if}
 
 {#if spots.length}
   <p class="count">{t('places.names')}</p>
@@ -104,13 +107,14 @@
 <style>
   .note, .count { margin: 4px 0 8px; font: var(--type-note); color: var(--paper-2); }
   .count:not(.sr-only) { margin: 16px 0 0; color: var(--paper); }
+  .lead { margin: 8px 0 4px; font: 400 16px/1.45 var(--font-sans); }
 
   /* 16 px: smaller, and iPhones zoom the page in */
   .search input { width: 100%; min-height: 44px; margin: 4px 0 8px; padding: 0 14px; border: 0; border-radius: var(--r-btn); background: rgba(244, 237, 226, 0.1); color: var(--paper); font: 400 16px/1.2 var(--font-sans); }
   .search input::placeholder { color: var(--paper-2); opacity: 1; }
   .search input:focus-visible { outline: 2px solid var(--glow); outline-offset: 0; }
 
-  .heads, .row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 52px 48px; }
+  .heads, .row { display: grid; grid-template-columns: 28px minmax(0, 1fr) 46px 48px; }
   .heads { align-items: center; margin-top: 4px; font: var(--type-note); color: var(--paper-2); }
   .heads span { text-align: right; }
   .heads label { position: relative; grid-column: 1 / 3; display: flex; align-items: center; min-height: 44px; cursor: pointer; }
@@ -123,11 +127,11 @@
   .heads label:has(:focus-visible) { outline: 2px solid var(--glow); outline-offset: -2px; border-radius: 8px; }
 
   ol, ul { margin: 0 calc(-1 * var(--pad)); padding: 0; list-style: none; }
-  .row { width: 100%; padding: 9px var(--pad) 10px; border: 0; background: none; color: var(--paper); text-align: left; cursor: pointer; }
+  .row { width: 100%; padding: 7px var(--pad) 8px; border: 0; background: none; color: var(--paper); text-align: left; cursor: pointer; }
   .row > :global(.dots) { align-items: center; height: 21px; }
   .row b { font: 400 16px/21px var(--font-serif); font-variant-numeric: lining-nums; color: var(--paper-2); }
   .title { font: 600 16px/21px var(--font-serif); }
-  .eye { display: inline-block; margin-left: 7px; vertical-align: -3px; color: var(--paper-2); }
+  .eye { display: inline-block; margin-left: 8px; vertical-align: -3px; }
   .line { grid-column: 2 / -1; font: var(--type-note); color: var(--paper-2); }
   .name { width: 100%; min-height: 44px; padding: 8px var(--pad); border: 0; background: none; color: var(--paper); font: 600 16px/1.3 var(--font-serif); text-align: left; cursor: pointer; }
   .row, .name { transition: background-color 180ms ease-out; }

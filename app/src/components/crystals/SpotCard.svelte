@@ -11,7 +11,7 @@
   const cell = $derived(spot.cell);
   const unit = $derived(cell.unit);
   const level = $derived(unit ? String(spot.level) : 'none');
-  const kinds = $derived(new Intl.ListFormat(lang, { type: 'disjunction' }).format(finder.kinds.filter((k) => spot.kinds.includes(k.id)).map((k) => t(`chip.${k.id}`))));
+  const kinds = $derived(new Intl.ListFormat(lang, { type: 'disjunction' }).format(finder.kinds.filter((k) => spot.kinds.includes(k.id)).map((k) => (lang === 'de' ? t(`chip.${k.id}`) : t(`chip.${k.id}`).toLowerCase()))));
 </script>
 
 <LawLines {t} {finder} law={[[cell.law, 1]]} />
