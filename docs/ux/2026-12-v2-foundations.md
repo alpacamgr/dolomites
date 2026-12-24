@@ -48,6 +48,24 @@ Contrast, computed 2026-12-24. "Card" is the worst case, the 92 % card over pure
 
 Label colours keep away from `--glow`, `--reef` and `--crystal`, so a badge never looks like a button or a map colour.
 
+## Motion (brief section 14)
+
+Smooth motion is a release blocker, and three packages meet here, so the split is fixed in docs/04 section 6:
+
+| Who | Does |
+|---|---|
+| WP-A | Runs the only easing loop. From the eased scroll position it works out time and camera and calls `engine.setTime(unit, value)` and `engine.setCamera(camera)` once per frame while something changes. The camera rests while a card is at the reading position and travels through the gap to the next one |
+| WP-B, WP-C | Draw what they are given, in that frame. `setState` places `state.camera` at once. Fades of look, highlight and names belong to the engine and can turn round at any moment |
+| WP-F | Has no scroll: uses `engine.setCamera(camera, 1400)` for single flights; a gesture or the next call ends them |
+
+```ts
+// WP-A, inside its one requestAnimationFrame loop; from and to are two entries of loadBeats()
+engine.setTime(unit, timeAt(eased));
+engine.setCamera(mix(from.camera, to.camera, eased));   // bearing the short way round
+```
+
+Today's terrain engine still flies on `setState` and eases `setCamera`; WP-B changes that. Until both are merged the camera can look wrong in the other package's build.
+
 ## Sheet
 
 ```svelte
@@ -98,7 +116,7 @@ import { loadBeats } from '@/lib/content/beats';
 - `data-opening` on the opening makes the header transparent over it. At 900 px and narrower the header scrolls away with the page; repeat its links in the sheet.
 - `loadBeats` returns complete states: nothing is left to inherit. Send the state to the client and leave `html` in the page. `cameraPhone: null` means: derive it.
 - `beat.facts` fills the Source control: `text[locale]`, `value` (string, number or `{ en, de, it }`), `label`, `method`, `source_ref`. The numbers in `html` are positions in `beat.sources`.
-- Time between the anchors: docs/04 section 5.2. You know the card positions, so the interpolation is yours.
+- Time between the anchors: docs/04 section 5.2. You know the card positions, so the interpolation of time and camera is yours.
 - Chapter 0 stays a chapter without beats. The opening's words go into `content/ui/stage/`.
 - "About the data": `loadNarrative('about-data', locale)`, null until WP-D adds the file. Add its `citations` to the Sources list.
 - To put Astro markup into an island (language switch in the sheet), pass a named slot; Svelte receives it as a snippet: `<Stage client:load><LanguageSwitcher slot="languages" locale={locale} /></Stage>`, then `{@render languages?.()}`.
@@ -125,6 +143,7 @@ engine.latitudeGuess?.(true, (lat) => (guess = lat));
 engine.showLatitudes?.([{ lat: 27.5, err: 4, label: uiStrings['play.rock_magnetism'] }]);
 ```
 
+- Movement of the continents between the slices: docs/04 section 1.4 holds only the fixed points; send the lead your final format, and the sentence for ADR 0005.
 - The toy opens on the beat with `action: latitude-guess`. WP-A mounts `LatitudeGuess.svelte`; it gets the engine and `uiStrings` with `play.` and `label.`.
 - Every answer shows a `LabelBadge` and its source.
 

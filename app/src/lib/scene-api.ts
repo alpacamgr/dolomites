@@ -100,6 +100,7 @@ export interface EngineStatus {
  *  - be cheap to construct; heavy assets load on first `setState`
  *  - not allocate per frame; run their render loop only while something changes
  *  - resolve `setState` when the state is visually applied (assets loaded)
+ *  - start no camera flight of their own: the caller owns the motion clock (docs/04 section 6)
  *  - cap the pixel ratio at 1.5, with one automatic step down to 1.0 when frames are slow
  *
  * Every `on…` method returns its unsubscribe function.
@@ -107,11 +108,17 @@ export interface EngineStatus {
 export interface SceneEngine {
   readonly kind: 'globe' | 'terrain';
   mount(container: HTMLElement): Promise<void>;
-  /** Apply a full state. Called at most once per animation frame by the controller. */
+  /**
+   * Apply a full state. Called at most once per animation frame by the controller. `state.camera` is the
+   * camera for this moment and is placed at once; look, highlight and names fade in the engine.
+   */
   setState(state: SceneState): Promise<void>;
-  /** Cheap partial update used while scrolling: only time changes. */
+  /** Cheap partial update, called on every frame while scrolling: only time changes. No easing inside the engine. */
   setTime(unit: TimeUnit, value: number): void;
-  /** Cheap partial update: camera only; the engine eases toward it. */
+  /**
+   * Cheap partial update: camera only. Without `durationMs`, or with 0, it is placed at once and may be called
+   * on every frame. With a duration it is one eased flight, which the next call or a gesture ends where it is.
+   */
   setCamera(camera: GlobeCamera | TerrainCamera, durationMs?: number): void;
   /** Ask the engine to fetch what it will need for `state` without showing it. */
   preload(state: SceneState): Promise<void>;

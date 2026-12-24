@@ -15,6 +15,8 @@ Three audits in December 2026 ([desktop](../ux/2026-12-desktop-audit.md), [mobil
 5. **One sheet** replaces legend, geology key, credits and the rock popup on touch.
 6. **Interface strings** are split by owner into four files per language, with fixed prefixes.
 
+7. **One motion clock** (owner feedback, brief section 14). The shell eases scroll into time and camera and hands every frame to the engine; engines start no flight of their own. Between two beats the camera moves with the scroll, not on a timer.
+
 ## Consequences
 
 - `scene.emphasis` (an age interval) gives way to `highlight` (a list of units), because the interval also caught lavas and basin beds. It stays until the new shell and engine are merged.

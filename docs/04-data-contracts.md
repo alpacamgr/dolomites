@@ -40,6 +40,10 @@ Every dataset directory contains a `meta.json` with: `dataset_id` (matches `data
 
 `{ "reference_point": { "lat": 46.5, "lon": 11.8 }, "plate_id": 0, "model": "...", "samples": [ { "ma": 0, "lat": 46.5, "lon": 11.8 }, { "ma": 1, "lat": "...", "lon": "..." } ] }` for every integer Ma 0..300. `plate_id` is the plate that the reference point was assigned to at 0 Ma.
 
+### 1.4 Plate motion between the slices (v2)
+
+Brief section 14 A: every 5 Myr slice moves with the rotations of the same PALEOMAP plate model, so the continents glide. WP-C chooses the format after a prototype, writes it to its own folder below `globe/` with a `meta.json` (label `modeled`, `source_ref: scotese-2018`), and reports the final description for this section. Fixed already: at every exact 5 Myr age the picture equals the original slice, and where the model has no plate the two slices blend.
+
 ## 2. Terrain (Dolomites)
 
 ### 2.1 Elevation — served as `terrain/elevation/{z}/{x}/{y}.webp` + `terrain/elevation/tiles.json`
@@ -253,6 +257,8 @@ Both engines implement `SceneEngine` from that file. The story controller only t
 | `onPick` | terrain | the rock under a press, or null when the pick is cleared |
 | `onContext` | both | WebGL context lost or restored |
 | `latitudeGuess`, `showLatitudes` | globe | the latitude toy |
+
+**One motion clock.** The caller (the story shell, or the crystal page) runs the only loop that eases scroll into time and camera. On every frame in which something changes it calls `setTime` and `setCamera(camera)` with the values for that frame. Engines draw them as they are: no easing, no flight started by `setState`. Two things stay in the engine: the short fades of look, highlight and names, which can turn round at any moment, and `setCamera(camera, durationMs)` for a single flight, for example on the crystal page.
 
 `RockPick` copies the tile attributes of section 2.2: `ageBasis` is `age_basis`; both ages are null for `withheld` and `none`. The interval is always shown as an interval, never as one year.
 
