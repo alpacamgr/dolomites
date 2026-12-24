@@ -3,7 +3,7 @@ title: DISS 3.3.1 - Database of Individual Seismogenic Sources (Italy)
 provider: DISS Working Group, INGV
 version: "3.3.1"
 citation: >
-  DISS Working Group (2021). Database of Individual Seismogenic Sources (DISS),
+  DISS Working Group (2025). Database of Individual Seismogenic Sources (DISS),
   version 3.3.1: A compilation of potential sources for earthquakes larger than
   M 5.5 in Italy and surrounding areas. Istituto Nazionale di Geofisica e
   Vulcanologia. https://doi.org/10.13127/diss3.3.1
@@ -15,7 +15,7 @@ license:
   name: CC BY 4.0
   url: https://creativecommons.org/licenses/by/4.0/
   attribution_text: >
-    DISS Working Group (2021). Database of Individual Seismogenic Sources
+    DISS Working Group (2025). Database of Individual Seismogenic Sources
     (DISS), version 3.3.1, INGV. doi:10.13127/diss3.3.1.
   derivatives_allowed: true
   share_alike: false

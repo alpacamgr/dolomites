@@ -81,7 +81,7 @@ def main():
         'dataset_id': 'reinthaler-paul-2025-lia',
         'label': 'interpreted',
         'source_ref': 'reinthaler-paul-2025',
-        'attribution': 'Reinthaler J. and Paul F. (2025). The Cryosphere 19, 753-777. doi:10.5194/tc-19-753-2025. Outlines: doi:10.5281/zenodo.14336826 (simplified).',
+        'attribution': 'Reinthaler J. and Paul F. (2025). The Cryosphere 19, 753-767. doi:10.5194/tc-19-753-2025. Outlines: doi:10.5281/zenodo.14336826 (simplified).',
         'license': 'CC BY 4.0',
         'generated': GENERATED,
         'script': 'data/scripts/quaternary/build_lia.py',
