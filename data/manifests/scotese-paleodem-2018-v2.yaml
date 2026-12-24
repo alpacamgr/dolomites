@@ -50,3 +50,6 @@ processing:
   - step: "For each of {5, 10, ..., 300} Ma: flip to north-up, drop duplicated meridian column, resample with bicubic to 4096x2048 and 2048x1024, apply shared hypsometric palette, multiply-blend Horn hillshade (az 315, alt 45), compute tangent-space normal map (4k)"
     script: data/scripts/textures/render.py
     output: app/public/data/globe/textures/{2k,4k}/{age}.webp, app/public/data/globe/textures/4k/{age}-normal.webp
+  - step: "Maps of 5..300 Ma resampled to 2048x1024 and stored as height code, shading and coast field (contract 1.4)"
+    script: data/scripts/plates/build_motion.py
+    output: app/public/data/globe/motion/relief/, app/public/data/globe/motion/overview/

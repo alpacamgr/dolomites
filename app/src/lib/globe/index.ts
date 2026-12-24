@@ -428,6 +428,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     const attributions: string[] = [];
     if (meta && ma >= 0) {
       if (ma < SLICE_MA) attributions.push(`${meta.attribution['0Ma']} (observed)`);
+      if (ma < SLICE_MA && store?.getAlps(2)) attributions.push(`${meta.attribution.alps} (observed)`);
       if (ma > 0) attributions.push(`${meta.attribution['5..300Ma']} (relief interpreted, movement modeled)`);
     }
     if (loading !== status.loading || attributions.join() !== status.attributions.join()) {

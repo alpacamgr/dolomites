@@ -70,3 +70,6 @@ processing:
   - step: "Merge in memory, reproject per Web Mercator tile with bilinear resampling, use wherever TINITALY is nodata, cosine cross-fade over 300 m (ground) inside the TINITALY edge; no vertical shift"
     script: data/scripts/terrain/build_terrain_pmtiles.py
     output: app/public/data/terrain/dolomites-terrain.pmtiles
+  - step: "Averaged to about 230 m for the globe map around the Dolomites (contract 1.5)"
+    script: data/scripts/plates/build_alps.py
+    output: app/public/data/globe/alps/{desktop,phone}-2.avif

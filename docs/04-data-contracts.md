@@ -43,16 +43,23 @@ Version 1. The version 2 globe draws `globe/motion/` (section 1.4) instead, and 
 
 `{ "reference_point": { "lat": 46.5, "lon": 11.8 }, "plate_id": 0, "model": "...", "samples": [ { "ma": 0, "lat": 46.5, "lon": 11.8 }, { "ma": 1, "lat": "...", "lon": "..." } ] }` for every integer Ma 0..300. `plate_id` is the plate that the reference point was assigned to at 0 Ma.
 
-### 1.4 Plate motion between the slices (v2)
+### 1.4 Movement between the maps (v2)
 
-Every 5 Myr slice moves with the rotations of the same PALEOMAP plate model, so the continents glide. At every exact 5 Myr age the picture equals the original slice; where the model has no plate the two slices blend. The relief at a full 5 Myr is interpreted, at 0 Ma observed (ETOPO 2022), and the movement in between is modeled. Written to `globe/motion/` by `data/scripts/plates/build_motion.py` and `build_boundaries.py`:
+The PaleoDEM has a map every 5 Myr. Between two maps the app carries the ground of both to the age it shows, blends the ground itself (height, shading, distance to the coast) and colours the result once. At every exact 5 Myr age the picture equals the original map. The relief at a full 5 Myr is interpreted, at 0 Ma observed (ETOPO 2022); movement, heights and coasts in between are modeled. Written to `globe/motion/` by `data/scripts/plates/build_motion.py` and `build_boundaries.py`:
 
-- `index.json`: `ages_ma`, `size`, the path patterns, `plate_ids`.
-- `relief/{age}.webp`: two stacked grey planes of 2048 x 1024, elevation code above and shading below; sea 0-116, coast 128, land 140-255.
-- `plates/{age}.bin`: gzip Uint8, plate index of each cell, 0 = none.
-- `rotations.bin`: gzip Int16 quaternions, 150 plates at 301 full Myr.
-- `boundaries.bin`: the boundaries of section 1.2, all ages in one file.
-- `ice.webp`, `meta.json` (labels, attributions, caveats) and `check.json` (how well moved slices match their neighbours, ADR 0005).
+- `index.json`: `ages_ma`, `size`, the path patterns, `phi_eps`, `plate_ids`, `elevation_code`, and the content of `globe/alps/index.json`.
+- `relief/{age}.avif`: four stacked grey planes of 2048 x 1024: elevation code (sea 0-116, coast 128, land 140-255), shading, and the coast fields towards the next younger and the next older map as their mean and their difference (older - younger + 128).
+- `overview/{n}.avif`: the same planes side by side at 320 x 160, eight maps below one another. Drawn until the full map is there.
+- `flow.bin`: gzip; where the ground of every map lies one map later, on a 2 degree grid (format in `app/src/lib/globe/flow.ts`). The field is smooth, so nothing tears or folds; the script stops if it does.
+- `rotations.bin`: gzip Int16 quaternions, 150 plates at the 61 maps. The marker turns evenly between two maps, together with the ground.
+- `boundaries.bin`: the boundaries of section 1.2, all ages in one file, with the movement of every point.
+- `ice.webp`, `meta.json` (labels, attributions, caveats) and `check.json` (how well moved maps match their neighbours, ADR 0005).
+
+**Coast field.** For ground at distance dA from the coast of map A and dB from that of map B, phiA = dA / max(60 km, dA + dB) and phiB likewise, positive on land. The coast at the share f of the way is where (1 - f) phiA + f phiB = 0: one line that moves from its place in A to its place in B. Within every area that changes between land and sea the times are spread so that about the same area changes in every step. Stored as 128 + 127 asinh(phi / eps) / asinh(1 / eps).
+
+### 1.5 Sharper relief of today around the Alps (v2)
+
+`globe/alps/{desktop,phone}-{n}.avif`, three pictures inside one another that refine the 0 Ma map of section 1.4 on the way down to the Dolomites: Europe (14 W-40 E, 30-62 N, ETOPO 2022), the Alps (3-21 E, 41.5-51.5 N, ETOPO 2022), the Dolomites (9.4-13.9 E, 45.2-47.8 N, Copernicus GLO-30 and GLO-90 at about 230 m; sea floor ETOPO 2022). Four stacked grey planes: elevation code, shading, unused, coast field towards the 5 Ma map. Label observed. Written by `data/scripts/plates/build_alps.py`; `index.json` holds the boxes, `meta.json` the attribution, which the app shows while the maps are on screen. Loaded from 40 Ma on; every picture fades in at its edge and where the coarser one would show its cells.
 
 ## 2. Terrain (Dolomites)
 

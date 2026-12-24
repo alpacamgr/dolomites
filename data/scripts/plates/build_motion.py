@@ -554,10 +554,10 @@ def write_index(pids) -> None:
 
 
 def write_meta() -> None:
-    check = OUT / "check.json"
+    check, alps = OUT / "check.json", OUT.parent / "alps" / "meta.json"
     save(OUT / "meta.json", json.dumps({
         "dataset_id": "scotese-wright-2018-model",
-        "source_datasets": ["scotese-wright-2018-model", "scotese-paleodem-2018-v2", "noaa-etopo2022-60s"],
+        "source_datasets": ["scotese-wright-2018-model", "scotese-paleodem-2018-v2", "noaa-etopo2022-60s", "earthbyte-muller2019"],
         "label": "modeled",
         "labels": {"relief at a full 5 Myr, 5-300 Ma": "interpreted", "relief at 0 Ma": "observed",
                    "movement between the slices": "modeled", "relief and coasts between the slices": "modeled"},
@@ -570,13 +570,14 @@ def write_meta() -> None:
             "5..300Ma": "Scotese, C. R. and Wright, N. M. (2018), PALEOMAP Paleodigital Elevation Models (PaleoDEMS) "
                         "for the Phanerozoic, 0.1 deg, Zenodo, doi:10.5281/zenodo.5460860. CC BY 4.0 (modified: resampled to 0.18 degrees, moved and "
                         "blended between the slices with the rotations of the PALEOMAP plate model).",
+            **({"alps": json.loads(alps.read_text(encoding="utf-8"))["attribution"]} if alps.exists() else {}),
         },
         "license": "CC BY 4.0",
         "generated": date.today().isoformat(),
         "script": "data/scripts/plates/build_motion.py",
         "caveats": "At every full 5 Myr the picture is the slice itself. Everything in between is calculated: the ground "
                    "moves with the rotations of its plates, height and distance to the coast are blended, and a coast that "
-                   "differs between two slices moves from one position to the other at an even speed. No map or measurement "
+                   "differs between two slices moves from one position to the other in even steps. No map or measurement "
                    "gives these positions in between. The model's polygons mark continental crust; between them the movement "
                    "is an average of the plates around, and it is smoothed over 1.5 degrees, a choice of this project. PaleoDEM names round the ages of the maps to "
                    "5 Myr (the '205 Ma' map states 204.9 Ma, the '50 Ma' map 52.2 Ma). Elevations are stored as 8-bit "
