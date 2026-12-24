@@ -2,8 +2,8 @@
  * Colours of the terrain view (docs/ux/2026-12-v2-brief.md, section 3.3).
  *
  * Two lights and no others. The height tint and the light are illustrative; the relief is observed.
- * The DEM encodes nodata as exactly 0 m and no ground in the box is that low, so heights below 1 m
- * are drawn transparent.
+ * The sea and the lagoons at the southern edge are 0 m high and get the lowest tint; left transparent, they
+ * showed as a pale band under the horizon.
  */
 import type { HighlightId, Look } from '../scene-api';
 
@@ -69,7 +69,7 @@ export function mixLooks(t: number, quiet = 0) {
     return [lerp(r, grey * 0.97, quiet * 0.7), lerp(g, grey, quiet * 0.7), lerp(b, grey * 1.1, quiet * 0.7), a];
   };
   const ramp = (heights: number[], a: string[], b: string[], f = (c: number[]) => c) => ['interpolate', ['linear'], ['elevation'],
-    0.5, 'rgba(0,0,0,0)', ...heights.flatMap((m, i) => [m, css(f(mix(a[i], b[i])))])];
+    ...heights.flatMap((m, i) => [m, css(f(mix(a[i], b[i])))])];
   return {
     relief: ramp(HEIGHTS, day.relief, dusk.relief, calm),
     veil: ramp(VEIL_HEIGHTS, day.veil, dusk.veil),

@@ -201,6 +201,8 @@ const PADDING_TAU_MS = 70;
 /** at more than this the end of the elevation data shows as a pale band */
 const MAX_PITCH = 66;
 const PIXEL_RATIO = 1.5;
+/** screen size of an elevation tile that MapLibre aims at */
+const TERRAIN_TILE_PX = 724;
 const SLOW_FRAME_MS = 24;
 const NO_PADDING: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
 
@@ -447,44 +449,30 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   cross.className = 'tg-cross';
   cross.style.left = cross.style.top = '50%';
 
-  function buildStyle(t: DetectedTerrain): maplibregl.StyleSpecification {
+  /** The elevation follows in begin(): with it in the style, MapLibre would load tiles of a wrong first view. */
+  function emptyStyle(): maplibregl.StyleSpecification {
     const v = mixLooks(0);
-    // hidden until the first camera is known, so no tile of a wrong view is requested
-    const layout = { visibility: 'none' } as const;
     return {
       version: 8,
       transition: { duration: 0, delay: 0 },
       'font-faces': PEAK_FONT,
-      sources: {
-        dem: {
-          type: 'raster-dem', tiles: [t.tiles], tileSize: t.tileSize, encoding: t.encoding,
-          minzoom: t.minzoom, maxzoom: Math.min(t.maxzoom, maxTileZoom), bounds: t.bounds,
-        },
-      },
+      sources: {},
       sky: v.sky,
-      layers: [
-        { id: 'background', type: 'background', paint: { 'background-color': v.background } },
-        { id: 'color-relief', type: 'color-relief', source: 'dem', layout, paint: { 'color-relief-color': v.relief as never } },
-        { id: 'hillshade', type: 'hillshade', source: 'dem', layout,
-          paint: { 'hillshade-method': 'basic', ...v.hillshade } as never },
-        { id: 'valley-shade', type: 'color-relief', source: 'dem', layout, paint: { 'color-relief-color': v.veil as never } },
-      ],
+      layers: [{ id: 'background', type: 'background', paint: { 'background-color': v.background } }],
     };
   }
 
   /**
-   * One elevation source for mesh, tint and shading. MapLibre then picks its tiles one zoom level coarser,
-   * for the mesh; this gives the relief its full resolution back.
+   * One elevation source serves mesh, tint and shading. By default MapLibre then picks its tiles a full zoom
+   * level coarser, and the towers of the Langkofel melt into lumps. Half a level keeps them for 25 % fewer
+   * bytes than the full resolution (measured on the opening view). The fields are public but undocumented:
+   * check them when MapLibre is updated.
    */
   function tuneTerrain() {
     const t = map?.terrain;
     if (!t) return;
-    const size = 512;
-    t.tileManager.deltaZoom = 0;
-    t.tileManager.tileSize = size;
-    t.tileManager.tileManager.tileSize = size;
-    t.qualityFactor = touch ? 1 : 2;
-    (map!.painter.renderToTexture as unknown as { rttSize: number }).rttSize = size * t.qualityFactor;
+    t.tileManager.tileSize = t.tileManager.tileManager.tileSize = TERRAIN_TILE_PX;
+    (map!.painter.renderToTexture as unknown as { rttSize: number }).rttSize = touch ? 1024 : 2 * TERRAIN_TILE_PX;
   }
 
   function begin(c: TerrainCamera) {
@@ -493,8 +481,16 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     padding = state?.padding ?? NO_PADDING;
     const m = map!;
     m.jumpTo({ center: [c.lon, c.lat], zoom: c.zoom, pitch: Math.min(MAX_PITCH, c.pitch), bearing: c.bearing, padding });
-    for (const id of ['color-relief', 'hillshade', 'valley-shade']) m.setLayoutProperty(id, 'visibility', 'visible');
+    const t = terrain!;
+    const v = mixLooks(0);
+    m.addSource('dem', {
+      type: 'raster-dem', tiles: [t.tiles], tileSize: t.tileSize, encoding: t.encoding,
+      minzoom: t.minzoom, maxzoom: Math.min(t.maxzoom, maxTileZoom), bounds: t.bounds,
+    });
     m.setTerrain({ source: 'dem', exaggeration: 1 });
+    m.addLayer({ id: 'color-relief', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': v.relief as never } });
+    m.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem', paint: { 'hillshade-method': 'basic', ...v.hillshade } as never });
+    m.addLayer({ id: 'valley-shade', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': v.veil as never } });
     m.once('idle', () => { if (!paused) unseen = false; });
   }
 
@@ -722,7 +718,9 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     // the widths are measured with the real font
     await document.fonts.load('600 16px "Source Serif 4"').catch(() => {});
     if (!map) return;
-    labels = new PeakLabels(map, locale);
+    const { clientWidth: w, clientHeight: h } = map.getContainer();
+    const phone = Math.min(w, h) < 600;
+    labels = new PeakLabels(map, locale, phone ? 4 : 8, phone);
     labels.install(fc);
   }
 
@@ -766,8 +764,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       for (const id of ageExtras) map!.setLayoutProperty(id, 'visibility', s.ageMap ? 'visible' : 'none');
       if (s.ageMap) keyDirty = true; else publishKey(null);
     }
-    const { clientWidth: w, clientHeight: h } = map!.getContainer();
-    labels?.set((s.labels ?? []).slice(0, Math.min(w, h) < 600 ? 4 : 8), reduceMotion ? 0 : LABEL_DELAY_MS);
+    labels?.set(s.labels ?? [], reduceMotion ? 0 : LABEL_DELAY_MS);
     wake();
   }
 
@@ -864,7 +861,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       const request = elevationRequest(t);
       const m = map = new maplibregl.Map({
         container: el,
-        style: buildStyle(t),
+        style: emptyStyle(),
         center: [(w + e) / 2, (s + n) / 2],
         zoom: 8,
         minZoom: 7,
@@ -874,8 +871,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
         maxBounds: [[w, s], [e, n]],
         transformRequest: (url, type) => (type === 'Tile' ? request(url) : { url }),
         renderWorldCopies: false,
-        pixelRatio: Math.min(window.devicePixelRatio || 1, PIXEL_RATIO),
-        canvasContextAttributes: { antialias: false },
+        // more than an ordinary screen has: it smooths the ridge lines, which antialiasing here does not
+        pixelRatio: PIXEL_RATIO,
         fadeDuration: reduceMotion ? 0 : 200,
         attributionControl: false,
         refreshExpiredTiles: false,

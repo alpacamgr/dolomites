@@ -8,8 +8,6 @@ import type * as GeoJSON from 'geojson';
 import type { ViewPadding } from '../scene-api';
 
 const FADE_MS = 250;
-/** largest text size, px */
-const SIZE_MAX = 19;
 /** kept free between a name and the padding edge, px */
 const MARGIN = 10;
 const FONT_FAMILY = 'Source Serif 4';
@@ -23,12 +21,16 @@ export class PeakLabels {
   /** ids in the layer's filter: wanted ones and those still fading out */
   private filtered = '';
   private startAt = 0;
+  /** text size at zoom 13, px; far names are drawn up to a quarter smaller and stay above 12 px */
+  private readonly size: number;
 
-  constructor(private readonly map: maplibregl.Map, private readonly locale: string) {}
+  constructor(private readonly map: maplibregl.Map, private readonly locale: string, private readonly limit: number, small: boolean) {
+    this.size = small ? 18 : 20;
+  }
 
   install(fc: GeoJSON.FeatureCollection) {
     const ctx = document.createElement('canvas').getContext('2d')!;
-    ctx.font = `600 ${SIZE_MAX}px "${FONT_FAMILY}", Georgia, serif`;
+    ctx.font = `600 ${this.size}px "${FONT_FAMILY}", Georgia, serif`;
     for (const f of fc.features) {
       const p = f.properties as Record<string, string | number | null>;
       // English pages use the German name; the Ladin one follows where the file has it (Val Gardena)
@@ -45,26 +47,27 @@ export class PeakLabels {
     this.map.addLayer({
       id: 'peaks', type: 'symbol', source: 'peaks', filter: ['in', ['get', 'id'], ['literal', []]],
       layout: {
-        'text-field': ['format', ['get', 'label'], {}, ['get', 'height'], { 'font-scale': 0.84 }],
+        'text-field': ['format', ['get', 'label'], {}, ['get', 'height'], { 'font-scale': 0.88 }],
         'text-font': [FONT_FAMILY],
-        'text-size': ['interpolate', ['linear'], ['zoom'], 9, 13, 11, 16, 13, SIZE_MAX],
+        'text-size': ['interpolate', ['linear'], ['zoom'], 9, this.size - 3, 11, this.size - 1.5, 13, this.size],
         'text-max-width': 30,
         'text-line-height': 1.15,
-        'text-anchor': 'bottom',
-        'text-offset': [0, -0.6],
-        'text-padding': 4,
+        // beside the summit where the place above it is taken, so close neighbours keep both names
+        'text-variable-anchor-offset': ['bottom', [0, -0.6], 'bottom-left', [-0.6, -0.6], 'bottom-right', [0.6, -0.6]],
+        'text-justify': 'auto',
+        'text-padding': 3,
         'symbol-height-offset': 120,
         'symbol-sort-key': ['get', 'rank'],
       },
       paint: {
         'text-color': '#fff8ee',
-        'text-halo-color': 'rgba(18,22,34,.75)', 'text-halo-width': 1.4, 'text-halo-blur': 0.6,
+        'text-halo-color': 'rgba(18,22,34,.85)', 'text-halo-width': 1.6, 'text-halo-blur': 0.5,
         'text-opacity': ['number', ['feature-state', 'opacity'], 0],
       },
     });
   }
 
-  /** Names to show; they start to fade in after `delayMs`. */
+  /** Names to show, most important first, at most `limit` of those that fit. They start to fade in after `delayMs`. */
   set(ids: string[], delayMs: number) {
     if (ids.join() === this.wanted.join()) return;
     this.wanted = ids;
@@ -75,25 +78,27 @@ export class PeakLabels {
   step(now: number, dt: number, padding: ViewPadding): boolean {
     if (!this.map.getLayer('peaks')) return false;
     const { clientWidth: w, clientHeight: h } = this.map.getContainer();
-    const size = SIZE_MAX;
     let busy = false;
+    const shown = new Set<string>();
+    for (const id of this.wanted) {
+      const p = this.peaks.get(id);
+      if (!p || shown.size === this.limit) continue;
+      const q = this.map.project(p.at);
+      const half = p.width / 2 + MARGIN;
+      if (q.x - half > padding.left && q.x + half < w - padding.right
+        && q.y - this.size * (0.6 + p.lines * 1.15) - MARGIN > padding.top && q.y < h - padding.bottom) shown.add(id);
+    }
+    const early = now < this.startAt && dt !== Infinity;
     for (const p of this.peaks.values()) {
-      let to = 0;
-      if (this.wanted.includes(p.id)) {
-        const q = this.map.project(p.at);
-        const half = p.width / 2 + MARGIN;
-        const free = q.x - half > padding.left && q.x + half < w - padding.right
-          && q.y - size * (0.6 + p.lines * 1.15) - MARGIN > padding.top && q.y < h - padding.bottom;
-        if (free && now < this.startAt && p.opacity === 0 && dt !== Infinity) { busy = true; continue; }
-        to = free ? 1 : 0;
-      }
+      const to = shown.has(p.id) ? 1 : 0;
       if (p.opacity === to) continue;
+      if (to && !p.opacity && early) { busy = true; continue; }
       const d = dt / FADE_MS;
       p.opacity = to > p.opacity ? Math.min(to, p.opacity + d) : Math.max(to, p.opacity - d);
       this.map.setFeatureState({ source: 'peaks', id: p.id }, { opacity: p.opacity });
       busy ||= p.opacity !== to;
     }
-    const inUse = [...this.peaks.values()].filter((p) => p.opacity > 0 || this.wanted.includes(p.id)).map((p) => p.id);
+    const inUse = [...this.peaks.values()].filter((p) => p.opacity > 0 || shown.has(p.id)).map((p) => p.id);
     if (inUse.join() !== this.filtered) {
       this.filtered = inUse.join();
       this.map.setFilter('peaks', ['in', ['get', 'id'], ['literal', inUse]]);
