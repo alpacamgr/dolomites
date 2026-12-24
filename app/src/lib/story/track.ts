@@ -70,7 +70,7 @@ const FADE_LEVELS = 1.4;
 const LIGHT_LEVELS = 1.7;
 /** The flights between the views, by share of the way: scale 1 = where the terrain covers the screen. */
 const DIVE = [{ at: 0.36, scale: 5.5, pad: 0.5 }, { at: 0.68, scale: 0.8, pad: 0 }];
-const RISE = [{ at: 0.24, scale: 0.75, turn: 0.7 }, { at: 0.42, scale: 5, turn: 0.3 }, { at: 0.6, scale: 0, turn: 0 }];
+const RISE = [{ at: 0.19, scale: 0.62, turn: 0.75 }, { at: 0.38, scale: 3, turn: 0.35 }, { at: 0.52, scale: 13, turn: 0.1 }, { at: 0.66, scale: 0, turn: 0 }];
 /** Share of the way from the opening to the first globe card in which time runs back. */
 const REWIND = [0.5, 1];
 /** The first card of the globe has the whole Earth of today before it. */
