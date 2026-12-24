@@ -23,6 +23,7 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
   let ready = false;
   let last: Frame['hollow'] = null;
   let easeUntil = 0;
+  let lost = 0;
 
   function show() {
     const alpha = ready && last ? last.alpha : 0;
@@ -42,13 +43,12 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
   async function mount() {
     const { createHollow } = await importWithReload(() => import('@/lib/hollow'));
     const made = (hollow = createHollow({ light }));
-    let again = 0;
     made.onContext((s) => {
       if (made !== hollow) return;
       // a new context instead of the lost one, once
       if (s !== 'lost') return;
       release();
-      if (again++ === 0) void warm(); else still();
+      if (lost++ === 0) void warm(); else still();
     });
     await made.mount(el);
     if (made !== hollow) return;

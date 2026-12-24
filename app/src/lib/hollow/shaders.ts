@@ -517,16 +517,15 @@ void main() {
   vec3 tone = mix(vec3(0.97, 0.98, 0.98), vec3(0.98, 0.87, 0.82), 0.7 * fract(vSeed * 2.9));
   float through = 0.5 + 0.5 * abs(dot(N, L));
   vec3 inner = tone * (WARM * lit * 0.5 * through + COOL * 0.12 * openness(vWorld, N) + 0.015);
-  c = mix(c * mix(vec3(1.0), tone, 0.3), inner, 0.05 + 0.7 * haze);
+  c = mix(c * mix(vec3(1.0), tone, 0.3), inner, base ? 0.05 + 0.7 * haze : 0.3 * haze);
 
   float f = mirror(nv, 1.535);
   vec3 H = normalize(L + V);
   float h = max(0.0, dot(N, H));
   // the light that runs along the edges of a clear plate
   vec3 q = abs(vBody / vSize);
-  float rim = base ? max(smoothstep(0.965, 1.0, max(q.x, q.y)), smoothstep(CUT * 1.95, CUT * 2.0, q.x + q.y)) : 0.0;
+  float rim = base ? max(smoothstep(0.965, 1.0, max(q.x, q.y)), smoothstep(CUT * 1.95, CUT * 2.0, q.x + q.y)) : smoothstep(0.8, 1.0, q.z / flatness);
   c += tone * rim * (WARM * lit * 0.3 + COOL * 0.06);
-  if (!base) c += tone * WARM * lit * 0.13;
   vec3 pearl = base ? vec3(0.9, 0.95, 1.0) * pow(h, 26.0) * 0.34 * lit : vec3(0.0);
   c = c * (1.0 - f) + around(reflect(-V, N), 0.88) * f * 1.6 + pearl + WARM * pow(h, 520.0) * 9.0 * lit;
   result = film(c * smoothstep(-0.25, 0.35, vHeight / vSize));

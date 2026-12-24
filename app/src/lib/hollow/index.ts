@@ -40,7 +40,7 @@ const CAMERA_HEIGHTS = 1.5;
 export const HOLLOW_NORTH = 172;
 /** cm */
 const LAMP = new THREE.Vector3(-8.2, 7.9, 11.1);
-const PLATES = [0.1, 0.17];
+const PLATES = [0.07, 0.12];
 
 const breathe = () => new Promise((r) => setTimeout(r, 16));
 /** Work in pieces of a few milliseconds, so that the reader's scroll never waits for it. */

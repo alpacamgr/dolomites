@@ -92,6 +92,12 @@ img { max-width: 100%; height: auto; display: block; }
   .card { margin-left: var(--card-left); padding: 14px 18px; font: var(--type-beat); }
 }
 
+/* the step from the last card into the crystal map, and between the languages, is a fade and not a cut */
+@media (prefers-reduced-motion: no-preference) {
+  @view-transition { navigation: auto; }
+  ::view-transition-old(root), ::view-transition-new(root) { animation-duration: 500ms; }
+}
+
 /* without the flights there is nothing to see on the long ways */
 @media (prefers-reduced-motion: reduce) { .story { --rise: 100svh; --flight: 0px; --plunge: 0px; } }
 

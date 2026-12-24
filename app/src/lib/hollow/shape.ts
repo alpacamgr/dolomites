@@ -196,16 +196,16 @@ export async function crystals(light: boolean, rest: Rest) {
     return { root: point, out, spin: turned(), size, lift: size * 0.3, span: [from, 0.5], seed: r() };
   });
   // a crust of smaller ones, thick at the bottom of the hollow and open towards the edge, where the lining shows
-  const most = light ? 300 : 620;
+  const most = light ? 400 : 860;
   for (let tries = 0; analcime.length < most && tries < 9000; tries++) {
     if (tries % 20 === 0) await rest();
     const [point, out] = [new THREE.Vector3(), new THREE.Vector3()];
     const t = Math.sqrt(r()) * 0.93;
     wall(r() * 2 * Math.PI, t, point, out);
     const gap = 0.4 * bumps(point.x * 0.8 + 4, point.y * 0.8, point.z) + (t - 0.55) * 1.2;
-    if (r() < THREE.MathUtils.smoothstep(gap, 0, 0.5)) continue;
+    if (r() < THREE.MathUtils.smoothstep(gap, 0.12, 0.6)) continue;
     const size = 0.08 + 0.26 * r() ** 1.7;
-    if (analcime.some((c) => c.root.distanceTo(point) < 0.5 * (c.size + size))) continue;
+    if (analcime.some((c) => c.root.distanceTo(point) < 0.46 * (c.size + size))) continue;
     analcime.push({ root: point, out, spin: turned(), size, lift: size * (-0.1 + 0.45 * r()), span: [0.26 + 0.34 * r(), 0.3], seed: r() });
   }
   // nearest to the reader first: what is hidden behind them is then not computed

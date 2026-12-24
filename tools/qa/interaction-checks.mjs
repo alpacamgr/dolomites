@@ -12,7 +12,7 @@
  * its own --port.
  *
  *   layout  seven screen sizes in three languages: overflow, text of 12 px or more, 44 px controls on touch
- *   mouse   1280x720: jumps both ways, toy by keyboard, language switch, lost context of both engines
+ *   mouse   1280x720: jumps both ways, toy by keyboard, language switch, lost context of both engines and of the hollow
  *   touch   390x844: jumps, a finger on the picture of every chapter, toy by touch, lost context
  *   faults  a network gap, blocked files, a context lost out of view, credits after a change of view, a turned phone,
  *           a time jump to the toy. The network is switched off in the browser, not on the server
@@ -82,6 +82,21 @@ async function contextLoss(b, where, chapter, view) {
   await b.ev(`document.querySelector('.still button').click()`);
   const back = await b.until(`!document.querySelector('.still') && __s.health === 'ok' && !__s.loading && __gl.ctx.some((c) => c.canvas.closest('.slot[aria-hidden="false"]') && !c.gl.isContextLost() && c.draws)`, 12000);
   check(where, `${view}: the button brings the live map back`, back !== null, back === null ? '' : `${back} ms`);
+}
+
+/** The hollow at the end: there after a jump to the last card, again after its context is lost, and gone above it. */
+async function hollow(b, where) {
+  const shown = `!__s.ink && __s.frame.hollow?.alpha === 1 && (() => { const s = document.querySelectorAll('.slot')[2], c = s.querySelector('canvas');
+    return s.style.opacity === '1' && c && !c.getContext('webgl2').isContextLost(); })()`;
+  await b.ev(`(() => { const c = [...document.querySelectorAll('[data-shot]')].at(-1); scrollTo({ top: c.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(c).scrollMarginTop), behavior: 'instant' }); })()`);
+  const ms = await b.until(shown, 12000);
+  check(where, 'a jump to the last card shows the hollow', ms !== null, ms === null ? '' : `${ms} ms`);
+  await b.ev(`document.querySelectorAll('.slot')[2].querySelector('canvas').getContext('webgl2').getExtension('WEBGL_lose_context').loseContext()`);
+  await sleep(100);
+  check(where, 'the hollow comes back after a lost context', await b.until(shown, 12000) !== null);
+  await b.ev('__story.step(-1)');
+  await settle(b);
+  check(where, 'the hollow is gone after a jump out of it', await b.ev(`!__s.frame.hollow && document.querySelectorAll('.slot')[2].style.opacity === '0'`));
 }
 
 /** The latitude toy: move the marker, show the answers, every value has a source link. */
@@ -398,6 +413,7 @@ for (const [kind, size] of [['mouse', SIZES[4]], ['touch', SIZES[1]]]) {
       await open(b, 'en');
       await b.until('__s.live', 20000);
     }
+    await hollow(b, kind);
     quiet(b, kind);
     await contextLoss(b, kind, 1, 'globe');
     await contextLoss(b, kind, 5, 'terrain');
