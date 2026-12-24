@@ -398,6 +398,8 @@
   .bar a { position: absolute; left: max(12px, env(safe-area-inset-left)); display: grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--card); color: var(--glow); pointer-events: auto; }
   .bar h1 { margin: 0; padding: 8px 16px 9px; border-radius: 99px; background: var(--card); font: 600 17px/1.2 var(--font-serif); text-align: center; }
 
+  @media (max-width: 380px) { .bar { padding: 0 12px 0 68px; } }
+
   .note { position: absolute; left: 12px; bottom: 8px; width: min(100vw - 24px - var(--side), 616px); padding: 12px 14px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); transform: translateY(calc(-1 * max(var(--cover), env(safe-area-inset-bottom)))); transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1); }
   @media (min-width: 640px) { .note { left: max(12px, (100vw - 616px - var(--side)) / 2); } }
 

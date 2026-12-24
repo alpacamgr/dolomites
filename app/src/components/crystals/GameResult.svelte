@@ -22,6 +22,7 @@
       <p>
         {f.cell.unit ? t(`kind.${f.cell.unit.kind}`) : t('class.none.text')}
         {#if f.cell.unit?.loose}{t(`place.uphill.${uphill(f.cell)}`)}{/if}
+        {#if cls === '1'}{t('class.1.text')}{/if}
         {#if f.site}{t('game.site', { m: roundMetres(f.site.metres) })}{/if}
       </p>
     </li>
