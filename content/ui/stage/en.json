@@ -15,7 +15,9 @@
     "years_ago": "years ago",
     "years_to_today": "years ago to today",
     "today": "Today",
-    "map_today": "The map shows today's mountains"
+    "map_today": "The map shows today's mountains",
+    "map_sea": "Today's mountains, the sea drawn in",
+    "map_rise": "Today's mountains, drawn low"
   },
   "rail": {
     "timeline": "Chapters on the timeline",
@@ -42,6 +44,10 @@
     "title": "What you see",
     "relief": "Relief: observed. Light and colour: illustrative.",
     "relief_note": "Heights: a 2.5 m model around Val Gardena and the Seiser Alm, a 10 m model on the Trentino side and in the rest of Italy.",
+    "sea": "The sea of about 240 million years ago",
+    "sea_note": "Today's mountains, with the sea of that time drawn in. Illustration. At its highest the shore lies at 2,480 m on today's mountains: a level chosen so that the named reefs stand in it as islands and banks. For the lava it draws back.",
+    "rise": "Land rising out of the sea",
+    "rise_note": "Illustration on today's relief. The peaks were carved while the land rose and never lay this low in today's shape. Sea, shore and pace of the rise are drawn, not measured.",
     "reefs": "Reef rock of the Middle Triassic",
     "reefs_note": "Painted by rock unit from the geological maps. In Veneto the map mixes in younger rock, so it is drawn paler there.",
     "volcanics": "Lava and other volcanic rock of the Triassic",

@@ -12,6 +12,8 @@ const FADE_MS = 400;
 /** On a wide screen the age plate and the closed key lie at the right edge (components/TimeRail, MapKey): [width, height] px */
 const AGE_PLATE = [300, 214];
 const MAP_KEY = [500, 104];
+/** metres between a summit and its name; seen level and from close by that is a good part of the screen */
+const ABOVE_M = 120;
 /** kept free between a name that appears and the padding edge, px; once there it stays until it touches the edge */
 const MARGIN = 10;
 const FONT_FAMILY = 'Source Serif 4';
@@ -94,7 +96,7 @@ export class PeakLabels {
         'text-anchor': 'bottom',
         'text-offset': [0, -0.6],
         'text-padding': 1,
-        'symbol-height-offset': 120,
+        'symbol-height-offset': ABOVE_M,
         'symbol-sort-key': ['get', 'rank'],
       },
       paint: {
@@ -116,6 +118,15 @@ export class PeakLabels {
   step(now: number, dt: number, padding: ViewPadding): boolean {
     if (!this.map.getLayer('peaks')) return false;
     const { clientWidth: w, clientHeight: h } = this.map.getContainer();
+    const { transform: tr } = this.map.painter;
+    const camera = tr.getCameraLngLat();
+    const [sin, cos] = [Math.sin(tr.pitchInRadians), Math.cos(tr.pitchInRadians)];
+    const metres = 111320;
+    const above = ([lon, lat]: [number, number]) => {
+      const [east, north] = [(lon - camera.lng) * metres * Math.cos((lat * Math.PI) / 180), (lat - camera.lat) * metres];
+      const depth = (east * Math.sin(tr.bearingInRadians) + north * Math.cos(tr.bearingInRadians)) * sin + (tr.getCameraAltitude() - (this.map.queryTerrainElevation([lon, lat]) ?? 0)) * cos;
+      return (ABOVE_M * sin * tr.cameraToCenterDistance) / Math.max(depth, 1);
+    };
     let busy = false;
     const shown = new Set<string>();
     for (const id of this.wanted) {
@@ -124,7 +135,7 @@ export class PeakLabels {
       const q = this.map.project(p.at);
       const margin = p.opacity.value ? 0 : MARGIN;
       const half = p.width / 2 + margin;
-      const top = q.y - this.size * (0.6 + p.lines * 1.15) - margin;
+      const top = q.y - above(p.at) - this.size * (0.6 + p.lines * 1.15) - margin;
       const covered = w > 900 && ((q.x + half > w - AGE_PLATE[0] && top < AGE_PLATE[1]) || (q.x + half > w - MAP_KEY[0] && q.y > h - MAP_KEY[1]));
       if (q.x - half > padding.left && q.x + half < w - padding.right && top > padding.top && q.y < h - padding.bottom && !covered) shown.add(id);
     }

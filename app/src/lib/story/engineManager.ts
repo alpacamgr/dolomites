@@ -48,7 +48,7 @@ export interface EngineManager {
   /** Give the engine of `state.view` this state. Resolves when it has everything it needs for it. */
   apply(state: SceneState): Promise<void>;
   /** Cameras, time, light and the share of both pictures in this animation frame. */
-  frame(f: Pick<Frame, 'cameras' | 'time' | 'strengths' | 'alpha' | 'view'>): void;
+  frame(f: Pick<Frame, 'cameras' | 'time' | 'strengths' | 'sea' | 'alpha' | 'view'>): void;
   /** The next frame is a jump: what is on screen does not stand in for a picture that is late. */
   cut(): void;
   /** Mount an engine without showing it. */
@@ -88,7 +88,9 @@ export function createEngineManager(
   let standIn = false;
   let jumped = true;
   let strengths: Frame['strengths'] = {};
+  let sea: Frame['sea'] | null = null;
   function setStrengths() {
+    if (sea) slots.terrain.engine?.setSea?.(sea);
     for (const [id, v] of Object.entries(strengths)) slots.terrain.engine?.setLayerProgress?.(id, v);
   }
   /** until then changes of opacity are eased by CSS and do not follow the scroll */
@@ -196,7 +198,7 @@ export function createEngineManager(
 
   return {
     apply,
-    frame({ cameras, time, strengths: light, alpha: next, view }) {
+    frame({ cameras, time, strengths: light, sea: water, alpha: next, view }) {
       if (view !== active) {
         active = view;
         sendHealth();
@@ -210,6 +212,7 @@ export function createEngineManager(
       }
       jumped = false;
       strengths = light;
+      sea = water;
       setStrengths();
       for (const kind of ['globe', 'terrain'] as const) {
         const engine = slots[kind].engine;

@@ -43,6 +43,8 @@ const terrainCamera = z.object({
   zoom: z.number(),
   pitch: z.number(),
   bearing: z.number(),
+  /** height of the middle of the view, m; without it the view lies on the ground */
+  elevation: z.number().optional(),
 });
 
 /**
@@ -63,6 +65,8 @@ const beatSchema = z.strictObject({
   layers: z.array(layerRefSchema).min(1).optional(),
   /** anchors this beat to a time, in `scene.time.unit` */
   time: z.number().optional(),
+  /** least scroll distance from the card before, in screens: room for a scene that plays in between */
+  lead: z.number().positive().optional(),
   /** bibliography keys, in the order the Source control lists them */
   sources: z.array(z.string().min(1)).min(1),
   action: z.enum(['crystals', 'time-machine']).optional(),
@@ -84,6 +88,8 @@ const sceneSchema = z.object({
   layers: z.array(layerRefSchema).min(1),
   /** terrain light for the chapter; a beat can change it */
   look: z.enum(['day', 'dusk']).optional(),
+  /** as in a beat: least way from the last card of the chapter before to this chapter's title */
+  lead: z.number().positive().optional(),
   beats: z.array(beatSchema).min(1).optional(),
   /** deprecated, replaced by a beat's `highlight`. Optional: emphasise geological units whose mapped age range lies within this interval */
   emphasis: z

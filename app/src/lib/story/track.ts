@@ -13,7 +13,8 @@
  *  - Light, painted rock and data layers ease along the same spline as the camera. Names, key and the card of the
  *    moment change once, in the middle of a gap.
  */
-import type { GlobeCamera, TerrainCamera, TimeUnit, ViewPadding } from '../scene-api';
+import type { GlobeCamera, SeaState, TerrainCamera, TimeUnit, ViewPadding } from '../scene-api';
+import { seaOf, WAYS } from './sea';
 import { toMa, type ClientChapter, type Shot } from './types';
 
 export type View = 'globe' | 'terrain';
@@ -30,6 +31,8 @@ export interface Frame {
   alpha: number;
   /** strengths of the terrain's lights, painted rock and layers (`setLayerProgress`), 0 to 1 */
   strengths: Record<string, number>;
+  /** the drawn-in sea and the height of the relief */
+  sea: SeaState;
   time: { unit: TimeUnit; value: number };
   /** what the age numeral reads, Ma */
   shownMa: number;
@@ -155,7 +158,15 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const fit = 1 / Math.sin(Math.atan(r / (CAMERA_HEIGHTS * height)));
     return distance >= WHOLE ? Math.max(distance, fit) : 1 + ((fit - 1) * (distance - 1)) / (WHOLE - 1);
   }
-  const globePose = (c: GlobeCamera, p: ViewPadding): Pose => ({ lon: c.lon, lat: c.lat, scale: scaleOfDistance(fitted(c.distance, p)), pitch: 0, bearing: 0, ...p });
+  const globePose = (c: GlobeCamera, p: ViewPadding): Pose => ({ lon: c.lon, lat: c.lat, scale: scaleOfDistance(fitted(c.distance, p)), pitch: 0, bearing: 0, aloft: 0, up: 0, ...p });
+
+  /**
+   * `up` is the height of the middle times how far it counts, so that both ease together. A camera with a height of its
+   * own stands no further off on a tall screen: it has to reach the water there too.
+   */
+  const terrainPose = (c: TerrainCamera): Pose => ({
+    lon: c.lon, lat: c.lat, scale: scaleOfZoom(c.zoom + (c.elevation === undefined ? 0 : Math.max(0, Math.log2(height / 900))), c.lat), pitch: c.pitch, bearing: c.bearing, aloft: c.elevation === undefined ? 0 : 1, up: c.elevation ?? 0,
+  });
 
   function poseOf(s: Stop): Pose {
     const p = s.chapter === 0 ? NONE : screen.padding;
@@ -163,7 +174,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const c = own || s.shot.camera;
     if ('distance' in c) return { ...globePose(c, p), ...strengthsOf(s.shot) };
     const zoom = c.zoom - (phone && !own ? PHONE_ZOOM : 0);
-    return { lon: c.lon, lat: c.lat, scale: scaleOfZoom(zoom, c.lat), pitch: c.pitch, bearing: c.bearing, ...p, ...strengthsOf(s.shot) };
+    return { ...terrainPose({ ...c, zoom }), ...p, ...strengthsOf(s.shot) };
   }
 
   /** The scale at which the terrain just covers the screen, straight from above the Alps. MapLibre keeps the middle of the whole screen inside too. */
@@ -208,8 +219,17 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       nodes.push({ y: lerp(before.y, s.y, t), pose: { ...camera, ...strengthsOf(before.shot) } });
     }
     // the short way round from the camera before
-    const last = nodes.at(-1)?.pose.bearing ?? pose.bearing;
-    pose.bearing = last + wrap180(pose.bearing - last);
+    const onwards = (p: Pose) => {
+      const last = nodes.at(-1)?.pose.bearing ?? p.bearing;
+      p.bearing = last + wrap180(p.bearing - last);
+      return p;
+    };
+    const from = nodes.at(-1)?.pose;
+    for (const w of before ? WAYS.filter((x) => x.after === before.shot.id) : []) {
+      const between = Object.fromEntries(Object.keys(pose).map((k) => [k, lerp(from![k], pose[k], w.way)]));
+      nodes.push({ y: lerp(before.y, s.y, w.way), pose: onwards({ ...between, ...terrainPose(phone && w.phone ? { ...w.camera, ...w.phone } : w.camera) }) });
+    }
+    onwards(pose);
     nodeOf.push(nodes.push({ y: s.y, pose }) - 1);
   });
   const keys = Object.keys(nodes[0].pose);
@@ -230,9 +250,20 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   const globeCamera = (p: Pose): GlobeCamera => ({
     lat: p.lat, lon: p.lon, distance: 1 + (2 ** p.scale * CAMERA_HEIGHTS * height) / EARTH_KM, pitch: p.pitch, bearing: p.bearing, padding: paddingOf(p),
   });
+  /**
+   * Where the view is nearly level, its middle comes down to the middle of the screen: MapLibre's far plane, and with it
+   * its fog, turn over once the horizon (at most 89.25 degrees) lies lower than the middle of the free part.
+   */
+  function levelled(p: Pose): ViewPadding {
+    const pad = paddingOf(p);
+    const up = (pad.bottom - pad.top) / 2;
+    const most = 0.7 * CAMERA_HEIGHTS * height * Math.tan(((89.25 - p.pitch) * Math.PI) / 180);
+    return up > 0 ? { ...pad, bottom: pad.top + (2 * up) / (1 + (up / most) ** 4) ** 0.25 } : pad;
+  }
   /** never from higher up than the elevation data reach, in a flight between the views */
   const terrainCamera = (p: Pose, highest = Infinity): TerrainCamera => ({
-    lon: p.lon, lat: p.lat, zoom: Math.log2((KM_PER_PX * cosLat(p.lat)) / 2 ** Math.min(highest, p.scale)), pitch: p.pitch, bearing: p.bearing, padding: paddingOf(p),
+    lon: p.lon, lat: p.lat, zoom: Math.log2((KM_PER_PX * cosLat(p.lat)) / 2 ** Math.min(highest, p.scale)), pitch: p.pitch, bearing: p.bearing, padding: levelled(p),
+    ...(p.aloft > 1e-4 && { elevation: p.up / p.aloft, aloft: Math.min(1, p.aloft) }),
   });
   /** a card has two thirds of the weight at its reading position: that is all of its own light and colours */
   const share = (v: number) => ramp(0.34, 0.66, v);
@@ -276,6 +307,12 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     return run ? { unit: run.unit, value: run.at(y) } : { unit: 'ma', value: 0 };
   }
 
+  const seaAt = seaOf((card, way) => {
+    const i = stops.findIndex((s) => s.shot.id === card);
+    const other = stops[way < 0 ? i - 1 : i + 1];
+    return i < 0 ? null : way && other ? stops[i].y + Math.abs(way) * (other.y - stops[i].y) : stops[i].y;
+  }, curve);
+
   function sample(at: number, still = false): Frame {
     let i = Math.max(0, stops.findLastIndex((s) => s.y <= at));
     const next = stops[i + 1];
@@ -314,7 +351,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const { subject, time: own } = chapters[chapter];
     const running = runs.some((r) => y > r.from && y < r.to);
     return {
-      stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) }, time,
+      stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) }, sea: seaAt(y), time,
       shownMa: view === 'globe' || running || own.start !== own.end ? toMa(time.unit, time.value) : 0,
       interval: subject && own.start === own.end && !flying ? subject : null,
     };

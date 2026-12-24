@@ -16,6 +16,8 @@ export interface ClientLayer {
 
 /** One held picture: the title card (or the opening) first, then one per beat. */
 export interface Shot {
+  /** beat id; for a title card the chapter's */
+  id: string;
   camera: GlobeCamera | TerrainCamera;
   /** null = derived from `camera` */
   cameraPhone: GlobeCamera | TerrainCamera | null;

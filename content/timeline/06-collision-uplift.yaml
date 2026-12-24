@@ -85,26 +85,32 @@ scene:
   view: terrain
   time: { unit: ma, start: 0, end: 0 }
   look: day
+  # the reef sea goes, the light turns and the land sinks on this way
+  lead: 2.4
   camera:
-    terrain: { lon: 11.75, lat: 46.35, zoom: 8.7, pitch: 52, bearing: 10 }
+    terrain: { lon: 11.9, lat: 46.52, zoom: 10.4, pitch: 66, bearing: 212 }
   layers:
     - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
-    - { id: diss-3-3-1, label: interpreted, source_ref: diss-3-3-1, style: fault-lines }
   beats:
+    # the land lies low in a shallow sea here and rises on the way to the next cards: app/src/lib/story/sea.ts
+    - id: shore-in-the-sky
+      lead: 1.6
+      camera: { lon: 11.99, lat: 46.585, zoom: 11.3, pitch: 72, bearing: 248 }
+      camera_phone: { lon: 11.98, lat: 46.58, zoom: 10.3, pitch: 66, bearing: 245 }
+      sources: [brandner-keim-2011, ics-2026]
+    - id: strongest-lift
+      lead: 3.4
+      camera: { lon: 11.8, lat: 46.5, zoom: 10.9, pitch: 70, bearing: 298 }
+      camera_phone: { lon: 11.76, lat: 46.49, zoom: 9.9, pitch: 65, bearing: 298 }
+      # shown once the mountains stand
+      labels: [marmolada, schlern, langkofel, rosengarten, latemar, piz-boe, furchetta]
+      sources: [brandner-keim-2011, bosellini-2003]
     - id: three-great-faults
+      lead: 3.4
       camera: { lon: 11.75, lat: 46.35, zoom: 8.7, pitch: 52, bearing: 10 }
       camera_phone: { lon: 11.5, lat: 46.2, zoom: 7.45, pitch: 30, bearing: 0 }
-      labels: [marmolada, schlern, peitlerkofel, latemar]
-      sources: [brandner-keim-2011, diss-3-3-1]
-    - id: strongest-lift
-      camera: { lon: 11.75, lat: 46.44, zoom: 10.4, pitch: 66, bearing: 345 }
-      camera_phone: { lon: 11.71, lat: 46.43, zoom: 9.2, pitch: 60, bearing: 345 }
-      labels: [marmolada, langkofel, rosengarten, latemar, schlern, piz-boe]
+      labels: [marmolada, schlern, langkofel, latemar, peitlerkofel]
       layers:
         - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
-      sources: [brandner-keim-2011, bosellini-2003]
-    - id: shore-in-the-sky
-      camera: { lon: 12.02, lat: 46.6, zoom: 11.7, pitch: 63, bearing: 248 }
-      camera_phone: { lon: 11.995, lat: 46.59, zoom: 10.4, pitch: 46, bearing: 245 }
-      labels: [monte-parei, sassongher, piz-boe, puezspitze, furchetta, langkofel]
-      sources: [brandner-keim-2011, ics-2026]
+        - { id: diss-3-3-1, label: interpreted, source_ref: diss-3-3-1, style: fault-lines }
+      sources: [brandner-keim-2011, diss-3-3-1]

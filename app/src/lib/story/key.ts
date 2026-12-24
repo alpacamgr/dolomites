@@ -1,5 +1,6 @@
 /** The colours in use on the map right now, for the key. */
 import type { HonestyLabel } from '../scene-api';
+import { SCENES } from './sea';
 import type { Shot } from './types';
 
 export interface KeyEntry {
@@ -27,6 +28,8 @@ const LAYERS: Record<string, Pick<KeyEntry, 'id' | 'kind' | 'color' | 'note'>> =
 export function keyEntries(shot: Shot): KeyEntry[] {
   const geology = shot.layers.find((l) => l.id.startsWith('geology-'));
   const out: KeyEntry[] = [];
+  const drawn = SCENES[shot.id];
+  if (drawn) out.push({ id: drawn, kind: 'fill', color: '#2f9c9c', note: true, label: 'illustrative', cites: [] });
   if (shot.highlight) {
     out.push({
       id: shot.highlight, kind: 'fill', color: `var(--${shot.highlight === 'reefs' ? 'reef' : 'crystal'})`,

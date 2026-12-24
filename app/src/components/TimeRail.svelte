@@ -13,12 +13,14 @@
   import { axisSpec, chapterInterval, relax, xPct, GAP_PCT } from '@/lib/story/timeAxis';
   import type { ClientChapter } from '@/lib/story/types';
 
-  let { chapters, chapter, shownMa, interval, ics, locale, uiStrings, onjump, onstep }: {
+  let { chapters, chapter, shownMa, interval, scene = null, ics, locale, uiStrings, onjump, onstep }: {
     chapters: ClientChapter[];
     chapter: number;
     shownMa: number;
     /** the chapter's subject, read instead of one age */
     interval: AgeInterval | null;
+    /** what is drawn into today's mountains in this card */
+    scene?: 'sea' | 'rise' | null;
     ics: IcsChart | null;
     locale: string;
     uiStrings: Record<string, string>;
@@ -69,7 +71,7 @@
     <span class="numeral">{age.numeral}</span>
     <span class="unit">{age.unit}</span>
     <span class="period">{#if age.color}<i style:background={age.color}></i>{/if}<span>{age.period}</span></span>
-    {#if interval}<span class="map-today">{t('age.map_today')}</span>{/if}
+    {#if interval}<span class="map-today">{t(scene ? `age.map_${scene}` : 'age.map_today')}</span>{/if}
   </div>
   {/key}
 

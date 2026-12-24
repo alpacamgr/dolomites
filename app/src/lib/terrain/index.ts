@@ -32,7 +32,7 @@ import 'maplibre-gl/dist/maplibre-gl.css';
 // and hand MapLibre the URL. Works in dev and in the static build.
 import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?worker&url';
 import type {
-  SceneEngine, SceneState, EngineStatus, GlobeCamera, HighlightId, RockPick, TerrainCamera, ViewPadding,
+  SceneEngine, SceneState, EngineStatus, GlobeCamera, HighlightId, RockPick, SeaState, TerrainCamera, ViewPadding,
 } from '../scene-api';
 import {
   mixLooks, HIGHLIGHTS, geologyIsDatedExpression, isDatedColor, faultColorExpression, GEOLOGY_UNDATED_FILL,
@@ -40,6 +40,7 @@ import {
 import { checkElevationTile, detectTerrain, fetchJson, noTile, readTileJson, type DetectedTerrain, type IceIndex, type Meta } from './data';
 import { easeTo, type Eased } from './ease';
 import { IceLayer } from './ice';
+import { DRY, SeaLayer } from './sea';
 import { drawLetters, FAULT_NAMES, faultNames, PeakLabels, PEAK_FONT } from './labels';
 import { unitKey, type GeologyFocus, type GeologyKeyData } from '../story/geologyKey';
 
@@ -110,7 +111,7 @@ const ORDER = [
   'color-relief', 'geology-fill', 'geology-reefs', 'geology-volcanics', 'hillshade', 'valley-shade', 'geology-gaps', 'geology-line',
   'geology-extent', 'lgm-line', 'lia-casing', 'lia-line', 'rgi-fill', 'rgi-line', 'faults-casing', 'faults-line',
   // from here on nothing lies on the relief: a layer that does, above the ice, would cost every tile a second texture
-  'ice', 'faults-names', 'pick', 'peaks',
+  'sea', 'ice', 'faults-names', 'pick', 'peaks',
 ];
 
 type Position = [number, number];
@@ -221,6 +222,10 @@ const DRIFT_TAU_MS = 220;
 const PADDING_TAU_MS = 70;
 /** at more than this the end of the elevation data shows as a pale band */
 const MAX_PITCH = 66;
+/** the sea goes on to the horizon */
+const MAX_PITCH_SEA = 85;
+/** and one of its places is seen from close by */
+const MAX_ZOOM_SEA = 16;
 const PIXEL_RATIO = 1.5;
 /** screen size of an elevation tile that MapLibre aims at */
 const TERRAIN_TILE_PX = 724;
@@ -310,6 +315,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   let terrain: DetectedTerrain | null = null;
   let labels: PeakLabels | null = null;
   let ice: IceLayer | null = null;
+  let sea: SeaLayer | null = null;
+  let seaState: SeaState = { level: DRY, relief: 1, dark: 0 };
   let iceRange: [number, number] = [0, 0];
   let disposed = false;
   /** the style is loaded and the WebGL context is alive */
@@ -373,6 +380,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const quiet = Math.max(...Object.keys(HIGHLIGHTS).map((id) => fades.get(id)?.value ?? 0));
     const v = mixLooks(fades.get('look')!.value, quiet, fades.get('space')!.value);
     const m = map!;
+    sea?.setLook(fades.get('look')!.value);
     m.setPaintProperty('color-relief', 'color-relief-color', v.relief as never, { validate: false });
     m.setPaintProperty('valley-shade', 'color-relief-color', v.veil as never, { validate: false });
     for (const [k, x] of Object.entries(v.hillshade)) m.setPaintProperty('hillshade', k as 'hillshade-exaggeration', x as never, { validate: false });
@@ -425,14 +433,27 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   function place() {
     const g = given!;
     const d = drift;
-    map!.jumpTo({
+    const m = map!;
+    const max = g.pitch > MAX_PITCH ? MAX_PITCH_SEA : MAX_PITCH;
+    const nearest = g.zoom > maxTileZoom + 1 ? MAX_ZOOM_SEA : maxTileZoom + 1;
+    if (max > m.getMaxPitch()) m.setMaxPitch(max);
+    if (nearest > m.getMaxZoom()) m.setMaxZoom(nearest);
+    m.jumpTo({
       center: [g.lon + (d?.lon ?? 0), g.lat + (d?.lat ?? 0)],
       zoom: g.zoom + (d?.zoom ?? 0),
-      pitch: Math.min(MAX_PITCH, Math.max(0, g.pitch + (d?.pitch ?? 0))),
+      pitch: Math.min(max, Math.max(0, g.pitch + (d?.pitch ?? 0))),
       bearing: g.bearing + (d?.bearing ?? 0),
       padding,
-      ...(pageOwnsFinger && { elevation: ground }),
+      ...(pageOwnsFinger && { elevation: middleHeight() }),
     });
+    // only the caller's own path looks out to the horizon of the sea, not the reader's fingers
+    if (m.getMaxPitch() > max) m.setMaxPitch(max);
+    if (m.getMaxZoom() > nearest) m.setMaxZoom(nearest);
+  }
+  /** Height of the middle of the view. `ground` is in metres of today's relief. */
+  function middleHeight() {
+    const { elevation = 0, aloft = given!.elevation === undefined ? 0 : 1 } = given!;
+    return ground * seaState.relief * (1 - aloft) + elevation * aloft;
   }
 
   function takeCamera(c: TerrainCamera) {
@@ -445,7 +466,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
         lon: at.lng - given.lon, lat: at.lat - given.lat, zoom: m.getZoom() - given.zoom,
         pitch: m.getPitch() - given.pitch, bearing: shortWay(m.getBearing() - given.bearing),
       };
-      ground = m.getCenterElevation();
+      ground = m.getCenterElevation() / seaState.relief;
     }
     moved = gesture = false;
     // a cut, not a move: nothing to glide from
@@ -457,13 +478,15 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     given = { ...c };
     if (cut || unseen || reduceMotion || !pageOwnsFinger) {
       drift = null;
-      ground = m.queryTerrainElevation([c.lon, c.lat]) ?? 0;
+      ground = groundAt(c);
     }
     softBusy = followSoftly(sinceStep());
     place();
     fresh = true;
     wake();
   }
+
+  const groundAt = ({ lon, lat }: TerrainCamera) => (map!.queryTerrainElevation([lon, lat]) ?? 0) / seaState.relief;
 
   /** Time of the last camera step, on the clock that stands still within a frame. */
   let steppedAt = 0;
@@ -531,7 +554,6 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
 
   /** Move ground height, the rest of the reader's own move and the padding towards their goals. */
   function followSoftly(dt: number): boolean {
-    const m = map!;
     let changed = false;
     const target = given?.padding ?? state?.padding ?? NO_PADDING;
     const near = (tau: number) => (reduceMotion ? 1 : 1 - Math.exp(-dt / tau));
@@ -546,7 +568,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       changed = true;
     }
     if (moved || !pageOwnsFinger || !given) return changed;
-    const height = m.queryTerrainElevation([given.lon, given.lat]) ?? 0;
+    const height = groundAt(given);
     if (Math.abs(height - ground) > 0.5) {
       ground += (height - ground) * near(GROUND_TAU_MS);
       changed = true;
@@ -606,6 +628,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   function tuneTerrain() {
     const t = map?.terrain;
     if (!t) return;
+    t.tileManager.maxzoom = maxTileZoom + 1;
     t.tileManager.tileSize = t.tileManager.tileManager.tileSize = TERRAIN_TILE_PX;
     (map!.painter.renderToTexture as unknown as { rttSize: number }).rttSize = touch ? 1024 : 2 * TERRAIN_TILE_PX;
   }
@@ -624,7 +647,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       type: 'raster-dem', tiles: [t.tiles], tileSize: t.tileSize, encoding: 'mapbox',
       minzoom: t.minzoom, maxzoom: Math.min(t.maxzoom, maxTileZoom), bounds: t.bounds,
     });
-    m.setTerrain({ source: 'dem', exaggeration: 1 });
+    m.setTerrain({ source: 'dem', exaggeration: seaState.relief });
     m.addLayer({ id: 'color-relief', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': v.relief as never } });
     m.addLayer({ id: 'hillshade', type: 'hillshade', source: 'dem', paint: { 'hillshade-method': 'basic', ...v.hillshade } as never });
     m.addLayer({ id: 'valley-shade', type: 'color-relief', source: 'dem', paint: { 'color-relief-color': v.veil as never } });
@@ -639,7 +662,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       if (!paused) unseen = false;
       if (pageOwnsFinger) {
         drawLetters(m, onIdle);
-        onIdle(() => { void warmStory(); });
+        onIdle(() => { installSea(); void warmStory(); });
       }
     });
   }
@@ -694,7 +717,11 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
         id: layer, type: 'fill', source: GROUPS, 'source-layer': id, layout: { visibility: 'none' },
         paint: { 'fill-color': ['rgba', r, g, b, h.weak ? ['case', ['has', 'weak'], h.weak.opacity / h.opacity, 1] : 1] as never, 'fill-opacity': 0 },
       });
-      addFade(id, COLOR_MS, (v) => { drawLayers([{ id: layer, type: 'fill' }], [h.opacity], v); lookChanged = true; });
+      addFade(id, COLOR_MS, (v) => {
+        drawLayers([{ id: layer, type: 'fill' }], [h.opacity], v);
+        lookChanged = true;
+        if (id === 'reefs') sea?.setGlow(v);
+      });
     }
     return true;
   }
@@ -877,6 +904,21 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     return true;
   }
 
+  /** Added while the picture stands still: its first, dry frame compiles the shaders. */
+  function installSea() {
+    if (sea || !live || !map) return;
+    sea = new SeaLayer(map, touch, reduceMotion);
+    sea.set(seaState);
+    sea.setLook(fades.get('look')!.value);
+    addOrdered(sea);
+    requestAnimationFrame(() => requestAnimationFrame(showSea));
+  }
+  function showSea() {
+    if (!live || !sea) return;
+    const visibility = sea.visible ? 'visible' : 'none';
+    if (map!.getLayoutProperty('sea', 'visibility') !== visibility) map!.setLayoutProperty('sea', 'visibility', visibility);
+  }
+
   async function installPeaks() {
     const fc = await fetchJson<GeoJSON.FeatureCollection>(`${dataBase}/terrain/peaks.geojson`);
     if (!fc || !map) return false;
@@ -933,6 +975,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const steps = [
       () => install('peaks').then(() => warm('peaks')),
       () => install(GROUPS).then(() => warm(GROUPS)),
+      // a reader who does not stop at the mountains' rise meets the ice without a pause to compile it in
+      () => install(ICE).then(() => warm(ICE)),
       ...Object.entries(OVERLAYS).filter(([, o]) => !o.tiles).map(([id, o]) => () => { addSpeck(id, o); return warm(id); }),
     ];
     for (const step of steps) {
@@ -970,7 +1014,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       fadeTo('ages', s.ageMap ? 1 : 0);
       if (s.ageMap) keyDirty = true; else publishKey(null);
     }
-    labels?.set(s.labels ?? [], reduceMotion ? 0 : LABEL_DELAY_MS);
+    // names belong to mountains that stand
+    labels?.set(seaState.relief < 0.96 ? [] : s.labels ?? [], reduceMotion ? 0 : LABEL_DELAY_MS);
     wake();
   }
 
@@ -1116,6 +1161,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (disposed) return;
     ice?.dispose();
     ice = null;
+    sea = null;
     labels = null;
     for (const c of [installs, installed, warmed, fades]) c.clear();
     if (state && given) state = { ...state, camera: { terrain: given } };
@@ -1238,6 +1284,23 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       held.set(key, value);
       if (live && key === ICE && first) sync(); // it needs its time before it is seen
       else if (live) fadeTo(key, value);
+    },
+
+    setSea(next) {
+      const { level, relief, dark } = seaState;
+      if (next.level === level && next.relief === relief && next.dark === dark) return;
+      const named = relief >= 0.96;
+      seaState = next;
+      if (!live || !map?.terrain) return;
+      if (next.level > DRY || next.relief < 1) installSea();
+      sea?.set(next);
+      showSea();
+      if (map.terrain.exaggeration !== next.relief) {
+        map.terrain.exaggeration = next.relief;
+        map.painter.terrainFacilitator.depthDirty = true;
+      }
+      if (named !== next.relief >= 0.96) sync();
+      map.triggerRepaint();
     },
 
     onStatus(cb) {
