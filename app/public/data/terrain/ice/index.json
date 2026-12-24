@@ -131,16 +131,16 @@
   ],
   "crs": "EPSG:3857",
   "size": [
-    640,
-    465
+    320,
+    232
   ],
   "thickness_size": [
     320,
     232
   ],
-  "encoding": "rgba-colorized",
+  "encoding": "alpha",
   "native_resolution_m": 1000,
-  "render_scale": 2,
+  "render_scale": 1,
   "thickness_stops_m": [
     [
       0,

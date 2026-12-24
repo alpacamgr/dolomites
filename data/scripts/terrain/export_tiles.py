@@ -57,6 +57,19 @@ def replace_with_retry(src: Path, dst: Path, attempts: int = 20) -> None:
             time.sleep(1.5)
 
 
+def swap_in(part: Path, out: Path) -> None:
+    """Put the finished folder part in the place of out."""
+    if not out.exists():
+        replace_with_retry(part, out)
+        return
+    old = out.with_name(out.name + ".old")
+    if old.exists():
+        shutil.rmtree(old)
+    replace_with_retry(out, old)
+    replace_with_retry(part, out)
+    shutil.rmtree(old)
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--in", dest="src", required=True)
@@ -86,7 +99,7 @@ def main() -> int:
         (d / f"{y}.{ext}").write_bytes(payload)
 
     if args.kind == "raster-dem":
-        with ProcessPoolExecutor(max_workers=max(1, (os.cpu_count() or 2) - 2)) as pool:
+        with ProcessPoolExecutor(max_workers=min(8, os.cpu_count() or 1)) as pool:
             for z, x, y, payload, n_in in pool.map(to_webp_lossless, tiles, chunksize=8):
                 write(z, x, y, payload)
                 written += 1
@@ -115,20 +128,13 @@ def main() -> int:
     }
     if args.kind == "raster-dem":
         tilejson.update({"encoding": meta.get("encoding", "mapbox"), "tileSize": 512, "format": "webp"})
+        tilejson.update({k: meta[k] for k in ("detail_min_zoom", "detail_bbox") if k in meta})
     else:
         layers = meta.get("vector_layers") or [{"id": "units"}]
         tilejson.update({"vector_layers": layers, "format": "pbf"})
     (part / "tiles.json").write_text(json.dumps(tilejson, ensure_ascii=False, indent=2), encoding="utf-8")
 
-    if out.exists():
-        old = out.with_name(out.name + ".old")
-        if old.exists():
-            shutil.rmtree(old)
-        replace_with_retry(out, old)
-        replace_with_retry(part, out)
-        shutil.rmtree(old)
-    else:
-        replace_with_retry(part, out)
+    swap_in(part, out)
 
     print(f"{src.name}: {written} tiles -> {out} ({in_bytes/1e6:.1f} MB in archive, {out_bytes/1e6:.1f} MB written)")
     return 0
