@@ -149,7 +149,7 @@
 
   .age {
     /* fixed box, 12 px below the header: a plate that follows its text would jump at every chapter */
-    position: absolute; right: 16px; top: calc(104px - 100svh); width: 260px; padding: 14px 20px;
+    position: absolute; right: 16px; top: calc(104px - 100svh); width: 284px; padding: 14px 20px;
     display: grid; justify-items: end; border: 1px solid var(--line); border-radius: var(--r-card);
     background: var(--card); font: var(--type-control); text-align: right;
   }

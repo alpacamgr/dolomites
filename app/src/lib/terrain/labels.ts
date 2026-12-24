@@ -9,7 +9,7 @@ import type { ViewPadding } from '../scene-api';
 
 const FADE_MS = 250;
 /** On a wide screen the age plate and the closed key lie at the right edge (components/TimeRail, MapKey): [width, height] px */
-const AGE_PLATE = [276, 214];
+const AGE_PLATE = [300, 214];
 const MAP_KEY = [500, 104];
 /** kept free between a name and the padding edge, px */
 const MARGIN = 10;
@@ -32,7 +32,7 @@ export function faultNames(fc: GeoJSON.FeatureCollection<GeoJSON.Geometry | null
 }
 export const FAULT_NAMES = {
   id: 'faults-names', type: 'symbol', source: 'diss-3-3-1', filter: ['==', ['geometry-type'], 'Point'],
-  layout: { 'text-field': ['get', 'label'], 'text-font': [FONT_FAMILY], 'text-size': 15, 'text-anchor': 'bottom', 'text-offset': [0, -0.55], 'text-max-width': 30 },
+  layout: { 'text-field': ['get', 'label'], 'text-font': [FONT_FAMILY], 'text-size': 15, 'text-anchor': 'bottom', 'text-offset': [0, -0.55], 'text-max-width': 9, 'text-line-height': 1.1 },
   paint: { 'text-color': '#fff4e4', 'text-halo-color': '#7a1f0f', 'text-halo-width': 2.2, 'text-opacity': 1 },
 } as maplibregl.SymbolLayerSpecification;
 

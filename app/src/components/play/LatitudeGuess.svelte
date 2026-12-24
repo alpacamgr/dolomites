@@ -6,6 +6,7 @@
   While `active`, the globe shows the guess; hold the story at 240 Ma for as long (beat time: 240).
 -->
 <script lang="ts">
+  import { untrack } from 'svelte';
   import type { HonestyLabel, SceneEngine } from '@/lib/scene-api';
   import type { GlobeRuntime } from '@/lib/globe';
   import LabelBadge from '@/components/ui/LabelBadge.svelte';
@@ -38,7 +39,9 @@
   $effect(() => {
     const g = globe;
     if (!g || !active) return;
+    const last = untrack(() => guess);
     g.latitudeGuess?.(true, (lat) => { guess = lat; });
+    g.setLatitudeGuess?.(last); // on a second visit the globe shows what the card says
     return () => g.latitudeGuess?.(false);
   });
   $effect(() => {

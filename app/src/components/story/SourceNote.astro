@@ -35,7 +35,7 @@ const show = (v: Beat['facts'][number]['value']) => (typeof v === 'object' ? v[l
       const entry = bibEntry(key);
       return (
         <li>
-          <span set:html={referenceHtml(entry?.reference ?? key)} />
+          <span set:html={referenceHtml(entry?.reference ?? key)} />{' '}
           {entry?.url && <a href={entry.url} rel="noopener">{new URL(entry.url).hostname.replace(/^www\./, '')}</a>}
         </li>
       );
@@ -63,4 +63,5 @@ const show = (v: Beat['facts'][number]['value']) => (typeof v === 'object' ? v[l
   strong { margin-right: 6px; color: var(--paper); font-weight: 600; }
   .fact { display: block; margin-top: 2px; }
   a { display: inline-flex; align-items: center; min-height: 44px; min-width: 44px; color: var(--glow); }
+  @media (min-width: 901px) and (pointer: fine) { a { display: inline; } }
 </style>

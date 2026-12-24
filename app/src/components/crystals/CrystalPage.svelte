@@ -418,7 +418,7 @@
   .controls button { display: grid; place-items: center; width: 48px; height: 48px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--glow); cursor: pointer; }
   .wide .controls button { width: 44px; height: 44px; }
   .controls button:hover { background: var(--ink); }
-  .controls [aria-pressed="true"] { background: var(--glow); color: var(--ink); }
+  .controls [aria-pressed="true"], .controls [aria-pressed="true"]:hover { background: var(--glow); color: var(--ink); }
   .compass { width: 28px; height: 28px; stroke-width: 1.4; }
   .n { fill: currentColor; }
 
