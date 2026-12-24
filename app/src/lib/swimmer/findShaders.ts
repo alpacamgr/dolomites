@@ -47,13 +47,13 @@ float border(vec2 p, float soft, out vec2 near, out vec2 id) {
 }
 `;
 
+/** The long joint: its direction, and how far from the origin it runs, m. */
+const JOINT = 'const vec2 JOINT = vec2(0.42, -1.32);\n';
+
 /**
  * Height of the slab in metres and its tint, 0 to 1; white veins go to 2. Buchenstein beds: knobs of limestone a hand wide with thin
  * clay between them, in beds a few centimetres thick that wear back in ledges and break along straight joints.
  */
-/** The long joint: its direction, and how far from the origin it runs, m. */
-const JOINT = 'const vec2 JOINT = vec2(0.42, -1.32);\n';
-
 export const slabHeight = NOISE + JOINT + /* glsl */`
 in vec2 vUv;
 out vec4 result;
@@ -116,7 +116,7 @@ void main() {
   // thin veins of calcite cross everything
   float vein = 0.0;
   for (int i = 0; i < 3; i++) {
-    float t = float(i), s = 0.95 + 0.33 * t;
+    float t = float(i), s = 0.45 + 0.4 * t;
     float line = dot(p, vec2(cos(s), sin(s))) * (0.55 + 0.22 * t) + 0.09 * perlin(p * 1.4 + t * 5.0) + 0.012 * perlin(p * 9.0) + 0.37 * t;
     float off = abs(fract(line) - 0.5) / (0.55 + 0.22 * t);
     vein = max(vein, (1.0 - smoothstep(0.0008, 0.0042, off)) * smoothstep(0.0, 0.4, perlin(p * 0.9 + 11.0 * t)));
@@ -431,7 +431,7 @@ void main() {
   float afar = smoothstep(0.2, 3.6, zoom);
   vec3 n = normalize(vec3(-slope, 1.0));
   float day = max(0.0, dot(n, sun)) / sun.z;
-  vec3 warm = mix(vec3(1.50, 1.23, 0.93), vec3(3.0, 1.45, 0.80), afar), cool = mix(vec3(0.122, 0.151, 0.238), vec3(0.24, 0.30, 0.62), afar);
+  vec3 warm = mix(vec3(1.50, 1.23, 0.93), vec3(2.25, 1.13, 0.68), afar), cool = mix(vec3(0.122, 0.151, 0.238), vec3(0.29, 0.35, 0.66), afar);
   albedo = mix(albedo, vec3(0.225, 0.160, 0.150) * (1.0 + 0.6 * tint), 0.85 * afar);
   lit = mix(lit, smoothstep(0.25, 0.95, lit), 0.8 * afar);
   vec3 V = normalize(eye - vPos);
