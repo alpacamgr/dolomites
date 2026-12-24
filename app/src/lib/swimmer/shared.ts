@@ -284,7 +284,9 @@ void main() { result = vec4(max(height, 0.0), 0.0, 0.0, 1.0); }`;
 /** The body as it lies on the floor, seen from above. */
 const lyingVertex = POSE + /* glsl */`
 out float height;
-void main() { vec3 n, q = pose(n), p = vec3(-q.x, q.y, 0.10 - q.z); height = p.z; gl_Position = ${MAP_POSITION}; }`;
+void main() { vec3 n, q = pose(n), p = vec3(-q.x, q.y, 0.10 - q.z);
+  // the snout touches the floor: a height that ends in the air would end in a wall
+  p.z *= 0.30 + 0.70 * smoothstep(-2.15, -1.45, p.x); height = p.z; gl_Position = ${MAP_POSITION}; }`;
 /** The skull as heights straight away: a = way from the tip of the snout, y = towards the crown, m. */
 const skullFragment = /* glsl */`
 precision highp float;
