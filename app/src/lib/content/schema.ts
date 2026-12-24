@@ -65,6 +65,8 @@ const beatSchema = z.strictObject({
   layers: z.array(layerRefSchema).min(1).optional(),
   /** anchors this beat to a time, in `scene.time.unit` */
   time: z.number().optional(),
+  /** the past interval this card is about, older first, where the map shows today: read instead of the chapter's subject */
+  subject_age_ma: z.tuple([z.number(), z.number()]).optional(),
   /** least scroll distance from the card before, in screens: room for a scene that plays in between */
   lead: z.number().positive().optional(),
   /** bibliography keys, in the order the Source control lists them */

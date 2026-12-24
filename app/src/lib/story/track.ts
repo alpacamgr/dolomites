@@ -42,7 +42,7 @@ export interface Frame {
   time: { unit: TimeUnit; value: number };
   /** what the age numeral reads, Ma */
   shownMa: number;
-  /** the numeral reads the chapter's subject interval instead of one age */
+  /** the numeral reads the subject interval of the card or chapter instead of one age */
   interval: { start_ma: number; end_ma: number } | null;
 }
 
@@ -412,7 +412,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       hollow: rock ? { scale: 2 ** pose.scale * 1000, pitch: pose.pitch, bearing: pose.bearing, padding: paddingOf(pose), grow: clamp01(pose.grow), cover: rock } : null,
       sea: seaAt(y), time,
       shownMa: view === 'globe' || running || own.start !== own.end ? toMa(time.unit, time.value) : 0,
-      interval: subject && own.start === own.end && !flying ? subject : null,
+      interval: subject && own.start === own.end && !flying ? shot.subject ?? subject : null,
     };
   }
 

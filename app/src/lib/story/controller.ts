@@ -9,7 +9,7 @@
  *  - A card is at its reading position when its top is `scroll-margin-top` below the top of the screen. The
  *    same CSS value places native `#chapter-…` links, so jumps, links and the track agree.
  *  - Whoever scrolls sees the film run, however hard the wheel or the finger throws the page: the camera only runs
- *    faster. Jumps of up to four screens fly. Longer ones, and scrollbar drags, Home or End, cut through ink.
+ *    faster. Jumps of up to six screens fly. Longer ones, and scrollbar drags, Home or End, cut through ink.
  *  - A turned phone or a new window size makes the page longer or shorter: the reader keeps the place in the
  *    story, not the scroll position. A browser bar that folds changes neither the stage nor the cards.
  *  - The hash follows the chapter (`replaceState`), so the language links keep the place.
@@ -74,7 +74,7 @@ const SPRING_TOUCH = 13;
 /** A page that nobody scrolls by hand and that is further ahead than this many screens has jumped: the camera cuts. */
 const CUT_SCREENS = 2.2;
 /** A jump up to this long is a flight. */
-const FLY_SCREENS = 4;
+const FLY_SCREENS = 6.5;
 /** These keys scroll like the wheel. */
 const SCROLL_KEYS = [' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown'];
 const INK_MS = 200;
