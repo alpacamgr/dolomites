@@ -16,8 +16,8 @@ const t = loadUi(locale);
 const relief = [`TINITALY 10 m (${shortCite('tarquini-2023')})`, 'Copernicus DEM'];
 if (bibEntry('bz-dtm-25')) relief.unshift(t['stage.hero.credit_dtm']);
 ---
-<section class="hero" data-chapter={chapter} data-shot data-opening>
-  <div class="hero-text" data-opening-text>
+<section class="hero" data-chapter={chapter} data-opening>
+  <div class="hero-text" data-shot data-opening-text>
     <h1>{t['stage.hero.title']}</h1>
     <p class="line">{t['stage.hero.line']}</p>
     <p class="doors">
@@ -33,10 +33,6 @@ if (bibEntry('bz-dtm-25')) relief.unshift(t['stage.hero.credit_dtm']);
   .hero-text {
     position: absolute; inset: 0; padding: 72px 28px 24px var(--card-left);
     display: flex; flex-direction: column; align-items: flex-start;
-    background:
-      linear-gradient(100deg, rgba(18, 21, 28, 0.62), rgba(18, 21, 28, 0.28) 42%, transparent 66%),
-      linear-gradient(rgba(18, 21, 28, 0.5), transparent 55%),
-      linear-gradient(transparent 84%, rgba(18, 21, 28, 0.7));
   }
   h1 { max-width: 9.4em; margin: 0; font: var(--type-hero); letter-spacing: -0.015em; text-wrap: balance; }
   .line { max-width: 27em; margin: 26px 0 0; font: 400 20px/1.5 var(--font-sans); text-wrap: pretty; }
@@ -49,9 +45,6 @@ if (bibEntry('bz-dtm-25')) relief.unshift(t['stage.hero.credit_dtm']);
   @media (max-width: 900px) {
     .hero-text {
       padding: calc(env(safe-area-inset-top) + 72px) 18px calc(env(safe-area-inset-bottom) + 16px);
-      background:
-        linear-gradient(rgba(18, 21, 28, 0.78), rgba(18, 21, 28, 0.42) 38%, transparent 58%),
-        linear-gradient(transparent 62%, rgba(18, 21, 28, 0.82) 88%);
     }
     .line { margin-top: 16px; font-size: 17px; }
     .doors { width: 100%; margin-top: auto; gap: 10px; }

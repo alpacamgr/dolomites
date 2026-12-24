@@ -191,7 +191,7 @@
     }
     .age.over { background: none; }
     .numeral { font-size: 24px; line-height: 44px; }
-    .unit { margin: 0; }
+    .unit { align-self: auto; margin: 0; }
     .map-today, .axis { display: none; }
   }
 </style>

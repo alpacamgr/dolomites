@@ -24,8 +24,6 @@ const age = createAgeReader(locale, loadUi(locale), loadIcs())(0, {
     <h2>{chapter.title[locale]}</h2>
   </header>
   {beats.map((beat) => <Beat beat={beat} locale={locale} />)}
-  {beats.length === 0 && (
-    <!-- a chapter that is not split into beats yet -->
-    <article class="card beat" set:html={loadNarrative(chapter.id, locale)?.html} />
-  )}
+  {/* a chapter that is not split into beats yet */}
+  {beats.length === 0 && <article class="card beat" set:html={loadNarrative(chapter.id, locale)?.html} />}
 </section>

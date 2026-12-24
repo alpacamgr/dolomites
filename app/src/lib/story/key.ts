@@ -37,6 +37,6 @@ export function keyEntries(shot: Shot): KeyEntry[] {
   for (const l of shot.layers) if (LAYERS[l.id]) out.push({ ...LAYERS[l.id], label: l.label, cites: l.cites });
   // the marker rides on the plate model
   const plates = shot.layers.find((l) => l.id === 'scotese-wright-2018-model');
-  if (plates) out.unshift({ id: 'marker', kind: 'ring', color: '#ffd24a', label: plates.label, cites: plates.cites });
+  if (plates) out.unshift({ id: 'marker', kind: 'ring', color: '#ffd24a', note: true, label: plates.label, cites: plates.cites });
   return out;
 }

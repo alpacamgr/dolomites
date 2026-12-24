@@ -86,7 +86,8 @@ export function startStory(opts: StartOptions): StoryController {
   const coarse = window.matchMedia('(pointer: coarse)');
   const sections = [...narrative.querySelectorAll<HTMLElement>('[data-chapter]')];
   const cards = sections.map((s) => [...s.querySelectorAll<HTMLElement>('[data-shot]')]);
-  const title = narrative.querySelector<HTMLElement>('[data-opening-text]');
+  /** title and shade of the opening */
+  const title = document.querySelectorAll<HTMLElement>('[data-opening-text]');
   const lastGlobe = chapters.findLastIndex((c) => c.view === 'globe');
 
   const em = opts.threeD
@@ -111,9 +112,10 @@ export function startStory(opts: StartOptions): StoryController {
       Math.max(0, Math.round(el.getBoundingClientRect().top + top - parseFloat(getComputedStyle(el).scrollMarginTop)))));
     track = buildTrack(chapters, ys, screen, phone);
     // the camera centres in what the card column and the rail leave free
-    const column = cards.at(-1)!.at(-1)!.getBoundingClientRect();
+    const card = cards.at(-1)!.at(-1)!;
+    const column = card.getBoundingClientRect();
     padding = portrait
-      ? { top: 72, right: 0, bottom: Math.round(0.4 * screen), left: 0 }
+      ? { top: 72, right: 0, bottom: Math.round(screen - parseFloat(getComputedStyle(card).scrollMarginTop)), left: 0 }
       : { top: landscape ? 44 : 0, right: 0, bottom: landscape ? 0 : 44, left: Math.round(column.right + (landscape ? 8 : 26)) };
     return before !== JSON.stringify([phone, padding]);
   }
@@ -127,6 +129,7 @@ export function startStory(opts: StartOptions): StoryController {
   /** the ink is closing: the old picture stays until it is covered */
   let hold = false;
   let shownStop = -1;
+  let titleGone = false;
   let ageMap = false;
   let driftStart = 0;
   let numeral: { from: number; t0: number } | null = null;
@@ -198,10 +201,13 @@ export function startStory(opts: StartOptions): StoryController {
       whenIdle(() => { if (f.stop === shownStop) prepare(f); });
     } else em?.frame(f.cameras, f.time);
 
-    if (title) {
-      const gone = clamp01(y / (0.4 * screen));
-      title.style.opacity = String(1 - gone);
-      title.style.visibility = gone === 1 ? 'hidden' : '';
+    const gone = clamp01(y / (0.4 * screen));
+    if (gone < 1 || !titleGone) {
+      for (const el of title) {
+        el.style.opacity = String(1 - gone);
+        el.style.visibility = gone === 1 ? 'hidden' : '';
+      }
+      titleGone = gone === 1;
     }
     let shownMa = f.shownMa;
     if (numeral) {

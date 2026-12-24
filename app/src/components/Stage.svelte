@@ -144,6 +144,8 @@
   </div>
   <div bind:this={globeEl} class="slot" aria-label={t('alt_globe')} aria-hidden={view !== 'globe'} inert={view !== 'globe'} role="group"></div>
   <div bind:this={terrainEl} class="slot" aria-label={t('alt_terrain')} aria-hidden={view !== 'terrain'} inert={view !== 'terrain'} role="group"></div>
+  <!-- shade behind the opening's title: it stays with the picture and fades with the text -->
+  <div class="shade" data-opening-text></div>
   {#if reason}
     <PosterFallback chapter={chapters[chapter].id} {reason} {uiStrings} onretry={retry} />
   {/if}
@@ -188,7 +190,7 @@
 {#if debug && s}<DebugOverlay state={s} chapterId={chapters[chapter].id} />{/if}
 
 <style>
-  .slot, .poster, .ink { position: absolute; inset: 0; }
+  .slot, .poster, .shade, .ink { position: absolute; inset: 0; }
   .slot { opacity: 0; }
   .slot :global(.engine) { position: absolute; inset: 0; background: var(--ink); }
   /* the colours of the dusk picture, until it is there */
@@ -197,6 +199,20 @@
   .poster { transition: opacity 260ms, visibility 0s 1s; }
   .poster.gone { opacity: 0; }
   .poster.live { visibility: hidden; }
+  .shade {
+    pointer-events: none;
+    background:
+      linear-gradient(100deg, rgba(18, 21, 28, 0.62), rgba(18, 21, 28, 0.28) 42%, transparent 66%),
+      linear-gradient(rgba(18, 21, 28, 0.5), transparent 55%),
+      linear-gradient(transparent 84%, rgba(18, 21, 28, 0.7));
+  }
+  @media (max-width: 900px) and (orientation: portrait) {
+    .shade {
+      background:
+        linear-gradient(rgba(18, 21, 28, 0.78), rgba(18, 21, 28, 0.42) 38%, transparent 58%),
+        linear-gradient(transparent 62%, rgba(18, 21, 28, 0.82) 88%);
+    }
+  }
   .ink { background: var(--ink); opacity: 0; pointer-events: none; transition: opacity 380ms; }
   .ink.closed { opacity: 1; transition-duration: 200ms; }
 

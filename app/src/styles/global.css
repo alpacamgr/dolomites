@@ -51,12 +51,13 @@ img { max-width: 100%; height: auto; display: block; }
 .title-card + .beat { margin-top: 45svh; }
 
 @media (max-width: 900px) {
-  .story { --read-top: 52svh; --gap: 24svh; --gap-chapter: 50svh; }
+  /* the card before has left the screen when the next one is at its reading position */
+  .story { --read-top: 52svh; --gap: 44svh; --gap-chapter: 60svh; }
   .card { margin-inline: auto; padding: 16px 18px; }
   .card p { margin-bottom: 10px; }
   .title-card p { font-size: 17px; margin-bottom: 8px; }
   .beat { padding-bottom: 14px; }
-  .title-card + .beat { margin-top: 18svh; }
+  .title-card + .beat { margin-top: 30svh; }
   .narrative { padding-bottom: 40svh; }
 }
 @media (orientation: landscape) and (max-height: 500px) {
