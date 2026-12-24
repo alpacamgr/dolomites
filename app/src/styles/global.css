@@ -48,13 +48,13 @@ img { max-width: 100%; height: auto; display: block; }
 .card:focus { outline: none; }
 /* the page as it is with all source notes closed: controller.ts measures it */
 .no-notes .source > :not(summary) { display: none; }
-/* 4.5:1 on white ice behind the text, and from there a long way out: a short one looks like a box. The steps follow a smooth curve, as in Stage.svelte. */
+/* 4.5:1 on white ice behind the text, and from there a long way out: a short one looks like a box. The steps follow a smooth
+   curve, as in Stage.svelte. One plain ellipse like the shades there: a mask or tiles hold the first card up for 0.1 s and more. */
 .card::before {
   content: ""; position: absolute; z-index: -1; pointer-events: none;
-  --s: 14, 20, 34; --x: 29vw; --y: min(360px, 40svh);
-  inset: calc(-1 * var(--y)) calc(36px - var(--x)) calc(-1 * var(--y)) calc(-1 * var(--card-left));
-  background: linear-gradient(to left, transparent, rgba(var(--s), 0.05) calc(0.17 * var(--x)), rgba(var(--s), 0.18) calc(0.33 * var(--x)), rgba(var(--s), 0.34) calc(0.5 * var(--x)), rgba(var(--s), 0.50) calc(0.67 * var(--x)), rgba(var(--s), 0.63) calc(0.83 * var(--x)), rgba(var(--s), 0.68) var(--x));
-  mask-image: linear-gradient(transparent, rgba(0, 0, 0, 0.07) calc(0.17 * var(--y)), rgba(0, 0, 0, 0.26) calc(0.33 * var(--y)), rgba(0, 0, 0, 0.5) calc(0.5 * var(--y)), rgba(0, 0, 0, 0.74) calc(0.67 * var(--y)), rgba(0, 0, 0, 0.93) calc(0.83 * var(--y)), #000 var(--y), #000 calc(100% - var(--y)), rgba(0, 0, 0, 0.93) calc(100% - 0.83 * var(--y)), rgba(0, 0, 0, 0.74) calc(100% - 0.67 * var(--y)), rgba(0, 0, 0, 0.5) calc(100% - 0.5 * var(--y)), rgba(0, 0, 0, 0.26) calc(100% - 0.33 * var(--y)), rgba(0, 0, 0, 0.07) calc(100% - 0.17 * var(--y)), transparent);
+  --s: 14, 20, 34; --y: calc(-40% - min(280px, 31svh));
+  inset: var(--y) calc(36px - 33vw) var(--y) calc(-1 * var(--card-left));
+  background: radial-gradient(farthest-side at 0 50%, rgba(var(--s), 0.68) 50%, rgba(var(--s), 0.63) 59%, rgba(var(--s), 0.50) 67%, rgba(var(--s), 0.34) 75%, rgba(var(--s), 0.18) 84%, rgba(var(--s), 0.05) 92%, transparent 100%);
 }
 .card p { margin: 0 0 14px; hyphens: manual; text-wrap: pretty; }
 .title-card { margin-top: var(--gap-chapter); }
@@ -82,7 +82,7 @@ img { max-width: 100%; height: auto; display: block; }
 }
 @media (max-width: 900px) and (min-height: 501px), (max-width: 900px) and (orientation: portrait) {
   .card::before {
-    inset: -120px calc(50% - 50vw) -180px; mask-image: none;
+    inset: -120px calc(50% - 50vw) -180px;
     background:
       linear-gradient(to top, rgba(var(--s), 0.64), rgba(var(--s), 0.58) 20%, rgba(var(--s), 0.42) 40%, rgba(var(--s), 0.22) 60%, rgba(var(--s), 0.06) 80%, transparent) 0 0 / 100% 120px no-repeat,
       linear-gradient(rgba(var(--s), 0.64) 0 0) 0 120px / 100% calc(100% - 300px) no-repeat,
