@@ -27,7 +27,7 @@ npm --prefix app run preview -- --port 4331
 Visual QA in headless Chrome (works while the in-app browser is hidden):
 
 ```bash
-node tools/qa/screenshot-chapters.mjs --base http://localhost:4331 --lang en --out qa-shots
+node tools/qa/shoot-beats.mjs --url http://localhost:4331 --lang en --out qa-shots
 ```
 
 ### Deploy

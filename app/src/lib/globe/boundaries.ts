@@ -1,7 +1,7 @@
 /**
- * Plate boundaries of the PALEOMAP model on the globe: lines from globe/plates/{age}.json, one file
- * per full Myr. The model has none before 100 Ma, so nothing is loaded or drawn there, and the key
- * says so. Between two full Myr both sets are drawn and cross-fade, so the lines do not step.
+ * Plate boundaries of the PALEOMAP model on the globe: one set of lines per full Myr. The model has none
+ * before 100 Ma, so nothing is loaded or drawn there, and the key says so. Between two full Myr both sets
+ * are drawn and cross-fade, so the lines do not step.
  * Fetching, parsing and the conversion to the sphere run in a worker.
  */
 import * as THREE from 'three';
@@ -99,7 +99,7 @@ export class Boundaries {
         if (age < 0 || age > OLDEST_BOUNDARY_MA || this.entries.has(age)) continue;
         this.entries.set(age, { group: null, geoms: [] });
         this.loading++;
-        const url = new URL(`${this.dataBase}/globe/plates/${age}.json`, location.href).href;
+        const url = new URL(`${this.dataBase}/globe/motion/boundaries.bin`, location.href).href;
         this.worker.postMessage({ age, url, radius: RADIUS } satisfies BoundaryRequest);
       }
     }

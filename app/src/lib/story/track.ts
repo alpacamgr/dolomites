@@ -51,6 +51,7 @@ const DOLOMITES = { lat: 46.5, lon: 11.8 };
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 const smooth = (t: number) => t * t * (3 - 2 * t);
+const unsmooth = (v: number) => 0.5 - Math.sin(Math.asin(1 - 2 * v) / 3);
 const wrap180 = (d: number) => ((((d + 180) % 360) + 360) % 360) - 180;
 
 function mixGlobe(a: GlobeCamera, b: GlobeCamera, t: number): GlobeCamera {
@@ -99,13 +100,14 @@ function arriving(s: Stop, t: number): GlobeCamera | TerrainCamera {
   return { ...c, zoom: c.zoom - 0.45 * (1 - t), bearing: c.bearing - 8 * (1 - t) };
 }
 
+/** Eased like the camera between two points, so that time and camera start and stop together. */
 function along(points: Point[], y: number): number {
   if (y <= points[0][0]) return points[0][1];
   for (let i = 1; i < points.length; i++) {
     const [y1, v1] = points[i];
     if (y > y1) continue;
     const [y0, v0] = points[i - 1];
-    return y1 === y0 ? v1 : lerp(v0, v1, (y - y0) / (y1 - y0));
+    return y1 === y0 ? v1 : lerp(v0, v1, smooth((y - y0) / (y1 - y0)));
   }
   return points[points.length - 1][1];
 }
@@ -125,7 +127,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     s.rest = s.y <= 0 ? 0 : Math.min(REST * screen, room * 0.3);
   });
 
-  /** time in the chapter's unit along the scroll: linear between the anchors, still while an anchored card is read */
+  /** time in the chapter's unit along the scroll: a glide between the anchors, still while an anchored card is read */
   const clocks: Point[][] = chapters.map((ch, c) => {
     const own = stops.filter((s) => s.chapter === c);
     const last = own[own.length - 1];
@@ -197,7 +199,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       for (let i = 1; i < clock.length; i++) {
         const [y0, v0] = clock[i - 1];
         const [y1, v1] = clock[i];
-        if (v0 >= ma && v1 <= ma) return v0 === v1 ? (y0 + y1) / 2 : lerp(y0, y1, (v0 - ma) / (v0 - v1));
+        if (v0 >= ma && v1 <= ma) return v0 === v1 ? (y0 + y1) / 2 : lerp(y0, y1, unsmooth((v0 - ma) / (v0 - v1)));
       }
     }
     return null;

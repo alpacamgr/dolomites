@@ -7,6 +7,8 @@
  * rather than handing MapLibre the TileJSON URL.
  */
 
+import { AJAXError } from 'maplibre-gl';
+
 export type Bounds = [number, number, number, number];
 
 export interface ResolvedTileJson {
@@ -21,6 +23,8 @@ export interface ResolvedTileJson {
   /** tiles from this zoom on exist only where they touch `detailBounds` (contract 2.1) */
   detailMinZoom: number | null;
   detailBounds: Bounds | null;
+  /** the only tiles that exist, as "z/x/y"; null when the file does not list them */
+  present: Set<string> | null;
 }
 
 export interface DetectedTerrain extends ResolvedTileJson {
@@ -94,7 +98,7 @@ export async function readTileJson(dataBase: string, path: string): Promise<Reso
   const tj = await fetchJson<{
     tiles?: string[]; minzoom?: number; maxzoom?: number; bounds?: number[];
     attribution?: string; encoding?: 'mapbox' | 'terrarium'; tileSize?: number;
-    detail_min_zoom?: number; detail_bbox?: number[];
+    detail_min_zoom?: number; detail_bbox?: number[]; tiles_present?: string[];
   }>(`${dataBase}/${path}`);
   const template = tj?.tiles?.[0];
   if (!tj || !template) return null;
@@ -112,6 +116,7 @@ export async function readTileJson(dataBase: string, path: string): Promise<Reso
     tileSize: tj.tileSize,
     detailMinZoom: tj.detail_min_zoom ?? null,
     detailBounds: asBounds(tj.detail_bbox),
+    present: tj.tiles_present ? new Set(tj.tiles_present) : null,
   };
 }
 
@@ -153,28 +158,29 @@ export async function detectTerrain(dataBase: string): Promise<DetectedTerrain> 
     ringMaxZoom: null,
     detailMinZoom: null,
     detailBounds: null,
+    present: null,
   };
 }
 
+/** Thrown instead of a request: MapLibre goes on as after a missing file and draws the parent tile. */
+export const noTile = (url: string) => new AJAXError(404, 'no such tile', url, new Blob());
+
 /**
- * MapLibre asks for every tile inside the source bounds, but the finest ones exist only in windows: above
- * `ringMaxZoom` in the core box, from `detailMinZoom` in the detail box. A request outside them becomes a
- * `data:,` URL, which the browser drops without a network round trip; MapLibre then draws the parent tile.
+ * MapLibre asks for every tile inside the source bounds, but the finest elevation tiles exist only in windows:
+ * above `ringMaxZoom` in the core box, from `detailMinZoom` in the detail box. A request outside them fails here
+ * as "404", without a network round trip, and MapLibre draws the parent tile. (An empty answer would not do: it
+ * counts as a tile of one pixel, 10 km below the sea, and its neighbours fail with "dem dimension mismatch".)
  */
-export function elevationRequest(t: DetectedTerrain): (url: string) => { url: string } {
+export function checkElevationTile(t: DetectedTerrain): (url: string, z: number, x: number, y: number) => void {
   const windows: Array<[fromZoom: number, box: Bounds]> = [];
   if (t.coreBounds && t.ringMaxZoom != null) windows.push([t.ringMaxZoom + 1, t.coreBounds]);
   if (t.detailBounds && t.detailMinZoom != null) windows.push([t.detailMinZoom, t.detailBounds]);
-  const path = /\/elevation\/(\d+)\/(\d+)\/(\d+)\.[^/]+$/;
   const lon = (x: number, n: number) => (x / n) * 360 - 180;
   const lat = (y: number, n: number) => (Math.atan(Math.sinh(Math.PI * (1 - (2 * y) / n))) * 180) / Math.PI;
-  return (url) => {
-    const m = path.exec(url);
-    if (!m) return { url };
-    const [z, x, y] = [+m[1], +m[2], +m[3]];
+  return (url, z, x, y) => {
     const n = 2 ** z;
     const outside = windows.some(([from, [w, s, e, north]]) => z >= from
       && (lon(x + 1, n) <= w || lon(x, n) >= e || lat(y, n) <= s || lat(y + 1, n) >= north));
-    return { url: outside ? 'data:,' : url };
+    if (outside) throw noTile(url);
   };
 }

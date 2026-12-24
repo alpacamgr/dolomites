@@ -5,7 +5,10 @@
  *
  *   node tools/qa/serve.mjs --dist app/dist --port 4343 &
  *   node tools/qa/interaction-checks.mjs --url http://localhost:4343 --port 9343 [--only layout,mouse,touch]
- *        [--shots <folder>] [--profile <folder for the Chrome profile>]
+ *        [--part 1/3] [--shots <folder>] [--profile <folder for the Chrome profile>]
+ *
+ * Layout takes two minutes: `--only layout --part 1/3` checks every third size; the parts run side by side, each on
+ * its own --port.
  *
  *   layout  seven screen sizes in three languages: overflow, text of 12 px or more, 44 px controls on touch
  *   mouse   1280x720: jumps both ways, toy by keyboard, language switch, lost context of both engines
@@ -159,7 +162,8 @@ const LAYOUT = (touch) => `(() => {
 })()`;
 
 async function layout(b) {
-  for (const size of SIZES) {
+  const [part, parts] = (args.part ?? '1/1').split('/').map(Number);
+  for (const size of SIZES.filter((_, i) => i % parts === part - 1)) {
     await b.setView(size);
     for (const lang of LANGS) {
       const where = `${size.width}x${size.height} ${lang}`;
