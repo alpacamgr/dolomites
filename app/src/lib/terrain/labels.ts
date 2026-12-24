@@ -8,10 +8,33 @@ import type * as GeoJSON from 'geojson';
 import type { ViewPadding } from '../scene-api';
 
 const FADE_MS = 250;
+/** On a wide screen the age plate and the closed key lie at the right edge (components/TimeRail, MapKey): [width, height] px */
+const AGE_PLATE = [276, 214];
+const MAP_KEY = [500, 104];
 /** kept free between a name and the padding edge, px */
 const MARGIN = 10;
 const FONT_FAMILY = 'Source Serif 4';
 export const PEAK_FONT = { [FONT_FAMILY]: '/fonts/source-serif-4-600.woff2' };
+
+/**
+ * Fault names from the name field of the fault database, one per composite source, at the point of its line
+ * nearest to the middle of the Dolomites. `strings` can hold a translation of a name, never a new one.
+ */
+export function faultNames(fc: GeoJSON.FeatureCollection<GeoJSON.Geometry | null>, strings: Record<string, string>): GeoJSON.Feature[] {
+  const [lon, lat] = [11.85, 46.45];
+  return fc.features.flatMap((f): GeoJSON.Feature[] => {
+    const p = f.properties;
+    if (p?.type !== 'composite_top' || !p.name || f.geometry?.type !== 'LineString') return [];
+    const off = ([x, y]: GeoJSON.Position) => ((x - lon) * 0.69) ** 2 + (y - lat) ** 2;
+    const at = f.geometry.coordinates.reduce((a, b) => (off(b) < off(a) ? b : a));
+    return [{ type: 'Feature', properties: { label: strings[`stage.fault.${p.idsource}`] ?? p.name }, geometry: { type: 'Point', coordinates: at } }];
+  });
+}
+export const FAULT_NAMES = {
+  id: 'faults-names', type: 'symbol', source: 'diss-3-3-1', filter: ['==', ['geometry-type'], 'Point'],
+  layout: { 'text-field': ['get', 'label'], 'text-font': [FONT_FAMILY], 'text-size': 15, 'text-anchor': 'bottom', 'text-offset': [0, -0.55], 'text-max-width': 30 },
+  paint: { 'text-color': '#fff4e4', 'text-halo-color': '#7a1f0f', 'text-halo-width': 2.2, 'text-opacity': 1 },
+} as maplibregl.SymbolLayerSpecification;
 
 interface Peak { id: string; at: [number, number]; width: number; lines: number; opacity: number }
 
@@ -60,8 +83,8 @@ export class PeakLabels {
         'symbol-sort-key': ['get', 'rank'],
       },
       paint: {
-        'text-color': '#fff8ee',
-        'text-halo-color': 'rgba(18,22,34,.85)', 'text-halo-width': 1.6, 'text-halo-blur': 0.5,
+        // a solid edge without blur: on ice and sunlit rock a soft one turns into a grey smudge
+        'text-color': '#fffdf8', 'text-halo-color': '#10141d', 'text-halo-width': 1.9,
         'text-opacity': ['number', ['feature-state', 'opacity'], 0],
       },
     });
@@ -85,8 +108,9 @@ export class PeakLabels {
       if (!p || shown.size === this.limit) continue;
       const q = this.map.project(p.at);
       const half = p.width / 2 + MARGIN;
-      if (q.x - half > padding.left && q.x + half < w - padding.right
-        && q.y - this.size * (0.6 + p.lines * 1.15) - MARGIN > padding.top && q.y < h - padding.bottom) shown.add(id);
+      const top = q.y - this.size * (0.6 + p.lines * 1.15) - MARGIN;
+      const covered = w > 900 && ((q.x + half > w - AGE_PLATE[0] && top < AGE_PLATE[1]) || (q.x + half > w - MAP_KEY[0] && q.y > h - MAP_KEY[1]));
+      if (q.x - half > padding.left && q.x + half < w - padding.right && top > padding.top && q.y < h - padding.bottom && !covered) shown.add(id);
     }
     const early = now < this.startAt && dt !== Infinity;
     for (const p of this.peaks.values()) {

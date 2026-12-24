@@ -37,26 +37,28 @@
     "open": "Key",
     "title": "What you see",
     "relief": "Relief: observed. Light and colour: illustrative.",
+    "relief_note": "Heights: a 2.5 m model around Val Gardena and the Seiser Alm, a 10 m model on the Trentino side and in the rest of Italy.",
     "reefs": "Reef rock of the Middle Triassic",
     "reefs_note": "Painted by rock unit from the geological maps. In Veneto the map mixes in younger rock, so it is drawn paler there.",
     "volcanics": "Lava and other volcanic rock of the Triassic",
     "volcanics_note": "Painted by rock unit from the geological maps.",
     "ice": "Ice in the model",
-    "ice_limit": "Mapped ice limit",
-    "glaciers_today": "Glaciers today",
+    "glaciers_today": "Glaciers in 2003",
     "glaciers_1850": "Glaciers around 1850",
-    "faults": "Faults",
+    "faults": "Faults that can cause strong earthquakes",
+    "faults_note": "From a database of possible earthquake sources, not a map of all faults.",
     "globe": "Land and sea of the past",
     "globe_note": "Relief: PaleoDEM, every 5 million years. Movement in between: rotations of the same plate model.",
     "plates": "Continents and plate edges",
     "plates_note": "The model has plate edges only from 100 million years ago.",
     "marker": "The Dolomites",
-    "marker_note": "The place where they stand today, carried back in time by the plate model.",
+    "marker_note": "The dot: the place where they stand today, carried back in time by the plate model.",
     "age_map_on": "See every rock by age",
     "age_map_off": "Hide the rock ages",
     "age_map": "Rock by age, as mapped",
     "scales": "Coarser maps in view: {list}.",
     "credits": "Credits",
+    "geology_download": "Our merged geological map as vector tiles, CC BY-SA 4.0",
     "chapters": "Chapters"
   },
   "rock": {
@@ -85,6 +87,11 @@
       "ispra-geologia-100k-inspire": "Geological map of Italy 1:100,000 (ISPRA)",
       "geosphere-geologicunits-500k": "Geological units of Austria, 1:500,000 (GeoSphere Austria)"
     }
+  },
+  "fault": {
+    "ATCS010": "Western Periadriatic",
+    "ITCS048": "Giudicarie",
+    "ATCS012": "Brenner"
   },
   "still": {
     "lost": "The 3D view has stopped.",

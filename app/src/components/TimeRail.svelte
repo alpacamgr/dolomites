@@ -64,7 +64,7 @@
     <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2 3.5 6l4 4" /></svg>
   </button>
 
-  <div class={['age', { over: chapters[chapter].view === 'terrain' }]}>
+  <div class="age">
     <span class="numeral">{age.numeral}</span>
     <span class="unit">{age.unit}</span>
     <span class="period">{#if age.color}<i style:background={age.color}></i>{/if}<span>{age.period}</span></span>
@@ -148,11 +148,11 @@
   .axis:hover .ticks, .axis:focus-within .ticks { opacity: 1; }
 
   .age {
-    position: absolute; right: 16px; bottom: calc(100svh - 60px); transform: translateY(100%);
-    display: grid; justify-items: end; padding: 14px 20px 14px 24px; border-radius: var(--r-card);
-    font: var(--type-control); text-align: right; transition: background-color 300ms;
+    /* fixed box, 12 px below the header: a plate that follows its text would jump at every chapter */
+    position: absolute; right: 16px; top: calc(104px - 100svh); width: 260px; padding: 14px 20px;
+    display: grid; justify-items: end; border: 1px solid var(--line); border-radius: var(--r-card);
+    background: var(--card); font: var(--type-control); text-align: right;
   }
-  .age.over { background: var(--card); }
   .numeral { font: var(--type-age); font-variant-numeric: tabular-nums lining-nums; letter-spacing: -0.01em; white-space: nowrap; }
   .unit { margin-top: 4px; white-space: nowrap; }
   .period span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
@@ -160,6 +160,7 @@
   .period i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
   .map-today { margin-top: 2px; color: var(--paper-2); font: var(--type-note); }
 
+  @media (max-width: 900px), (orientation: landscape) and (max-height: 500px) { .age { width: auto; border: 0; background: none; } }
   @media (max-width: 900px) {
     .rail {
       inset: max(8px, env(safe-area-inset-top)) 12px auto; height: 64px; padding: 0;
@@ -168,10 +169,9 @@
     .arrow { top: 4px; left: 2px; }
     .next { left: auto; right: 2px; }
     .age {
-      position: static; transform: none; height: 54px; padding: 0 46px; align-content: center; justify-content: center; justify-items: center;
+      position: static; height: 54px; padding: 0 46px; align-content: center; justify-content: center; justify-items: center;
       grid-template-columns: auto auto; column-gap: 8px;
     }
-    .age.over { background: none; }
     .unit { align-self: end; margin: 0 0 2px; font: var(--type-note); }
     .period { grid-column: 1 / -1; min-height: 16px; font: var(--type-note); }
     .map-today, .ticks, .stop, .seg b { display: none; }
@@ -189,10 +189,9 @@
     .arrow { top: 0; left: 0; }
     .next { left: auto; right: 0; }
     .age {
-      position: static; transform: none; height: 44px; padding: 0 46px; display: flex; align-items: baseline; justify-content: center; gap: 8px;
+      position: static; height: 44px; padding: 0 46px; display: flex; align-items: baseline; justify-content: center; gap: 8px;
       font: var(--type-note);
     }
-    .age.over { background: none; }
     .numeral { font-size: 24px; line-height: 44px; }
     .unit { align-self: auto; margin: 0; }
     .map-today, .axis { display: none; }

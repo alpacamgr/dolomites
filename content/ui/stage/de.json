@@ -37,26 +37,28 @@
     "open": "Legende",
     "title": "Was du siehst",
     "relief": "Relief: gemessen. Licht und Farbe: illustrativ.",
+    "relief_note": "Höhen: ein 2,5-m-Modell rund um Gröden und die Seiser Alm, ein 10-m-Modell auf der Trentiner Seite und im übrigen Italien.",
     "reefs": "Riffgestein der Mitteltrias",
     "reefs_note": "Nach Gesteinseinheiten der geologischen Karten eingefärbt. Im Veneto mischt die Karte jüngeres Gestein darunter, deshalb ist es dort blasser.",
     "volcanics": "Lava und anderes Vulkangestein der Trias",
     "volcanics_note": "Nach Gesteinseinheiten der geologischen Karten eingefärbt.",
     "ice": "Eis im Modell",
-    "ice_limit": "Kartierter Eisrand",
-    "glaciers_today": "Gletscher heute",
+    "glaciers_today": "Gletscher 2003",
     "glaciers_1850": "Gletscher um 1850",
-    "faults": "Störungen",
+    "faults": "Störungen, die starke Erdbeben auslösen können",
+    "faults_note": "Aus einer Datenbank möglicher Erdbebenquellen, keine Karte aller Störungen.",
     "globe": "Land und Meer der Vergangenheit",
     "globe_note": "Relief: PaleoDEM, alle 5 Millionen Jahre. Bewegung dazwischen: Rotationen desselben Plattenmodells.",
     "plates": "Kontinente und Plattengrenzen",
     "plates_note": "Plattengrenzen enthält das Modell erst ab 100 Millionen Jahren vor heute.",
     "marker": "Die Dolomiten",
-    "marker_note": "Der heutige Ort, vom Plattenmodell in die Vergangenheit zurückgeführt.",
+    "marker_note": "Der Punkt: ihr heutiger Ort, vom Plattenmodell in die Vergangenheit zurückgeführt.",
     "age_map_on": "Alle Gesteine nach Alter zeigen",
     "age_map_off": "Gesteinsalter ausblenden",
     "age_map": "Gestein nach Alter, laut Karte",
     "scales": "Gröbere Karten im Bild: {list}.",
     "credits": "Nachweise",
+    "geology_download": "Unsere zusammengeführte geologische Karte als Vektorkacheln, CC BY-SA 4.0",
     "chapters": "Kapitel"
   },
   "rock": {
@@ -85,6 +87,11 @@
       "ispra-geologia-100k-inspire": "Geologische Karte Italiens 1:100.000 (ISPRA)",
       "geosphere-geologicunits-500k": "Geologische Einheiten Österreichs, 1:500.000 (GeoSphere Austria)"
     }
+  },
+  "fault": {
+    "ATCS010": "Periadriatische Naht, Westteil",
+    "ITCS048": "Judikarien-Linie",
+    "ATCS012": "Brenner"
   },
   "still": {
     "lost": "Die 3D-Ansicht wurde angehalten.",

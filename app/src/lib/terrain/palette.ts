@@ -12,8 +12,12 @@ export type Rgba = [r: number, g: number, b: number, a: number];
 export interface LookSpec {
   /** tint by height, one colour per entry of HEIGHTS */
   relief: string[];
-  /** One strong light. MapLibre's "multidirectional" divides every light by their number, which looks flat. */
-  light: { direction: number; altitude: number; exaggeration: number; highlight: string; shadow: string };
+  /**
+   * One strong light. MapLibre's "multidirectional" divides every light by their number, which looks flat.
+   * `exaggeration` at zoom 8.5 and from zoom 11.5 on: seen from afar every gully is one pixel wide, and full
+   * shading looks like crumpled paper.
+   */
+  light: { direction: number; altitude: number; exaggeration: [far: number, near: number]; highlight: string; shadow: string };
   /** drawn over the shaded relief, one colour per entry of VEIL_HEIGHTS: the valleys the sun has already left */
   veil: string[];
   sky: string;
@@ -28,20 +32,22 @@ const VEIL_HEIGHTS = [1, 1000, 1600, 2100, 2600];
 
 /**
  * Start values came from the brief, section 3.3; changed after comparing variants on screen
- * (2026-12-24): the brief's dusk was brown and flat, its day milky.
+ * (2026-12-24): the brief's dusk was brown and flat, its day milky; the next day was olive and noisy.
  */
 export const LOOKS: Record<Look, LookSpec> = {
+  // Morning: the sun is on the rock, forests and valleys still lie in cool shade. Greener than ice, so that
+  // no valley floor and no plain is taken for water.
   day: {
-    relief: ['#51665a', '#5c7060', '#708069', '#8a9078', '#aaa48a', '#c2b69c', '#d6c9b1', '#e4dac8', '#f0eadf', '#fcfaf6'],
-    light: { direction: 305, altitude: 38, exaggeration: 0.52, highlight: 'rgba(255,238,206,.55)', shadow: 'rgba(38,56,92,.55)' },
-    veil: Array(5).fill('rgba(81,102,90,0)'),
-    sky: '#7fa3c4', horizon: '#e9e4da', fog: '#b9c8d4',
+    relief: ['#3a4e5a', '#435861', '#55696e', '#707f7e', '#9d988c', '#c0ab99', '#dcc1aa', '#f0d6c0', '#fbe9d9', '#fffaf4'],
+    light: { direction: 285, altitude: 34, exaggeration: [0.3, 0.5], highlight: 'rgba(255,206,164,.6)', shadow: 'rgba(40,46,88,.62)' },
+    veil: ['rgba(58,82,90,.8)', 'rgba(66,90,96,.66)', 'rgba(90,108,110,.38)', 'rgba(138,132,130,.14)', 'rgba(160,150,145,0)'],
+    sky: '#5a84b4', horizon: '#fdd5b8', fog: '#93a6b8',
     blend: { sky: 0.6, horizonFog: 0.75, ground: 0.5 },
   },
   // Enrosadira: only the high rock still has the low western sun, the valleys lie in blue shade.
   dusk: {
     relief: ['#1c2839', '#25344a', '#38485f', '#525e74', '#777788', '#a0898f', '#ca9a90', '#eeb09a', '#ffcdb2', '#fff4e6'],
-    light: { direction: 255, altitude: 30, exaggeration: 0.5, highlight: 'rgba(255,160,125,.6)', shadow: 'rgba(30,36,72,.62)' },
+    light: { direction: 255, altitude: 30, exaggeration: [0.5, 0.5], highlight: 'rgba(255,160,125,.6)', shadow: 'rgba(30,36,72,.62)' },
     veil: ['rgba(30,44,68,.82)', 'rgba(34,47,72,.7)', 'rgba(44,54,82,.5)', 'rgba(66,64,90,.22)', 'rgba(80,60,74,0)'],
     sky: '#2f4064', horizon: '#f6b296', fog: '#66698c',
     blend: { sky: 0.6, horizonFog: 0.8, ground: 0.5 },
@@ -76,7 +82,8 @@ export function mixLooks(t: number, quiet = 0) {
     hillshade: {
       'hillshade-illumination-direction': n(day.light.direction, dusk.light.direction),
       'hillshade-illumination-altitude': n(day.light.altitude, dusk.light.altitude),
-      'hillshade-exaggeration': n(day.light.exaggeration, dusk.light.exaggeration),
+      'hillshade-exaggeration': ['interpolate', ['linear'], ['zoom'],
+        8.5, n(day.light.exaggeration[0], dusk.light.exaggeration[0]), 11.5, n(day.light.exaggeration[1], dusk.light.exaggeration[1])],
       'hillshade-highlight-color': css(calm(mix(day.light.highlight, dusk.light.highlight))),
       'hillshade-shadow-color': css(mix(day.light.shadow, dusk.light.shadow)),
     },
@@ -134,7 +141,7 @@ export function isDatedColor(color: unknown): color is string {
 
 /** DISS 3.3.1 source types: individual (polygon), composite_top / debated (lines). */
 export function faultColorExpression(): unknown[] {
-  return ['match', ['get', 'type'], 'debated', '#6f5a4c', '#8f2d1c'];
+  return ['match', ['get', 'type'], 'debated', '#6f5a4c', '#b8321a'];
 }
 
 /**

@@ -13,5 +13,6 @@
   .dash { box-shadow: none; }
   .dash { border-top-style: dashed; }
   .ring { width: 12px; margin: 0 3px; border: 3px solid var(--c); border-radius: 50%; }
-  .relief { background: linear-gradient(90deg, #1c2f43, #7398a1 42%, #94886a 42%, #dcc09b); }
+  /* half sea, half land; two flat colours, because a gradient costs a slow first paint */
+  .relief { border-left: 8px solid #7398a1; background: #b3a07c; }
 </style>

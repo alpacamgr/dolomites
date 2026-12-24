@@ -38,7 +38,7 @@ import {
 } from './palette';
 import { detectTerrain, elevationRequest, fetchJson, readTileJson, type DetectedTerrain, type IceIndex, type Meta } from './data';
 import { IceLayer } from './ice';
-import { PeakLabels, PEAK_FONT } from './labels';
+import { FAULT_NAMES, faultNames, PeakLabels, PEAK_FONT } from './labels';
 import { unitKey, type GeologyFocus, type GeologyKeyData } from '../story/geologyKey';
 
 export interface TerrainOptions {
@@ -97,7 +97,7 @@ interface GeologyMeta extends Meta {
 const ORDER = [
   // rock colours sit under the hillshade so the relief keeps reading through them
   'color-relief', 'geology-fill', 'geology-reefs', 'geology-volcanics', 'hillshade', 'valley-shade', 'geology-gaps', 'geology-line',
-  'geology-extent', 'ice', 'lgm-line', 'lia-casing', 'lia-line', 'rgi-fill', 'rgi-line', 'faults-casing', 'faults-line', 'pick', 'peaks',
+  'geology-extent', 'ice', 'lgm-line', 'lia-casing', 'lia-line', 'rgi-fill', 'rgi-line', 'faults-casing', 'faults-line', 'faults-names', 'pick', 'peaks',
 ];
 
 type Position = [number, number];
@@ -107,7 +107,7 @@ interface GeoJsonOverlay {
   file: string;
   layers: maplibregl.AddLayerObject[];
   /** optional client-side reduction of the file before it is drawn */
-  transform?: (fc: FeatureCollection) => FeatureCollection;
+  transform?: (fc: FeatureCollection, strings: Record<string, string>) => FeatureCollection;
 }
 
 const zoomWidth = (z0: number, w0: number, z1: number, w1: number) =>
@@ -119,7 +119,7 @@ const zoomWidth = (z0: number, w0: number, z1: number, w1: number) =>
  * surface-projection rectangle plus its top trace stored as a zero-area ring (A, B, A, A);
  * the trace is kept, the rectangles are not drawn.
  */
-function faultTraces(fc: FeatureCollection): FeatureCollection {
+function faultTraces(fc: FeatureCollection, strings: Record<string, string>): FeatureCollection {
   const area = (ring: Position[]) => {
     let a = 0;
     for (let i = 0; i < ring.length - 1; i++) a += ring[i][0] * ring[i + 1][1] - ring[i + 1][0] * ring[i][1];
@@ -138,7 +138,7 @@ function faultTraces(fc: FeatureCollection): FeatureCollection {
       if (pts.length >= 2) out.push({ type: 'Feature', properties: f.properties, geometry: { type: 'LineString', coordinates: pts } });
     }
   }
-  return { type: 'FeatureCollection', features: out };
+  return { type: 'FeatureCollection', features: [...out, ...faultNames(fc, strings)] };
 }
 
 const OVERLAYS: Record<string, GeoJsonOverlay> = {
@@ -175,10 +175,11 @@ const OVERLAYS: Record<string, GeoJsonOverlay> = {
       // light casing keeps the thin traces legible on dark valleys
       { id: 'faults-casing', type: 'line', source: 'diss-3-3-1',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': '#fff4e4', 'line-width': zoomWidth(8, 5.5, 12, 8), 'line-opacity': 0.75 } },
+        paint: { 'line-color': '#fff4e4', 'line-width': zoomWidth(8, 6.5, 12, 8.5), 'line-opacity': 0.85 } },
       { id: 'faults-line', type: 'line', source: 'diss-3-3-1',
         layout: { 'line-cap': 'round', 'line-join': 'round' },
-        paint: { 'line-color': faultColorExpression() as never, 'line-width': zoomWidth(8, 3, 12, 4.5), 'line-opacity': 1 } },
+        paint: { 'line-color': faultColorExpression() as never, 'line-width': zoomWidth(8, 3.8, 12, 5), 'line-opacity': 1 } },
+      FAULT_NAMES,
     ],
   },
 };
@@ -241,7 +242,7 @@ function hatchPattern(): ImageData {
 }
 
 /** Paint property that fades a layer. */
-const opacityOf = (type: string) => (type === 'raster' ? 'raster-opacity' : type === 'fill' ? 'fill-opacity' : 'line-opacity');
+const opacityOf = (type: string) => (type === 'raster' ? 'raster-opacity' : type === 'fill' ? 'fill-opacity' : type === 'symbol' ? 'text-opacity' : 'line-opacity');
 const shortWay = (deg: number) => ((((deg + 180) % 360) + 360) % 360) - 180;
 
 export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine {
@@ -707,7 +708,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     ]);
     if (!map || (o.transform && !fc)) return;
     if (meta) metas.set(id, meta);
-    map.addSource(id, { type: 'geojson', data: fc ? o.transform!(fc) as GeoJSON.GeoJSON : url, tolerance: 0.5 });
+    map.addSource(id, { type: 'geojson', data: fc ? o.transform!(fc, strings) as GeoJSON.GeoJSON : url, tolerance: 0.5 });
     for (const l of o.layers) addOrdered({ ...l, layout: { ...(l as { layout?: object }).layout, visibility: 'none' } } as maplibregl.AddLayerObject);
     const base = o.layers.map((l) => (l as unknown as { paint: Record<string, number> }).paint[opacityOf(l.type)]);
     addFade(id, COLOR_MS, (v) => drawLayers(o.layers, base, v));

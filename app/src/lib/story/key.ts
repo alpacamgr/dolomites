@@ -17,10 +17,9 @@ export interface KeyEntry {
 /** Colours of the thematic layers, as the engines draw them, in the order the key lists them. */
 const LAYERS: Record<string, Pick<KeyEntry, 'id' | 'kind' | 'color' | 'note'>> = {
   'seguinot2018-alps-1km': { id: 'ice', kind: 'fill', color: '#dcebf3' },
-  'glacimontis-lgm': { id: 'ice_limit', kind: 'dash', color: '#eaf6ff' },
   'rgi7-region11': { id: 'glaciers_today', kind: 'fill', color: '#d6efff' },
   'reinthaler-paul-2025-lia': { id: 'glaciers_1850', kind: 'dash', color: '#f2fbff' },
-  'diss-3-3-1': { id: 'faults', kind: 'line', color: '#8f2d1c' },
+  'diss-3-3-1': { id: 'faults', kind: 'line', color: '#b8321a', note: true },
   'scotese-paleodem-2018-v2': { id: 'globe', kind: 'relief', color: '', note: true },
   'scotese-wright-2018-model': { id: 'plates', kind: 'line', color: '#f3a58f', note: true },
 };

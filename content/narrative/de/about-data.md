@@ -11,7 +11,7 @@ Jede Behauptung in dieser Geschichte hat eine Quelle. Der Knopf „Quelle“ auf
 
 Das Relief ist gemessen, und wir überhöhen es nicht. Rund um Gröden stammt es aus dem 2,5-Meter-Geländemodell des Landes Südtirol [@bz-dtm-25], im übrigen Italien aus dem 10-Meter-Modell TINITALY [@tarquini-2023], jenseits der Grenze von Copernicus [@copernicus-dem].
 
-Die Gesteine stammen aus öffentlichen geologischen Karten von Südtirol [@bolzano-geologia], dem Trentino [@pat-geologia], Venetien [@veneto-litologia], Italien [@ispra-geologia-100k], der Schweiz [@swisstopo-geocover] und Österreich [@geosphere-ge-500k]. Manche sind genau, manche grob. Wir haben sie zusammengefügt und veröffentlichen das Ergebnis unter CC BY-SA 4.0.
+Die Gesteine stammen aus öffentlichen geologischen Karten von Südtirol [@bolzano-geologia], dem Trentino [@pat-geologia], Venetien [@veneto-litologia], Italien [@ispra-geologia-100k], der Schweiz [@swisstopo-geocover] und Österreich [@geosphere-ge-500k]. Manche sind genau, manche grob. Wir haben sie zusammengefügt und veröffentlichen das [Ergebnis](/data/terrain/geology/tiles.json) unter CC BY-SA 4.0.
 
 ## Der Globus
 

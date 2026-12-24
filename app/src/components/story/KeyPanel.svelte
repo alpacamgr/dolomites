@@ -43,7 +43,7 @@
       {#if e.cites.length}<p class="cites">{e.cites.join('; ')}</p>{/if}
     </li>
   {/each}
-  {#if terrain}<li><p>{t('relief')}</p></li>{/if}
+  {#if terrain}<li><p>{t('relief')}</p><p>{t('relief_note')}</p></li>{/if}
 </ul>
 
 {#if terrain && ageMap !== null}
@@ -79,6 +79,8 @@
     {#each attributions as a (a)}
       <li>{#each splitLicenses(a, licenses) as part}{#if part.url}<a href={part.url} rel="license noopener">{part.text}</a>{:else}{part.text}{/if}{/each}</li>
     {/each}
+    <!-- ADR 0008: the share-alike source asks us to offer what we made of it -->
+    {#if terrain}<li><a href="/data/terrain/geology/tiles.json">{t('geology_download')}</a></li>{/if}
   </ul>
 {/if}
 
