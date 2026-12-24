@@ -48,6 +48,18 @@ FORCE_REBUILD=1 E:/Projects/Dolomites/.venv/Scripts/python.exe data/scripts/plat
 E:/Projects/Dolomites/.venv/Scripts/python.exe data/scripts/plates/preview.py
 ```
 
+```bash
+# 4. Relief that moves (docs/04 section 1.4): 61 elevation slices, the plate under every cell and the
+#    rotations of 150 plates for every full Myr, into app/public/data/globe/motion/. Reads the PaleoDEM and
+#    ETOPO rasters below DOLOMITES_RAW (default data/raw). --only 45,50 or --part relief,plates,rotations,meta
+#    rebuild a part.
+E:/Projects/Dolomites/.venv/Scripts/python.exe data/scripts/plates/build_motion.py
+
+# 5. How well does the movement explain the next map? Moves every slice 5 Myr and compares it with the next
+#    one, writes motion/check.json. Then run step 4 with --part meta, which copies the summary into meta.json.
+E:/Projects/Dolomites/.venv/Scripts/python.exe data/scripts/plates/check_motion.py
+```
+
 After a model or texture change, open the three `overlay_{age}.png` files: the
 red outlines must follow the painted land and shelf edges. If they do not,
 check the layer, the frame and lon/lat order before shipping anything.
