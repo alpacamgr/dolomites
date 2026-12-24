@@ -300,6 +300,7 @@ await step('faults', async () => {
   await open('/en/crystals/', `document.querySelector('.key button')`);
   check('no colours: the key says so instead of explaining them', (await ev(`document.querySelector('.key').textContent`)).includes(ui.en.ground_failed));
   await b.block([]);
+  check('nothing lies over the middle of "try again"', await ev(`(() => { const b = document.querySelector('.key button'), r = b.getBoundingClientRect(); return document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2) === b; })()`));
   await ev(`document.querySelector('.key button').click()`);
   await until(`document.querySelector('.key .good')`, 8000);
   check('and one press loads them', true);

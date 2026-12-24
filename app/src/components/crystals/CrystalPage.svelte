@@ -535,6 +535,8 @@
   .foot button:hover { text-decoration-color: currentColor; }
   .credit button { margin-left: 2px; text-align: right; }
   .key button { margin-left: 8px; }
+  /* its 44 px and those of the photo button below must not overlap */
+  .key:has(button) { margin-bottom: 26px; }
   .key i { forced-color-adjust: none; width: 10px; height: 10px; margin: 0 6px 0 10px; border-radius: 3px; }
   .key .good { background: var(--crystal); }
   .key .possible { background: #397370; }

@@ -91,7 +91,7 @@ const DRIFT_DEG = 5;
 const DRIFT_MS = 9000;
 const NAMES_ON_PHONES = 4;
 /** The hollow is made this many cards before its first one, and given back further away than that. */
-const HOLLOW_AHEAD = 6;
+const HOLLOW_AHEAD = 5;
 const HOLLOW_FAR = 8;
 
 const PORTRAIT = '(max-width: 900px)';

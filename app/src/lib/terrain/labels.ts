@@ -13,7 +13,7 @@ const FADE_MS = 400;
  * The age stands at the top right, [width, height] px, and the timeline or the key at the bottom (components/TimeRail, MapKey):
  * on a wide screen, and on a phone that lies on its side. Upright, all of it is in the padding.
  */
-const HUD = { wide: { age: [320, 160], bottom: 100 }, low: { age: [230, 62], bottom: 48 } };
+const HUD = { wide: { age: [320, 132], bottom: 100 }, low: { age: [230, 62], bottom: 48 } };
 /** metres between a summit and its name; seen level and from close by that is a good part of the screen */
 const ABOVE_M = 120;
 /** kept free between a name that appears and the padding edge, px; once there it stays until it touches the edge */

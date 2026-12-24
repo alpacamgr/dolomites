@@ -12,7 +12,8 @@
  */
 
 * { box-sizing: border-box; }
-html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+/* no scroll anchoring: the film follows the scroll, and controller.ts keeps the reader's place when a note opens */
+html { color-scheme: dark; -webkit-text-size-adjust: 100%; overflow-anchor: none; }
 html, body { margin: 0; }
 body {
   background: var(--ink); color: var(--paper);
@@ -97,6 +98,8 @@ img { max-width: 100%; height: auto; display: block; }
   }
   .stage-wrap { height: 100vh; }
   .card { margin-left: var(--card-left); font: var(--type-beat); }
+  /* an open note is taller than this screen: its shade has to be wide at the first lines too */
+  .card:has([open])::before { --y: calc(-70% - 31svh); right: calc(36px - 50vw); }
 }
 
 /* the step from the last card into the crystal map, and between the languages, is a fade and not a cut */
