@@ -19,8 +19,8 @@ export const FIND_AT = { lon: 11.72929, lat: 46.60106 };
 /** Metres per pixel at both ends: the relief of the map still holds there. */
 const FAR = 8;
 /** Lengths that have to fit into the free part, metres along and across the animal: the found bones, and all of it. */
-const BONES = { at: [0.26, 0.04], along: 1.55, across: 0.95 };
-const BODY = { at: [0.42, -0.3], along: 5.5, across: 2.5 };
+const BONES = { at: [-0.06, 0.07], along: 1.46, across: 0.8 };
+const BODY = { at: [0.42, -0.2], along: 5.5, across: 2.5 };
 
 const hermite = (keys: number[][], x: number, k: number) => {
   let i = 0;
@@ -39,6 +39,13 @@ const hermite = (keys: number[][], x: number, k: number) => {
   return a[k] + h * slope(i) * t + (3 * (b[k] - a[k]) - h * (2 * slope(i) + slope(i + 1))) * t * t + (h * (slope(i) + slope(i + 1)) - 2 * (b[k] - a[k])) * t ** 3;
 };
 
+/**
+ * The story runs through the act at an uneven pace (FIND in story/track.ts). What happens here is written down by the
+ * scroll instead: 0 at the card, 1 at the next one. So the water has the room that it needs.
+ */
+const PACE = [[0, -0.59], [0.385, 0], [0.44, 0.1], [0.79, 0.42], [1, 0.86]];
+export const wayOf = (t: number) => hermite(PACE, t, 1);
+
 /** t: 0 to 1 through the act `find`. On an upright screen the animal lies upright too (find.ts turns the slab). */
 export function findCamera(t: number, { width, height, padding: p }: Screen): FindCamera {
   const upright = height > width;
@@ -46,15 +53,15 @@ export function findCamera(t: number, { width, height, padding: p }: Screen): Fi
   const fit = (o: { along: number; across: number }) => Math.log2(Math.max(o.along / (upright ? h : w), o.across / (upright ? w : h)));
   const [far, bones, body] = [Math.log2(FAR), fit(BONES), fit(BODY)];
   const keys = [
-    // t, scale, pitch, bearing, x, y
-    [0, far, 46, 190, ...BONES.at],
-    [0.27, bones + 0.35, 24, 199, ...BONES.at],
-    [0.38, bones, 19, 201, ...BONES.at],
-    [0.52, body, 13, 201, ...BODY.at],
-    [0.7, body + 0.06, 13, 200, ...BODY.at],
-    [0.79, body + 0.5, 17, 198, ...BODY.at],
-    [1, far, 50, 180, ...BONES.at],
+    // way, scale, pitch, bearing, x, y
+    [-0.59, far, 46, 190, ...BONES.at],
+    [-0.17, bones + 0.4, 25, 199, ...BONES.at],
+    [0.02, bones, 19, 201, ...BONES.at],
+    [0.25, body, 8, 201, ...BODY.at],
+    [0.5, body + 0.05, 4, 201, ...BODY.at],
+    [0.62, body + 0.5, 6, 199, ...BODY.at],
+    [0.86, far, 50, 180, ...BONES.at],
   ];
-  const [scale, pitch, bearing, x, y] = [1, 2, 3, 4, 5].map((k) => hermite(keys, t, k));
+  const [scale, pitch, bearing, x, y] = [1, 2, 3, 4, 5].map((k) => hermite(keys, wayOf(t), k));
   return { scale: 2 ** scale, pitch, bearing, at: [x, y] };
 }
