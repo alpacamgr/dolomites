@@ -9,7 +9,10 @@
  *   3. if A (or B) shows the same plate there, the candidate really is at p now, and its colour is the
  *      mix of the two slices at those two places, so features coincide instead of ghosting;
  *   4. ground that only one of the two slices has (a closing ocean, new sea floor) fades from or to what
- *      the other slice shows at p; if nothing claims p, the two slices blend in place.
+ *      the other slice shows at p; if nothing claims p, the two slices blend in place;
+ *   5. where the two moved slices still show different things, land here and sea there or a mountain belt in
+ *      another place, a slow blend would draw two coasts at once. There the change-over is short, in the
+ *      middle: before it the ground is that of A, after it that of B, and no coast is drawn that neither has.
  * At t = A or t = B this returns slice A or B unchanged.
  */
 
@@ -44,6 +47,7 @@ export const globeFragmentShader = /* glsl */ `
   varying vec3 vPos;
 
   const float PI = 3.14159265359;
+  float change; // like mixAmount, but short
 
   vec3 turn(vec4 q, vec3 v) { return v + 2.0 * cross(q.xyz, cross(q.xyz, v) + q.w * v); }
 
@@ -85,19 +89,25 @@ export const globeFragmentShader = /* glsl */ `
     return vec4(col, max(land, iced));
   }
 
-  vec4 claim(int plate, vec3 p, vec3 dx, vec3 dy, inout float sum) {
+  /** Both slices for one place: a soft blend where they agree, a short change-over where they do not. */
+  vec4 blend(vec4 ca, vec4 cb) {
+    float differ = max(abs(ca.a - cb.a), smoothstep(0.06, 0.2, distance(ca.rgb, cb.rgb)));
+    return mix(ca, cb, mix(mixAmount, change, differ));
+  }
+
+  vec4 claim(int plate, float share, vec3 p, vec3 dx, vec3 dy, inout float sum) {
     vec4 qa = texelFetch(spin, ivec2(plate, 0), 0);
     vec4 qb = texelFetch(spin, ivec2(plate, 1), 0);
     vec3 a = turn(qa, p);
     vec3 b = turn(qb, p);
     bool inA = plateAt(platesA, a) == plate;
     bool inB = plateAt(platesB, b) == plate;
-    float weight = inA && inB ? 1.0 : inA || inB ? 0.25 : 0.0;
+    float weight = share * (inA && inB ? 1.0 : inA || inB ? 0.25 : 0.0);
     if (weight <= 0.0) return vec4(0.0);
     sum += weight;
     vec4 ca = inA ? ground(reliefA, ice.x, a, turn(qa, dx), turn(qa, dy)) : ground(reliefA, ice.x, p, dx, dy);
     vec4 cb = inB ? ground(reliefB, ice.y, b, turn(qb, dx), turn(qb, dy)) : ground(reliefB, ice.y, p, dx, dy);
-    return weight * mix(ca, cb, mixAmount);
+    return weight * blend(ca, cb);
   }
 
   void main() {
@@ -107,11 +117,13 @@ export const globeFragmentShader = /* glsl */ `
 
     int plateA = plateAt(platesA, p);
     int plateB = plateAt(platesB, p);
+    change = smoothstep(0.4, 0.6, mixAmount);
     float sum = 0.0;
-    vec4 g = claim(plateA, p, dx, dy, sum);
-    if (plateB != plateA) g += claim(plateB, p, dx, dy, sum);
+    // two plates that both claim p take turns in the same way
+    vec4 g = claim(plateA, plateB == plateA ? 1.0 : max(1.0 - change, 0.02), p, dx, dy, sum);
+    if (plateB != plateA) g += claim(plateB, max(change, 0.02), p, dx, dy, sum);
     if (sum > 0.001) g /= sum;
-    else g = mix(ground(reliefA, ice.x, p, dx, dy), ground(reliefB, ice.y, p, dx, dy), mixAmount);
+    else g = blend(ground(reliefA, ice.x, p, dx, dy), ground(reliefB, ice.y, p, dx, dy));
     vec3 albedo = mix(vec3(0.030, 0.045, 0.066), g.rgb, ready);
     float land = g.a * ready;
 
