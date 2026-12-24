@@ -226,7 +226,8 @@ async function networkFaults(b, where) {
     await settle(b);
   }
   await sleep(1500);
-  const missing = await b.ev(`['geology-reefs', 'faults-line', 'lgm-line', 'ice'].filter((id) => !__e.terrain.getMap().getLayer(id))`);
+  const missing = await b.ev(`(() => { const m = __e.terrain.getMap(), s = m.getStyle().sources;
+    return Object.entries({ reefs: m.getLayer('geology-reefs'), ice: m.getLayer('ice'), faults: s['diss-3-3-1']?.data.features, 'ice edge': typeof s['glacimontis-lgm']?.data === 'string' }).filter((e) => !e[1]).map((e) => e[0]); })()`);
   check(where, 'layers whose files failed are there at the second visit', missing.length === 0, missing.join(', '));
 
   await fresh(b);
@@ -284,6 +285,9 @@ async function hiddenContextLoss(b, where) {
     check(where, `${view} lost out of view: covered only when it is shown`, calm && told !== null, `${calm ? '' : 'covers the other view'}${told === null ? ' nothing shown' : ''}`);
     if (told !== null) { await b.ev(`document.querySelector('.still button').click()`); await b.until(`${CLEAR} && !__s.loading`, 12000); }
   }
+  await open(b, 'en');
+  await b.until('__s.live', 20000);
+  await visit(b, 4);
   await visit(b, 5);
   await lose('terrain');
   await b.until(STILL, 3000);
