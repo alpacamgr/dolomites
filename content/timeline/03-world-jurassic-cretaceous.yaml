@@ -69,5 +69,5 @@ scene:
       sources: [lebreton-2021]
     - id: dolomites-drown
       time: 100
-      camera: { lat: 29, lon: 14, distance: 1.9 }
+      camera: { lat: 29, lon: 18, distance: 2 }
       sources: [brandner-keim-2011, bosellini-2003]
