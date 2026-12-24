@@ -155,6 +155,9 @@ export class PeakLabels {
     return busy;
   }
 
+  /** a name is on the screen, or on its way */
+  get drawn() { return this.filtered !== ''; }
+
   /** Let MapLibre load the font and compile the text shader before the first name is needed. */
   warm() {
     if (this.filtered) return;

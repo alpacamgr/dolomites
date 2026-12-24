@@ -434,10 +434,11 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const g = given!;
     const d = drift;
     const m = map!;
+    // only the caller's own path looks out to the horizon of the sea; elsewhere the reader's fingers do not either
     const max = g.pitch > MAX_PITCH ? MAX_PITCH_SEA : MAX_PITCH;
     const nearest = g.zoom > maxTileZoom + 1 ? MAX_ZOOM_SEA : maxTileZoom + 1;
-    if (max > m.getMaxPitch()) m.setMaxPitch(max);
-    if (nearest > m.getMaxZoom()) m.setMaxZoom(nearest);
+    if (max !== m.getMaxPitch()) m.setMaxPitch(max);
+    if (nearest !== m.getMaxZoom()) m.setMaxZoom(nearest);
     m.jumpTo({
       center: [g.lon + (d?.lon ?? 0), g.lat + (d?.lat ?? 0)],
       zoom: g.zoom + (d?.zoom ?? 0),
@@ -446,9 +447,6 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       padding,
       ...(pageOwnsFinger && { elevation: middleHeight() }),
     });
-    // only the caller's own path looks out to the horizon of the sea, not the reader's fingers
-    if (m.getMaxPitch() > max) m.setMaxPitch(max);
-    if (m.getMaxZoom() > nearest) m.setMaxZoom(nearest);
   }
   /** Height of the middle of the view. `ground` is in metres of today's relief. */
   function middleHeight() {
@@ -631,6 +629,43 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     t.tileManager.maxzoom = maxTileZoom + 1;
     t.tileManager.tileSize = t.tileManager.tileManager.tileSize = TERRAIN_TILE_PX;
     (map!.painter.renderToTexture as unknown as { rttSize: number }).rttSize = touch ? 1024 : 2 * TERRAIN_TILE_PX;
+    drapeOnce(t);
+    // MapLibre draws the whole relief a second time, into a depth picture that only names and marks look at
+    const { painter } = map!;
+    const drawDepth = painter.maybeDrawDepth.bind(painter);
+    painter.maybeDrawDepth = () => { if (!pageOwnsFinger || picked || labels?.drawn || fades.get('diss-3-3-1')?.value) drawDepth(); };
+  }
+
+  /**
+   * MapLibre loads the coarser elevation tiles above each tile too, for the mesh. It also paints all of them into the
+   * drape, below the finest one that hides them, and paints the drape again whenever one of them arrives. Leave out
+   * what is hidden: a third of the work for each drape, and fewer of them. (Undocumented: check when MapLibre is updated.)
+   */
+  function drapeOnce({ tileManager: drawn, painter }: NonNullable<maplibregl.Map['terrain']>) {
+    type Id = maplibregl.OverscaledTileID;
+    const dem = drawn.tileManager;
+    const isDem = (id: Id) => dem.getTileByID(id.key)?.tileID === id;
+    const hidden = (id: Id, below: Id) => {
+      if (!below.isChildOf(id)) return false;
+      for (let z = Math.min(below.canonical.z, dem.getSource().maxzoom); z > id.canonical.z; z--) if (dem.getTileByID(below.scaledTo(z).key)?.hasData()) return true;
+      return false;
+    };
+    const coordsOf = drawn.getTerrainCoords.bind(drawn);
+    drawn.getTerrainCoords = (id, ranges) => {
+      if (!isDem(id)) return coordsOf(id, ranges);
+      const all = drawn._renderableTilesKeys;
+      drawn._renderableTilesKeys = all.filter((key) => !hidden(id, drawn.getTileByID(key).tileID));
+      const coords = coordsOf(id, ranges);
+      drawn._renderableTilesKeys = all;
+      return coords;
+    };
+    const release = drawn.releaseRTT.bind(drawn);
+    drawn.releaseRTT = (id) => {
+      if (!isDem(id)) { release(id); return; }
+      for (const tile of Object.values(drawn._tiles)) {
+        if (tile.tileID.equals(id) || id.isChildOf(tile.tileID) || (tile.tileID.isChildOf(id) && !hidden(id, tile.tileID))) tile.releaseRTT(painter);
+      }
+    };
   }
 
   function begin(c: TerrainCamera) {
