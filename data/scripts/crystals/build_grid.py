@@ -23,7 +23,7 @@ import geopandas as gpd
 import numpy as np
 import rasterio
 from pyproj import Transformer
-from rasterio.features import rasterize, shapes
+from rasterio.features import rasterize
 from rasterio.merge import merge
 from rasterio.transform import from_origin
 from rasterio.warp import Resampling, reproject
@@ -280,9 +280,6 @@ def main():
     planes = np.concatenate([a.ravel() for a in (unit, slope2, share200, flags)]).astype("u1")
     (OUT / "grid.bin").write_bytes(gzip.compress(planes.tobytes(), 9, mtime=0))
     write(OUT / "units.json", units)
-    parts = [{"type": "Feature", "properties": {"class": int(v)}, "geometry": lonlat(soften(shape(g)))}
-             for g, v in shapes(cls, mask=cls > 0, transform=T)]
-    write(OUT / "classes.geojson", {"type": "FeatureCollection", "features": parts})
     k, err = fit()
     south_tyrol = top & np.isin(zone, (0, 1, 2))
     write(OUT / "meta.json", {
@@ -299,7 +296,7 @@ def main():
         "favourable_share_no_permit_in_south_tyrol": round(float((south_tyrol & (zone > 0)).sum() / south_tyrol.sum()), 3),
         "site_check": sites, "rules_checked": "2026-12-24",
     }, indent=None)
-    print(len(units), "units;", len(parts), "class parts;", {p.name: p.stat().st_size for p in sorted(OUT.iterdir()) if p.is_file()}, "fit error m", err)
+    print(len(units), "units;", {p.name: p.stat().st_size for p in sorted(OUT.iterdir()) if p.is_file()}, "fit error m", err)
 
 
 if __name__ == "__main__":

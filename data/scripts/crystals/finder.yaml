@@ -1,6 +1,10 @@
 # Kinds of crystal, their host rocks with the evidence, and the texts of the crystal finder. Read by build_finder.py.
 # Host level: 1.0 the geological map itself names the minerals in this rock; 0.7 a source describes them in this rock type;
 #             0.4 only the same eruption or the same reef, small amounts, or an indirect report.
+# `reasons` = sentences that replace the shared ones below where a place is on the list for this kind.
+# `answer`, `words`, `elsewhere` = said first when a reader picks the kind; what the search also understands; recorded finds
+#             outside the map (distance and source come from the research record with that id).
+# The first four kinds share one byte of finder.bin; the fifth has its own (docs/04 section 7.10).
 # `from` = the area a piece of evidence comes from. The check that leaves one area out drops these rows.
 
 kinds:
@@ -71,13 +75,56 @@ kinds:
         - {level: 0.4, source: "Map text of unit WEN names Cipit boulders; no crystal report from this unit"}
       WENa:
         - {level: 0.4, source: "Map text of unit WENa names Cipit boulders; no crystal report from this unit"}
+  - id: pyrite
+    name: {en: "Pyrite, fool's gold", de: "Pyrit, Katzengold", it: "Pirite, oro degli stolti"}
+    minerals: [pyrite]
+    words:
+      en: "pyrites fool's fools gold golden gold-coloured gold-colored cubes cubic shiny metal"
+      de: "pyrite narrengold katzengold goldwürfel goldene goldfarbene gold-würfel würfelförmig kubisch schwefelkies eisenkies"
+      it: "piriti sciocchi falso cubi cubetti cubo d'oro dorati dorato dorata"
+    answer:
+      en: ["Golden cubes are pyrite, also called fool's gold.", "In Val Gardena itself we know of two reports only: small balls and lumps. We found no report of cubes here."]
+      de: ["Die goldenen Würfel sind Pyrit, auch Katzengold genannt.", "In Gröden selbst kennen wir nur zwei Berichte: kleine Kugeln und Knollen. Von Würfeln haben wir hier keinen Bericht gefunden."]
+      it: ["I cubi dorati sono pirite, detta anche oro degli stolti.", "Nella Val Gardena stessa conosciamo solo due segnalazioni: palline e noduli. Di cubi qui non abbiamo trovato notizie."]
+    answer_source: "University of Waterloo, Earth Sciences Museum, article Pyrite; mutschlechner-1935, p. 33; reithofer-1928-puez, p. 302"
+    elsewhere:
+      - id: pyrite-klausen-pfundererberg
+        year: 1859
+        name: {en: "Old mine above Klausen (Chiusa)", de: "Altes Bergwerk über Klausen", it: "Vecchia miniera sopra Chiusa"}
+        found: {en: "Shiny cubes, about 3 to 13 mm.", de: "Glänzende Würfel, etwa 3 bis 13 mm.", it: "Cubi lucenti, da circa 3 a 13 mm."}
+        allowed: {en: "Guided tours only.", de: "Nur mit Führung.", it: "Solo con visita guidata."}
+        tours: "https://www.bergwerk.it"
+      - id: pyrite-finsterbach-steg
+        year: 1895
+        name: {en: "Finsterbach on the Ritten, down to Steg", de: "Finsterbach am Ritten bis hinab nach Steg", it: "Rio Fosco al Renon, giù fino a Steg"}
+        found: {en: "Cubes in altered porphyry, many tarnished.", de: "Würfel in umgewandeltem Porphyr, viele angelaufen.", it: "Cubi in porfido alterato, molti con una patina."}
+        allowed: {en: "You may look. Collecting needs a personal permit from the Province, and the landowner can refuse.", de: "Schauen darfst du. Zum Sammeln brauchst du eine persönliche Ermächtigung vom Land, und der Grundeigentümer kann es verbieten.", it: "Guardare si può. Per raccogliere serve un'autorizzazione personale della Provincia, e il proprietario può vietarlo."}
+      - id: pyrite-incisa
+        year: 1933
+        name: {en: "East of the Incisa pass, near Corvara", de: "Östlich vom Incisajoch bei Corvara", it: "A est del Passo Incisa, presso Corvara"}
+        found: {en: "Small cubes in a quarry from the First World War.", de: "Kleine Würfel in einem Steinbruch aus dem Ersten Weltkrieg.", it: "Piccoli cubi in una cava della Prima guerra mondiale."}
+        allowed: {en: "Only look. The province border is there, and we do not know which rules apply. Leave war remains alone.", de: "Nur schauen. Dort verläuft die Landesgrenze, und wir wissen nicht, welche Regeln gelten. Finger weg von Kriegsresten.", it: "Solo guardare. Lì passa il confine provinciale e non sappiamo quali regole valgano. Non toccare i resti di guerra."}
+    look:
+      en: ["Shiny like metal, pale brassy yellow. The famous form is a cube with sharp edges; here, look for small balls and lumps. Weathered pyrite turns rusty brown.", "Gold or not? Pyrite is hard and leaves a black line on unglazed white tile. Gold is soft and leaves a golden line."]
+      de: ["Glänzt wie Metall, blass messinggelb. Berühmt ist der Würfel mit scharfen Kanten; hier geht es um kleine Kugeln und Knollen. Verwitterter Pyrit wird rostbraun.", "Gold oder nicht? Pyrit ist hart und macht auf einer unglasierten weißen Fliese einen schwarzen Strich. Gold ist weich und macht einen goldenen."]
+      it: ["Brilla come metallo, giallo ottone chiaro. Famoso è il cubo con gli spigoli netti; qui si parla di palline e noduli. La pirite alterata diventa color ruggine.", "Oro o no? La pirite è dura e lascia una riga nera su una piastrella bianca non smaltata. L'oro è tenero e lascia una riga dorata."]
+    look_source: "University of Waterloo, Earth Sciences Museum, article Pyrite; mutschlechner-1935, p. 33; reithofer-1928-puez, p. 302; rusty weathering: reithofer-1928-sella, pp. 548-549"
+    host:
+      WEN:
+        - {level: 0.4, source: "Mutschlechner 1935, p. 33: small pyrite balls at Ciampinoi; Heissel & Ladurner 1936, p. 20: pyrite crusts on cracks below the Burgstall. Two reports, no cubes; the map text does not name pyrite"}
+      PUE:
+        - {level: 0.4, source: "Reithofer 1928 (Puez), p. 302: pyrite lumps in the Lower Cretaceous marls. One report, no cubes; the map text does not name pyrite"}
+    reasons:
+      WEN: {en: "Dark clay and marl. Two reports name pyrite in it, as small balls and as crusts.", de: "Dunkler Ton und Mergel. Zwei Berichte nennen darin Pyrit, als kleine Kugeln und als Krusten.", it: "Argilla e marna scure. Due fonti vi citano pirite, in palline e in croste."}
+      PUE: {en: "Grey-green marl. One report names lumps of pyrite in it.", de: "Graugrüner Mergel. Ein Bericht nennt darin Pyritknollen.", it: "Marna grigio-verde. Una fonte vi cita noduli di pirite."}
+      findonly: {en: "The geological map does not name pyrite here. The place is on the list because of one old report.", de: "Die geologische Karte nennt hier keinen Pyrit. Der Ort steht wegen eines alten Berichts auf der Liste.", it: "La carta geologica qui non cita la pirite. Il posto è in lista per una vecchia segnalazione."}
 
 levels:
   rock:
     3: {en: "Much good ground", de: "Viel gutes Gelände", it: "Molto terreno buono"}
     2: {en: "Some good ground", de: "Etwas gutes Gelände", it: "Un po' di terreno buono"}
     1: {en: "Little good ground", de: "Wenig gutes Gelände", it: "Poco terreno buono"}
-    0: {en: "The rock says nothing", de: "Das Gestein sagt nichts", it: "La roccia non dice nulla"}
+    0: {en: "Hardly any good ground", de: "Kaum gutes Gelände", it: "Quasi nessun terreno buono"}
   finds:
     3: {en: "Known crystal site", de: "Bekannte Fundstelle", it: "Località nota"}
     2: {en: "Named in a report", de: "In einem Bericht genannt", it: "Citato in una fonte"}

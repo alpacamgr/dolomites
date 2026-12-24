@@ -3,6 +3,7 @@
 # `official` = names that must exist in the official name layers of the Province; the script stops when one is missing.
 # `cells: possible` = also take ground of the class "possible" near the seed: for places that are here because of finds.
 # lad = only a Ladin name that a source gives; null: none known to us. Two places can share one.
+# `cells: rock` = all mapped host rock of its kinds near the seed, also where it is covered: the source names the rock itself.
 # density = share of such ground nearby that is enough, for thin strips; 0.25 (good) and 0.5 (possible) if not given.
 # r = no cell farther than this many metres from a seed.
 
@@ -145,3 +146,19 @@
   kinds: [cipit]
   density: 0.2
   seeds: [[11.6130, 46.5110], [11.6230, 46.5080]]
+# Pyrite. The seed is the point that OpenStreetMap gives for the name, r is how far off it can be (val-gardena-pyrite.json).
+- id: ciampinoi
+  names: {lad: "Ciampinëi", de: "Ciampinoi, über Wolkenstein", it: "Ciampinoi, sopra Selva", en: "Ciampinoi, above Selva"}
+  name_source: OpenStreetMap node 6352006197; Mutschlechner 1935, p. 33 (Piz da Ciamp da Pinöi)
+  official: [Wolkenstein, Selva, Sëlva]
+  cells: rock
+  r: 1000
+  kinds: [pyrite]
+  seeds: [[11.74662, 46.54001]]
+- id: puez
+  names: {lad: "Puez", de: "Puez-Hochfläche", it: "Altopiano del Puez", en: "Puez plateau"}
+  official: [Puezkofel, Col del Puez, Col de Puez]
+  cells: possible
+  r: 2000
+  kinds: [pyrite]
+  seeds: [[11.82622, 46.58885]]

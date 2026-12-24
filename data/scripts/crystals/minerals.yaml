@@ -1,4 +1,4 @@
-# Minerals named in the 24 local records. Photos: only specimens whose own description names a place on the Seiser Alm.
+# Minerals named in the local records. Photos: only specimens whose own description names a place on the Seiser Alm.
 # Formulas checked 2026-12-24 on the Wikipedia page of each mineral (dachiardite: webmineral.com); common ones are textbook values.
 # `from`: how the occurrence file spells it, when that differs from the id. Notes say only what the records or the photo page say.
 - id: analcime
@@ -165,3 +165,10 @@
     en: "Thin fibres in the lava, described in 1975."
     de: "Dünne Fasern in der Lava, 1975 beschrieben."
     it: "Fibre sottili nella lava, descritte nel 1975."
+- id: pyrite
+  name: { en: Pyrite, de: Pyrit, it: Pirite }
+  formula: "FeS₂"
+  note:
+    en: "Shiny like metal, pale brassy yellow. In the valley, reports name small balls and lumps only, no cubes."
+    de: "Glänzt wie Metall, blass messinggelb. Im Tal nennen Berichte nur kleine Kugeln und Knollen, keine Würfel."
+    it: "Brilla come metallo, giallo ottone chiaro. In valle le fonti citano solo palline e noduli, nessun cubo."

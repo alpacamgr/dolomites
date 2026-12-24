@@ -6,7 +6,7 @@ citation: >-
   Crystal finder v2, interpreted by this project from the geological map CARG (Provincia autonoma di Bolzano - Alto Adige,
   CC BY-SA 3.0, modified), the orthophoto of 2023 (Provincia autonoma di Bolzano - Alto Adige, CC BY 4.0, modified), the 2.5 m
   terrain model and other open layers of the province (CC0) and TINITALY 1.1 (Tarquini et al. 2023, INGV, CC BY 4.0).
-  Finds: research/geology/val-gardena-crystal-occurrences.json.
+  Finds: research/geology/val-gardena-crystal-occurrences.json and research/geology/val-gardena-pyrite.json.
 doi: ""
 landing_page: ""
 download_url: ""
@@ -28,7 +28,7 @@ temporal:
   coverage: "present; photo of 2023"
   step: "static"
 format: "JSON, GeoJSON, gzip Uint8 planes (docs/04 sections 7.6 to 7.12)"
-size_bytes: 495000
+size_bytes: 515400
 checksum:
   algorithm: sha256
   value: ""  # derived; rebuilt from the checksummed inputs
@@ -40,6 +40,9 @@ caveats: |
   - Shadow hides about a third of the volcanic ground from the photo. There only the relief counts.
   - With one area hidden at a time, 10 of 17 known places beat three out of four random spots; the first map reaches 12.
   - Part of Trentino has no photo and only the 10 m relief.
+  - Pyrite rests on two old reports in the valley, both without cubes. Its ground is "possible" at most.
+  - finder.json, kinds[].elsewhere: recorded cubes outside the map. Distances are straight lines from Ortisei to the named place;
+    the sources give no find spot, and nobody of this project has been there.
 processing:
   - step: "Bare ground, steep steps, gullies, shadow and land use per 20 m cell"
     script: data/scripts/crystals/build_ground.py

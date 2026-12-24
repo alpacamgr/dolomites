@@ -20,6 +20,7 @@
 <ul>
   <li><i class="good"></i>{t('about.good')}</li>
   <li><i class="possible"></i>{t('about.possible')}</li>
+  <li><i class="listed"></i>{t('about.listed')}</li>
   <li><i class="number">1</i>{t('about.number')}</li>
   <li><i class="ring"></i>{t('place.ring')}</li>
   <li><i class="area"></i>{t('place.circle')}</li>
@@ -43,6 +44,7 @@
   i { forced-color-adjust: none; width: 22px; height: 22px; border-radius: 6px; font-style: normal; }
   .good { background: var(--crystal); }
   .possible { background: rgba(95, 208, 197, 0.35); }
+  .listed { border: 1.5px solid #0d3b3b; background: var(--crystal); }
   .number { display: grid; place-items: center; border: 1.5px solid var(--glow); border-radius: 50%; color: var(--glow); font: 600 12px/1 var(--font-sans); }
   .ring { border: 2.5px dashed #fff8ee; border-radius: 50%; }
   .area { border-radius: 50%; background: rgba(244, 237, 226, 0.3); }

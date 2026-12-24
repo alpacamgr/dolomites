@@ -26,23 +26,22 @@ temporal:
   coverage: "present"
   step: "static"
 format: "gzip Uint8 planes, GeoJSON, JSON (docs/04 section 7)"
-size_bytes: 1512000
+size_bytes: 1012400
 checksum:
   algorithm: sha256
   value: ""  # derived; rebuilt from the checksummed inputs, build_grid.py stops when the published numbers do not come out
-honesty_label: interpreted  # ADR 0007: always with "scored by this project"
+honesty_label: interpreted  # ADR 0007, ADR 0010: always with "scored by this project"
 caveats: |
   - A ranking in three classes, not a statement about finds. Not yet reviewed by a geologist (host values of VABc, VABd, WENa).
   - The rock map reaches past the province border onto the Fassa side; 11.7 km2 of the rectangle have no detailed open map.
   - 3 of 4 official sites have favourable ground within 100 m, one does not. The rock types were partly chosen from
     descriptions of the same places, so this is a consistency check and no test.
-  - classes.geojson: corners of the 20 m cells are cut half a cell in for the drawing. Areas and answers come from grid.bin.
   - units.json: quotes are literal except that hyphens of line breaks in the map text are removed. The English quotes and all
     names in tidy spelling are this project's.
 processing:
   - step: "Score, classes, units, zones; checks the numbers of the research note before and after rounding"
     script: data/scripts/crystals/build_grid.py
-    output: app/public/data/crystals/{meta.json,grid.bin,classes.geojson,units.json,zones.geojson}
-  - step: "Finds, minerals, photos"
+    output: app/public/data/crystals/{meta.json,grid.bin,units.json,zones.geojson}
+  - step: "Minerals, photos"
     script: data/scripts/crystals/build_finds.py
-    output: app/public/data/crystals/{finds.json,minerals.json,photos/}
+    output: app/public/data/crystals/{minerals.json,photos/}

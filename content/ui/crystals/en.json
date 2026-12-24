@@ -1,6 +1,6 @@
 {
   "page_title": "Crystals of Val Gardena",
-  "description": "26 places in Val Gardena and on the Seiser Alm, ranked by their rock and by old finds: what to look for, who found what, and what is allowed.",
+  "description": "28 places in Val Gardena and on the Seiser Alm, ranked by their rock and by old finds: what to look for, who found what, and what is allowed.",
   "back": "Back to the story",
   "question": "What are you looking for?",
   "press": "Pick a place from the list, or press any slope on the map.",
@@ -17,7 +17,8 @@
     "zeolite": "Zeolites",
     "geode": "Geodes",
     "reef": "Calcite",
-    "cipit": "Celestine"
+    "cipit": "Celestine",
+    "pyrite": "Pyrite"
   },
   "tags": {
     "good": "Good ground",
@@ -36,6 +37,12 @@
     "found_one": "1 place on the list",
     "found_none": "No place on our list has this name.",
     "names": "On the map: what about here?"
+  },
+  "elsewhere": {
+    "title": "Nearest recorded cubes, outside this map",
+    "tours": "Guided tours of the mine",
+    "here": "{n} places in the valley with an old report, no cubes",
+    "note": "Straight-line distance from Ortisei. The reports are old: we do not know whether cubes are still there. Apart from the guided tour, never go into old mines, tunnels or quarries."
   },
   "sign": {
     "look": "Protected: look only",
@@ -56,6 +63,8 @@
     "VABd": "black tuff",
     "CAT": "pale reef rock",
     "WENa": "old rubble with reef boulders",
+    "WEN": "dark clay and marl",
+    "PUE": "grey-green marl",
     "bare": "bare patches",
     "step": "steep steps",
     "gully": "gullies",
@@ -175,6 +184,7 @@
     "key": "What the map shows",
     "good": "Good ground: the right rock, and it shows",
     "possible": "Possible: mostly covered, or a weaker rock",
+    "listed": "With \"Any\", only the ground of the places on the list has a colour. Choose a kind to see all of its ground.",
     "zones": "Border of a nature park, the Seiser Alm plan or Trentino",
     "number": "Place on the list. The number is a label, not a find spot.",
     "museum": "See the real pieces at Museum Gherdëina in Ortisei"

@@ -36,5 +36,5 @@ caveats: |
     request was not written down.
 processing:
   - step: "Four sites as check points of the score and as rings on the map"
-    script: data/scripts/crystals/build_grid.py, data/scripts/crystals/build_finds.py
-    output: app/public/data/crystals/meta.json, app/public/data/crystals/finds.json
+    script: data/scripts/crystals/build_grid.py, data/scripts/crystals/build_finder.py
+    output: app/public/data/crystals/meta.json, app/public/data/crystals/documented.json

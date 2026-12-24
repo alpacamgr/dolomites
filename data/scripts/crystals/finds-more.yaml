@@ -151,3 +151,45 @@
     en: "A large loose reef boulder with beautiful baryte in its old hollows, near the Prossliner Schwaige. Several more lie along the north foot of the Schlern."
     de: "Ein großer, loser Riffblock mit schönem Baryt in den alten Hohlräumen, nahe der Prossliner Schwaige. Mehrere weitere liegen am Nordrand des Schlern."
     it: "Un grande blocco di scogliera isolato con bella baritina nelle vecchie cavità, vicino alla Malga Prossliner. Altri si trovano lungo il margine nord dello Sciliar."
+# Pyrite, from research/geology/val-gardena-pyrite.json. No point ships: the sources name a summit, a plateau or a ditch only.
+- id: pyrite-ciampinoi
+  grade: named
+  year: 1935
+  places: [ciampinoi]
+  statement:
+    en: "A geologist reports small pyrite balls in the dark layers at Ciampinoi, above Selva. He does not mention cubes."
+    de: "Ein Geologe meldet kleine Pyritkugeln in den dunklen Schichten am Ciampinoi über Wolkenstein. Würfel erwähnt er nicht."
+    it: "Un geologo segnala piccole palline di pirite negli strati scuri del Ciampinoi, sopra Selva. Non parla di cubi."
+- id: pyrite-puez
+  grade: area
+  year: 1928
+  places: [puez]
+  statement:
+    en: "A geologist reports lumps of pyrite in the marls of the Puez plateau. He gives no exact spot and does not mention cubes."
+    de: "Ein Geologe meldet Pyritknollen in den Mergeln der Puez-Hochfläche. Eine genaue Stelle gibt er nicht an, Würfel erwähnt er nicht."
+    it: "Un geologo segnala noduli di pirite nelle marne dell'altopiano del Puez. Non indica un punto preciso e non parla di cubi."
+- id: pyrite-burgstall
+  grade: named
+  year: 1936
+  places: []
+  statement:
+    en: "In a ditch below the Burgstall on the Schlern, the cracks in the dark layers are often coated with crusts of pyrite."
+    de: "In einem Graben unter dem Burgstall am Schlern sind die Risse der dunklen Schichten oft mit Pyritkrusten überzogen."
+    it: "In un fosso sotto il Monte Castello, sullo Sciliar, le fessure degli strati scuri sono spesso coperte di croste di pirite."
+- id: pyrite-ochsenwald
+  kinds: [pyrite]
+  grade: named
+  year: 1936
+  places: []
+  statement:
+    en: "Pyrite with calcite in holes and cracks of a grey limestone on the east side of the Schlern. The geologists give no crystal shape."
+    de: "Pyrit mit Kalzit in Hohlräumen und Rissen eines grauen Kalks an der Ostseite des Schlern. Die Kristallform nennen die Geologen nicht."
+    it: "Pirite con calcite in cavità e fessure di un calcare grigio sul lato est dello Sciliar. I geologi non indicano la forma dei cristalli."
+- id: pyrite-ratzes
+  grade: named
+  year: 2016
+  places: []
+  statement:
+    en: "The rock here holds pyrite too fine to see. As it weathers, it feeds the mineral spring of Bad Ratzes."
+    de: "Das Gestein hier enthält Pyrit, zu fein zum Sehen. Beim Verwittern speist er die Mineralquelle von Bad Ratzes."
+    it: "La roccia qui contiene pirite troppo fine per vederla. Alterandosi alimenta la sorgente minerale di Bagni di Razzes."

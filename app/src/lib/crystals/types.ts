@@ -13,6 +13,23 @@ export interface Kind {
   /** two lines: how to recognise it in the field */
   look: string[];
   photos: Photo[];
+  /** said first when somebody looks for this kind, for pyrite: what it is and that no cubes are known here */
+  answer: string[] | null;
+  /** what the search understands, folded */
+  words: string[];
+  /** recorded finds outside the map, nearest first */
+  elsewhere: Elsewhere[];
+}
+
+export interface Elsewhere {
+  id: string;
+  name: string;
+  found: string;
+  allowed: string;
+  km: number;
+  source: string;
+  source_url: string;
+  tours?: string;
 }
 
 export interface Reason { code: string; text: string }
@@ -65,7 +82,7 @@ export interface GridInfo {
   cols: number;
   rows: number;
   cell_m: number;
-  /** order of the kinds in the first plane of finder.bin */
+  /** order of the kinds in finder.bin */
   kinds: string[];
   laws: string[];
   reasons: string[];
