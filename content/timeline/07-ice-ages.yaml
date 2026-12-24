@@ -103,7 +103,7 @@ scene:
     - id: ice-above-bolzano
       time: 24
       camera: { lon: 11.45, lat: 46.49, zoom: 10.7, pitch: 64, bearing: 80 }
-      camera_phone: { lon: 11.445, lat: 46.468, zoom: 9.7, pitch: 60, bearing: 75 }
+      camera_phone: { lon: 11.45, lat: 46.455, zoom: 9.5, pitch: 60, bearing: 75 }
       labels: [schlern, rosengarten, latemar, langkofel]
       sources: [seguinot-2018, tarquini-2023]
     - id: did-the-peaks-stand-free
