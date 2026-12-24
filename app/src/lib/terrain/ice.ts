@@ -158,7 +158,7 @@ void main() {
   vec2 slope = mix(land.yz / u_dem_metres * .8, smooth_ice, smoothstep(10., 160., depth));
   float light = dot(normalize(vec3(-slope, 1.)), u_sun);
   float level = u_sun.z;
-  vec3 c = light < level ? mix(u_shade, u_level, smoothstep(-.25, level, light)) : mix(u_level, u_lit, smoothstep(level, .95, light));
+  vec3 c = light < level ? mix(u_shade, u_level, smoothstep(-.05, level, light)) : mix(u_level, u_lit, smoothstep(level, .88, light));
   vec2 flow = mix(texture(u_flow, vec3(v_uv, u_flow_at.x)).rg, texture(u_flow, vec3(v_uv, u_flow_at.y)).rg, u_flow_at.z);
   float speed = length(flow);
   float strength = smoothstep(.04, .45, speed) * smoothstep(40., 250., depth);
