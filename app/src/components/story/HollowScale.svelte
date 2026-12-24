@@ -45,10 +45,11 @@
   b { position: absolute; right: 0; bottom: 8px; font: var(--type-note); white-space: nowrap; }
   p { margin: 0; color: var(--paper-2); font: var(--type-note); }
   @media (max-width: 900px) {
-    .scale { left: 12px; right: 80px; bottom: calc(12px + env(safe-area-inset-bottom)); width: auto; padding: 4px 12px 6px; gap: 3px; background: var(--ink); }
+    /* a floor under the cards, which pass behind it, with room for the key button */
+    .scale { inset: auto 0 0; width: auto; padding: 5px 84px calc(12px + env(safe-area-inset-bottom)) 16px; gap: 3px; border-width: 1px 0 0; border-radius: 0; background: var(--ink); }
     p { font-size: 12px; line-height: 1.3; }
   }
   @media (orientation: landscape) and (max-height: 500px) {
-    .scale { left: auto; right: 80px; width: 300px; }
+    .scale { inset: auto 80px calc(12px + env(safe-area-inset-bottom)) auto; width: 300px; padding: 4px 12px 6px; border-width: 1px; border-radius: var(--r-btn); }
   }
 </style>

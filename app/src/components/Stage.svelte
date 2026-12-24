@@ -179,8 +179,8 @@
         onjump={jump} onstep={(delta) => story?.step(delta)}
       />
     {/if}
-    <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.loading ?? false} onopen={openKey} />
     {#if s?.frame.hollow}<HollowScale alpha={s.frame.hollow.cover} metres={reason ? null : s.frame.hollow.scale} {locale} {uiStrings} />{/if}
+    <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.loading ?? false} onopen={openKey} />
     {#if s?.canReturn}
       <button type="button" class="btn btn-primary back" onclick={() => story?.goBack()}>{t('stage.rock.back')}</button>
     {/if}

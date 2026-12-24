@@ -22,4 +22,4 @@ At first the bubble is empty. Then minerals settle on its wall. On the Seiser Al
 Then natrolite, in bunches of fine needles. Thin plates of apophyllite come last. A researcher read this order from pieces from the Seiser Alm in 1910 [@himmelbauer-1910]. The lava is dated [@brandner-2016]. For the crystals we found no age.
 
 <!-- beat:your-turn -->
-We made this hollow up. The lava around it is real, and you can walk on it [@brandner-2016]. The map shows you where.
+This picture of the rock and its hollow is made up. The lava itself is real, and you can walk on it [@brandner-2016]. The map shows you where.

@@ -458,7 +458,7 @@ void main() {
   float shade = crystalShadow(vWorld, turn(vSpin, vFace));
   float lit = sun * shade;
   float sky = openness(vWorld, N);
-  float foot = smoothstep(-0.05, 0.95, vHeight / R);
+  float foot = smoothstep(-0.1, 0.8, vHeight / R);
 
   // into the crystal and through it
   vec3 first = refract(-back(vSpin, V), vFace, 1.0 / 1.487), ray = first;
@@ -500,7 +500,7 @@ void main() {
   float face = pow(max(0.0, 0.08 + 0.92 * dot(Ns, L)), 1.25);
   // cream to a pale flesh red, with rust in the veins, as on the pieces from the Seiser Alm
   float red = smoothstep(0.35, 1.0, fract(vSeed * 3.7));
-  vec3 tone = mix(vec3(0.99, 0.97, 0.92), vec3(0.98, 0.7, 0.58), 0.85 * red);
+  vec3 tone = mix(vec3(0.99, 0.97, 0.92), vec3(0.97, 0.73, 0.65), 0.9 * red);
   // no two faces shine alike
   tone *= 0.86 + 0.24 * fract(dot(vFace, vec3(7.7, 13.1, 23.3)) + vSeed * 9.0);
   float vein = texture(rock, vec2(dot(vBody, tx), dot(vBody, ty)) * 0.23 + vSeed * 5.0).b;
@@ -508,10 +508,11 @@ void main() {
   tone *= 0.9 + 0.35 * (skin.b - 0.5) + 0.25 * (skin.a - 0.5);
   // light goes far into them: the shadow side is warm and not black
   vec3 deep = mix(tone, tone * tone * vec3(1.0, 0.9, 0.82), 0.6);
-  vec3 inner = tone * WARM * 0.8 * face * lit
-    + deep * (WARM * (sun * mix(0.35, 1.0, shade) * 0.34 * glow + 0.4 * bounce(vWorld, Ns)) + COOL * 0.3 * sky + vec3(0.013, 0.012, 0.012));
+  vec3 inner = tone * WARM * 0.98 * face * lit
+    + deep * (WARM * (sun * mix(0.35, 1.0, shade) * 0.62 * glow + 0.42 * bounce(vWorld, Ns)) + COOL * 0.17 * sky + vec3(0.013, 0.012, 0.012));
+  inner = max(vec3(0.0), mix(vec3(dot(inner, vec3(0.3, 0.59, 0.11))), inner, 1.3));
   // where they stand in the crowd it is dark
-  inner *= mix(vec3(0.16, 0.17, 0.14), vec3(1.0), foot);
+  inner *= mix(vec3(0.1, 0.1, 0.085), vec3(1.0), foot);
 
   float f = mirror(nv, 1.487);
   float h = max(0.0, dot(N, normalize(L + V)));

@@ -22,4 +22,4 @@ Zuerst ist die Blase leer. Dann setzen sich Minerale an ihre Wand. Auf der Seise
 Dann kommt Natrolith, in Büscheln aus feinen Nadeln, und zuletzt dünne Tafeln aus Apophyllit. Diese Reihenfolge las ein Forscher 1910 an Stücken von der Seiser Alm ab [@himmelbauer-1910]. Die Lava ist datiert [@brandner-2016]. Für die Kristalle haben wir kein Alter gefunden.
 
 <!-- beat:your-turn -->
-Diesen Hohlraum haben wir erfunden. Die Lava darum herum ist echt, und du kannst auf ihr wandern [@brandner-2016]. Die Karte zeigt dir, wo sie liegt.
+Dieses Bild vom Gestein und seinem Hohlraum haben wir erfunden. Die Lava selbst gibt es wirklich, und du kannst auf ihr wandern [@brandner-2016]. Die Karte zeigt dir, wo sie liegt.
