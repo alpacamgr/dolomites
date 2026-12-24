@@ -490,8 +490,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
 
   /**
    * One elevation source serves mesh, tint and shading. By default MapLibre then picks its tiles a full zoom
-   * level coarser, and the towers of the Langkofel melt into lumps. Half a level keeps them for 25 % fewer
-   * bytes than the full resolution (measured on the opening view). The fields are public but undocumented:
+   * level coarser, and the towers of the Langkofel melt into lumps. Half a level keeps them, with
+   * 18 instead of the 24 tiles of the full resolution (measured on the opening view). The fields are public but undocumented:
    * check them when MapLibre is updated.
    */
   function tuneTerrain() {
