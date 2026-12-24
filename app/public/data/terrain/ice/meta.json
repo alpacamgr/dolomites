@@ -2,10 +2,10 @@
   "dataset_id": "seguinot2018-alps-1km",
   "label": "modeled",
   "source_ref": "seguinot-2018",
-  "attribution": "Seguinot J., Ivy-Ochs S., Jouvet G., Huss M., Funk M., Preusser F. (2018). Modelling last glacial cycle ice dynamics in the Alps. The Cryosphere 12, 3265-3285. Continuous-variables dataset: Zenodo 1423176 (CC BY 4.0), file alpcyc.1km.epic.pp.ex.1ka.nc; modified: reprojected, thickness turned into transparency.",
+  "attribution": "Seguinot J., Ivy-Ochs S., Jouvet G., Huss M., Funk M., Preusser F. (2018). Modelling last glacial cycle ice dynamics in the Alps. The Cryosphere 12, 3265-3285. Continuous-variables dataset: Zenodo 1423176 (CC BY 4.0), file alpcyc.1km.epic.pp.ex.1ka.nc; modified: reprojected, surface height computed from ground and thickness, thin ice spread over the finer relief of this map.",
   "license": "CC BY 4.0",
   "generated": "2026-12-24",
-  "script": "data/scripts/quaternary/build_ice_frames.py",
+  "script": "data/scripts/quaternary/build_ice_surface.py",
   "run": "alpcyc.1km.epic.pp",
   "run_choice_rationale": "EPICA-Dome-C temperature forcing plus palaeo-precipitation reduction is the reference configuration used in the paper figures; 1 km is the finest published resolution. Chosen over GRIP and MD01-2444 forcings so the temperature timing matches the CENOGRID / PhanDA curves the site already ships.",
   "source_crs": "UTM 32N (WGS84 sphere, PISM run definition)",
@@ -15,34 +15,48 @@
     119,
     0
   ],
-  "target_bounds": [
-    9.5,
-    45.5,
-    13.5,
-    47.5
-  ],
-  "frame_size_px": [
-    320,
-    232
-  ],
-  "thickness_size_px": [
-    320,
-    232
-  ],
   "target_crs": "EPSG:3857",
-  "transparency_below_m": 10,
-  "content": {
-    "webp": {
-      "files": 120,
-      "bytes": 2735606,
-      "sha256": "10a80719b398ee3c6536d61386456f8810eb8a08d8d2e1fda10c3ca70547043b"
+  "surface": {
+    "thicker_than_m": 300.0,
+    "is": "ground of the model (first snapshot, without ice load) + thickness",
+    "thinner_than_m": 80.0,
+    "then": "the same volume, filled into the relief of this map (105 m) within each cell, lowest places first",
+    "no_ice_below_m": 5.0
+  },
+  "rounding_m": {
+    "max": 8.0,
+    "mean": 1.6
+  },
+  "ice_volume_check_ka": {
+    "100": {
+      "model_mean_m": 169.3,
+      "drawn_mean_m": 165.3
     },
-    "thickness_png": {
-      "files": 120,
-      "bytes": 5555790,
-      "sha256": "a9273b6df31cfb642aaf01a8af4ceea371d463ec4a0d2668730961ecbda139c3"
+    "69": {
+      "model_mean_m": 483.1,
+      "drawn_mean_m": 483.5
+    },
+    "24": {
+      "model_mean_m": 777.7,
+      "drawn_mean_m": 778.1
+    },
+    "17": {
+      "model_mean_m": 676.5,
+      "drawn_mean_m": 677.7
+    },
+    "15": {
+      "model_mean_m": 250.9,
+      "drawn_mean_m": 249.3
+    },
+    "12": {
+      "model_mean_m": 161.9,
+      "drawn_mean_m": 154.1
     }
   },
-  "resampling_method": "bilinear",
-  "caveats": "Ice-sheet model output, not observation. The 1 km resolution captures trunk-glacier geometry well but under-represents thin plateau ice. Snapshots are dated by their nearest 1-kyr marker on the PISM time axis (cftime year rounded to kyr); the model was initialised at 120 ka and the first written snapshot is labelled 119 ka (see time_range_ka)."
+  "content": {
+    "files": 13,
+    "bytes": 3665679,
+    "sha256": "d1be80cdc9d962d08ed871809865e6e0a1e695f75e73631a6d8646828df8969d"
+  },
+  "caveats": "Ice-sheet model output, not observation. The model knows the relief only in squares of 1 km: a peak that stands out of the drawn ice does so because the relief of the map is higher there than the ground of the model, not because the model leaves it free. The sinking of the ground under the ice (up to 162 m in this file) is left out. Snapshots are 1,000 years apart, 119 to 0 ka; between them the app interpolates the height of the surface."
 }
