@@ -45,6 +45,29 @@ const terrainCamera = z.object({
   bearing: z.number(),
 });
 
+/**
+ * One beat: one claim, one change on the map. Its text lives in content/narrative/<lang>/ under
+ * `<!-- beat:<id> -->`. A field that is left out keeps what the previous beat showed (beats.ts).
+ */
+const beatSchema = z.strictObject({
+  id: z.string().regex(/^[a-z0-9]+(-[a-z0-9]+)*$/, 'use lower-case words joined by hyphens'),
+  /** globe or terrain camera, matching `scene.view` */
+  camera: z.union([globeCamera, terrainCamera]).optional(),
+  camera_phone: z.union([globeCamera, terrainCamera]).optional(),
+  look: z.enum(['day', 'dusk']).optional(),
+  /** null switches a highlight off again */
+  highlight: z.enum(['reefs', 'volcanics']).nullable().optional(),
+  /** peak ids (docs/04 section 2.6), most important first; phones show the first 4; [] clears */
+  labels: z.array(z.string().min(1)).max(8).optional(),
+  /** replaces the whole layer list */
+  layers: z.array(layerRefSchema).min(1).optional(),
+  /** anchors this beat to a time, in `scene.time.unit` */
+  time: z.number().optional(),
+  /** bibliography keys, in the order the Source control lists them */
+  sources: z.array(z.string().min(1)).min(1),
+  action: z.enum(['crystals', 'latitude-guess', 'time-machine']).optional(),
+});
+
 const sceneSchema = z.object({
   view: z.enum(['globe', 'terrain']),
   time: z.object({
@@ -57,7 +80,10 @@ const sceneSchema = z.object({
     terrain: terrainCamera.optional(),
   }),
   layers: z.array(layerRefSchema).min(1),
-  /** optional: emphasise geological units whose mapped age range lies within this interval */
+  /** terrain light for the chapter; a beat can change it */
+  look: z.enum(['day', 'dusk']).optional(),
+  beats: z.array(beatSchema).min(1).optional(),
+  /** deprecated, replaced by a beat's `highlight`. Optional: emphasise geological units whose mapped age range lies within this interval */
   emphasis: z
     .object({ age_start_ma: z.number(), age_end_ma: z.number() })
     .refine((e) => e.age_start_ma > e.age_end_ma, { message: 'age_start_ma must be older (larger) than age_end_ma' })
@@ -66,8 +92,14 @@ const sceneSchema = z.object({
 
 const factSchema = z.object({
   text: localizedString,
-  value: z.union([z.string(), z.number()]).optional(),
+  /** exact value with unit and uncertainty; per language where it contains words */
+  value: z.union([z.string(), z.number(), localizedString]).optional(),
   source_ref: z.string().min(1),
+  /** the beat whose Source control shows this fact; required once the chapter has beats */
+  beat: z.string().optional(),
+  label: honestyLabel.optional(),
+  /** how a value computed by this project was obtained */
+  method: z.string().optional(),
   confidence: z.enum(['established', 'debated']).optional(),
   verification: z.enum(['pending', 'verified']).optional(),
 });
@@ -106,3 +138,5 @@ export const chapterSchema = z.object({
 export type Chapter = z.infer<typeof chapterSchema>;
 export type LayerRef = z.infer<typeof layerRefSchema>;
 export type Scene = z.infer<typeof sceneSchema>;
+export type BeatDef = z.infer<typeof beatSchema>;
+export type Fact = z.infer<typeof factSchema>;

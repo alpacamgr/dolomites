@@ -1,0 +1,74 @@
+---
+// Dev page for the version 2 foundations (not linked from the site, stripped from the build).
+// Building it also checks the beat fixture: a broken beat format fails `astro build`.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import SiteHeader from '@/components/ui/SiteHeader.astro';
+import LabelBadge from '@/components/ui/LabelBadge.svelte';
+import SheetDemo from '@/components/ui/SheetDemo.svelte';
+import { LOCALES } from '@/lib/i18n';
+import { loadBeats } from '@/lib/content/beats';
+import { loadFixtureChapters } from '@/lib/content/chapters';
+import { loadUi, pickUi } from '@/lib/content/ui-strings';
+
+const locale = LOCALES.find((l) => l === Astro.url.searchParams.get('lang')) ?? 'en';
+const strings = loadUi(locale);
+const chapter = loadFixtureChapters().find((c) => c.scene.beats)!;
+const labels = ['observed', 'modeled', 'interpreted', 'illustrative'] as const;
+const colours = ['ink', 'card', 'paper', 'paper-2', 'glow', 'reef', 'crystal', 'read-bg', 'read-fg', 'read-link'];
+---
+<BaseLayout locale={locale} title="Foundations - dev" alternates={false} robots="noindex">
+  <SiteHeader locale={locale} overOpening />
+  <main>
+    <section class="opening" data-opening>
+      <h1>These mountains grew in a sea.</h1>
+      <p class="buttons"><a class="btn btn-primary" href="#type">Start the story</a> <a class="btn" href="#sheet">Crystals of Val Gardena</a></p>
+    </section>
+
+    <section id="type">
+      <h2>Chapter title 44/1.08</h2>
+      <p class="age">240</p>
+      <p class="serif">Secëda, Furchëta, Sas Ciampac, Fünffingerspitze, Große Cirspitze, Höhe Ä Ö Ü ß, Rosà, è, perché, lì, però, più: 27.5° ± 4°</p>
+      <p>Beat text 18/1.55. One claim, one change on the map, then a moment with nothing but the mountain.</p>
+      <p class="note">Notes 13. Relief: observed. Light and colour: illustrative.</p>
+      <ul class="swatches">{colours.map((c) => <li><i style={`background: var(--${c})`} />--{c}</li>)}</ul>
+      <p>{labels.map((l) => <><LabelBadge label={l} uiStrings={strings} />{' '}</>)}</p>
+    </section>
+
+    <section class="read"><p>Light ground, <a href="#type">a link</a>, {labels.map((l) => <><LabelBadge label={l} uiStrings={strings} />{' '}</>)}</p></section>
+
+    <section id="sheet">
+      <h2>Sheet</h2>
+      <SheetDemo client:load uiStrings={pickUi(strings, ['sheet.', 'label.'])} />
+    </section>
+
+    <section id="beats">
+      {LOCALES.map((l) => (
+        <div lang={l}>
+          <h2>{chapter.title[l]}</h2>
+          {loadBeats(chapter, l).map(({ html, ...state }) => (
+            <article data-beat={state.id}>
+              <Fragment set:html={html} />
+              <pre>{JSON.stringify(state, null, 1)}</pre>
+            </article>
+          ))}
+        </div>
+      ))}
+    </section>
+  </main>
+</BaseLayout>
+
+<style>
+  main { background: var(--ink); color: var(--paper); font: var(--type-beat); }
+  section { padding: 40px max(16px, var(--card-left)); }
+  .opening { min-height: 100svh; padding-top: 72px; background: linear-gradient(#2b3a52, #4a4552 40%, #d9a183); }
+  h1 { max-width: 9.5em; margin: 24px 0; font: var(--type-hero); }
+  h2 { margin: 0 0 16px; font: var(--type-title); }
+  .buttons { display: flex; flex-wrap: wrap; gap: 12px; }
+  .age { margin: 0; font: var(--type-age); font-variant-numeric: tabular-nums; }
+  .serif { font-family: var(--font-serif); }
+  .note { font: var(--type-note); color: var(--paper-2); }
+  .swatches { display: flex; flex-wrap: wrap; gap: 12px; padding: 0; list-style: none; font: var(--type-note); }
+  .swatches i { display: block; width: 96px; height: 40px; border: 1px solid var(--line); border-radius: 6px; }
+  article { max-width: var(--card-w); margin-bottom: 16px; padding: 16px 18px; background: var(--card); border: 1px solid var(--line); border-radius: var(--r-card); }
+  pre { overflow: auto; font-size: 12px; color: var(--paper-2); }
+</style>

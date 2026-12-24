@@ -24,6 +24,23 @@ export interface NarrativeDoc {
   html: string;
   /** citation keys, in order of first appearance */
   citations: string[];
+  /** markdown of each `<!-- beat:<id> -->` part, in file order; empty for texts without beats */
+  beats: { id: string; text: string }[];
+  /** text before the first beat marker */
+  lead: string;
+}
+
+const BEAT_MARKER = /^<!--\s*beat:([a-z0-9-]+)\s*-->$/;
+
+function splitBeats(body: string): { lead: string; beats: { id: string; text: string }[] } {
+  const parts = [{ id: '', lines: [] as string[] }];
+  for (const line of body.split(/\r?\n/)) {
+    const m = BEAT_MARKER.exec(line.trim());
+    if (m) parts.push({ id: m[1], lines: [] });
+    else parts[parts.length - 1].lines.push(line);
+  }
+  const [lead, ...beats] = parts.map((p) => ({ id: p.id, text: p.lines.join('\n').trim() }));
+  return { lead: lead.text, beats };
 }
 
 const cache = new Map<string, NarrativeDoc | null>();
@@ -87,8 +104,9 @@ function renderInline(line: string, cites: string[]): string {
   return out;
 }
 
-function renderMarkdown(body: string): { html: string; citations: string[] } {
-  const cites: string[] = [];
+/** `known`: citation keys that already have a number, so [@key] links count on from them */
+export function renderMarkdown(body: string, known: string[] = []): { html: string; citations: string[] } {
+  const cites = [...known];
   const lines = body.split(/\r?\n/);
   const out: string[] = [];
   let para: string[] = [];
@@ -99,7 +117,7 @@ function renderMarkdown(body: string): { html: string; citations: string[] } {
   };
   for (const raw of lines) {
     const line = raw.trim();
-    if (line.length === 0) {
+    if (line.length === 0 || BEAT_MARKER.test(line)) {
       flush();
       continue;
     }
@@ -117,13 +135,13 @@ function renderMarkdown(body: string): { html: string; citations: string[] } {
 }
 
 /** chapter id -> file path per locale, from front matter `chapter` (fallback: file name without NN- prefix) */
-const indexCache = new Map<Locale, Map<string, string>>();
+const indexCache = new Map<string, Map<string, string>>();
 
-function narrativeIndex(locale: Locale): Map<string, string> {
-  const cached = indexCache.get(locale);
+function narrativeIndex(locale: Locale, root: string): Map<string, string> {
+  const dir = path.join(root, 'narrative', locale);
+  const cached = indexCache.get(dir);
   if (cached && !import.meta.env.DEV) return cached;
   const map = new Map<string, string>();
-  const dir = path.join(CONTENT_DIR, 'narrative', locale);
   if (fs.existsSync(dir)) {
     for (const f of fs.readdirSync(dir).filter((n: string) => n.endsWith('.md')).sort()) {
       const file = path.join(dir, f);
@@ -132,14 +150,15 @@ function narrativeIndex(locale: Locale): Map<string, string> {
       map.set(id, file);
     }
   }
-  indexCache.set(locale, map);
+  indexCache.set(dir, map);
   return map;
 }
 
-export function loadNarrative(chapterId: string, locale: Locale): NarrativeDoc | null {
-  const key = `${locale}/${chapterId}`;
+/** `root`: folder that holds `narrative/`; the fixtures pass their own */
+export function loadNarrative(chapterId: string, locale: Locale, root = CONTENT_DIR): NarrativeDoc | null {
+  const key = `${root}/${locale}/${chapterId}`;
   if (cache.has(key) && !import.meta.env.DEV) return cache.get(key) ?? null;
-  const file = narrativeIndex(locale).get(chapterId);
+  const file = narrativeIndex(locale, root).get(chapterId);
   if (!file) {
     cache.set(key, null);
     return null;
@@ -147,7 +166,7 @@ export function loadNarrative(chapterId: string, locale: Locale): NarrativeDoc |
   const raw = fs.readFileSync(file, 'utf8');
   const { data, body } = extractFrontmatter(raw);
   const { html, citations } = renderMarkdown(body);
-  const doc: NarrativeDoc = { chapterId, locale, frontmatter: data, html, citations };
+  const doc: NarrativeDoc = { chapterId, locale, frontmatter: data, html, citations, ...splitBeats(body) };
   cache.set(key, doc);
   return doc;
 }

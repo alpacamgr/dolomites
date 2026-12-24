@@ -2,12 +2,13 @@
  * Load chapter YAML at build time, validate against the schema, and sort
  * by file name. If `content/timeline/` is empty we fall back to fixtures
  * under `src/lib/content/fixtures/timeline/` and log which source is in
- * use so it is obvious in the terminal.
+ * use so it is obvious in the terminal. Files that start with "_" are not chapters.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
 import { chapterSchema, type Chapter } from './schema';
+import { checkContent } from './beats';
 import { CONTENT_DIR, FIXTURES_DIR } from './paths';
 
 export interface LoadedChapter extends Chapter {
@@ -23,7 +24,7 @@ function readDir(dir: string): string[] {
   if (!fs.existsSync(dir)) return [];
   return fs
     .readdirSync(dir)
-    .filter((f: string) => f.endsWith('.yaml') || f.endsWith('.yml'))
+    .filter((f: string) => !f.startsWith('_') && (f.endsWith('.yaml') || f.endsWith('.yml')))
     .sort();
 }
 
@@ -41,17 +42,25 @@ export function loadChapters(): LoadedChapter[] {
   if (files.length > 0) {
     // eslint-disable-next-line no-console
     console.log(`[content] loading ${files.length} chapter(s) from content/timeline/`);
-    cache = files.map((f) => parseFile(timelineDir, f, false));
+    const chapters = files.map((f) => parseFile(timelineDir, f, false));
+    checkContent(chapters);
+    cache = chapters;
     return cache;
   }
-  const fxDir = path.join(FIXTURES_DIR, 'timeline');
-  const fxFiles = readDir(fxDir);
+  cache = loadFixtureChapters();
   // eslint-disable-next-line no-console
   console.warn(
-    `[content] content/timeline/ is empty; using ${fxFiles.length} fixture chapter(s) from src/lib/content/fixtures/timeline/`,
+    `[content] content/timeline/ is empty; using ${cache.length} fixture chapter(s) from src/lib/content/fixtures/timeline/`,
   );
-  cache = fxFiles.map((f) => parseFile(fxDir, f, true));
   return cache;
+}
+
+/** The placeholder chapters, also shown on /en/dev/foundations/. */
+export function loadFixtureChapters(): LoadedChapter[] {
+  const dir = path.join(FIXTURES_DIR, 'timeline');
+  const chapters = readDir(dir).map((f) => parseFile(dir, f, true));
+  checkContent(chapters);
+  return chapters;
 }
 
 export function anyFixtureInUse(): boolean {

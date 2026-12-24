@@ -1,0 +1,45 @@
+---
+/** EN DE IT. Keeps the page and its hash, so the reader stays in the same chapter or at the same map place. */
+import { LOCALES, loadUi, type Locale } from '@/lib/i18n';
+
+interface Props {
+  locale: Locale;
+  /** page path below the language folder, e.g. "/crystals/" */
+  path?: string;
+}
+
+const { locale, path = '/' } = Astro.props;
+const strings = loadUi(locale);
+---
+<nav class="languages" aria-label={strings.language_nav}>
+  {LOCALES.map((l) => (
+    <a
+      href={`/${l}${path}`}
+      lang={l}
+      hreflang={l}
+      aria-label={`${l.toUpperCase()}, ${strings[`lang.${l}`]}`}
+      aria-current={l === locale ? 'true' : undefined}
+      data-lang-switch
+    >{l.toUpperCase()}</a>
+  ))}
+</nav>
+
+<script>
+  // The hash changes while the reader scrolls: copy it at the moment of the click, before the browser follows the link.
+  for (const type of ['click', 'auxclick']) {
+    document.addEventListener(type, (e) => {
+      const a = (e.target as Element).closest<HTMLAnchorElement>('a[data-lang-switch]');
+      if (a) a.hash = window.location.hash;
+    }, true);
+  }
+</script>
+
+<style>
+  .languages { display: flex; }
+  a {
+    display: grid; place-items: center; min-width: 44px; min-height: 44px;
+    color: var(--glow); font: var(--type-control); text-decoration: none;
+  }
+  a:hover { text-decoration: underline; text-underline-offset: 4px; }
+  a[aria-current] { color: var(--paper); text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; }
+</style>

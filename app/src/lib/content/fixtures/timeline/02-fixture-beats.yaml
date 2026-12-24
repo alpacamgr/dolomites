@@ -1,0 +1,40 @@
+# Placeholder that exercises every field of the beat format. Nothing here is content.
+id: fixture-beats
+title:
+  en: "PLACEHOLDER chapter with beats"
+  de: "PLATZHALTER Kapitel mit Schritten"
+  it: "SEGNAPOSTO capitolo a passi"
+facts:
+  - text:
+      en: "PLACEHOLDER fact, shown by the Source control of the second beat."
+      de: "PLATZHALTER Fakt, sichtbar in der Quellenangabe des zweiten Schritts."
+      it: "SEGNAPOSTO, mostrato nella fonte del secondo passo."
+    value: { en: "PLACEHOLDER value ± error", de: "PLATZHALTER Wert ± Fehler", it: "SEGNAPOSTO valore ± errore" }
+    label: observed
+    source_ref: "bosellini-2003"
+    beat: reefs-light-up
+scene:
+  view: terrain
+  time: { unit: ka, start: 120, end: 0 }
+  look: dusk
+  camera:
+    terrain: { lon: 11.66, lat: 46.52, zoom: 10.4, pitch: 55, bearing: 20 }
+  layers:
+    - { id: "dolomites-terrain", label: observed, source_ref: "tarquini-2023" }
+  beats:
+    - id: names-on
+      labels: [schlern, latemar, marmolada, rosengarten]
+      sources: [bosellini-2003]
+    - id: reefs-light-up
+      highlight: reefs
+      camera: { lon: 11.6, lat: 46.5, zoom: 11.5, pitch: 60, bearing: 20 }
+      camera_phone: { lon: 11.6, lat: 46.5, zoom: 10.6, pitch: 55, bearing: 20 }
+      time: 24
+      sources: [bosellini-2003, tarquini-2023]
+    - id: door
+      look: day
+      highlight: null
+      labels: []
+      camera: { lon: 11.665, lat: 46.545, zoom: 11.7, pitch: 58, bearing: 160 }
+      sources: [tarquini-2023]
+      action: crystals

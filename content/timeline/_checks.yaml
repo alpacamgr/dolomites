@@ -1,0 +1,6 @@
+# The one switch for the release checks of the build (app/src/lib/content/beats.ts, docs/04 section 5.2).
+# false: only chapters that declare beats are checked.
+# true:  the build also fails on any pending fact in any chapter, on more than 1,900 English words
+#        in all beats together, and on a peak label that is not in content/peaks.yaml.
+# Package WP-D sets this to true when its texts are done.
+strict: false

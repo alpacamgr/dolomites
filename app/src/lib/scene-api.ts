@@ -35,6 +35,20 @@ export interface TerrainCamera {
 
 export type TimeUnit = 'ma' | 'ka';
 
+/** The two terrain lights (brief section 3.3). */
+export type Look = 'day' | 'dusk';
+
+/** Rock groups painted by unit code, listed in docs/04 section 2.5. */
+export type HighlightId = 'reefs' | 'volcanics';
+
+/** Pixels at each edge covered by cards, rail or sheet: the camera centres in what is left. */
+export interface ViewPadding {
+  top: number;
+  right: number;
+  bottom: number;
+  left: number;
+}
+
 export interface SceneState {
   view: 'globe' | 'terrain';
   time: { unit: TimeUnit; value: number };
@@ -44,8 +58,34 @@ export interface SceneState {
    * Optional age interval to emphasise (Ma, older first). Engines that draw data coloured
    * by age (terrain geology) emphasise units whose mapped age range lies within it and dim
    * the rest; other engines ignore it.
+   * @deprecated replaced by `highlight`; removed once the version 2 shell and terrain engine are merged
    */
   emphasis?: { start_ma: number; end_ma: number };
+  /** terrain light; absent = the engine's default */
+  look?: Look;
+  /** rock group to paint; null or absent = none */
+  highlight?: HighlightId | null;
+  /** peak ids from terrain/peaks.geojson, most important first; phones show the first 4. Unknown ids are ignored */
+  labels?: string[];
+  /** true = "See every rock by age": the full age-coloured geology with its key */
+  ageMap?: boolean;
+  /** absent = no padding */
+  padding?: ViewPadding;
+}
+
+/** The rock under a press. Codes and names are the source map's own; null = the map does not say. */
+export interface RockPick {
+  /** where the press hit the ground */
+  lngLat: [number, number];
+  unitName: string | null;
+  unitCode: string | null;
+  /** dataset id of the map the unit comes from, null where no open geological map exists */
+  source: string | null;
+  /** younger and older bound in Ma, both null when the unit is undated or its age is withheld */
+  ageMinMa: number | null;
+  ageMaxMa: number | null;
+  /** `age_basis` of docs/04 section 2.2: source | legend_join | class_rule | withheld | none */
+  ageBasis: string | null;
 }
 
 export interface EngineStatus {
@@ -60,7 +100,9 @@ export interface EngineStatus {
  *  - be cheap to construct; heavy assets load on first `setState`
  *  - not allocate per frame; run their render loop only while something changes
  *  - resolve `setState` when the state is visually applied (assets loaded)
- *  - cap devicePixelRatio at 2
+ *  - cap the pixel ratio at 1.5, with one automatic step down to 1.0 when frames are slow
+ *
+ * Every `on…` method returns its unsubscribe function.
  */
 export interface SceneEngine {
   readonly kind: 'globe' | 'terrain';
@@ -79,6 +121,14 @@ export interface SceneEngine {
   onStatus(cb: (status: EngineStatus) => void): () => void;
   resize(): void;
   dispose(): void;
+  /** Terrain: a press (mouse, touch, or Enter at the centre cross) picked a rock; null = the pick was cleared. */
+  onPick?(cb: (p: RockPick | null) => void): () => void;
+  /** The WebGL context was lost, or came back and the scene is drawn again. */
+  onContext?(cb: (s: 'lost' | 'restored') => void): () => void;
+  /** Globe: let the reader drag the marker north or south; `cb` gets each new latitude (degrees, north positive). */
+  latitudeGuess?(on: boolean, cb?: (lat: number) => void): void;
+  /** Globe: draw labelled parallels, with a band of ± `err` degrees where given; null removes them. */
+  showLatitudes?(lines: { lat: number; err?: number; label: string }[] | null): void;
 }
 
 export interface EngineFactory {

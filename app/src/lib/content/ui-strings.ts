@@ -1,13 +1,19 @@
 /**
- * Load `content/ui/{locale}.json` at build time and merge over a set of
- * built-in defaults so the shell always has strings to render even before
- * the content agent finishes the UI JSON.
+ * Interface strings, merged at build time from these files (docs/04 section 5.3):
  *
- * Keys are dot paths, deliberately flat to keep the JSON reviewable.
+ *   built-in defaults below          header, sheet, honesty labels
+ *   content/ui/{locale}.json         no prefix; wins over the defaults
+ *   content/ui/stage/{locale}.json   keys get the prefix "stage."
+ *   content/ui/play/{locale}.json    "play."
+ *   content/ui/crystals/{locale}.json "crystals."
+ *
+ * JSON may be nested; keys become dot paths. A key that is missing or empty in one language
+ * fails `astro build`; the dev server prints it.
  */
 import fs from 'node:fs';
 import path from 'node:path';
 import { CONTENT_DIR } from './paths';
+import { report } from './report';
 import { LOCALES, type Locale } from './schema';
 
 type Strings = Record<string, string>;
@@ -23,6 +29,13 @@ const DEFAULTS: Record<Locale, Strings> = {
     'nav.jumpTo': 'Jump to chapter',
     'nav.sources': 'Sources',
     'nav.legend': 'Legend',
+    'nav.site': 'Site',
+    'nav.brand': 'Dolomites',
+    'nav.crystals': 'Val Gardena crystals',
+    'nav.crystals_short': 'Crystals',
+    'sheet.larger': 'Show more of this panel',
+    'sheet.smaller': 'Show less of this panel',
+    'sheet.close': 'Close',
     'time.now': 'Present',
     'time.ma': 'Ma',
     'time.ka': 'ka',
@@ -56,6 +69,13 @@ const DEFAULTS: Record<Locale, Strings> = {
     'nav.jumpTo': 'Zum Kapitel springen',
     'nav.sources': 'Quellen',
     'nav.legend': 'Legende',
+    'nav.site': 'Website',
+    'nav.brand': 'Dolomiten',
+    'nav.crystals': 'Kristalle in Gröden',
+    'nav.crystals_short': 'Kristalle',
+    'sheet.larger': 'Mehr von diesem Feld zeigen',
+    'sheet.smaller': 'Weniger von diesem Feld zeigen',
+    'sheet.close': 'Schließen',
     'time.now': 'Heute',
     'time.ma': 'Ma',
     'time.ka': 'ka',
@@ -89,6 +109,13 @@ const DEFAULTS: Record<Locale, Strings> = {
     'nav.jumpTo': 'Vai al capitolo',
     'nav.sources': 'Fonti',
     'nav.legend': 'Legenda',
+    'nav.site': 'Sito',
+    'nav.brand': 'Dolomiti',
+    'nav.crystals': 'Cristalli della Val Gardena',
+    'nav.crystals_short': 'Cristalli',
+    'sheet.larger': 'Mostra di più di questo pannello',
+    'sheet.smaller': 'Mostra di meno di questo pannello',
+    'sheet.close': 'Chiudi',
     'time.now': 'Oggi',
     'time.ma': 'Ma',
     'time.ka': 'ka',
@@ -145,31 +172,45 @@ function flatten(obj: unknown, prefix = '', out: Strings = {}): Strings {
   return out;
 }
 
-function loadFileOverrides(locale: Locale): Strings {
-  const file = path.join(CONTENT_DIR, 'ui', `${locale}.json`);
-  if (!fs.existsSync(file)) return {};
-  try {
-    const flat = flatten(JSON.parse(fs.readFileSync(file, 'utf8')));
-    const out: Strings = {};
-    for (const [k, v] of Object.entries(flat)) {
-      const label = /^labels\.(\w+)\.(title|explanation)$/.exec(k);
-      if (label) out[label[2] === 'title' ? `label.${label[1]}` : `label.${label[1]}.desc`] = v;
-      else if (KEY_MAP[k]) out[KEY_MAP[k]] = v;
-      else if (!k.startsWith('language.')) out[k] = v;
-    }
-    return out;
-  } catch {
-    return {};
+function readJson(...parts: string[]): unknown {
+  const file = path.join(CONTENT_DIR, 'ui', ...parts);
+  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+}
+
+function loadFiles(locale: Locale): Strings {
+  const out: Strings = {};
+  for (const [k, v] of Object.entries(flatten(readJson(`${locale}.json`)))) {
+    const label = /^labels\.(\w+)\.(title|explanation)$/.exec(k);
+    if (label) out[label[2] === 'title' ? `label.${label[1]}` : `label.${label[1]}.desc`] = v;
+    else if (KEY_MAP[k]) out[KEY_MAP[k]] = v;
+    else if (!k.startsWith('language.')) out[k] = v;
   }
+  for (const part of ['stage', 'play', 'crystals']) flatten(readJson(part, `${locale}.json`), part, out);
+  return out;
+}
+
+/** The English interval names come from the ICS chart itself, so en.json has no `ics_names`. */
+const ENGLISH_FROM_CHART = /^ics_names/;
+
+function checkLanguages(): void {
+  const all = LOCALES.map((l) => [l, { ...DEFAULTS[l], ...loadFiles(l) }] as const);
+  const keys = new Set(all.flatMap(([, s]) => Object.keys(s)).filter((k) => !ENGLISH_FROM_CHART.test(k)));
+  report('ui strings', all.flatMap(([l, s]) => [...keys].filter((k) => !s[k]?.trim()).map((k) => `${l}: "${k}" is missing`)));
 }
 
 export function loadUi(locale: Locale): Strings {
   const cached = cache.get(locale);
   // dev: re-read so edits to content/ui/*.json show without a server restart
   if (cached && !import.meta.env.DEV) return cached;
-  const merged: Strings = { ...DEFAULTS[locale], ...loadFileOverrides(locale) };
+  if (cache.size === 0 || import.meta.env.DEV) checkLanguages();
+  const merged: Strings = { ...DEFAULTS[locale], ...loadFiles(locale) };
   cache.set(locale, merged);
   return merged;
+}
+
+/** The strings whose key starts with one of `prefixes`: pass an island only what it shows. */
+export function pickUi(strings: Strings, prefixes: string[]): Strings {
+  return Object.fromEntries(Object.entries(strings).filter(([k]) => prefixes.some((p) => k.startsWith(p))));
 }
 
 export function makeT(locale: Locale) {
