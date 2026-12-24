@@ -76,7 +76,7 @@ honesty_label: modeled
 caveats: |
   - On the globe this model moves the PaleoDEM slices between their ages. The
     relief at a full 5 Myr is interpreted (scotese-paleodem-2018-v2), at 0 Ma
-    observed (noaa-etopo2022-60s); only the movement in between is modeled.
+    observed (noaa-etopo2022-60s); movement and coasts in between are modeled.
   - Chosen for the globe by docs/decisions/0005-globe-reference-frame.md: it is
     the PALEOMAP reference frame in which the PaleoDEM textures
     (scotese-paleodem-2018-v2) were built, so vectors and raster agree by
@@ -111,6 +111,6 @@ processing:
   - step: "Mollweide previews and texture overlays for frame verification"
     script: data/scripts/plates/preview.py
     output: data/processed/plates/preview/
-  - step: "Rotations and plate index per slice, so that the relief moves between slices (contract 1.4); boundaries of all ages in one file"
+  - step: "Rotations per map and the movement of the ground between maps, smoothed over 1.5 degrees (contract 1.4); boundaries of all ages in one file"
     script: data/scripts/plates/build_motion.py, data/scripts/plates/build_boundaries.py
     output: app/public/data/globe/motion/

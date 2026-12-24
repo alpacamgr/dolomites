@@ -29,3 +29,15 @@ The relief now moves between two 5 Myr PaleoDEM slices with the rotations of the
 - Each cell belongs to its nearest plate; where the model has no plate, the two slices blend in place. No landmass outline is drawn. The change-over between two slices sits in the middle of the interval. Plate boundaries are shown only back to 100 Ma.
 - Check over 60 pairs of slices, medians: RMS height difference 724.5 m in place, 447.5 m moved; changed coast 17.8 % in place, 11.0 % moved. The largest mismatch is 70 to 75 Ma near 11 N 78 E (34.3 % of land). Moving is worse than standing still only for 120 to 125 and 200 to 205 Ma.
 - Where two slices disagree (Greater India near 50 Ma, Cimmeria at 200 to 205 Ma) a double coast is visible for a short time in the middle of the interval.
+
+## Addition of 2026-12-24 (2): the ground is blended, the coast moves
+
+Replaces the addition above. Its change-over in the middle of the interval was visible as a jump every 5 Myr, and nearest plates left double coasts. The rule that no coast is drawn which neither map has is lifted: a coast between two maps is computed, and labelled so.
+
+- Between the plate polygons the movement is the mean of the plates around (weight 1 / distance^3), smoothed over 1.5 degrees, and the ground follows this field for 5 Myr. The width and the weight are choices of this project. Height, shading and the coast are blended, then coloured once. At an exact 5 Myr age the picture is still the original map.
+- The way of the coast between two maps (docs/04 section 1.4) is the simplest one: evenly from one position to the other. It says nothing about when an area was really flooded. Large areas do change between neighbouring maps, for example 245 to 235 Ma around the Tethys, because the maps differ.
+- The marker and the ground turn evenly between two maps. Inside an interval this is up to 0.65 degrees off the rotation model for the Dolomites plate (223 Ma); at every map it is exact. Until now the marker followed the model at every full Myr.
+- Check over 60 pairs of maps, medians: RMS height difference 733 m in place, 469.5 m moved; changed coast 18.4 % in place, 11.2 % moved. The largest mismatch is 70 to 75 Ma near 11 N 78 E (34.7 % of land). Moving is worse than standing still only for 200 to 205 Ma. The ground under the marker stays within 0.10 degrees of it per interval.
+- Measured in the picture (720 x 450, camera 20 N 25 E, 3000 steps of 0.1 Myr): largest mean change per step 0.64 of 255 levels, before 3.17; largest area that changes strongly 0.48 % of the picture, before 5.74 %; steps more than 1.5 times as strong as their neighbours 0, before 166.
+- Land below sea level (Netherlands, Po delta) is told from sea with the present-day coastlines of Muller et al. 2019, in the 0 Ma map only. A mask, not a change of the reference frame.
+- Sharper relief of today around the Alps comes from ETOPO 2022 and Copernicus GLO-30 and GLO-90 (docs/04 section 1.5).

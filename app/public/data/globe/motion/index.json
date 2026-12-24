@@ -66,8 +66,24 @@
   2048,
   1024
  ],
- "relief_pattern": "globe/motion/relief/{age}.webp",
- "plates_pattern": "globe/motion/plates/{age}.bin",
+ "relief_pattern": "globe/motion/relief/{age}.avif",
+ "overview": {
+  "pattern": "globe/motion/overview/{n}.avif",
+  "size": [
+   320,
+   160
+  ],
+  "ages_per_file": 8
+ },
+ "flow": {
+  "path": "globe/motion/flow.bin",
+  "size": [
+   180,
+   91
+  ],
+  "unit": 4096
+ },
+ "phi_eps": 0.02,
  "rotations": "globe/motion/rotations.bin",
  "ice": "globe/motion/ice.webp",
  "plate_ids": [
@@ -234,5 +250,32 @@
   "deepest_m": -8000.0,
   "highest_m": 6500.0,
   "scale": "square root"
+ },
+ "alps": {
+  "pattern": "globe/alps/{size}-{n}.avif",
+  "sizes": [
+   "desktop",
+   "phone"
+  ],
+  "boxes": [
+   [
+    -14,
+    30,
+    40,
+    62
+   ],
+   [
+    3,
+    41.5,
+    21,
+    51.5
+   ],
+   [
+    9.4,
+    45.2,
+    13.9,
+    47.8
+   ]
+  ]
  }
 }

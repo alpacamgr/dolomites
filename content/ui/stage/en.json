@@ -48,7 +48,7 @@
     "faults": "Faults that can cause strong earthquakes",
     "faults_note": "From a database of possible earthquake sources, not a map of all faults.",
     "globe": "Land and sea of the past",
-    "globe_note": "Relief: PaleoDEM, every 5 million years. Movement in between: rotations of the same plate model.",
+    "globe_note": "Relief: PaleoDEM. Maps every 5 million years; the movement between them is calculated, coasts included.",
     "plates": "Continents and plate edges",
     "plates_note": "The model has plate edges only from 100 million years ago.",
     "marker": "The Dolomites",

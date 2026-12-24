@@ -1,28 +1,24 @@
 {
  "summary": {
-  "what": "slice moved 5 Myr with the plate rotations, compared with the next slice; medians over 60 pairs",
+  "what": "map moved 5 Myr along the flow, compared with the next map; medians over 60 pairs",
   "rms_m": {
-   "in place": 724.5,
-   "moved": 447.5
-  },
-  "rms_outside_polygons_m": {
-   "in place": 1074.0,
-   "moved": 704.0
+   "in place": 733.0,
+   "moved": 469.5
   },
   "coast_changed_share_of_land": {
-   "in place": 0.178,
-   "moved": 0.11
+   "in place": 0.1835,
+   "moved": 0.112
   },
   "largest": {
    "from_ma": 70,
    "to_ma": 75,
    "coast_changed_share_of_land": {
-    "in place": 0.33,
-    "moved": 0.343
+    "in place": 0.334,
+    "moved": 0.347
    },
    "rms_m": {
-    "in place": 912,
-    "moved": 895
+    "in place": 931,
+    "moved": 902
    },
    "largest_change_near": [
     11,
@@ -31,1336 +27,1036 @@
   },
   "pairs_where_moving_is_worse": [
    [
-    120,
-    125
-   ],
-   [
     200,
     205
    ]
   ],
-  "ages_where_marker_is_not_on_its_plate": []
+  "marker_off_its_ground_deg_per_step": {
+   "median": 0.017,
+   "max": 0.103,
+   "at_ma": 10
+  }
  },
  "pairs": [
   {
    "from_ma": 0,
    "to_ma": 5,
-   "carried_share": 0.972,
    "rms_m": {
-    "in place": 826,
-    "moved": 609
-   },
-   "rms_outside_polygons_m": {
-    "in place": 889,
-    "moved": 584
+    "in place": 835,
+    "moved": 604
    },
    "coast_changed_share_of_land": {
-    "in place": 0.173,
-    "moved": 0.11
+    "in place": 0.174,
+    "moved": 0.112
    },
    "largest_change_near": [
     0,
     110
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.065
   },
   {
    "from_ma": 5,
    "to_ma": 10,
-   "carried_share": 0.97,
    "rms_m": {
-    "in place": 761,
-    "moved": 488
-   },
-   "rms_outside_polygons_m": {
-    "in place": 931,
-    "moved": 560
+    "in place": 766,
+    "moved": 493
    },
    "coast_changed_share_of_land": {
-    "in place": 0.128,
-    "moved": 0.06
+    "in place": 0.131,
+    "moved": 0.064
    },
    "largest_change_near": [
     43,
     47
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.103
   },
   {
    "from_ma": 10,
    "to_ma": 15,
-   "carried_share": 0.976,
    "rms_m": {
-    "in place": 719,
-    "moved": 427
-   },
-   "rms_outside_polygons_m": {
-    "in place": 876,
-    "moved": 454
+    "in place": 723,
+    "moved": 420
    },
    "coast_changed_share_of_land": {
-    "in place": 0.122,
-    "moved": 0.062
+    "in place": 0.123,
+    "moved": 0.063
    },
    "largest_change_near": [
     0,
     110
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.042
   },
   {
    "from_ma": 15,
    "to_ma": 20,
-   "carried_share": 0.975,
    "rms_m": {
-    "in place": 730,
-    "moved": 428
-   },
-   "rms_outside_polygons_m": {
-    "in place": 870,
-    "moved": 438
+    "in place": 743,
+    "moved": 432
    },
    "coast_changed_share_of_land": {
-    "in place": 0.115,
-    "moved": 0.056
+    "in place": 0.117,
+    "moved": 0.058
    },
    "largest_change_near": [
     43,
     47
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.045
   },
   {
    "from_ma": 20,
    "to_ma": 25,
-   "carried_share": 0.971,
    "rms_m": {
-    "in place": 790,
-    "moved": 465
-   },
-   "rms_outside_polygons_m": {
-    "in place": 977,
-    "moved": 482
+    "in place": 799,
+    "moved": 469
    },
    "coast_changed_share_of_land": {
-    "in place": 0.128,
-    "moved": 0.06
+    "in place": 0.13,
+    "moved": 0.063
    },
    "largest_change_near": [
     -21,
     131
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.096
   },
   {
    "from_ma": 25,
    "to_ma": 30,
-   "carried_share": 0.971,
    "rms_m": {
-    "in place": 790,
-    "moved": 474
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1012,
-    "moved": 507
+    "in place": 802,
+    "moved": 471
    },
    "coast_changed_share_of_land": {
-    "in place": 0.144,
-    "moved": 0.075
+    "in place": 0.147,
+    "moved": 0.077
    },
    "largest_change_near": [
     53,
     5
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.091
   },
   {
    "from_ma": 30,
    "to_ma": 35,
-   "carried_share": 0.966,
    "rms_m": {
-    "in place": 779,
-    "moved": 514
-   },
-   "rms_outside_polygons_m": {
-    "in place": 970,
-    "moved": 606
+    "in place": 814,
+    "moved": 525
    },
    "coast_changed_share_of_land": {
-    "in place": 0.144,
-    "moved": 0.07
+    "in place": 0.151,
+    "moved": 0.076
    },
    "largest_change_near": [
-    11,
-    89
+    21,
+    47
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.042
   },
   {
    "from_ma": 35,
    "to_ma": 40,
-   "carried_share": 0.965,
    "rms_m": {
-    "in place": 796,
-    "moved": 515
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1010,
-    "moved": 663
+    "in place": 820,
+    "moved": 520
    },
    "coast_changed_share_of_land": {
-    "in place": 0.148,
-    "moved": 0.079
+    "in place": 0.153,
+    "moved": 0.081
    },
    "largest_change_near": [
     32,
     36
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.033
   },
   {
    "from_ma": 40,
    "to_ma": 45,
-   "carried_share": 0.968,
    "rms_m": {
-    "in place": 891,
-    "moved": 565
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1196,
-    "moved": 763
+    "in place": 897,
+    "moved": 574
    },
    "coast_changed_share_of_land": {
-    "in place": 0.226,
-    "moved": 0.135
+    "in place": 0.232,
+    "moved": 0.14
    },
    "largest_change_near": [
     -31,
     131
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.03
   },
   {
    "from_ma": 45,
    "to_ma": 50,
-   "carried_share": 0.96,
    "rms_m": {
-    "in place": 888,
-    "moved": 560
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1193,
-    "moved": 725
+    "in place": 897,
+    "moved": 591
    },
    "coast_changed_share_of_land": {
-    "in place": 0.281,
-    "moved": 0.162
+    "in place": 0.29,
+    "moved": 0.171
    },
    "largest_change_near": [
     32,
     57
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.021
   },
   {
    "from_ma": 50,
    "to_ma": 55,
-   "carried_share": 0.962,
    "rms_m": {
-    "in place": 782,
-    "moved": 558
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1082,
-    "moved": 717
+    "in place": 810,
+    "moved": 568
    },
    "coast_changed_share_of_land": {
-    "in place": 0.205,
-    "moved": 0.135
+    "in place": 0.214,
+    "moved": 0.142
    },
    "largest_change_near": [
-    -31,
-    -48
+    11,
+    78
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.029
   },
   {
    "from_ma": 55,
    "to_ma": 60,
-   "carried_share": 0.97,
    "rms_m": {
-    "in place": 741,
-    "moved": 446
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1036,
-    "moved": 545
+    "in place": 766,
+    "moved": 471
    },
    "coast_changed_share_of_land": {
-    "in place": 0.181,
-    "moved": 0.092
+    "in place": 0.188,
+    "moved": 0.097
    },
    "largest_change_near": [
-    -10,
+    0,
     78
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.015
   },
   {
    "from_ma": 60,
    "to_ma": 65,
-   "carried_share": 0.973,
    "rms_m": {
-    "in place": 738,
-    "moved": 484
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1020,
-    "moved": 583
+    "in place": 761,
+    "moved": 487
    },
    "coast_changed_share_of_land": {
-    "in place": 0.183,
-    "moved": 0.109
+    "in place": 0.188,
+    "moved": 0.111
    },
    "largest_change_near": [
     32,
     15
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.027
   },
   {
    "from_ma": 65,
    "to_ma": 70,
-   "carried_share": 0.95,
    "rms_m": {
-    "in place": 783,
-    "moved": 600
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1109,
-    "moved": 786
+    "in place": 802,
+    "moved": 606
    },
    "coast_changed_share_of_land": {
-    "in place": 0.185,
-    "moved": 0.136
+    "in place": 0.189,
+    "moved": 0.138
    },
    "largest_change_near": [
     0,
     121
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.004
   },
   {
    "from_ma": 70,
    "to_ma": 75,
-   "carried_share": 0.968,
    "rms_m": {
-    "in place": 912,
-    "moved": 895
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1295,
-    "moved": 1181
+    "in place": 931,
+    "moved": 902
    },
    "coast_changed_share_of_land": {
-    "in place": 0.33,
-    "moved": 0.343
+    "in place": 0.334,
+    "moved": 0.347
    },
    "largest_change_near": [
     11,
     78
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.026
   },
   {
    "from_ma": 75,
    "to_ma": 80,
-   "carried_share": 0.968,
    "rms_m": {
-    "in place": 898,
-    "moved": 850
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1250,
-    "moved": 1129
+    "in place": 914,
+    "moved": 864
    },
    "coast_changed_share_of_land": {
-    "in place": 0.302,
-    "moved": 0.31
+    "in place": 0.306,
+    "moved": 0.314
    },
    "largest_change_near": [
     -10,
     -48
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.024
   },
   {
    "from_ma": 80,
    "to_ma": 85,
-   "carried_share": 0.97,
    "rms_m": {
-    "in place": 857,
-    "moved": 571
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1181,
-    "moved": 684
+    "in place": 855,
+    "moved": 551
    },
    "coast_changed_share_of_land": {
-    "in place": 0.292,
-    "moved": 0.159
+    "in place": 0.295,
+    "moved": 0.16
    },
    "largest_change_near": [
     11,
     121
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.017
   },
   {
    "from_ma": 85,
    "to_ma": 90,
-   "carried_share": 0.97,
    "rms_m": {
-    "in place": 777,
-    "moved": 564
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1094,
-    "moved": 699
+    "in place": 778,
+    "moved": 556
    },
    "coast_changed_share_of_land": {
-    "in place": 0.257,
-    "moved": 0.177
+    "in place": 0.26,
+    "moved": 0.179
    },
    "largest_change_near": [
     21,
     68
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.025
   },
   {
    "from_ma": 90,
    "to_ma": 95,
-   "carried_share": 0.971,
    "rms_m": {
-    "in place": 759,
-    "moved": 535
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1109,
-    "moved": 651
+    "in place": 766,
+    "moved": 512
    },
    "coast_changed_share_of_land": {
-    "in place": 0.223,
-    "moved": 0.149
+    "in place": 0.226,
+    "moved": 0.15
    },
    "largest_change_near": [
     53,
     -38
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.047
   },
   {
    "from_ma": 95,
    "to_ma": 100,
-   "carried_share": 0.979,
    "rms_m": {
-    "in place": 806,
-    "moved": 615
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1166,
-    "moved": 764
+    "in place": 815,
+    "moved": 620
    },
    "coast_changed_share_of_land": {
-    "in place": 0.198,
-    "moved": 0.123
+    "in place": 0.2,
+    "moved": 0.125
    },
    "largest_change_near": [
     -63,
     78
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.011
   },
   {
    "from_ma": 100,
    "to_ma": 105,
-   "carried_share": 0.973,
    "rms_m": {
-    "in place": 831,
-    "moved": 456
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1290,
-    "moved": 554
+    "in place": 862,
+    "moved": 480
    },
    "coast_changed_share_of_land": {
-    "in place": 0.221,
-    "moved": 0.099
+    "in place": 0.226,
+    "moved": 0.101
    },
    "largest_change_near": [
     32,
     78
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.02
   },
   {
    "from_ma": 105,
    "to_ma": 110,
-   "carried_share": 0.977,
    "rms_m": {
-    "in place": 775,
-    "moved": 433
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1246,
-    "moved": 551
+    "in place": 806,
+    "moved": 458
    },
    "coast_changed_share_of_land": {
-    "in place": 0.218,
-    "moved": 0.115
+    "in place": 0.222,
+    "moved": 0.118
    },
    "largest_change_near": [
     53,
     -48
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.025
   },
   {
    "from_ma": 110,
    "to_ma": 115,
-   "carried_share": 0.974,
    "rms_m": {
-    "in place": 758,
-    "moved": 500
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1247,
-    "moved": 735
+    "in place": 791,
+    "moved": 529
    },
    "coast_changed_share_of_land": {
-    "in place": 0.221,
-    "moved": 0.129
+    "in place": 0.224,
+    "moved": 0.131
    },
    "largest_change_near": [
     53,
     68
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.024
   },
   {
    "from_ma": 115,
    "to_ma": 120,
-   "carried_share": 0.958,
    "rms_m": {
-    "in place": 791,
-    "moved": 522
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1358,
-    "moved": 739
+    "in place": 828,
+    "moved": 563
    },
    "coast_changed_share_of_land": {
-    "in place": 0.237,
-    "moved": 0.136
+    "in place": 0.248,
+    "moved": 0.145
    },
    "largest_change_near": [
     11,
     131
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.017
   },
   {
    "from_ma": 120,
    "to_ma": 125,
-   "carried_share": 0.978,
    "rms_m": {
-    "in place": 586,
-    "moved": 596
-   },
-   "rms_outside_polygons_m": {
-    "in place": 926,
-    "moved": 958
+    "in place": 619,
+    "moved": 615
    },
    "coast_changed_share_of_land": {
-    "in place": 0.163,
-    "moved": 0.17
+    "in place": 0.171,
+    "moved": 0.178
    },
    "largest_change_near": [
     -42,
     -27
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.027
   },
   {
    "from_ma": 125,
    "to_ma": 130,
-   "carried_share": 0.975,
    "rms_m": {
-    "in place": 546,
-    "moved": 503
-   },
-   "rms_outside_polygons_m": {
-    "in place": 866,
-    "moved": 819
+    "in place": 578,
+    "moved": 515
    },
    "coast_changed_share_of_land": {
-    "in place": 0.166,
-    "moved": 0.163
+    "in place": 0.169,
+    "moved": 0.167
    },
    "largest_change_near": [
     -42,
     57
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.038
   },
   {
    "from_ma": 130,
    "to_ma": 135,
-   "carried_share": 0.983,
    "rms_m": {
-    "in place": 525,
-    "moved": 375
-   },
-   "rms_outside_polygons_m": {
-    "in place": 838,
-    "moved": 547
+    "in place": 556,
+    "moved": 395
    },
    "coast_changed_share_of_land": {
-    "in place": 0.126,
-    "moved": 0.097
+    "in place": 0.13,
+    "moved": 0.1
    },
    "largest_change_near": [
     21,
     78
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.029
   },
   {
    "from_ma": 135,
    "to_ma": 140,
-   "carried_share": 0.984,
    "rms_m": {
-    "in place": 569,
-    "moved": 453
-   },
-   "rms_outside_polygons_m": {
-    "in place": 938,
-    "moved": 736
-   },
-   "coast_changed_share_of_land": {
-    "in place": 0.142,
-    "moved": 0.121
-   },
-   "largest_change_near": [
-    43,
-    47
-   ],
-   "marker_plate": 307
-  },
-  {
-   "from_ma": 140,
-   "to_ma": 145,
-   "carried_share": 0.983,
-   "rms_m": {
-    "in place": 646,
-    "moved": 449
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1128,
-    "moved": 768
+    "in place": 594,
+    "moved": 490
    },
    "coast_changed_share_of_land": {
     "in place": 0.146,
-    "moved": 0.092
-   },
-   "largest_change_near": [
-    0,
-    36
-   ],
-   "marker_plate": 307
-  },
-  {
-   "from_ma": 145,
-   "to_ma": 150,
-   "carried_share": 0.981,
-   "rms_m": {
-    "in place": 628,
-    "moved": 442
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1119,
-    "moved": 763
-   },
-   "coast_changed_share_of_land": {
-    "in place": 0.153,
-    "moved": 0.1
+    "moved": 0.127
    },
    "largest_change_near": [
     -42,
     78
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.014
   },
   {
-   "from_ma": 150,
-   "to_ma": 155,
-   "carried_share": 0.982,
+   "from_ma": 140,
+   "to_ma": 145,
    "rms_m": {
-    "in place": 804,
-    "moved": 696
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1210,
-    "moved": 982
+    "in place": 664,
+    "moved": 470
    },
    "coast_changed_share_of_land": {
-    "in place": 0.174,
-    "moved": 0.108
+    "in place": 0.149,
+    "moved": 0.095
    },
    "largest_change_near": [
     0,
     36
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.011
+  },
+  {
+   "from_ma": 145,
+   "to_ma": 150,
+   "rms_m": {
+    "in place": 643,
+    "moved": 455
+   },
+   "coast_changed_share_of_land": {
+    "in place": 0.156,
+    "moved": 0.102
+   },
+   "largest_change_near": [
+    64,
+    68
+   ],
+   "marker_off_its_ground_deg": 0.019
+  },
+  {
+   "from_ma": 150,
+   "to_ma": 155,
+   "rms_m": {
+    "in place": 813,
+    "moved": 711
+   },
+   "coast_changed_share_of_land": {
+    "in place": 0.179,
+    "moved": 0.111
+   },
+   "largest_change_near": [
+    0,
+    36
+   ],
+   "marker_off_its_ground_deg": 0.019
   },
   {
    "from_ma": 155,
    "to_ma": 160,
-   "carried_share": 0.979,
    "rms_m": {
-    "in place": 753,
-    "moved": 671
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1073,
-    "moved": 917
+    "in place": 765,
+    "moved": 682
    },
    "coast_changed_share_of_land": {
-    "in place": 0.281,
-    "moved": 0.225
+    "in place": 0.293,
+    "moved": 0.235
    },
    "largest_change_near": [
     -31,
     47
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.015
   },
   {
    "from_ma": 160,
    "to_ma": 165,
-   "carried_share": 0.98,
    "rms_m": {
-    "in place": 461,
-    "moved": 365
-   },
-   "rms_outside_polygons_m": {
-    "in place": 839,
-    "moved": 682
+    "in place": 471,
+    "moved": 358
    },
    "coast_changed_share_of_land": {
-    "in place": 0.186,
-    "moved": 0.143
+    "in place": 0.193,
+    "moved": 0.144
    },
    "largest_change_near": [
     11,
     89
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.018
   },
   {
    "from_ma": 165,
    "to_ma": 170,
-   "carried_share": 0.984,
    "rms_m": {
-    "in place": 428,
-    "moved": 251
-   },
-   "rms_outside_polygons_m": {
-    "in place": 792,
-    "moved": 437
+    "in place": 434,
+    "moved": 248
    },
    "coast_changed_share_of_land": {
-    "in place": 0.151,
-    "moved": 0.099
+    "in place": 0.155,
+    "moved": 0.1
    },
    "largest_change_near": [
     -10,
     15
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.015
   },
   {
    "from_ma": 170,
    "to_ma": 175,
-   "carried_share": 0.983,
    "rms_m": {
-    "in place": 435,
-    "moved": 308
-   },
-   "rms_outside_polygons_m": {
-    "in place": 807,
-    "moved": 549
+    "in place": 441,
+    "moved": 315
    },
    "coast_changed_share_of_land": {
-    "in place": 0.14,
-    "moved": 0.11
+    "in place": 0.144,
+    "moved": 0.112
    },
    "largest_change_near": [
     11,
     99
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.036
   },
   {
    "from_ma": 175,
    "to_ma": 180,
-   "carried_share": 0.989,
    "rms_m": {
-    "in place": 461,
-    "moved": 377
-   },
-   "rms_outside_polygons_m": {
-    "in place": 860,
-    "moved": 710
+    "in place": 468,
+    "moved": 385
    },
    "coast_changed_share_of_land": {
-    "in place": 0.185,
-    "moved": 0.173
+    "in place": 0.189,
+    "moved": 0.176
    },
    "largest_change_near": [
     -10,
     36
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.017
   },
   {
    "from_ma": 180,
    "to_ma": 185,
-   "carried_share": 0.973,
    "rms_m": {
-    "in place": 539,
-    "moved": 490
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1051,
-    "moved": 961
+    "in place": 588,
+    "moved": 541
    },
    "coast_changed_share_of_land": {
-    "in place": 0.145,
-    "moved": 0.129
+    "in place": 0.152,
+    "moved": 0.136
    },
    "largest_change_near": [
     11,
     89
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.017
   },
   {
    "from_ma": 185,
    "to_ma": 190,
-   "carried_share": 0.979,
    "rms_m": {
-    "in place": 538,
-    "moved": 362
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1071,
-    "moved": 709
+    "in place": 566,
+    "moved": 376
    },
    "coast_changed_share_of_land": {
-    "in place": 0.149,
-    "moved": 0.099
+    "in place": 0.154,
+    "moved": 0.102
    },
    "largest_change_near": [
     21,
     78
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.022
   },
   {
    "from_ma": 190,
    "to_ma": 195,
-   "carried_share": 0.979,
    "rms_m": {
-    "in place": 546,
-    "moved": 374
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1081,
-    "moved": 742
+    "in place": 577,
+    "moved": 384
    },
    "coast_changed_share_of_land": {
-    "in place": 0.138,
-    "moved": 0.096
+    "in place": 0.141,
+    "moved": 0.099
    },
    "largest_change_near": [
     32,
     68
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.011
   },
   {
    "from_ma": 195,
    "to_ma": 200,
-   "carried_share": 0.975,
    "rms_m": {
-    "in place": 576,
-    "moved": 478
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1141,
-    "moved": 997
+    "in place": 629,
+    "moved": 492
    },
    "coast_changed_share_of_land": {
-    "in place": 0.148,
-    "moved": 0.117
+    "in place": 0.16,
+    "moved": 0.126
    },
    "largest_change_near": [
-    21,
-    68
+    32,
+    47
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.012
   },
   {
    "from_ma": 200,
    "to_ma": 205,
-   "carried_share": 0.981,
    "rms_m": {
-    "in place": 585,
-    "moved": 747
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1133,
-    "moved": 1492
+    "in place": 595,
+    "moved": 780
    },
    "coast_changed_share_of_land": {
-    "in place": 0.134,
-    "moved": 0.166
+    "in place": 0.141,
+    "moved": 0.174
    },
    "largest_change_near": [
     32,
     36
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.017
   },
   {
    "from_ma": 205,
    "to_ma": 210,
-   "carried_share": 0.979,
    "rms_m": {
-    "in place": 556,
-    "moved": 392
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1075,
-    "moved": 718
+    "in place": 564,
+    "moved": 412
    },
    "coast_changed_share_of_land": {
-    "in place": 0.136,
-    "moved": 0.081
+    "in place": 0.14,
+    "moved": 0.083
    },
    "largest_change_near": [
     64,
     -38
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.005
   },
   {
    "from_ma": 210,
    "to_ma": 215,
-   "carried_share": 0.979,
    "rms_m": {
-    "in place": 552,
-    "moved": 384
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1063,
-    "moved": 735
+    "in place": 559,
+    "moved": 402
    },
    "coast_changed_share_of_land": {
-    "in place": 0.136,
-    "moved": 0.08
+    "in place": 0.14,
+    "moved": 0.082
    },
    "largest_change_near": [
     32,
     5
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.014
   },
   {
    "from_ma": 215,
    "to_ma": 220,
-   "carried_share": 0.978,
    "rms_m": {
-    "in place": 571,
-    "moved": 454
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1116,
-    "moved": 890
+    "in place": 579,
+    "moved": 478
    },
    "coast_changed_share_of_land": {
-    "in place": 0.253,
-    "moved": 0.244
+    "in place": 0.261,
+    "moved": 0.253
    },
    "largest_change_near": [
     21,
     47
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.016
   },
   {
    "from_ma": 220,
    "to_ma": 225,
-   "carried_share": 0.965,
    "rms_m": {
-    "in place": 802,
-    "moved": 421
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1541,
-    "moved": 781
+    "in place": 823,
+    "moved": 439
    },
    "coast_changed_share_of_land": {
-    "in place": 0.25,
-    "moved": 0.132
+    "in place": 0.263,
+    "moved": 0.139
    },
    "largest_change_near": [
     21,
     5
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.01
   },
   {
    "from_ma": 225,
    "to_ma": 230,
-   "carried_share": 0.97,
    "rms_m": {
-    "in place": 776,
-    "moved": 355
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1457,
-    "moved": 661
+    "in place": 792,
+    "moved": 366
    },
    "coast_changed_share_of_land": {
-    "in place": 0.213,
-    "moved": 0.075
+    "in place": 0.218,
+    "moved": 0.076
    },
    "largest_change_near": [
     21,
     5
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.016
   },
   {
    "from_ma": 230,
    "to_ma": 235,
-   "carried_share": 0.965,
    "rms_m": {
-    "in place": 774,
-    "moved": 327
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1461,
-    "moved": 613
+    "in place": 791,
+    "moved": 338
    },
    "coast_changed_share_of_land": {
-    "in place": 0.205,
-    "moved": 0.062
+    "in place": 0.213,
+    "moved": 0.064
    },
    "largest_change_near": [
     11,
     47
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.01
   },
   {
    "from_ma": 235,
    "to_ma": 240,
-   "carried_share": 0.97,
    "rms_m": {
-    "in place": 806,
-    "moved": 396
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1510,
-    "moved": 732
+    "in place": 824,
+    "moved": 389
    },
    "coast_changed_share_of_land": {
-    "in place": 0.231,
-    "moved": 0.175
+    "in place": 0.239,
+    "moved": 0.179
    },
    "largest_change_near": [
     0,
     99
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.013
   },
   {
    "from_ma": 240,
    "to_ma": 245,
-   "carried_share": 0.974,
    "rms_m": {
-    "in place": 730,
-    "moved": 380
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1400,
-    "moved": 709
+    "in place": 750,
+    "moved": 370
    },
    "coast_changed_share_of_land": {
-    "in place": 0.269,
-    "moved": 0.223
+    "in place": 0.281,
+    "moved": 0.228
    },
    "largest_change_near": [
     0,
     57
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.014
   },
   {
    "from_ma": 245,
    "to_ma": 250,
-   "carried_share": 0.907,
    "rms_m": {
-    "in place": 648,
-    "moved": 315
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1403,
-    "moved": 621
+    "in place": 702,
+    "moved": 324
    },
    "coast_changed_share_of_land": {
-    "in place": 0.146,
-    "moved": 0.058
+    "in place": 0.175,
+    "moved": 0.072
    },
    "largest_change_near": [
-    43,
-    26
+    32,
+    121
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.017
   },
   {
    "from_ma": 250,
    "to_ma": 255,
-   "carried_share": 0.975,
    "rms_m": {
-    "in place": 660,
-    "moved": 320
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1299,
-    "moved": 595
+    "in place": 683,
+    "moved": 318
    },
    "coast_changed_share_of_land": {
-    "in place": 0.21,
-    "moved": 0.099
+    "in place": 0.214,
+    "moved": 0.1
    },
    "largest_change_near": [
     -21,
     -38
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.009
   },
   {
    "from_ma": 255,
    "to_ma": 260,
-   "carried_share": 0.974,
    "rms_m": {
-    "in place": 667,
-    "moved": 428
-   },
-   "rms_outside_polygons_m": {
-    "in place": 1354,
-    "moved": 860
+    "in place": 695,
+    "moved": 445
    },
    "coast_changed_share_of_land": {
-    "in place": 0.241,
-    "moved": 0.166
+    "in place": 0.252,
+    "moved": 0.175
    },
    "largest_change_near": [
     32,
-    121
+    110
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.014
   },
   {
    "from_ma": 260,
    "to_ma": 265,
-   "carried_share": 0.983,
    "rms_m": {
-    "in place": 471,
-    "moved": 341
-   },
-   "rms_outside_polygons_m": {
-    "in place": 957,
-    "moved": 646
+    "in place": 489,
+    "moved": 365
    },
    "coast_changed_share_of_land": {
-    "in place": 0.141,
-    "moved": 0.106
+    "in place": 0.146,
+    "moved": 0.111
    },
    "largest_change_near": [
-    53,
-    36
+    11,
+    121
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.014
   },
   {
    "from_ma": 265,
    "to_ma": 270,
-   "carried_share": 0.984,
    "rms_m": {
-    "in place": 454,
-    "moved": 321
-   },
-   "rms_outside_polygons_m": {
-    "in place": 919,
-    "moved": 623
+    "in place": 468,
+    "moved": 342
    },
    "coast_changed_share_of_land": {
-    "in place": 0.132,
-    "moved": 0.097
+    "in place": 0.135,
+    "moved": 0.1
    },
    "largest_change_near": [
     -10,
     99
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.008
   },
   {
    "from_ma": 270,
    "to_ma": 275,
-   "carried_share": 0.985,
    "rms_m": {
-    "in place": 460,
-    "moved": 240
-   },
-   "rms_outside_polygons_m": {
-    "in place": 927,
-    "moved": 444
+    "in place": 473,
+    "moved": 248
    },
    "coast_changed_share_of_land": {
-    "in place": 0.141,
-    "moved": 0.075
+    "in place": 0.145,
+    "moved": 0.077
    },
    "largest_change_near": [
     -21,
     99
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.007
   },
   {
    "from_ma": 275,
    "to_ma": 280,
-   "carried_share": 0.983,
    "rms_m": {
-    "in place": 490,
-    "moved": 439
-   },
-   "rms_outside_polygons_m": {
-    "in place": 969,
-    "moved": 813
+    "in place": 500,
+    "moved": 456
    },
    "coast_changed_share_of_land": {
-    "in place": 0.156,
-    "moved": 0.157
+    "in place": 0.161,
+    "moved": 0.16
    },
    "largest_change_near": [
     -21,
     110
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.006
   },
   {
    "from_ma": 280,
    "to_ma": 285,
-   "carried_share": 0.982,
    "rms_m": {
-    "in place": 517,
-    "moved": 264
-   },
-   "rms_outside_polygons_m": {
-    "in place": 937,
-    "moved": 487
+    "in place": 548,
+    "moved": 275
    },
    "coast_changed_share_of_land": {
-    "in place": 0.18,
-    "moved": 0.084
+    "in place": 0.189,
+    "moved": 0.088
    },
    "largest_change_near": [
     32,
     121
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.007
   },
   {
    "from_ma": 285,
    "to_ma": 290,
-   "carried_share": 0.982,
    "rms_m": {
-    "in place": 466,
-    "moved": 229
-   },
-   "rms_outside_polygons_m": {
-    "in place": 846,
-    "moved": 419
+    "in place": 496,
+    "moved": 245
    },
    "coast_changed_share_of_land": {
-    "in place": 0.176,
-    "moved": 0.089
+    "in place": 0.182,
+    "moved": 0.09
    },
    "largest_change_near": [
     -63,
     68
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.005
   },
   {
    "from_ma": 290,
    "to_ma": 295,
-   "carried_share": 0.984,
    "rms_m": {
-    "in place": 453,
-    "moved": 246
-   },
-   "rms_outside_polygons_m": {
-    "in place": 827,
-    "moved": 466
+    "in place": 465,
+    "moved": 243
    },
    "coast_changed_share_of_land": {
-    "in place": 0.183,
+    "in place": 0.185,
     "moved": 0.093
    },
    "largest_change_near": [
     -21,
     15
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.006
   },
   {
    "from_ma": 295,
    "to_ma": 300,
-   "carried_share": 0.982,
    "rms_m": {
-    "in place": 455,
-    "moved": 270
-   },
-   "rms_outside_polygons_m": {
-    "in place": 852,
-    "moved": 514
+    "in place": 461,
+    "moved": 273
    },
    "coast_changed_share_of_land": {
-    "in place": 0.193,
-    "moved": 0.124
+    "in place": 0.195,
+    "moved": 0.125
    },
    "largest_change_near": [
     43,
     99
    ],
-   "marker_plate": 307
+   "marker_off_its_ground_deg": 0.01
   }
  ]
 }

@@ -1,48 +1,61 @@
 /**
- * The 5 Myr slices on the GPU: relief (elevation code and shading) plus the plate map of each slice.
- * Files are fetched and decoded in a worker, uploaded one texture per frame, and kept in a small LRU.
+ * The 5 Myr maps on the GPU, one RGBA texture each (slices.worker.ts), and a small version of all of them in one
+ * texture array. The small ones are loaded once, nearest first, and stay: a reader who scrolls faster than
+ * the full maps come sees the right ground, only softer. Of the full maps only those around the reader are kept.
+ * Files are fetched and decoded in a worker; one texture is uploaded per frame.
  */
 import * as THREE from 'three';
-import type { SliceRequest, SliceResponse } from './slices.worker';
+import type { MapRequest, MapResponse } from './slices.worker';
 
 export interface MotionIndex {
   ages_ma: number[];
   size: [number, number];
   relief_pattern: string;
-  plates_pattern: string;
+  overview: { pattern: string; size: [number, number]; ages_per_file: number };
+  flow: { path: string; size: [number, number]; unit: number };
+  phi_eps: number;
   rotations: string;
   ice: string;
   plate_ids: number[];
+  /** finer maps of today inside one another; west, south, east, north in degrees */
+  alps: { pattern: string; boxes: [number, number, number, number][] };
   dolomites: { lat: number; lon: number; plate_id: number };
   elevation_code: { sea_top: number; coast: number; land_low: number; deepest_m: number; highest_m: number };
 }
 
-export interface Slice {
-  age: number;
-  /** 'half': the relief is on the GPU, the plate map is not */
-  state: 'loading' | 'decoded' | 'half' | 'ready' | 'error';
-  relief: THREE.DataTexture | null;
-  plates: THREE.DataTexture | null;
+interface Item {
+  /** a full map: its age; a file of small maps: -1 - its number; a map of the Alps: ALPS + its number */
+  key: number;
+  state: 'loading' | 'decoded' | 'ready' | 'error';
+  texture: THREE.DataTexture | null;
+  /** 0 = the coarser map is drawn, 1 = this one */
+  sharp: number;
   bytes: number;
-  lastUsed: number;
   attempts: number;
   retryAt: number;
   job: number;
 }
+export type Slice = Item & { texture: THREE.DataTexture };
 
+const ALPS = 1000;
 const MAX_ACTIVE = 3;
-/** pause after the first, the second and every further failure of a slice: it is never given up */
+/** pause after the first, the second and every further failure of a file: it is never given up */
 const RETRY_MS = [700, 1400, 10_000];
 
+const isFull = (s: Item) => s.key >= 0 && s.key < ALPS;
+
 export class SliceStore {
-  private readonly slices = new Map<number, Slice>();
+  private readonly items = new Map<number, Item>();
   private wanted: number[] = [];
   private shown: number[] = [];
-  private readonly queue: Slice[] = [];
-  private readonly jobs = new Map<number, Slice>();
+  private alps = false;
+  private readonly queue: Array<{ item: Item; data: Uint8Array; width: number; height: number }> = [];
+  private readonly jobs = new Map<number, Item>();
   private readonly worker = new Worker(new URL('./slices.worker.ts', import.meta.url), { type: 'module' });
+  /** all maps, small: layer = position in ages_ma */
+  readonly overview: THREE.DataArrayTexture;
+  private readonly small: number[];
   private jobId = 0;
-  private clock = 0;
   private retryTimer = 0;
   uploads = 0;
   maxUploadMs = 0;
@@ -50,85 +63,107 @@ export class SliceStore {
   constructor(
     private readonly dataBase: string,
     private readonly index: MotionIndex,
-    private readonly capacity: number,
     private readonly anisotropy: number,
-    /** a decoded slice waits for its upload: draw a frame */
+    private readonly alpsSize: 'desktop' | 'phone',
+    /** a decoded map waits for its upload: draw a frame */
     private readonly onDecoded: () => void,
-    /** a slice became usable */
+    /** a map became usable */
     private readonly onSettled: () => void,
   ) {
-    this.worker.onmessage = (e: MessageEvent<SliceResponse>) => this.receive(e.data);
+    const { size: [w, h], ages_per_file } = index.overview;
+    this.overview = new THREE.DataArrayTexture(null, w, h, index.ages_ma.length);
+    this.overview.wrapS = THREE.RepeatWrapping;
+    this.overview.minFilter = this.overview.magFilter = THREE.LinearFilter;
+    this.overview.source.dataReady = false; // only the memory; the layers follow in uploadOne()
+    this.overview.needsUpdate = true;
+    this.small = Array.from({ length: Math.ceil(index.ages_ma.length / ages_per_file) }, (_, n) => -1 - n);
+    this.worker.onmessage = (e: MessageEvent<MapResponse>) => this.receive(e.data);
   }
 
+  /** The full map of an age, if it is here. */
   get(age: number): Slice | null {
-    const s = this.slices.get(age);
-    return s?.state === 'ready' ? s : null;
+    const s = this.items.get(age);
+    return s?.state === 'ready' ? (s as Slice) : null;
   }
 
-  /** The nearest usable slice at or on one side of `ma`, null if there is none within `reach` Myr. */
-  nearest(ma: number, side: 1 | -1, reach: number): Slice | null {
-    let best: Slice | null = null;
-    for (const s of this.slices.values()) {
-      const d = (s.age - ma) * side;
-      if (s.state === 'ready' && d >= 0 && d <= reach && (!best || d < (best.age - ma) * side)) best = s;
-    }
-    return best;
+  /** Finer map number n of the Alps today, if it is here. */
+  getAlps(n: number): Slice | null { return this.get(ALPS + n); }
+
+  /** Load the finer maps of the Alps, or give them back. */
+  setAlps(on: boolean): void {
+    if (on === this.alps) return;
+    this.alps = on;
+    if (!on) for (const s of [...this.items.values()]) if (s.key >= ALPS) this.drop(s);
+    this.pump();
+  }
+
+  /** The small map of an age is here. */
+  hasSmall(age: number): boolean {
+    return this.items.get(this.fileOf(age))?.state === 'ready';
   }
 
   pendingUploads(): number { return this.queue.length; }
 
   textureBytes(): number {
     let n = 0;
-    for (const s of this.slices.values()) if (s.state === 'ready') n += s.bytes;
+    for (const s of this.items.values()) if (s.state === 'ready') n += s.bytes;
     return n;
   }
 
-  /** Slices the engine wants, most important first. Downloads and retries that dropped off the list stop. */
+  /** Full maps the engine wants, most important first. The others go, and so do their downloads and retries. */
   setWanted(ages: number[]): void {
     this.wanted = ages;
-    for (let i = ages.length - 1; i >= 0; i--) {
-      const s = this.slices.get(ages[i]);
-      if (s) s.lastUsed = ++this.clock;
-    }
-    for (const s of this.slices.values()) {
-      if ((s.state === 'loading' || s.state === 'error') && !ages.includes(s.age)) this.drop(s);
-    }
-    this.pump();
     this.evict();
+    this.pump();
   }
 
-  /** The slices on screen are never evicted. */
+  /** The maps on screen are never evicted. */
   setShown(ages: number[]): void {
     this.shown = ages;
   }
 
   /** The network is back: do not wait for the next retry. */
   retryNow(): void {
-    for (const s of this.slices.values()) if (s.state === 'error') s.retryAt = 0;
+    for (const s of this.items.values()) if (s.state === 'error') s.retryAt = 0;
     this.retryLater();
   }
 
   uploadOne(renderer: THREE.WebGLRenderer): void {
-    const s = this.queue[0];
-    if (!s) return;
+    const next = this.queue.shift();
+    if (!next) return;
+    const { item, data, width, height } = next;
     const t0 = performance.now();
-    const tex = s.state === 'decoded' ? s.relief! : s.plates!;
-    renderer.initTexture(tex);
-    const { width, height } = tex.image;
-    tex.image = { data: null, width, height } as unknown as typeof tex.image; // the GPU has it now
+    if (item.key >= 0) {
+      const tex = item.texture = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.UnsignedByteType,
+        THREE.UVMapping, isFull(item) ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping, THREE.ClampToEdgeWrapping, THREE.LinearFilter, THREE.LinearMipmapLinearFilter, this.anisotropy);
+      tex.generateMipmaps = true;
+      tex.needsUpdate = true;
+      renderer.initTexture(tex);
+      tex.image = { data: null, width, height } as unknown as typeof tex.image; // the GPU has it now
+      // on screen already, but coarser: sharpen it in place instead of switching
+      item.sharp = isFull(item) ? (this.shown.includes(item.key) && this.hasSmall(item.key) ? 0 : 1) : this.shown.includes(0) ? 0 : 1;
+      item.bytes = Math.round((data.length * 4) / 3);
+    } else {
+      const { size: [w, h], ages_per_file } = this.index.overview;
+      const first = (-1 - item.key) * ages_per_file;
+      // not a DataArrayTexture: as a source, copyTextureToTexture (three 0.185) does not read its data
+      const src = new THREE.Data3DTexture(data, w, h, data.length / (w * h * 4));
+      renderer.copyTextureToTexture(src, this.overview, null, new THREE.Vector3(0, 0, first));
+      src.dispose();
+      item.bytes = data.length;
+    }
     this.maxUploadMs = Math.max(this.maxUploadMs, performance.now() - t0);
-    if (s.state === 'decoded') { s.state = 'half'; return; }
-    this.queue.shift();
     this.uploads++;
-    s.state = 'ready';
-    s.lastUsed = ++this.clock;
+    item.state = 'ready';
     this.evict();
     this.onSettled();
   }
 
-  /** Free everything that is not on screen; with `all`, that too (lost context, dispose). */
+  /** Free the maps of the Alps and the full maps that are not on screen; with `all`, everything (lost context, dispose). */
   release(all = false): void {
-    for (const s of [...this.slices.values()]) if (all || !this.shown.includes(s.age)) this.drop(s);
+    this.setAlps(false);
+    for (const s of [...this.items.values()]) if (all || (isFull(s) && !this.shown.includes(s.key))) this.drop(s);
+    if (all) this.overview.dispose();
     this.retryLater();
   }
 
@@ -137,75 +172,76 @@ export class SliceStore {
     this.worker.terminate();
   }
 
+  private fileOf(age: number): number {
+    return -1 - Math.floor(this.index.ages_ma.indexOf(age) / this.index.overview.ages_per_file);
+  }
+
+  /** The two maps around the reader first, the Alps when they are near, then the small ones from near to far, then the full maps ahead. */
+  private order(): number[] {
+    const here = this.wanted.length ? this.fileOf(this.wanted[0]) : -1;
+    const alps = this.alps ? this.index.alps.boxes.map((_, n) => ALPS + n) : [];
+    return [...this.wanted.slice(0, 2), ...alps, ...[...this.small].sort((a, b) => Math.abs(a - here) - Math.abs(b - here)), ...this.wanted.slice(2)];
+  }
+
   private pump(): void {
     const now = performance.now();
-    for (const age of this.wanted) {
+    for (const key of this.order()) {
       if (this.jobs.size >= MAX_ACTIVE) break;
-      const s = this.slices.get(age);
+      const s = this.items.get(key);
       if (s && (s.state !== 'error' || now < s.retryAt)) continue;
-      const next: Slice = s ?? {
-        age, state: 'loading', relief: null, plates: null, bytes: 0, lastUsed: ++this.clock, attempts: 0, retryAt: 0, job: 0,
+      const next: Item = s ?? {
+        key, state: 'loading', texture: null, sharp: 1, bytes: 0, attempts: 0, retryAt: 0, job: 0,
       };
       next.state = 'loading';
       next.job = ++this.jobId;
-      this.slices.set(age, next);
+      this.items.set(key, next);
       this.jobs.set(next.job, next);
-      const url = (p: string) => new URL(`${this.dataBase}/${p.replace('{age}', String(age))}`, location.href).href;
-      const req: SliceRequest = { id: next.job, relief: url(this.index.relief_pattern), plates: url(this.index.plates_pattern) };
-      this.worker.postMessage(req);
+      const path = key >= ALPS ? this.index.alps.pattern.replace('{size}', this.alpsSize).replace('{n}', String(key - ALPS))
+        : key >= 0 ? this.index.relief_pattern.replace('{age}', String(key)) : this.index.overview.pattern.replace('{n}', String(-1 - key));
+      this.worker.postMessage({
+        id: next.job, url: new URL(`${this.dataBase}/${path}`, location.href).href, planes: key >= 0 ? 'below' : 'beside',
+      } satisfies MapRequest);
     }
     this.retryLater();
   }
 
-  /** One timer, for the slice whose retry comes first. While all places are taken, the next answer calls pump(). */
+  /** One timer, for the file whose retry comes first. While all places are taken, the next answer calls pump(). */
   private retryLater(): void {
     clearTimeout(this.retryTimer);
     if (this.jobs.size >= MAX_ACTIVE) return;
-    const next = Math.min(...[...this.slices.values()].filter((s) => s.state === 'error').map((s) => s.retryAt));
+    const next = Math.min(...[...this.items.values()].filter((s) => s.state === 'error').map((s) => s.retryAt));
     if (next < Infinity) this.retryTimer = window.setTimeout(() => this.pump(), Math.max(0, next - performance.now()) + 1);
   }
 
-  private receive(r: SliceResponse): void {
+  private receive(r: MapResponse): void {
     const s = this.jobs.get(r.id);
     if (!s) return; // cancelled
     this.jobs.delete(r.id);
     if (r.ok) {
-      s.relief = new THREE.DataTexture(r.relief, r.width, r.height, THREE.RGFormat, THREE.UnsignedByteType,
-        THREE.UVMapping, THREE.RepeatWrapping, THREE.ClampToEdgeWrapping, THREE.LinearFilter, THREE.LinearMipmapLinearFilter, this.anisotropy);
-      s.relief.generateMipmaps = true;
-      const [w, h] = this.index.size;
-      s.plates = new THREE.DataTexture(r.plates, w, h, THREE.RedFormat, THREE.UnsignedByteType);
-      s.relief.needsUpdate = s.plates.needsUpdate = true;
-      s.bytes = Math.round((r.relief.length * 4) / 3) + r.plates.length;
       s.state = 'decoded';
-      this.queue.push(s);
+      this.queue.push({ item: s, data: r.data, width: r.width, height: r.height });
       this.onDecoded();
     } else {
       s.state = 'error';
       s.retryAt = performance.now() + RETRY_MS[Math.min(s.attempts++, RETRY_MS.length - 1)];
-      if (s.attempts === RETRY_MS.length) console.warn(`[globe] slice ${s.age} Ma still unavailable: ${r.error}`);
+      if (s.attempts === RETRY_MS.length) console.warn(`[globe] map still unavailable: ${r.error}`);
     }
     this.pump();
   }
 
+  /** Only what is wanted or on screen stays. */
   private evict(): void {
-    const held = [...this.slices.values()].filter((s) => s.relief && !this.shown.includes(s.age)).sort((a, b) => a.lastUsed - b.lastUsed);
-    let excess = held.length + this.shown.length - this.capacity;
-    for (const s of held) {
-      if (excess-- <= 0) return;
-      this.drop(s);
-    }
+    for (const s of [...this.items.values()]) if (isFull(s) && !this.wanted.includes(s.key) && !this.shown.includes(s.key)) this.drop(s);
   }
 
-  private drop(s: Slice): void {
+  private drop(s: Item): void {
     if (s.state === 'loading') {
       this.worker.postMessage({ cancel: s.job });
       this.jobs.delete(s.job);
     }
-    const q = this.queue.indexOf(s);
+    const q = this.queue.findIndex((x) => x.item === s);
     if (q >= 0) this.queue.splice(q, 1);
-    s.relief?.dispose();
-    s.plates?.dispose();
-    this.slices.delete(s.age);
+    s.texture?.dispose();
+    this.items.delete(s.key);
   }
 }

@@ -1,0 +1,19 @@
+{
+ "dataset_id": "copernicus-dem-glo30",
+ "source_datasets": [
+  "noaa-etopo2022-60s",
+  "copernicus-dem-glo30",
+  "copernicus-dem-glo90",
+  "earthbyte-muller2019"
+ ],
+ "label": "observed",
+ "source_ref": [
+  "noaa-etopo2022",
+  "copernicus-dem"
+ ],
+ "attribution": "Close to the Dolomites: produced using Copernicus WorldDEM-30 and WorldDEM-90 \u00a9 DLR e.V. 2010-2014 and \u00a9 Airbus Defence and Space GmbH 2014-2018 provided under COPERNICUS by the European Union and ESA; all rights reserved (modified: averaged to about 230 m); around them ETOPO 2022 as named above.",
+ "license": "public domain (ETOPO 2022); Copernicus DEM licence (GLO-30, GLO-90)",
+ "generated": "2026-12-24",
+ "script": "data/scripts/plates/build_alps.py",
+ "caveats": "Heights are stored as 8-bit codes for colour and shading and must not be read as measurements. The coast field is only a help for drawing the coast between 0 and 5 Ma."
+}

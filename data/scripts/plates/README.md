@@ -49,15 +49,24 @@ E:/Projects/Dolomites/.venv/Scripts/python.exe data/scripts/plates/preview.py
 ```
 
 ```bash
-# 4. Relief that moves (docs/04 section 1.4): 61 elevation slices, the plate under every cell and the
-#    rotations of 150 plates for every full Myr, into app/public/data/globe/motion/. Reads the PaleoDEM and
-#    ETOPO rasters below DOLOMITES_RAW (default data/raw). --only 45,50 or --part relief,plates,rotations,meta
-#    rebuild a part.
+# 4. Relief that moves (docs/04 section 1.4), into app/public/data/globe/motion/: 61 maps, the movement of the
+#    ground and of the coast between them, rotations of 150 plates. About 15 minutes with 6 workers. Reads the
+#    PaleoDEM, ETOPO and the Muller 2019 coastlines below DOLOMITES_RAW (default data/raw). --only 45,50 or
+#    --part flow,coast,relief,overview,rotations,meta rebuild a part.
 E:/Projects/Dolomites/.venv/Scripts/python.exe data/scripts/plates/build_motion.py
 
-# 5. How well does the movement explain the next map? Moves every slice 5 Myr and compares it with the next
-#    one, writes motion/check.json. Then run step 4 with --part meta, which copies the summary into meta.json.
+# 5. Sharper relief of today around the Alps (docs/04 section 1.5). Needs the flow of step 4.
+E:/Projects/Dolomites/.venv/Scripts/python.exe data/scripts/plates/build_alps.py
+
+# 6. Plate boundaries of all ages in one file. Needs the per-age files of step 2 and the flow of step 4.
+E:/Projects/Dolomites/.venv/Scripts/python.exe data/scripts/plates/build_boundaries.py
+
+# 7. How well does the movement explain the next map? Moves every map 5 Myr and compares it with the next
+#    one, writes motion/check.json. Takes 20 minutes.
 E:/Projects/Dolomites/.venv/Scripts/python.exe data/scripts/plates/check_motion.py
+
+# 8. index.json and meta.json, with the results of steps 5 and 7.
+E:/Projects/Dolomites/.venv/Scripts/python.exe data/scripts/plates/build_motion.py --part meta
 ```
 
 After a model or texture change, open the three `overlay_{age}.png` files: the

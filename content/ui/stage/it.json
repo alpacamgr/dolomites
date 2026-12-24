@@ -48,7 +48,7 @@
     "faults": "Faglie capaci di forti terremoti",
     "faults_note": "Da una banca dati di possibili sorgenti sismiche, non una carta di tutte le faglie.",
     "globe": "Terre e mari del passato",
-    "globe_note": "Rilievo: PaleoDEM, ogni 5 milioni di anni. Movimento intermedio: rotazioni dello stesso modello delle placche.",
+    "globe_note": "Rilievo: PaleoDEM. Carte ogni 5 milioni di anni; il movimento tra una e l'altra è calcolato, coste comprese.",
     "plates": "Continenti e margini di placca",
     "plates_note": "Il modello contiene i margini di placca solo a partire da 100 milioni di anni fa.",
     "marker": "Le Dolomiti",

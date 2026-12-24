@@ -62,3 +62,6 @@ processing:
   - step: "Merge in memory with the existing GLO-30 mosaic (GLO-30 wherever it exists, GLO-90 in the outer strips), then use as the third mosaic behind TINITALY (Italy) and GLO-30 (Austria + TINITALY nodata) for the ring bbox 9-14 E / 45-48 N at z6-9. z10-12 remain core-only."
     script: data/scripts/terrain/build_terrain_pmtiles.py
     output: data/processed/terrain/dolomites-terrain.pmtiles
+  - step: "Averaged to about 230 m for the globe map around the Dolomites (contract 1.5)"
+    script: data/scripts/plates/build_alps.py
+    output: app/public/data/globe/alps/{desktop,phone}-2.avif

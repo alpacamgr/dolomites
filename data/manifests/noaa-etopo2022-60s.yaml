@@ -71,3 +71,6 @@ processing:
   - step: "Flip to north-up, downsample with Lanczos to 4096x2048 and 2048x1024, apply shared hypsometric palette, override cells where (surface - bedrock) > 50 m with the pale blue-white ice tint, multiply-blend Horn hillshade (az 315, alt 45), compute tangent-space normal map (4k) from the ice-surface grid"
     script: data/scripts/textures/render.py
     output: app/public/data/globe/textures/{2k,4k}/0.webp, app/public/data/globe/textures/4k/0-normal.webp, data/processed/textures/ice_mask.png
+  - step: "0 Ma map, ice cover and the finer maps around the Alps as height code, shading and coast field (contracts 1.4, 1.5)"
+    script: data/scripts/plates/build_motion.py, data/scripts/plates/build_alps.py
+    output: app/public/data/globe/motion/relief/0.avif, app/public/data/globe/motion/ice.webp, app/public/data/globe/alps/

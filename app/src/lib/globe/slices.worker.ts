@@ -1,52 +1,41 @@
 /**
- * Worker: fetch and decode one 5 Myr slice, so that no image work runs on the main thread.
- * Relief: the two stacked grey planes of the WebP (elevation code, shading) become one RG byte
- * texture. Plates: gzip bytes, one plate index per cell.
+ * Worker: fetch and decode maps, so that no image work runs on the main thread. A file holds four grey planes
+ * per map (elevation code, shading and two for the coast, see shaders.ts), one below the
+ * other for a full map, side by side for the small ones; they become the channels of one RGBA texture per map.
  */
-export interface SliceRequest { id: number; relief: string; plates: string }
-export type SliceResponse =
-  | { id: number; ok: true; relief: Uint8Array; width: number; height: number; plates: Uint8Array }
+export interface MapRequest { id: number; url: string; planes: 'below' | 'beside' }
+export type MapResponse =
+  | { id: number; ok: true; data: Uint8Array; width: number; height: number }
   | { id: number; ok: false; error: string };
 
 const scope = self as unknown as {
-  onmessage: ((e: MessageEvent<SliceRequest | { cancel: number }>) => void) | null;
-  postMessage(msg: SliceResponse, transfer: Transferable[]): void;
+  onmessage: ((e: MessageEvent<MapRequest | { cancel: number }>) => void) | null;
+  postMessage(msg: MapResponse, transfer: Transferable[]): void;
 };
 const running = new Map<number, AbortController>();
 let canvas: OffscreenCanvas | null = null;
 
-async function load(url: string, signal: AbortSignal): Promise<Response> {
-  const r = await fetch(url, { signal });
-  if (!r.ok || !r.body) throw new Error(`HTTP ${r.status} ${url}`);
-  return r;
-}
-
 scope.onmessage = async (e) => {
   if ('cancel' in e.data) { running.get(e.data.cancel)?.abort(); return; }
-  const { id, relief, plates } = e.data;
+  const { id, url, planes } = e.data;
   const abort = new AbortController();
   running.set(id, abort);
   try {
-    const [img, ids] = await Promise.all([
-      load(relief, abort.signal).then((r) => r.blob())
-        .then((b) => createImageBitmap(b, { premultiplyAlpha: 'none', colorSpaceConversion: 'none' })),
-      load(plates, abort.signal).then((r) => new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer()),
-    ]);
-    const width = img.width;
-    const height = img.height / 2;
-    if (!canvas || canvas.width !== width || canvas.height !== img.height) canvas = new OffscreenCanvas(width, img.height);
+    const r = await fetch(url, { signal: abort.signal });
+    if (!r.ok) throw new Error(`HTTP ${r.status} ${url}`);
+    const img = await createImageBitmap(await r.blob(), { premultiplyAlpha: 'none', colorSpaceConversion: 'none' });
+    const width = planes === 'beside' ? img.width / 4 : img.width;
+    const height = planes === 'beside' ? img.height : img.height / 4;
+    if (!canvas || canvas.width !== width || canvas.height !== height) canvas = new OffscreenCanvas(width, height);
     const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-    ctx.drawImage(img, 0, 0);
-    img.close();
-    const src = ctx.getImageData(0, 0, width, height * 2).data;
-    const n = width * height;
-    const out = new Uint8Array(n * 2);
-    for (let i = 0, a = 0, b = n * 4; i < n; i++, a += 4, b += 4) {
-      out[2 * i] = src[a];
-      out[2 * i + 1] = src[b];
+    const data = new Uint8Array(width * height * 4);
+    for (let k = 0; k < 4; k++) {
+      ctx.drawImage(img, planes === 'beside' ? -k * width : 0, planes === 'beside' ? 0 : -k * height);
+      const src = ctx.getImageData(0, 0, width, height).data;
+      for (let i = 0, o = k; i < src.length; i += 4, o += 4) data[o] = src[i];
     }
-    const idBytes = new Uint8Array(ids);
-    scope.postMessage({ id, ok: true, relief: out, width, height, plates: idBytes }, [out.buffer, idBytes.buffer]);
+    img.close();
+    scope.postMessage({ id, ok: true, data, width, height }, [data.buffer]);
   } catch (err) {
     scope.postMessage({ id, ok: false, error: String(err) }, []);
   } finally {

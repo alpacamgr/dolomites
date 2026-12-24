@@ -1,21 +1,22 @@
 /**
- * Plate rotations of the PALEOMAP model (docs/04 section 1.4), so that every piece of ground can be
- * put where it was at any moment, not only at the 5 Myr slices.
+ * Plate rotations of the PALEOMAP model (docs/04 section 1.4), one per map: where the marker and its trail are.
+ * Between two maps they turn at an even speed, like the ground (flow.ts).
  *
  * globe/motion/rotations.bin: gzip; Int16 differences along time of the quaternion components
- * x, y, z, w (component by component, plate by plate), 32767 = 1, one value per full Myr.
+ * x, y, z, w (component by component, plate by plate), 32767 = 1, one value every 5 Myr.
  */
 import { fetchData } from '../fetch-data';
 
 const X = 0, Y = 1, Z = 2, W = 3;
 
+const STEP_MA = 5;
+
 const gunzip = (r: Response) => new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 
 export class Rotations {
-  /** [plate * steps + ma] * 4: rotation from today to that age, in the globe's axes */
+  /** [plate * steps + map] * 4: rotation from today to that age, in the globe's axes */
   private readonly q: Float32Array;
   private readonly steps: number;
-  private readonly now = new Float32Array(4);
 
   private constructor(raw: Int16Array, readonly plateIds: number[]) {
     const n = plateIds.length;
@@ -41,7 +42,7 @@ export class Rotations {
 
   /** Rotation of a plate (index in plateIds) from today to `ma`, into `out`. */
   at(plate: number, ma: number, out: Float32Array): void {
-    const t = Math.min(this.steps - 1, Math.max(0, ma));
+    const t = Math.min(this.steps - 1, Math.max(0, ma / STEP_MA));
     const t0 = Math.min(this.steps - 2, Math.floor(t));
     const f = t - t0;
     const o = (plate * this.steps + t0) * 4;
@@ -52,27 +53,6 @@ export class Rotations {
     }
     len = 1 / Math.sqrt(len);
     for (let i = 0; i < 4; i++) out[i] *= len;
-  }
-
-  /**
-   * Rotations of all plates from `ma` back onto the slice at `sliceMa`, written to `out` as one row of
-   * RGBA texels; texel 0 is "no plate" and stays where it is.
-   */
-  toSlice(ma: number, sliceMa: number, out: Float32Array, row: number, width: number): void {
-    const now = this.now;
-    let o = row * width * 4;
-    out[o] = out[o + 1] = out[o + 2] = 0; out[o + 3] = 1;
-    for (let p = 0; p < this.plateIds.length; p++) {
-      this.at(p, ma, now);
-      const s = (p * this.steps + sliceMa) * 4;
-      const ax = this.q[s], ay = this.q[s + 1], az = this.q[s + 2], aw = this.q[s + 3];
-      const bx = -now[X], by = -now[Y], bz = -now[Z], bw = now[W];
-      o += 4;
-      out[o] = aw * bx + ax * bw + ay * bz - az * by;
-      out[o + 1] = aw * by - ax * bz + ay * bw + az * bx;
-      out[o + 2] = aw * bz + ax * by - ay * bx + az * bw;
-      out[o + 3] = aw * bw - ax * bx - ay * by - az * bz;
-    }
   }
 }
 
