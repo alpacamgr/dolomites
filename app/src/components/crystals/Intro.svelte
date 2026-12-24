@@ -65,7 +65,7 @@
     display: grid; gap: 6px; justify-items: start; padding: 0 0 6px; border: 0; background: none;
     font: var(--type-control); color: var(--glow); cursor: pointer;
   }
-  img { width: 104px; height: 84px; object-fit: cover; border-radius: 8px; background: #e9e6e0; }
+  img { width: 104px; max-width: none; height: 84px; object-fit: cover; border-radius: 8px; background: #e9e6e0; }
   .key li { display: grid; grid-template-columns: 28px 1fr; gap: 12px; margin-bottom: 8px; }
   i { width: 22px; height: 22px; border-radius: 50%; }
   .ring { border: 2.5px solid #fff8ee; }

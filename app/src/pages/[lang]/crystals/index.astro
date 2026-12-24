@@ -16,7 +16,10 @@ export function getStaticPaths() {
 }
 
 const locale = Astro.params.lang as Locale;
-const strings = pickUi(loadUi(locale), ['crystals.', 'sheet.', 'label.']);
+// the badges need the four words only, not their definitions
+const strings = Object.fromEntries(
+  Object.entries(pickUi(loadUi(locale), ['crystals.', 'sheet.', 'label.'])).filter(([k]) => !k.endsWith('.desc')),
+);
 const read = (f: string) => JSON.parse(fs.readFileSync(path.join(PUBLIC_DATA_DIR, 'crystals', f), 'utf8'));
 const finds = read('finds.json') as Find[];
 const minerals = read('minerals.json') as Mineral[];

@@ -219,6 +219,7 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
 
     showAll(points: LngLat[], cover: ViewPadding) {
       const p = o.padding;
+      if (canvas.clientHeight - cover.top - cover.bottom < 160) return; // no room to show them all
       const bounds = new LngLatBounds();
       points.forEach((q) => bounds.extend(q));
       map.fitBounds(bounds, {

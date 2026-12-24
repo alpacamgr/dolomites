@@ -70,7 +70,7 @@
   <Source label="observed" text={t('source.relief')} href={LINKS.relief} {uiStrings} />
 </section>
 
-<section>
+{#if !place.site || place.nearby.length || place.favourableAt !== null || place.lavaAt !== null}<section>
   <h3>{t('place.nearby')}</h3>
   {#each place.nearby as x (x.find.id)}
     <p>{x.inside && x.find.display === 'area' ? t('place.find_in', { name: x.find.names[lang] }) : t('place.find_at', { name: x.find.names[lang], m: m(x.metres) })}. {x.find.statement[lang]}</p>
@@ -80,7 +80,7 @@
   {#if place.lavaAt !== null}<p>{t('place.lava_near', { m: m(place.lavaAt) })}</p>{/if}
   {#if place.favourableAt !== null || place.lavaAt !== null}<Source label="interpreted" text={t('source.score')} {uiStrings} />{/if}
   {#if !place.nearby.length && !place.site}<p>{t('place.nothing_near')}</p><Source label="interpreted" text={t('source.register')} href="https://geoservices.buergernetz.bz.it/newplan/naturalmonuments.jsp?id=1872" {uiStrings} />{/if}
-</section>
+</section>{/if}
 
 <section>
   <h3>{t('place.unknown')}</h3>
