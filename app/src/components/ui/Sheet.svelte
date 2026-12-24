@@ -2,7 +2,7 @@
   The one sheet of the site (brief section 4.3): key, credits and rock details in the story, place card on the
   crystal page.
 
-  Phone and portrait tablet: a bottom sheet with three heights. Peek 96 px, half 46svh, full 100svh - 56 px.
+  Phone and portrait tablet: a bottom sheet with three heights. Peek 104 px, half 46svh, full 100svh - 56 px.
   It moves by `transform` only. Dragging starts on the 48 px bar only, so scrolling the content never moves it;
   the bar is also a button that steps the heights, and the up and down arrow keys work on it.
   The page behind stays usable at peek and half; at full it is inert.
@@ -15,7 +15,7 @@
   const ORDER: SheetHeight[] = ['closed', 'peek', 'half', 'full'];
   const NEXT: Record<SheetHeight, SheetHeight> = { closed: 'half', peek: 'half', half: 'full', full: 'peek' };
   const PANEL = '(min-width: 901px), (orientation: landscape) and (max-height: 500px)';
-  const BAR_PX = 48;
+  const PEEK_PX = 104;
   const MOVE_MS = 220;
   const DRAG_START_PX = 6;
 </script>
@@ -52,7 +52,7 @@
   function pixels(): Record<SheetHeight, number> {
     const full = sheet.offsetHeight;
     const safe = parseFloat(getComputedStyle(body).paddingBottom) || 0;
-    return { closed: 0, peek: 2 * BAR_PX + safe, half: 0.46 * (full + 56), full };
+    return { closed: 0, peek: PEEK_PX + safe, half: 0.46 * (full + 56), full };
   }
 
   function cover() {
@@ -217,20 +217,20 @@
   }
   .sheet:focus { outline: none; }
   .closed { --shown: 0px; visibility: hidden; transition-delay: 0s, 220ms; }
-  .peek { --shown: calc(96px + var(--safe)); }
+  .peek { --shown: calc(104px + var(--safe)); }
   .half { --shown: 46svh; }
   .full { --shown: 100%; }
   .dragging { transition: none; }
 
   .bar { position: relative; display: flex; align-items: center; height: 48px; }
   h2 {
-    flex: 1; min-width: 0; margin: 0; padding: 8px 8px 0 18px;
-    font: 600 18px/1.3 var(--font-serif); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    flex: 1; min-width: 0; margin: 10px 8px 0 18px; font: 600 18px/19px var(--font-serif);
+    display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
   }
   button { appearance: none; border: 0; background: none; cursor: pointer; }
   .handle { position: absolute; inset: 0; width: 100%; border-radius: inherit; touch-action: none; }
   .handle::before {
-    content: ""; position: absolute; top: 7px; left: calc(50% - 20px);
+    content: ""; position: absolute; top: 5px; left: calc(50% - 20px);
     width: 40px; height: 4px; border-radius: 2px; background: var(--glow);
   }
   .handle:focus-visible { outline-offset: -4px; }
@@ -239,11 +239,11 @@
   .close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
   .content {
-    --room: 96px;
+    --room: 104px;
     height: calc(var(--room) - 48px); padding: 0 18px var(--safe);
     overflow-y: auto; overscroll-behavior: contain;
   }
-  .room-peek .content { --room: calc(96px + var(--safe)); overflow: hidden; }
+  .room-peek .content { --room: calc(104px + var(--safe)); overflow: hidden; }
   .room-half .content { --room: 46svh; }
   .room-full .content, .dragging .content { --room: calc(100svh - 56px); }
 
@@ -259,7 +259,7 @@
     }
     .closed { transform: translateX(calc(100% + 16px)); }
     .handle { display: none; }
-    h2 { padding-top: 0; }
+    h2 { margin-top: 0; }
     .sheet .content { flex: 1; height: auto; overflow-y: auto; }
   }
   @media (orientation: landscape) and (max-height: 500px) {

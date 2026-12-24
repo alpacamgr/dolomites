@@ -12,9 +12,19 @@
   } = $props();
 </script>
 
-{#if phone}<p class="press">{t('press')}</p><h2 class="question">{t('question')}</h2>{/if}
+{#if phone}
+  <!-- this row is all that shows at peek -->
+  <div class="press">
+    <div>
+      <p class="legend"><i class="c-2"></i>{t('class.2.name')} <i class="c-1"></i>{t('class.1.name')}</p>
+      <p>{t('press')}</p>
+    </div>
+    <button type="button" class="btn btn-primary" aria-label={t('game.start')} onclick={onplay}>{t('game.play')}</button>
+  </div>
+  <h2 class="question">{t('question')}</h2>
+{/if}
 <p class="lead">{t('explainer')}</p>
-<p><button type="button" class="btn btn-primary wide" onclick={onplay}>{t('game.start')}</button></p>
+{#if !phone}<p><button type="button" class="btn btn-primary wide" onclick={onplay}>{t('game.start')}</button></p>{/if}
 
 <h2>{t(phone ? 'key.title' : 'layer')}</h2>
 <ClassKey {t} />
@@ -53,9 +63,16 @@
 <style>
   p { margin: 0 0 14px; font: 400 15px/1.5 var(--font-sans); color: var(--paper); }
   .lead { font-size: 16px; }
-  .press { min-height: 40px; margin: 0; }
+  .press { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .press p { margin: 0; font: 400 13px/1.3 var(--font-sans); color: var(--paper-2); }
+  .press .legend { display: flex; align-items: center; margin-bottom: 1px; color: var(--paper); font-weight: 500; }
+  .legend i { flex: none; width: 14px; height: 14px; margin-right: 6px; border-radius: 4px; }
+  .legend .c-1 { margin-left: 14px; }
+  .c-2 { background: var(--crystal); }
+  .c-1 { background: repeating-linear-gradient(135deg, var(--crystal) 0 2px, #1f4c50 2px 7px); }
+  .press .btn { flex: none; }
   h2 { margin: 22px 0 10px; font: 600 18px/1.25 var(--font-serif); color: var(--paper); }
-  h2.question { margin: 4px 0 8px; font-size: 24px; }
+  h2.question { margin: 12px 0 8px; font-size: 24px; }
   .wide { width: 100%; }
   p.note, .key { font: var(--type-note); color: var(--paper-2); }
   .note:first-of-type { margin-top: 10px; }

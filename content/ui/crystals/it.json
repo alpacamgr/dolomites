@@ -160,6 +160,7 @@
   },
   "game": {
     "title": "Dove sono cresciuti i cristalli?",
+    "play": "Gioca",
     "start": "Gioca: dove sono cresciuti i cristalli?",
     "intro": "I colori sono spariti. Metti tre bandierine dove pensi che siano cresciuti cristalli.",
     "left": {

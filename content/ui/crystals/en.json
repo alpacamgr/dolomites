@@ -160,6 +160,7 @@
   },
   "game": {
     "title": "Where did crystals grow?",
+    "play": "Play",
     "start": "Play: where did crystals grow?",
     "intro": "The colours are gone. Place three flags where you think crystals grew.",
     "left": {
