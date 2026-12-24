@@ -37,7 +37,7 @@
   {#if dated && !loose && middle > STORY_MA}<p>{t('older')}</p>{/if}
   <p class="note"><LabelBadge label="interpreted" {uiStrings} /> {uiStrings['label.interpreted.desc']}</p>
   {#if dated && !loose}<p class="note">{t('interval')} {t(`basis.${pick.ageBasis}`) ?? ''}</p>{/if}
-  <p class="note">{t('map')}: {t(`source.${pick.source}`) ?? pick.source}{pick.unitCode ? `, ${pick.unitCode}` : ''}</p>
+  <p class="note">{t('map')}: {t(`source.${pick.source}`) ?? pick.source}{pick.unitName ? `: ${pick.unitName}` : ''}</p>
 {/if}
 
 <style>

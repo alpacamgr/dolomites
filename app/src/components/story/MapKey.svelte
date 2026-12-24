@@ -36,6 +36,8 @@
     border: 1px solid var(--line); border-radius: var(--r-btn); background: var(--card);
     color: var(--glow); font: var(--type-control); cursor: pointer; pointer-events: auto;
   }
+  /* the open panel lies here; opacity, because the focus comes back to this button */
+  .map-key[aria-expanded='true'] { opacity: 0; }
   .map-key:hover .word { text-decoration: underline; text-underline-offset: 4px; }
   .line { display: flex; align-items: center; gap: 16px; min-width: 0; color: var(--paper); font: var(--type-note); white-space: nowrap; overflow: hidden; }
   .entry { display: inline-flex; align-items: center; gap: 7px; min-width: 0; }
@@ -46,7 +48,7 @@
   @media (max-width: 900px), (orientation: landscape) and (max-height: 500px) {
     .map-key {
       right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom));
-      flex-direction: column; justify-content: center; gap: 0; width: 60px; max-width: none; height: 52px; padding: 0;
+      opacity: 1 !important; flex-direction: column; justify-content: center; gap: 0; width: 60px; max-width: none; height: 52px; padding: 0;
     }
     .line { display: none; }
     svg { display: block; }

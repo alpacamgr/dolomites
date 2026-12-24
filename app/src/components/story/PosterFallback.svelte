@@ -4,8 +4,10 @@
 </script>
 
 <script lang="ts">
-  let { chapter, reason, uiStrings, onretry }: {
+  let { chapter, opening, reason, uiStrings, onretry }: {
     chapter: string;
+    /** the title is on screen: keep the message clear of it */
+    opening: boolean;
     reason: StillReason;
     uiStrings: Record<string, string>;
     onretry: () => void;
@@ -26,7 +28,7 @@
       <img src={`/posters/${chapter}-desktop.avif`} alt="" onerror={() => (missing = true)} />
     </picture>
   {/if}
-  <div class="message" role="status">
+  <div class={['message', { opening }]} role="status">
     <p>{t(reason)}</p>
     {#if reason !== 'none'}
       <button type="button" class="btn" onclick={onretry}>{t(reason === 'unclean' ? 'anyway' : 'reload')}</button>
@@ -42,6 +44,6 @@
     padding: 14px 16px; border-radius: var(--r-card); background: var(--card); pointer-events: auto;
   }
   p { margin: 0; font: var(--type-note); }
-  @media (max-width: 900px) { .message { left: 12px; right: 12px; top: calc(max(8px, env(safe-area-inset-top)) + 76px); max-width: none; } }
+  @media (max-width: 900px) { .message { left: 12px; right: 12px; top: calc(max(8px, env(safe-area-inset-top)) + 76px); max-width: none; } .opening { top: 47svh; } }
   @media (orientation: landscape) and (max-height: 500px) { .message { left: auto; right: 12px; top: 56px; max-width: 45vw; } }
 </style>

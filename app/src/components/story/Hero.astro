@@ -1,7 +1,10 @@
 ---
+import fs from 'node:fs';
+import path from 'node:path';
 /** The opening: title, one line, two doors. The picture behind it belongs to the stage. */
 import { loadUi, type Locale } from '@/lib/i18n';
-import { bibEntry, shortCite } from '@/lib/content/bibliography';
+import { shortCite } from '@/lib/content/bibliography';
+import { PUBLIC_DATA_DIR } from '@/lib/content/paths';
 
 interface Props {
   locale: Locale;
@@ -14,7 +17,9 @@ interface Props {
 const { locale, chapter, start } = Astro.props;
 const t = loadUi(locale);
 const relief = [`TINITALY 10 m (${shortCite('tarquini-2023')})`, 'Copernicus DEM'];
-if (bibEntry('bz-dtm-25')) relief.unshift(t['stage.hero.credit_dtm']);
+// the tiles say whether the province's finer model is in them
+const tiles = JSON.parse(fs.readFileSync(path.join(PUBLIC_DATA_DIR, 'terrain/elevation/tiles.json'), 'utf8'));
+if (tiles.detail_bbox) relief.unshift(t['stage.hero.credit_dtm']);
 ---
 <section class="hero" data-chapter={chapter} data-opening>
   <div class="hero-text" data-shot data-opening-text>
