@@ -6,7 +6,7 @@
  *   node tools/qa/serve.mjs --dist app/dist --port 4343        (Ctrl+C stops it)
  */
 import http from 'node:http';
-import { readFile } from 'node:fs/promises';
+import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
 import { brotliCompressSync, constants } from 'node:zlib';
 import { args } from './chrome.mjs';
@@ -27,11 +27,12 @@ http.createServer(async (req, res) => {
   if (!file.startsWith(dist)) { res.writeHead(403).end(); return; }
   try {
     const ext = extname(file);
+    const { mtimeMs } = await stat(file);
     let hit = cache.get(file);
-    if (!hit) {
+    if (hit?.mtimeMs !== mtimeMs) {
       const raw = await readFile(file);
       const br = !ALREADY_SMALL.has(ext);
-      hit = { br, body: br ? brotliCompressSync(raw, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }) : raw };
+      hit = { mtimeMs, br, body: br ? brotliCompressSync(raw, { params: { [constants.BROTLI_PARAM_QUALITY]: 4 } }) : raw };
       cache.set(file, hit);
     }
     res.writeHead(200, {
