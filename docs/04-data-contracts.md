@@ -190,7 +190,7 @@ scene:
   time:
     unit: ma | ka
     start: 300        # time at chapter entry
-    end: 250          # time at chapter exit; scrolling interpolates linearly
+    end: 250          # time at chapter exit; it runs with the scroll, see Time in 5.2
   camera:
     globe:   { lat: 20, lon: 15, distance: 2.6 }                      # distance in Earth radii
     terrain: { lon: 11.8, lat: 46.5, zoom: 10, pitch: 60, bearing: 20 }
@@ -231,7 +231,7 @@ scene:
 
 Only `id` and `sources` are required. **A field that is left out keeps what the previous beat showed**; the first beat starts from the chapter's scene, with no highlight and no names. `highlight: null` and `labels: []` switch off again. A new `camera` without `camera_phone` also ends the previous beat's phone camera. `time`, `sources` and `action` are never carried over.
 
-**Time.** A beat with `time` is an anchor: that time is shown when its card is at the reading position. Before the first anchor, between anchors and after the last one, time runs linearly with the scroll distance, from `scene.time.start` to `scene.time.end`. Two beats with the same `time` hold the clock.
+**Time.** A beat with `time` is an anchor: the clock reads about that time when its card is at the reading position. Time never stands still in a chapter with a clock. Neighbouring chapters of one unit share one clock, a smooth curve through their anchors (`app/src/lib/story/track.ts`), and the page gives more scroll to a gap in which more time passes (`--ma` and `--ka` in `global.css`, pixels per million and per thousand years). Where the cards of a screen size stand too close for an even speed, their times give way by a few steps, so a text must hold for a few million years around its anchor (a few thousand in the ice ages). Give two beats different times. `tools/qa/film-check.mjs` fails when the fastest turn of the wheel passes more than three times as much time as the slowest.
 
 **Text.** In `content/narrative/<lang>/<file>.md`, matched by the front matter `chapter`:
 
@@ -276,11 +276,14 @@ Both engines implement `SceneEngine` from that file. The story controller only t
 | `SceneState.padding` | both | pixels covered at each edge; the camera centres in the rest |
 | `onPick` | terrain | the rock under a press, or null when the pick is cleared |
 | `onContext` | both | WebGL context `lost`; globe only: base data `failed` to load; `restored` after either |
+| `GlobeCamera.pitch`, `bearing` | globe | as in MapLibre, around the point in the middle; both engines look through the same field of view (36.87 degrees), so the same camera gives the same picture |
+| `GlobeCamera.padding`, `TerrainCamera.padding` | both | like `SceneState.padding`, for a caller that moves it with the camera |
+| `setLayerProgress` | terrain | strength of a light or layer, set by the caller (below) |
 | `latitudeGuess`, `showLatitudes` | globe | the latitude toy |
 
-**One motion clock.** The caller (the story shell, or the crystal page) runs the only loop that eases scroll into time and camera. On every frame in which something changes it calls `setTime` and `setCamera(camera)` with the values for that frame. Engines draw them as they are: no easing, no flight started by `setState`. Two things stay in the engine: the short fades of look, layers, highlight and names, which can turn round at any moment, and `setCamera(camera, durationMs)` for a single flight, for example on the crystal page.
+**One motion clock.** The caller (the story shell, or the crystal page) runs the only loop that eases scroll into time and camera. On every frame in which something changes it calls `setTime` and `setCamera(camera)` with the values for that frame. Engines draw them as they are: no easing, no flight started by `setState`. `GlobeCamera.distance` is drawn as it is; the story fits the whole Earth into the free part of the screen itself. Between globe and terrain the story flies one camera and cross-fades the two pictures (`engineManager.ts`). Two things stay in the engine: the short fades of look, layers, highlight and names, which can turn round at any moment, and `setCamera(camera, durationMs)` for a single flight, for example on the crystal page.
 
-A caller that wants a layer to follow the scroll itself calls `setLayerProgress(id, 0..1)` on the terrain engine, on every frame if need be, for a dataset id, a highlight or `look`; `null` gives the layer back to the engine's own fade.
+A caller that wants a layer to follow the scroll itself calls `setLayerProgress(id, 0..1)` on the terrain engine, on every frame if need be, for a dataset id, a highlight, `look` or `space` (1 = the light and colours of the globe, for the cross-fade). The story does so for all of them; `null` gives the layer back to the engine's own fade.
 
 `RockPick` copies the tile attributes of section 2.2: `ageBasis` is `age_basis`; both ages are null for `withheld` and `none`. The interval is always shown as an interval, never as one year.
 
