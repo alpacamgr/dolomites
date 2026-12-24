@@ -390,6 +390,7 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
   /** 0 day, 1 dusk */
   private look = 1;
   private gpu: { land: Program; beyond: Program; waves: WebGLTexture; mesh: WebGLVertexArrayObject } | null = null;
+  private readonly programs: Record<'land' | 'beyond', () => Program>;
   private timer = 0;
   /** seconds of moving water: it stands still with reduced motion */
   private clock = 0;
@@ -399,7 +400,11 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
   private view = '';
   private movedAt = 0;
 
-  constructor(private readonly map: maplibregl.Map, private readonly touch: boolean, private readonly still: boolean) {}
+  constructor(private readonly map: maplibregl.Map, private readonly touch: boolean, private readonly still: boolean) {
+    const gl = map.painter.context.gl as GL;
+    const steps = touch ? 6 : 12;
+    this.programs = { land: link(gl, LAND_VERTEX, LAND(steps)), beyond: link(gl, SCREEN, BEYOND(steps)) };
+  }
 
   set(state: SeaState) { this.state = state; }
   setGlow(v: number) { this.glow = v; }
@@ -411,8 +416,7 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
   /** Compile and draw once, so that the first water of the story costs nothing. */
   prerender(gl: GL) {
     if (this.gpu) return;
-    const steps = this.touch ? 6 : 12;
-    this.gpu = { land: link(gl, LAND_VERTEX, LAND(steps)), beyond: link(gl, SCREEN, BEYOND(steps)), waves: waveTexture(gl), mesh: gl.createVertexArray() };
+    this.gpu = { land: this.programs.land(), beyond: this.programs.beyond(), waves: waveTexture(gl), mesh: gl.createVertexArray() };
   }
 
   render(gl: GL) {

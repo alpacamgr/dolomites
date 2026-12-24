@@ -234,6 +234,7 @@ const TERRAIN_TILE_PX = 724;
 const SLOW_FRAME_MS = 24;
 /** Tiles kept for the way back, about 2 MB of textures each. MapLibre's own choice is 60 on a laptop screen. */
 const TILE_CACHE = 12;
+const SPARE_DRAPES = 1;
 /**
  * Above this speed (screens per second) the finest elevation tiles wait: the reader passes the places they show.
  * Below it they come a few at a time, because each one costs its frame an upload and a new drape. A laptop has the
@@ -675,6 +676,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
         if (tile.tileID.equals(id) || id.isChildOf(tile.tileID) || (tile.tileID.isChildOf(id) && !hidden(id, tile.tileID))) tile.releaseRTT(painter);
       }
     };
+    // MapLibre keeps every drape of the busiest moment for ever, 4 to 8 MB each
+    map!.on('render', () => { while (painter._rttObjectRecyclePool.length > SPARE_DRAPES) painter._rttObjectRecyclePool.pop()!.texture.destroy(); });
   }
 
   function begin(c: TerrainCamera) {
