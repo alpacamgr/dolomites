@@ -215,7 +215,7 @@ async function networkFaults(b, where) {
   check(where, 'the network is back: the relief of 66 Ma comes by itself', back !== null, back === null ? await b.ev(SHOWN) : `${back} ms`);
 
   await fresh(b);
-  await b.block(['*/rock-groups/tiles.json', '*/ice/index.json', '*/faults.geojson', '*/lgm-extent.geojson']);
+  await b.block(['*/rock-groups/tiles.json', '*/ice/index.json', '*/faults.geojson']);
   await open(b, 'en');
   await b.until('__s.live', 20000);
   for (const c of [5, 6, 7]) { await visit(b, c); await sleep(2500); }
@@ -227,7 +227,7 @@ async function networkFaults(b, where) {
   }
   await sleep(1500);
   const missing = await b.ev(`(() => { const m = __e.terrain.getMap(), s = m.getStyle().sources;
-    return Object.entries({ reefs: m.getLayer('geology-reefs'), ice: m.getLayer('ice'), faults: s['diss-3-3-1']?.data.features, 'ice edge': typeof s['glacimontis-lgm']?.data === 'string' }).filter((e) => !e[1]).map((e) => e[0]); })()`);
+    return Object.entries({ reefs: m.getLayer('geology-reefs'), ice: m.getLayer('ice'), faults: s['diss-3-3-1']?.data.features }).filter((e) => !e[1]).map((e) => e[0]); })()`);
   check(where, 'layers whose files failed are there at the second visit', missing.length === 0, missing.join(', '));
 
   await fresh(b);

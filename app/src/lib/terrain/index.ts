@@ -38,7 +38,6 @@ import {
   mixLooks, HIGHLIGHTS, geologyIsDatedExpression, isDatedColor, faultColorExpression, GEOLOGY_UNDATED_FILL,
 } from './palette';
 import { checkElevationTile, detectTerrain, fetchJson, noTile, readTileJson, type DetectedTerrain, type IceIndex, type Meta } from './data';
-import { fetchData } from '../fetch-data';
 import { IceLayer } from './ice';
 import { drawLetters, FAULT_NAMES, faultNames, PeakLabels, PEAK_FONT } from './labels';
 import { unitKey, type GeologyFocus, type GeologyKeyData } from '../story/geologyKey';
@@ -828,8 +827,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     const url = `${dataBase}/terrain/${o.file}.geojson`;
     const [meta, ok, fc] = await Promise.all([
       fetchJson<Meta>(`${dataBase}/terrain/${o.file}.meta.json`),
-      // a file without a transform is only brought into the browser's cache: MapLibre's worker reads it from there
-      o.tiles ? addTiles(o.tiles) : o.transform || fetchData(url, (r) => r.arrayBuffer()).catch(() => null),
+      !o.tiles || addTiles(o.tiles),
       o.transform ? fetchJson<FeatureCollection>(url) : null,
     ]);
     if (!map || !ok || (o.transform && !fc)) return false;

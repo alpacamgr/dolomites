@@ -71,6 +71,8 @@ const MAX_TEXEL_PX = 4;
 const TEXEL_DEG = 360 / 2048;
 /** Slices further away than this are not used as a stand-in for a late one. */
 const REACH_MA = 40;
+/** Relief from further away stays this long, for a reader who scrolls faster than the files come; then the globe is plain. */
+const OUT_OF_REACH_MS = 1000;
 const INK = 0x12151c;
 
 const NO_PADDING: ViewPadding = { top: 0, right: 0, bottom: 0, left: 0 };
@@ -116,6 +118,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   let shownA: Slice | null = null;
   let shownB: Slice | null = null;
   let ready = 0;
+  let plainTimer = 0;
   let wantedKey = '';
   let preloadMa: number | null = null;
 
@@ -261,14 +264,10 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     const u = globe.uniforms;
     const a = store.nearest(ma, -1, REACH_MA) ?? store.nearest(ma, 1, REACH_MA);
     const b = store.nearest(ma, 1, REACH_MA) ?? a;
-    if (!a && shownA) {
-      // relief of another period would be a wrong map: better the plain globe until the right one is here
-      shownA = shownB = null;
-      store.setShown([]);
-      ready = u.ready.value = 0;
-      dirty = true;
-      refreshStatus();
-    }
+    if (a) {
+      clearTimeout(plainTimer);
+      plainTimer = 0;
+    } else if (shownA) plainTimer ||= window.setTimeout(goPlain, OUT_OF_REACH_MS);
     if (a && b && (a !== shownA || b !== shownB)) {
       shownA = a;
       shownB = b;
@@ -290,6 +289,17 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     rotations.toSlice(ma, shownA.age, data, 0, w);
     rotations.toSlice(ma, shownB.age, data, 1, w);
     spin.needsUpdate = true;
+  }
+
+  /** Relief of another period is a wrong map: better none until the right one is here. */
+  function goPlain() {
+    plainTimer = 0;
+    if (!globe || !store || !shownA) return;
+    shownA = shownB = null;
+    store.setShown([]);
+    ready = globe.uniforms.ready.value = 0;
+    markDirty();
+    refreshStatus();
   }
 
   function applyTime(value: number) {
@@ -760,6 +770,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       if (disposed) return;
       disposed = true;
       cancelAnimationFrame(raf);
+      clearTimeout(plainTimer);
       ro?.disconnect();
       window.removeEventListener('online', retry);
       controls?.dispose();
