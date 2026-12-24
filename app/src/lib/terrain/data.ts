@@ -51,6 +51,7 @@ export interface IceIndex {
   /** metres per unit in the files */
   step_m: number;
   base: string;
+  flow: { file: string; size: [number, number]; ages_ka: number[] };
   /** oldest first, and so are the ages in each */
   parts: Array<{ file: string; ages_ka: number[] }>;
 }

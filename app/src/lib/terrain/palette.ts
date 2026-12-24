@@ -146,6 +146,6 @@ export function faultColorExpression(): unknown[] {
 
 /**
  * Modelled ice in the light of `day` (the ice is not drawn at dusk): snow in the sun, snow in the shade of the
- * sky, and a tint that is multiplied in where the ice is very thick. Illustrative, like the light itself.
+ * sky, level snow between the two, and the colour of the stripes. Illustrative, like the light itself.
  */
-export const ICE_COLORS = { lit: '#fffaf3', shade: '#8fb0d4', deep: '#e6f0fa' };
+export const ICE_COLORS = { lit: '#fffbf5', level: '#e6edf3', shade: '#9db5d0', stripe: '#b7cbdd' };

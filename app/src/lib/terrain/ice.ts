@@ -9,6 +9,8 @@
  *  - The surface is drawn on the relief's own triangles, lifted to the ice where the ice is higher. Relief and ice
  *    therefore never fight for the same depth, and the edge is found for every pixel as "ice height minus ground
  *    height" from the elevation tile itself: ice fills the valleys, rock stands out where it is higher.
+ *  - The faint stripes follow the direction of the modelled flow and are stronger where it is fast. Where a single
+ *    stripe runs is noise: it says nothing about a moraine or a crevasse.
  *
  * It uses parts of MapLibre that are public but undocumented (terrain tiles, meshes, fog matrix): check them when
  * MapLibre is updated.
@@ -22,6 +24,8 @@ import { ICE_COLORS, LOOKS } from './palette';
 const MIDDLE_M = 1600;
 /** pixels of the finished surface per 1 km cell */
 const FINE = { touch: 2, mouse: 3 };
+/** grains per tile and direction, and metres per grain at the equator */
+const NOISE = { size: 256, metres: 130 };
 
 const SCREEN = `#version 300 es
 void main() { gl_Position = vec4(gl_VertexID == 1 ? 3. : -1., gl_VertexID == 2 ? 3. : -1., 0., 1.); }`;
@@ -115,15 +119,29 @@ uniform float u_dem_metres;
 uniform vec3 u_sun;
 uniform vec3 u_lit;
 uniform vec3 u_shade;
-uniform vec3 u_deep;
+uniform vec3 u_level;
+uniform vec3 u_stripe;
 uniform vec3 u_fog_color;
 uniform vec3 u_horizon_color;
 /** ground blend, its opacity, horizon blend */
 uniform vec3 u_fog;
+uniform highp sampler2DArray u_flow;
+/** two snapshots of the flow and the place between them */
+uniform vec3 u_flow_at;
+uniform sampler2D u_noise;
+/** size of the whole ice grid in tiles of the noise */
+uniform vec2 u_noise_tiles;
 in vec2 v_pos;
 in vec2 v_uv;
 in float v_fog;
 out vec4 color;
+/** Noise smeared along the flow: about -1..1. */
+float stripes(vec2 along, float scale) {
+  vec2 p = v_uv * u_noise_tiles * scale;
+  float sum = 0.;
+  for (int i = -7; i <= 7; i++) sum += texture(u_noise, p + along * float(i)).r;
+  return (sum / 15. - .5) * 7.;
+}
 void main() {
   vec3 land = ground(v_pos);
   vec4 ice = texture(u_ice, v_uv);
@@ -132,10 +150,19 @@ void main() {
   float cover = smoothstep(-.5 * blur, 25. + .5 * blur, depth) * u_opacity;
   if (cover <= 0.) discard;
   // thin ice lies on its ground and shows it, thick ice has its own slope; both are steeper in the light than in space
-  vec2 slope = mix(land.yz / u_dem_metres * .8, ice.gb * 5., smoothstep(10., 160., depth));
+  vec2 smooth_ice = ice.gb * 5. / (1. + 2.5 * length(ice.gb));
+  vec2 slope = mix(land.yz / u_dem_metres * .8, smooth_ice, smoothstep(10., 160., depth));
   float light = dot(normalize(vec3(-slope, 1.)), u_sun);
-  vec3 c = mix(u_shade, u_lit, smoothstep(.1, .85, light));
-  c = mix(c, c * u_deep, smoothstep(200., 1600., depth));
+  float level = u_sun.z;
+  vec3 c = light < level ? mix(u_shade, u_level, smoothstep(-.1, level, light)) : mix(u_level, u_lit, smoothstep(level, .95, light));
+  vec2 flow = mix(texture(u_flow, vec3(v_uv, u_flow_at.x)).rg, texture(u_flow, vec3(v_uv, u_flow_at.y)).rg, u_flow_at.z);
+  float speed = length(flow);
+  float strength = smoothstep(.04, .45, speed) * smoothstep(40., 250., depth);
+  if (strength > 0.) {
+    vec2 along = flow / speed * (1.4 / ${NOISE.size}.);
+    float s = stripes(along, 1.) * .6 + stripes(along, .27) * .5;
+    c = mix(c, s > 0. ? u_stripe * c : u_lit, min(abs(s), 1.) * strength * .6);
+  }
   if (u_fog.y > 0. && v_fog > u_fog.x) {
     float horizon = smoothstep(0., 1., max((v_fog - u_fog.z) / (1. - u_fog.z), 0.));
     vec3 far = mix(pow(u_fog_color, vec3(2.2)), pow(u_horizon_color, vec3(2.2)), horizon);
@@ -200,14 +227,14 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
   private opacity = 0;
   private waiting: Array<() => void> = [];
   private gpu: {
-    snapshots: WebGLTexture; blend: Program; shape: Program; draw: Program; heights: Target; surface: Target; mesh: WebGLVertexArrayObject;
+    snapshots: WebGLTexture; blend: Program; shape: Program; draw: Program; heights: Target; surface: Target; flow: WebGLTexture; noise: WebGLTexture; mesh: WebGLVertexArrayObject;
   } | null = null;
 
   constructor(private readonly map: maplibregl.Map, base: string, private readonly index: IceIndex, private readonly touch: boolean) {
     this.ages = index.parts.flatMap((p) => p.ages_ka);
     this.worker.onmessage = (ev: MessageEvent<IceReply>) => {
       this.arrived.push(ev.data);
-      ev.data.ages.forEach((a) => this.loaded.add(a));
+      if ('ages' in ev.data) ev.data.ages.forEach((a) => this.loaded.add(a));
       map.triggerRepaint();
       if (this.complete()) this.waiting.splice(0).forEach((f) => f());
     };
@@ -256,10 +283,25 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
     gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.R16I, w, h, this.ages.length);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.NEAREST);
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MAG_FILTER, gl.NEAREST);
+    const flow = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, flow);
+    gl.texStorage3D(gl.TEXTURE_2D_ARRAY, 1, gl.RG8_SNORM, ...this.index.flow.size, this.index.flow.ages_ka.length);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    const noise = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, noise);
+    gl.pixelStorei(gl.UNPACK_ALIGNMENT, 1);
+    // the same noise at every visit
+    let seed = 1;
+    const grains = Uint8Array.from({ length: NOISE.size ** 2 }, () => { seed = (seed * 48271) % 2147483647; return seed & 255; });
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.R8, NOISE.size, NOISE.size, 0, gl.RED, gl.UNSIGNED_BYTE, grains);
+    gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
     const fine = this.touch ? FINE.touch : FINE.mouse;
     return {
       snapshots, blend: link(gl, SCREEN, BLEND), shape: link(gl, SCREEN, SHAPE), draw: link(gl, VERTEX, FRAGMENT),
-      heights: target(gl, gl.R16F, w, h), surface: target(gl, gl.RGBA16F, w * fine, h * fine), mesh: gl.createVertexArray(),
+      heights: target(gl, gl.R16F, w, h), surface: target(gl, gl.RGBA16F, w * fine, h * fine), flow, noise, mesh: gl.createVertexArray(),
     };
   }
 
@@ -269,13 +311,18 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
     if (!gpu) return;
     const [w, h] = this.index.size;
     gl.activeTexture(gl.TEXTURE0);
-    for (const { ages, heights } of this.arrived.splice(0)) {
-      gl.bindTexture(gl.TEXTURE_2D_ARRAY, gpu.snapshots);
+    for (const m of this.arrived.splice(0)) {
       gl.bindBuffer(gl.PIXEL_UNPACK_BUFFER, null);
       gl.pixelStorei(gl.UNPACK_ALIGNMENT, 2);
       gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
       gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
-      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, this.ages.indexOf(ages[0]), w, h, ages.length, gl.RED_INTEGER, gl.SHORT, heights);
+      if ('flow' in m) {
+        gl.bindTexture(gl.TEXTURE_2D_ARRAY, gpu.flow);
+        gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, 0, ...this.index.flow.size, this.index.flow.ages_ka.length, gl.RG, gl.BYTE, m.flow);
+        continue;
+      }
+      gl.bindTexture(gl.TEXTURE_2D_ARRAY, gpu.snapshots);
+      gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, this.ages.indexOf(m.ages[0]), w, h, m.ages.length, gl.RED_INTEGER, gl.SHORT, m.heights);
     }
     if (this.ka === this.drawnKa || !this.complete()) return;
     this.drawnKa = this.ka;
@@ -324,6 +371,12 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
     gl.polygonOffset(-1, -1);
     gl.uniform1i(at.u_dem, 0);
     gl.uniform1i(at.u_ice, 1);
+    gl.uniform1i(at.u_flow, 2);
+    gl.uniform1i(at.u_noise, 3);
+    gl.activeTexture(gl.TEXTURE3);
+    gl.bindTexture(gl.TEXTURE_2D, gpu.noise);
+    gl.activeTexture(gl.TEXTURE2);
+    gl.bindTexture(gl.TEXTURE_2D_ARRAY, gpu.flow);
     gl.activeTexture(gl.TEXTURE1);
     gl.bindTexture(gl.TEXTURE_2D, gpu.surface.texture);
     gl.activeTexture(gl.TEXTURE0);
@@ -336,7 +389,8 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
     gl.uniform3f(at.u_sun, Math.sin(azimuth) * Math.cos(up), -Math.cos(azimuth) * Math.cos(up), Math.sin(up));
     gl.uniform3fv(at.u_lit, rgb(ICE_COLORS.lit));
     gl.uniform3fv(at.u_shade, rgb(ICE_COLORS.shade));
-    gl.uniform3fv(at.u_deep, rgb(ICE_COLORS.deep));
+    gl.uniform3fv(at.u_level, rgb(ICE_COLORS.level));
+    gl.uniform3fv(at.u_stripe, rgb(ICE_COLORS.stripe));
     gl.uniform3f(at.u_fog_color, ...color('fog-color'));
     gl.uniform3f(at.u_horizon_color, ...color('horizon-color'));
     gl.uniform3f(at.u_fog, sky.properties.get('fog-ground-blend'), sky.calculateFogBlendOpacity(transform.pitch), sky.properties.get('horizon-fog-blend'));
@@ -345,6 +399,11 @@ export class IceLayer implements maplibregl.CustomLayerInterface {
     const my = (lat: number) => (1 - mercatorY(lat)) / 2;
     const width = mx(east) - mx(west);
     const height = my(south) - my(north);
+    const tiles = 40075017 / (NOISE.size * NOISE.metres);
+    gl.uniform2f(at.u_noise_tiles, width * tiles, height * tiles);
+    const { ages_ka } = this.index.flow;
+    const next = Math.max(1, ages_ka.findIndex((a) => a <= this.drawnKa));
+    gl.uniform3f(at.u_flow_at, next - 1, next, Math.min(1, Math.max(0, (ages_ka[next - 1] - this.drawnKa) / (ages_ka[next - 1] - ages_ka[next]))));
     for (const { tileID } of terrain.tileManager.getRenderableTiles()) {
       const { x, y, z } = tileID.canonical;
       const size = 2 ** -z;

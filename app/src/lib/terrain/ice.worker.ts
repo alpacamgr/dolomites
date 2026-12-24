@@ -7,7 +7,7 @@ import { ICE_HEIGHT_UNITS, type IceIndex } from './data';
 
 export type IceRequest = { index: IceIndex; folder: string } | { ka: number };
 /** `heights`: the snapshots `ages`, one after the other, each `size` cells from north-west to south-east */
-export interface IceReply { ages: number[]; heights: Int16Array<ArrayBuffer> }
+export type IceReply = { ages: number[]; heights: Int16Array<ArrayBuffer> } | { flow: Int8Array<ArrayBuffer> };
 
 const PARALLEL = 3;
 const RETRY_MS = 10_000;
@@ -92,7 +92,28 @@ async function readPart(file: string, ages: number[]): Promise<Int16Array<ArrayB
   return heights;
 }
 
+/** East and south component of the flow, one pair of planes per snapshot, as pairs. */
+async function readFlow(): Promise<Int8Array<ArrayBuffer>> {
+  const { file, size: [w, h], ages_ka } = index.flow;
+  const n = w * h;
+  const s = await unpack(file, 2 * n * ages_ka.length);
+  const out = new Int8Array(s.length);
+  for (let f = 0; f < ages_ka.length; f++) {
+    for (let i = 0; i < n; i++) {
+      for (const k of [0, 1]) {
+        const at = 2 * (f * n + i) + k;
+        out[at] = unzigzag(s[(2 * f + k) * n + i]) + (f ? out[at - 2 * n] : 0);
+      }
+    }
+  }
+  return out;
+}
+
+const reply = (m: IceReply, data: ArrayBuffer) => (self as unknown as Worker).postMessage(m, [data]);
+
 async function start() {
+  // the ice does without its stripes
+  readFlow().then((flow) => reply({ flow }, flow.buffer), (e) => console.info(`[terrain.ice] flow: ${String(e)}`));
   while (!base) {
     try { base = await readBase(); } catch { await new Promise((go) => setTimeout(go, RETRY_MS)); }
   }
@@ -104,7 +125,7 @@ async function start() {
       if (!next) return;
       try {
         const heights = await readPart(next.file, next.ages_ka);
-        (self as unknown as Worker).postMessage({ ages: next.ages_ka, heights } satisfies IceReply, [heights.buffer]);
+        reply({ ages: next.ages_ka, heights }, heights.buffer);
       } catch (e) {
         console.info(`[terrain.ice] ${next.file}: ${String(e)}`);
         await new Promise((go) => setTimeout(go, RETRY_MS));

@@ -13,9 +13,12 @@ ice that is only a few metres thick in the model. The surface is therefore place
 topg is taken from the first snapshot, before the ice presses the ground down (up to 162 m in this file): the relief
 of the map is today's, without that load.
 
+The direction and speed of the flow at the surface (uvelsurf, vvelsurf) every 5,000 years are kept as well, for the
+faint stripes on the ice.
+
 Files: base.bin holds, per cell, the height at which the first ice of the cell appears; part-<n>.bin hold the height of
 the surface above it for ten snapshots each, 0 = no ice. To save bytes a cell is written again only when it has changed
-by more than TOLERANCE m, so every value lies within that of the model's. index.json says how to read them.
+by more than TOLERANCE m, so every value lies within that of the model's. flow.bin holds the flow. index.json says how to read them.
 """
 from __future__ import annotations
 
@@ -28,7 +31,7 @@ import numpy as np
 import xarray as xr
 from PIL import Image
 from pyproj import Transformer
-from scipy.ndimage import map_coordinates
+from scipy.ndimage import map_coordinates, uniform_filter
 
 sys.path.insert(0, str(Path(__file__).parent))
 from common import GENERATED
@@ -43,14 +46,19 @@ PART_DIR = OUT_DIR.with_name('ice.part')
 
 BBOX = (9.0, 45.0, 14.0, 48.0)      # all of the map's relief: the ice has no edge of its own inside it
 WIDTH = 383                         # 1 km at 46.5 N
+UTM0 = (150000.0, 4820000.0)        # first cell of the model's grid
 FINE_ZOOM = 9                       # 105 m
 SUB = 10                            # fine samples per cell and direction
 
 MIN_ICE = 5.0                       # m; less than this is no ice
 THIN, THICK = 80.0, 300.0           # m of ice, see above
-STEP = 5                            # m per unit in the files
-TOLERANCE = 8.0
+STEP = 6                            # m per unit in the files
+TOLERANCE = 12.0
 SNAPSHOTS_PER_PART = 10
+
+FLOW_WIDTH = 128                    # 3 km
+FLOW_STEP = 5                       # snapshots
+FLOW_SCALE = (10.0, 6000.0)         # m per year: linear below the first, logarithmic up to the second
 
 to_utm = Transformer.from_crs('EPSG:4326', '+proj=utm +zone=32 +a=6378137 +rf=298.257223563 +units=m +no_defs', always_xy=True)
 
@@ -116,15 +124,41 @@ def pack(symbols: np.ndarray) -> bytes:
     return zlib.compress(small.tobytes() + symbols[symbols >= 255].astype('<u2').tobytes(), 9)
 
 
+def grid(width: int) -> tuple[int, np.ndarray, np.ndarray, np.ndarray]:
+    """Height of a grid of this width, longitudes and latitudes of its cells, and their places in the model's grid."""
+    height = round(width * (Y1 - Y0) / (X1 - X0))
+    lon = (X0 + (np.arange(width) + 0.5) / width * (X1 - X0)) * 180
+    lat = np.degrees(2 * np.arctan(np.exp((Y1 - (np.arange(height) + 0.5) / height * (Y1 - Y0)) * np.pi)) - np.pi / 2)
+    lon, lat = np.meshgrid(lon, lat)
+    ux, uy = to_utm.transform(lon.ravel(), lat.ravel())
+    return height, lon, lat, np.stack([(uy - UTM0[1]) / 1000, (ux - UTM0[0]) / 1000])
+
+
+def flow_field(ds: xr.Dataset, ages: list[int]) -> tuple[bytes, list[int], int]:
+    """East and south component per cell, -127..127: the direction, as long as the speed on the scale FLOW_SCALE."""
+    height, lon, lat, at = grid(FLOW_WIDTH)
+    turn = np.radians(lon - 9) * np.sin(np.radians(lat))        # the grid's north against true north
+    picks = [i for i, a in enumerate(ages) if a % FLOW_STEP == 0]
+    out = []
+    for i in picks:
+        # mean over the 3 km of a cell; no ice counts as standstill
+        u, v = (map_coordinates(uniform_filter(np.nan_to_num(ds[k].isel(time=i).values), 3), at, order=1).reshape(height, FLOW_WIDTH)
+                for k in ('uvelsurf', 'vvelsurf'))
+        east, north = u * np.cos(turn) - v * np.sin(turn), u * np.sin(turn) + v * np.cos(turn)
+        speed = np.hypot(east, north)
+        size = np.arcsinh(speed / FLOW_SCALE[0]) / np.arcsinh(FLOW_SCALE[1] / FLOW_SCALE[0]) * 127 / np.maximum(speed, 1e-9)
+        out.append(np.rint(np.clip([east * size, -north * size], -127, 127)).astype(np.int32))
+    field = np.stack(out)
+    return pack(zigzag(np.concatenate([field[:1], np.diff(field, axis=0)]))), [ages[i] for i in picks], height
+
+
 def main() -> None:
     ds = xr.open_dataset(NC, decode_times=False)
     ages = [round(-t / 31536000 / 1000) for t in ds['time'].values]
     assert ages == list(range(119, -1, -1))
 
-    lon = (X0 + (np.arange(WIDTH) + 0.5) / WIDTH * (X1 - X0)) * 180
-    lat = np.degrees(2 * np.arctan(np.exp((Y1 - (np.arange(HEIGHT) + 0.5) / HEIGHT * (Y1 - Y0)) * np.pi)) - np.pi / 2)
-    ux, uy = to_utm.transform(*(a.ravel() for a in np.meshgrid(lon, lat)))
-    at = np.stack([(uy - float(ds.y[0])) / 1000, (ux - float(ds.x[0])) / 1000])
+    assert (float(ds.x[0]), float(ds.y[0])) == UTM0
+    at = grid(WIDTH)[3]
 
     topg = on_cells(ds.topg.isel(time=0).values, at)
     fine = fine_relief()
@@ -155,6 +189,9 @@ def main() -> None:
         (PART_DIR / f'part-{n}.bin').write_bytes(pack(np.where(change == 0, 0, zigzag(left(change)) + 1)))
         parts.append(ages[first:first + SNAPSHOTS_PER_PART])
 
+    flow, flow_ages, flow_height = flow_field(ds, ages)
+    (PART_DIR / 'flow.bin').write_bytes(flow)
+
     error = np.abs(units * STEP - model)[ice]
     # what is drawn: mean depth of ice over the fine relief, against the model's thickness
     check = {}
@@ -168,6 +205,7 @@ def main() -> None:
     (PART_DIR / 'index.json').write_text(json.dumps({
         'run': 'alpcyc.1km.epic.pp', 'bounds': BBOX, 'crs': 'EPSG:3857', 'size': [WIDTH, HEIGHT], 'native_resolution_m': 1000,
         'step_m': STEP, 'tolerance_m': TOLERANCE, 'base': 'base.bin',
+        'flow': {'file': 'flow.bin', 'size': [FLOW_WIDTH, flow_height], 'ages_ka': flow_ages},
         'parts': [{'file': f'part-{n}.bin', 'ages_ka': a} for n, a in enumerate(parts)],
     }, indent=1), encoding='utf-8')
     (PART_DIR / 'meta.json').write_text(json.dumps({
@@ -177,7 +215,7 @@ def main() -> None:
         'attribution': ('Seguinot J., Ivy-Ochs S., Jouvet G., Huss M., Funk M., Preusser F. (2018). Modelling last glacial cycle ice '
                         'dynamics in the Alps. The Cryosphere 12, 3265-3285. Continuous-variables dataset: Zenodo 1423176 (CC BY 4.0), '
                         'file alpcyc.1km.epic.pp.ex.1ka.nc; modified: reprojected, surface height computed from ground and thickness, '
-                        'thin ice spread over the finer relief of this map.'),
+                        'thin ice spread over the finer relief of this map, surface velocity averaged to 3 km.'),
         'license': 'CC BY 4.0',
         'generated': GENERATED,
         'script': 'data/scripts/quaternary/build_ice_surface.py',
@@ -195,6 +233,7 @@ def main() -> None:
             'thinner_than_m': THIN, 'then': 'the same volume, filled into the relief of this map (105 m) within each cell, lowest places first',
             'no_ice_below_m': MIN_ICE,
         },
+        'flow': {'from': 'uvelsurf, vvelsurf', 'every_kyr': FLOW_STEP, 'cell_km': 3, 'scale_m_per_year': FLOW_SCALE},
         'rounding_m': {'max': round(float(error.max()), 1), 'mean': round(float(error.mean()), 1)},
         'ice_volume_check_ka': check,
         'content': folder_checksum(PART_DIR, 'bin'),
