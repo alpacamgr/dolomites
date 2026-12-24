@@ -51,8 +51,11 @@
 <section>
   {#if place.site}<h3>{t('place.map_score')}</h3><p class={`class c-${cls}`}>{t(`class.${cls}.name`)}</p>{/if}
   <p>{place.site?.inside && cell.class !== 2 ? t('place.site_low') : t(`class.${cls}.text`)}</p>
-  {#each place.nearby.filter((x) => x.inside && x.find.display === 'area') as x (x.find.id)}<p>{t('place.in_area', { name: x.find.names[lang] })}</p>{/each}
   <Source label="interpreted" text={t('source.score')} {uiStrings} />
+  {#each place.nearby.filter((x) => x.inside && x.find.display === 'area') as x (x.find.id)}
+    <p class="area">{t('place.in_area', { name: x.find.names[lang] })}</p>
+    <Source label="interpreted" text={t(`source.${x.find.source_ref}`)} href={x.find.source_url} {uiStrings} />
+  {/each}
 </section>
 
 <section>
@@ -133,6 +136,7 @@
   .rock { font-weight: 600; }
   .rule { color: var(--paper-2); }
   .name { font-weight: 600; }
+  .area { margin-top: 12px; }
   section, details { padding: 14px 0; border-top: 1px solid var(--line); }
   h3 { margin: 0 0 4px; font: 600 16px/1.3 var(--font-serif); color: var(--paper); }
   .quote { color: var(--paper-2); font-size: 14px; }
