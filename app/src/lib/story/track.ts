@@ -365,7 +365,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     }
     const leg = still ? undefined : legs.find((l) => l.from === i);
     const pose = still ? poseOf(stops[i]) : poseAt(y);
-    const rock = stops[i].view === 'terrain' && pose.scale < rockFrom ? 1 - ramp(rockTo, rockFrom, pose.scale) : 0;
+    const rock = y > again && pose.scale < rockFrom ? 1 - ramp(rockTo, rockFrom, pose.scale) : 0;
     let alpha = stops[i].view === 'terrain' ? 1 : 0;
     let space = 0;
     const cameras: Frame['cameras'] = {};
