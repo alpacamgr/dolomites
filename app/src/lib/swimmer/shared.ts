@@ -122,7 +122,7 @@ vec3 pose(inout vec3 n) {
   n = normal;
   if (own.y != 0.0) {
     float side = sign(own.y), hind = abs(own.y) - 1.0;
-    float flap = mix(0.10 * sin(swim.x * 0.5 + hind * 1.5) + 0.16, 1.25 + 0.2 * side, swim.z) * side - swim.y * side * 0.06 * sin(swim.x + own.z * 1.6);
+    float flap = mix(0.10 * sin(swim.x * 0.5 + hind * 1.5) + 0.16, 1.58 + 0.12 * side, swim.z) * side - swim.y * side * 0.06 * sin(swim.x + own.z * 1.6);
     mat2 r = turn(flap);
     o.yz = r * o.yz; n.yz = r * n.yz;
     o.x -= abs(mix(0.12 * sin(swim.x * 0.5 + hind) * swim.y, 0.1 + 0.16 * side, swim.z)) * own.z * 0.25;
@@ -198,10 +198,10 @@ void main() { color = vec4(tint * smoothstep(1.0, mix(0.1, 0.75, vBig), length(g
  */
 export const MUD = /* glsl */`
 uniform sampler2D mudTile;
-float mudHeight(vec2 p) { return texture(mudTile, p / 7.3).r; }
+float mudHeight(vec2 p) { return texture(mudTile, mat2(0.137, 0.052, -0.052, 0.137) * p).r; }
 vec3 mudColor(vec2 p) {
-  float grain = texture(noise, p * 2.9).r * 0.55 + texture(noise, mat2(0.8, 0.6, -0.6, 0.8) * p * 6.1).g * 0.45;
-  return mix(vec3(0.205, 0.232, 0.240), vec3(0.270, 0.288, 0.284), texture(noise, p * 0.55).g) * (0.72 + 0.56 * grain);
+  float grain = texture(noise, mat2(0.92, 0.39, -0.39, 0.92) * p * 2.9).r * 0.55 + texture(noise, mat2(0.8, 0.6, -0.6, 0.8) * p * 6.1).g * 0.45;
+  return mix(vec3(0.200, 0.222, 0.228), vec3(0.280, 0.284, 0.266), texture(noise, mat2(0.7, 0.71, -0.71, 0.7) * p * 0.4).g) * (0.80 + 0.40 * grain);
 }`;
 /** Where a floor point lies in the maps of bones and body. */
 export const MAPPED = /* glsl */`
@@ -209,9 +209,9 @@ vec2 mapped(vec2 p) { return (vec2(p.x, -p.y) - vec2(${MAP.midX.toFixed(3)}, ${M
 
 /** The last picture of the grave and the first of the lava: this camera low over this floor, with nearly no light. The mud stands `mud` m high. */
 export const LOW = {
-  wide: { eye: [0.0, 0.66, 4.7], look: [0.35, 0.32, 0], fov: 44 },
-  tall: { eye: [4.9, 0.74, 0.3], look: [0.2, 0.30, 0], fov: 60 },
-  mud: 0.2,
+  wide: { eye: [0.0, 0.57, 4.7], look: [0.35, 0.23, 0], fov: 44 },
+  tall: { eye: [4.9, 0.65, 0.3], look: [0.2, 0.21, 0], fov: 60 },
+  mud: 0.11,
 } as const;
 
 /** Where the dead animal is for the eye when the water hands over to the grave: the same shape against the last light. */
@@ -238,9 +238,20 @@ void main() {
   vec3 c = cells(vUv * 9.0, 9.0, 5.0);
   result = vec4(hills(vUv, 5.0, 6, 0.55), hills(vUv + 0.37, 7.0, 5, 0.5), c.y - c.x, hills(vUv + 0.61, 61.0, 3, 0.7));
 }`;
-/** Mud: soft swells and small pits, m; repeats after 7.3 m. */
-const MUD_TILE = NOISE_TILE.slice(0, NOISE_TILE.indexOf('void main')) + /* glsl */`
-void main() { result = vec4(0.085 * (hills(vUv, 3.0, 4, 0.5) - 0.5) + 0.030 * (hills(vUv + 0.3, 17.0, 3, 0.55) - 0.5) + 0.011 * (hills(vUv + 0.7, 61.0, 3, 0.6) - 0.5), 0.0, 0.0, 1.0); }`;
+/** Mud: soft swells and small pits, m; repeats after 6.8 m. */
+const MUD_TILE = NOISE + /* glsl */`
+in vec2 vUv;
+out vec4 result;
+float hills(vec2 p, float per, int octaves, float less) {
+  float sum = 0.0, a = 1.0;
+  for (int i = 0; i < octaves; i++) { sum += a * perlin(p * per + float(i) * 0.37, per); a *= less; per *= 2.0; }
+  return sum;
+}
+void main() {
+  vec2 w = vUv + 0.006 * vec2(perlin(vUv * 13.0, 13.0), perlin(vUv * 13.0 + 5.5, 13.0));
+  float pits = smoothstep(0.30, 0.0, cells(w * 34.0, 34.0, 3.0).x);
+  result = vec4(0.034 * hills(w, 3.0, 3, 0.5) + 0.0075 * hills(w, 23.0, 3, 0.6) + 0.0016 * perlin(w * 180.0, 180.0) - 0.004 * pits, 0.0, 0.0, 1.0);
+}`;
 /** r: the body, g: the bones as mud lies over them, both in m */
 const DRAPE = /* glsl */`
 precision highp float;
@@ -250,7 +261,10 @@ out vec4 result;
 void main() {
   float soft = 0.0;
   for (int y = -2; y <= 2; y++) for (int x = -2; x <= 2; x++) { vec2 o = vec2(float(x), float(y)); soft += textureLod(bones, vUv + o * vec2(0.0045, 0.009), 3.0).r * exp(-dot(o, o) * 0.3); }
-  result = vec4(texture(source, vUv).r, soft / 8.6, 0.0, 1.0);
+  // the edge of the body without the steps of the mesh map
+  float body = 0.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) body += texelFetch(source, clamp(ivec2(gl_FragCoord.xy) + ivec2(x, y), ivec2(0), textureSize(source, 0) - 1), 0).r * (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0);
+  result = vec4(body / 16.0, soft / 8.6, 0.0, 1.0);
 }`;
 const DECODE = /* glsl */`
 precision highp float;

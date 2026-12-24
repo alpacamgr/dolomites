@@ -22,8 +22,8 @@ uniform vec4 lamp;
 uniform vec2 spot;
 /** how high the mud stands over the first floor, m, and how much of it lies as single grains on the bones */
 uniform float mud, dust;
-/** where along the body the flesh is giving way, 0 head to 1 tail; the body's height over the floor while it sinks; stirred-up mud */
-uniform float front, lift, silt;
+/** where along the body the flesh is giving way, 0 head to 1 tail; the body's height over the floor while it sinks */
+uniform float front, lift;
 uniform float join;
 bool outside(vec2 q) { return any(greaterThan(abs(q - 0.5), vec2(0.498))); }
 float boneAt(vec2 p, float lod) { vec2 q = mapped(p); return outside(q) ? 0.0 : textureLod(bones, q, lod).r; }
@@ -39,10 +39,11 @@ vec3 heights(vec2 p, float lod) {
   float bed = mudHeight(p) + mud;
   if (outside(q)) return vec3(bed, -1.0, -1.0);
   vec2 f = textureLod(flesh, q, 0.0).rg;
-  float bone = textureLod(bones, q, lod).r, body = lift > 0.004 ? 0.0 : f.r * left(p);
+  float stays = lift > 0.004 ? 1.0 : left(p), body = lift > 0.004 ? 0.0 : f.r * stays, bone = textureLod(bones, q, lod).r;
+  if (bone > 0.0015) bone -= 0.11 * smoothstep(0.25, 0.7, stays);
   // mud lies thicker against what it meets, and keeps a trace of what is under it
-  bed += f.g * mix(0.75, 0.30, smoothstep(0.02, 0.16, mud));
-  return vec3(bed, bone > 0.0015 && lift <= 0.004 && front > -0.15 ? bone : -1.0, body > 0.004 ? body : -1.0);
+  bed += f.g * mix(0.45, 0.30, smoothstep(0.01, 0.09, mud)) * (1.0 - stays);
+  return vec3(bed, bone > 0.0015 ? bone : -1.0, lift > 0.004 || f.r < 0.002 ? -1.0 : body - 0.02);
 }
 float ground(vec2 p) { vec3 h = heights(p, 0.0); return max(h.x, max(h.y, h.z)); }
 void main() {
@@ -64,9 +65,15 @@ void main() {
   p = eye + d * t;
   vec2 q = p.xz;
   vec3 own = heights(q, 0.0);
-  float h = max(own.x, max(own.y, own.z)), e = max(0.0022, t * 0.0009);
-  float isFlesh = step(max(own.x, own.y), own.z), isBone = (1.0 - isFlesh) * smoothstep(-0.0015, 0.0025, own.y - own.x);
-  vec3 n = normalize(vec3(ground(q - vec2(e, 0.0)) - ground(q + vec2(e, 0.0)), 2.0 * e, ground(q - vec2(0.0, e)) - ground(q + vec2(0.0, e))));
+  float h = max(own.x, max(own.y, own.z));
+  float isFlesh = smoothstep(-0.012, 0.010, own.z - max(own.x, own.y)), isBone = (1.0 - isFlesh) * smoothstep(-0.0015, 0.0025, own.y - own.x);
+  // the tile of mud is coarse: its slope is read over a texel, and grains are added
+  float e = max(mix(0.012, 0.0024, max(isBone, isFlesh)), t * 0.0009);
+  vec2 steep = vec2(ground(q - vec2(e, 0.0)) - ground(q + vec2(e, 0.0)), ground(q - vec2(0.0, e)) - ground(q + vec2(0.0, e))) / (2.0 * e);
+  float most = mix(0.6, 6.0, max(isBone, isFlesh));     // no bright line of mud along the body
+  vec3 n = normalize(vec3(clamp(steep, -most, most), 1.0)).xzy;
+
+  n = normalize(n + vec3(texture(noise, q * 4.1).a - 0.5, 0.0, texture(noise, q.yx * 4.7 + 0.3).a - 0.5) * mix(0.30, 0.10, isBone));
 
   // how much of the water above a place sees
   float ao = 1.0 - max(boneAt(q, 1.5) - h, 0.0) * 6.0 - max(boneAt(q, 3.0) - h, 0.0) * 5.0, turned = dither(gl_FragCoord.xy);
@@ -84,7 +91,7 @@ void main() {
     float k = (float(i) + g) / float(SHADE);
     k *= k;
     vec3 a = p + l * (run * k + 0.004);
-    lit = min(lit, 1.0 - smoothstep(0.0, 0.014 + 0.080 * k, ground(a.xz) - a.y));
+    lit = min(lit, 1.0 - smoothstep(0.0, 0.018 + 0.110 * k, ground(a.xz) - a.y));
   }
   // the soft shadow of the body that is still over the floor
   if (lift > 0.004) {
@@ -105,19 +112,13 @@ void main() {
   vec2 away = (q - spot) * vec2(0.80, 1.0);
   float pool = exp(-dot(away, away) * 0.150) * (1.0 - smoothstep(2.6, 7.0, length(q - spot)));
   vec3 WARM = vec3(1.0, 0.89, 0.74), COOL = vec3(0.30, 0.50, 0.62), over = normalize(l - d);
-  vec3 c = base * WARM * max(dot(n, l), 0.0) * lit * pool * 2.35;
+  vec3 c = base * WARM * max(dot(n, l), 0.0) * lit * pool * 3.7;
   c += base * WARM * vec3(1.0, 0.72, 0.5) * isBone * (1.0 - grains) * (1.0 - lit * 0.6) * 0.16 * pool * ao;            // light inside the bone
   c += base * COOL * ao * (0.62 + 0.38 * n.y) * 0.34 * (0.35 + 0.65 * pool);
   c += WARM * pow(max(dot(n, over), 0.0), 34.0) * 0.11 * isBone * (1.0 - grains) * lit * pool;
   c = mix(c, skin * (0.35 + 0.65 * ao) * (0.4 + 0.6 * pool), isFlesh);
-  // mud that the body has stirred up
-  if (silt > 0.003) {
-    float near = textureLod(flesh, clamp(mapped(q), 0.0, 1.0), 5.0).r * 9.0 + textureLod(flesh, clamp(mapped(q), 0.0, 1.0), 6.5).r * 7.0;
-    float curl = texture(noise, q * 0.21 + vec2(clock * 0.006, -silt * 0.04)).r * 0.6 + texture(noise, q * 0.57 - vec2(clock * 0.009, silt * 0.07)).g * 0.4;
-    c = mix(c, soil * (WARM * 0.62 + COOL * 0.3) * pool, clamp(near * smoothstep(0.30, 0.72, curl) * silt, 0.0, 0.85) * (1.0 - 0.75 * isFlesh));
-  }
   c *= lamp.w;
-  vec3 stay = exp(-LOSS * t * 0.55) * (1.0 - join);
+  vec3 stay = exp(-LOSS * (t * 0.5 + max(t - 6.0, 0.0) * 2.2)) * (1.0 - join);
   color = vec4(finish(c * stay + far * (1.0 - stay)), 1.0);
 }`;
 
@@ -156,8 +157,8 @@ const orbit = ({ eye, look }: { eye: readonly number[]; look: readonly number[] 
   return [...look, l, Math.asin(y / l), Math.atan2(x, z) || turn];
 };
 const VIEW = {
-  wide: way([[0, 0.1, 0.4, 0.05, 8.6, 1.30, 0], [0.18, 0.2, 0.1, 0.05, 6.5, 1.30, 0], [0.32, -0.55, 0.05, 0.05, 4.9, 1.28, 0], [0.46, 0.25, 0.05, 0.05, 5.3, 1.27, 0], [0.60, 0.42, 0.05, 0.05, 6.1, 1.24, 0], [0.70, 0.35, 0.08, 0.05, 5.5, 1.02, 0.02], [0.86, 0.25, 0.22, 0.05, 4.7, 0.38, 0.03], [1, ...orbit(LOW.wide, 0)]]),
-  tall: way([[0, 0.3, 0.4, 0, 9.4, 1.40, Math.PI / 2], [0.18, 0.3, 0.1, 0, 7.4, 1.40, Math.PI / 2], [0.32, -0.5, 0.05, 0, 5.2, 1.38, Math.PI / 2], [0.46, 0.15, 0.05, 0, 5.8, 1.36, Math.PI / 2], [0.60, 0.4, 0.05, 0, 6.9, 1.32, Math.PI / 2], [0.70, 0.35, 0.08, 0, 6.3, 1.06, 1.56], [0.86, 0.25, 0.22, 0, 5.2, 0.40, 1.54], [1, ...orbit(LOW.tall, Math.PI / 2)]]),
+  wide: way([[0, 0.1, 0.4, 0.05, 8.6, 1.30, 0], [0.17, -0.1, 0.1, 0.1, 5.4, 1.30, 0], [0.30, -1.05, 0.05, 0.12, 3.3, 1.26, 0], [0.42, -0.1, 0.05, 0.12, 3.7, 1.24, 0], [0.56, 0.45, 0.05, 0.1, 5.7, 1.24, 0], [0.68, 0.30, 0.06, 0.1, 5.0, 1.02, 0.02], [0.84, 0.25, 0.14, 0.05, 4.4, 0.42, 0.03], [1, ...orbit(LOW.wide, 0)]]),
+  tall: way([[0, 0.3, 0.4, 0, 9.4, 1.40, Math.PI / 2], [0.17, 0.1, 0.1, 0, 6.4, 1.40, Math.PI / 2], [0.30, -1.0, 0.05, 0.1, 3.7, 1.38, Math.PI / 2], [0.42, -0.1, 0.05, 0.1, 4.2, 1.36, Math.PI / 2], [0.56, 0.4, 0.05, 0.05, 6.6, 1.32, Math.PI / 2], [0.68, 0.35, 0.06, 0, 5.9, 1.06, 1.56], [0.84, 0.25, 0.14, 0, 4.9, 0.42, 1.54], [1, ...orbit(LOW.tall, Math.PI / 2)]]),
 };
 /** The dead animal on its side on the floor, head to -x. */
 const LYING = new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, -1, 0));
@@ -168,7 +169,7 @@ export const createGrave: MakePart = ({ gl, light, shared }) => {
   let u: Awaited<ReturnType<typeof shared.water>>;
   const own = {
     bones: { value: null as THREE.Texture | null }, flesh: { value: null as THREE.Texture | null }, lamp: { value: new THREE.Vector4() }, spot: { value: new THREE.Vector2() },
-    mud: { value: 0 }, dust: { value: 0 }, front: { value: 0 }, lift: { value: 0 }, silt: { value: 0 },
+    mud: { value: 0 }, dust: { value: 0 }, front: { value: 0 }, lift: { value: 0 },
   };
   let animal: THREE.Mesh;
   let flakes: THREE.Points;
@@ -202,7 +203,7 @@ export const createGrave: MakePart = ({ gl, light, shared }) => {
       own.bones.value = await shared.bones();
       own.flesh.value = await shared.flesh();
       const all = { ...u, ...own };
-      const floor = shared.quad(floorFragment, all, { defines: { WALK: light ? 12 : 26, SHADE: light ? 7 : 16, AROUND: light ? 3 : 6 } });
+      const floor = shared.quad(floorFragment, all, { defines: { WALK: light ? 12 : 26, SHADE: light ? 8 : 26, AROUND: light ? 3 : 6 } });
       animal = await shared.animal(u);
       flakes = new THREE.Points(flakeGeometry(light ? 260 : 700), shared.material(flakeVertex, flakeFragment, all, { transparent: true, depthWrite: false, depthTest: false, blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor }));
       flakes.frustumCulled = false;
@@ -228,14 +229,13 @@ export const createGrave: MakePart = ({ gl, light, shared }) => {
       shared.aim(camera, view, u);
       u.clock.value = clock;
       u.bright.value = 0;
-      u.join.value = 1 - smooth(0, 0.14, t);
+      u.join.value = 1 - smooth(0, 0.15, t);
       u.swim.value.set(0, 0, 0.92 + 0.08 * lands);
       own.front.value = t < 0.2 ? -0.2 : -0.12 + 1.32 * clamp((t - 0.21) / 0.35) + (t > 0.57 ? 1 : 0);
-      own.silt.value = smooth(0.15, 0.21, t) * (1 - smooth(0.22, 0.42, t));
-      own.dust.value = smooth(0.57, 0.80, t);
-      own.mud.value = LOW.mud * smooth(0.60, 0.97, t);
+      own.dust.value = 0.9 * smooth(0.57, 0.86, t);
+      own.mud.value = LOW.mud * (0.42 * smooth(0.57, 0.80, t) + 0.58 * smooth(0.76, 1, t));
       const gone = smooth(0.78, 1, t);
-      own.lamp.value.set(-2.7 + 0.6 * smooth(0.2, 0.6, t), 1.75, -2.6, smooth(0.02, 0.20, t) * (1 - 0.88 * gone));
+      own.lamp.value.set(-2.7 + 0.6 * smooth(0.2, 0.6, t), 1.75, -2.6, smooth(-0.10, 0.15, t) * (1 - 0.86 * gone));
       own.spot.value.set(-0.2 + 0.5 * smooth(0.25, 0.6, t), 0.1);
       flakes.visible = t > 0.2 && t < 0.72;
       const falling = smooth(0.52, 0.66, t);
