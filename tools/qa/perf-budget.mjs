@@ -1,0 +1,248 @@
+#!/usr/bin/env node
+/**
+ * Performance budget and smoothness of a running build (docs/ux/2026-12-v2-brief.md sections 9 and 14 C).
+ * Exits with 1 when a budget is broken.
+ *
+ *   node tools/qa/serve.mjs --dist app/dist --port 4343 &
+ *   node tools/qa/perf-budget.mjs --url http://localhost:4343 --port 9343 [--only desktop,phone,crystals]
+ *        [--lang en] [--json out.json] [--profile <folder for the Chrome profile>]
+ *   ... --slow      also draws the globe and terrain chapters without a GPU (software rendering) and reports
+ *                   that run without judging it: a floor for visitors with weak graphics
+ *
+ * How it reads the page: `?debug=1` exposes window.__story, whose state holds the shown age and camera of
+ * every frame. The story is read with real wheel steps or finger swipes: fast through the whole page, fast
+ * back up, and slowly through a stretch of every chapter.
+ *
+ * Smoothness, per chapter: the share of moving frames in which the picture neither stands still nor jumps.
+ * Movement is the change of age and camera from one frame to the next, divided by the time between them. A frame
+ * "stands still" when nothing moved while its neighbours did, and "jumps" when it moved more than 4 times as
+ * fast as the median of the 12 frames around it. Cuts behind the ink curtain do not count.
+ */
+import { writeFileSync } from 'node:fs';
+import { launch, sleep, args, quantile, PROFILES } from './chrome.mjs';
+
+const base = (args.url ?? 'http://localhost:4343').replace(/\/+$/, '');
+const lang = args.lang ?? 'en';
+const port = Number(args.port ?? 9343);
+const only = (args.only ?? 'desktop,phone,crystals').split(',');
+
+/** Brief section 9. Times in ms, sizes in MB. */
+const BUDGET = {
+  desktop: { title: 1000, poster: 1500, useful: 2500, firstMB: 4.5, readMB: 31, cls: 0.1, interaction: 100, p95: 16.7, over50: 0, textures: 310, idle: 0, smooth: 0.98 },
+  phone: { title: 1200, poster: 2500, useful: 7500, firstMB: 3.0, readMB: 17, cls: 0.1, interaction: 200, p95: 33, over50: 0, textures: 150, idle: 0, smooth: 0.98 },
+  crystals: { desktop: { usefulMB: 7 }, phone: { usefulMB: 4.5, useful: 9000 } },
+};
+
+const rows = [];
+let broken = 0;
+function check(where, what, value, limit, unit = '', atLeast = false) {
+  const ok = value !== null && value !== undefined && (atLeast ? value >= limit : value <= limit);
+  if (!ok) broken++;
+  rows.push({ where, what, value, limit, unit, ok });
+  console.log(`${ok ? 'pass' : 'FAIL'}  ${where.padEnd(8)} ${what.padEnd(34)} ${String(value ?? 'not reached').padStart(9)} ${unit.padEnd(3)} limit ${atLeast ? '>=' : '<='} ${limit}`);
+}
+
+const PROBE = `(() => {
+  __story.subscribe((s) => { window.__s = s; });
+  __qa.probe = () => {
+    const s = window.__s, g = s.frame.cameras?.globe, t = s.frame.cameras?.terrain;
+    return [s.chapter, s.ink ? 1 : 0, s.shownMa, s.frame.view === 'globe' ? 0 : 1,
+      ...(s.frame.view === 'globe' ? [g?.lat ?? 0, g?.lon ?? 0, (g?.distance ?? 0) * 20] : [(t?.lat ?? 0) * 100, (t?.lon ?? 0) * 70, (t?.zoom ?? 0) * 20, (t?.pitch ?? 0), (t?.bearing ?? 0)])];
+  };
+})()`;
+
+/** Frames of one pass to numbers per chapter. */
+function motion(frames, into) {
+  for (let i = 1; i < frames.length; i++) {
+    const [t, ch, ink, ma, view, ...cam] = frames[i];
+    const [t0, ch0, , ma0, view0, ...cam0] = frames[i - 1];
+    const dt = t - t0;
+    const c = (into[ch] ??= { dt: [], speed: [], seq: [] });
+    c.dt.push(dt);
+    // one unit = 1 Myr, 1 degree of the globe or about 1 km of terrain; ages shrink towards today
+    const moved = ch !== ch0 || view !== view0 ? null
+      : Math.abs(ma - ma0) + cam.reduce((s, v, k) => s + Math.min(Math.abs(v - cam0[k]), Math.abs(360 - Math.abs(v - cam0[k]))), 0);
+    c.seq.push(ink || moved === null ? null : moved / dt);
+  }
+}
+
+function smoothness(seq) {
+  let moving = 0, still = 0, jumps = 0;
+  for (let i = 0; i < seq.length; i++) {
+    const near = seq.slice(Math.max(0, i - 6), i + 7);
+    if (near.length < 13 || near.some((v) => v === null)) continue;
+    const m = quantile(near, 0.5);
+    if (m < 0.0004) continue; // slower than 0.4 units a second: nobody sees a step
+    moving++;
+    if (seq[i] === 0) still++;
+    else if (seq[i] > 4 * m) jumps++;
+  }
+  return { moving, still, jumps, share: moving ? 1 - (still + jumps) / moving : 1 };
+}
+
+async function scrollPass(b, view, { to, speed, burst }) {
+  const { width: w, height: h, touch } = view;
+  const at = () => b.ev('scrollY');
+  let y = await at();
+  const dir = Math.sign(to - y);
+  const t0 = performance.now();
+  let stuck = 0;
+  while (dir * (to - y) > 40 && performance.now() - t0 < 60000 && stuck < 8) {
+    if (touch) {
+      const d = Math.min(h * 0.45, Math.abs(to - y));
+      await b.swipe([w * 0.5, dir > 0 ? h * 0.78 : h * 0.3], [w * 0.5, dir > 0 ? h * 0.78 - d : h * 0.3 + d], (d / speed) * 1000);
+      if (!burst) await sleep(120);
+    } else {
+      // a mouse wheel: steps of 120 px, a finger's turn of three to five of them, then a short rest
+      for (let i = 0; i < (burst ? 5 : 3) && dir * (to - y) > i * 120; i++) { await b.wheel(w * 0.62, h * 0.5, dir * 120); await sleep((120 / speed) * 1000); }
+    }
+    const next = await at();
+    stuck = Math.abs(next - y) < 2 ? stuck + 1 : 0;
+    y = next;
+  }
+  await sleep(700); // let the glide end: it belongs to the scroll
+}
+
+const mb = (requests) => +([...requests.values()].reduce((s, r) => s + r.bytes, 0) / 1e6).toFixed(2);
+
+async function firstView(b, url, name) {
+  await b.goto(url);
+  const hooked = await b.until('window.__story', 30000);
+  if (hooked === null) throw new Error('window.__story is missing: does the page know ?debug=1, and did its script load?');
+  await b.ev(PROBE);
+  await b.until('__s.live && !__s.loading', 40000);
+  // the map fades in over the poster
+  const useful = await b.ev('Math.round(performance.now())');
+  const firstMB = mb(b.requests);
+  await sleep(1500);
+  const paint = await b.ev(`({
+    title: Math.round(performance.getEntriesByName('first-contentful-paint')[0]?.startTime ?? -1), lcp: __qa.lcp,
+    poster: performance.getEntriesByType('resource').filter((r) => /\\/posters\\//.test(r.name)).map((r) => Math.round(r.responseEnd))[0] ?? null })`);
+  const L = BUDGET[name];
+  check(name, 'title readable (first paint of text)', paint.title, L.title, 'ms');
+  check(name, 'poster loaded', paint.poster, L.poster, 'ms');
+  check(name, 'useful view', useful, L.useful, 'ms');
+  check(name, 'bytes to useful view', firstMB, L.firstMB, 'MB');
+  return { useful, firstMB, ...paint };
+}
+
+async function story(name, { slow = false } = {}) {
+  const view = slow ? { width: 1280, height: 720, dpr: 1 } : PROFILES[name];
+  const b = await launch(view, { port, software: slow });
+  const L = BUDGET[name];
+  const out = { name };
+  try {
+    if (!slow) out.first = await firstView(b, `${base}/${lang}/?debug=1`, name);
+    else {
+      await b.goto(`${base}/${lang}/?debug=1`);
+      await b.until('window.__story', 60000);
+      await b.ev(PROBE);
+      await b.until('__s.live', 60000);
+    }
+    const chapters = await b.ev(`[...document.querySelectorAll('[data-chapter]')].map((s) => ({ id: s.dataset.chapter, top: Math.round(s.getBoundingClientRect().top + scrollY), h: s.offsetHeight }))`);
+    const last = chapters.at(-1);
+    const end = Math.round(last.top + last.h - view.height * 0.8);
+    const longBefore = (await b.ev('__qa.long')).length;
+    const per = {};
+    const record = async (o) => { await b.ev('__qa.start()'); await scrollPass(b, view, o); motion(await b.ev('__qa.stop()'), per); };
+    let peak = 0;
+    const weigh = async () => { peak = Math.max(peak, await b.ev('__gl.texMB()')); };
+
+    if (slow) {
+      // two globe chapters and two terrain chapters are enough to see the floor
+      for (const c of [chapters[2], chapters[4], chapters[5], chapters[7]].filter(Boolean)) {
+        await b.ev(`scrollTo({ top: ${c.top}, behavior: 'instant' })`);
+        await sleep(4000);
+        await record({ to: c.top + 1600, speed: 1200, burst: false });
+      }
+    } else {
+      // fast down in stretches, so that memory can be read on the way
+      for (const c of chapters) { await record({ to: Math.min(end, c.top + c.h), speed: 3400, burst: true }); await weigh(); }
+      await record({ to: 0, speed: 5200, burst: true });
+      for (const c of chapters.slice(1)) {
+        await b.ev(`scrollTo({ top: ${c.top}, behavior: 'instant' })`);
+        await sleep(900);
+        await record({ to: c.top + view.height * 1.1, speed: 700, burst: false });
+        await weigh();
+      }
+    }
+
+    out.chapters = Object.entries(per).map(([i, c]) => {
+      const s = smoothness(c.seq);
+      return { chapter: chapters[i]?.id ?? i, frames: c.dt.length, p50: +quantile(c.dt, 0.5).toFixed(1), p95: +quantile(c.dt, 0.95).toFixed(1), max: Math.round(Math.max(...c.dt)),
+        over50: c.dt.filter((x) => x > 50).length, smooth: +s.share.toFixed(3), still: s.still, jumps: s.jumps };
+    });
+    console.table(out.chapters);
+    if (slow) { console.log('software rendering: reported, not judged'); return out; }
+
+    for (const c of out.chapters) {
+      check(name, `${c.chapter}: 95 % of frames`, c.p95, L.p95, 'ms');
+      check(name, `${c.chapter}: frames over 50 ms`, c.over50, L.over50);
+      check(name, `${c.chapter}: smoothness`, c.smooth, L.smooth, '', true);
+    }
+    check(name, 'textures, peak of both engines', Math.round(peak), L.textures, 'MB');
+
+    // the slowest interaction: the arrows of the rail, the key button
+    await b.ev(`scrollTo({ top: ${chapters[1].top}, behavior: 'instant' })`);
+    await sleep(1500);
+    const buttons = await b.ev(`[...document.querySelectorAll('button')].filter((e) => { const r = e.getBoundingClientRect();
+      return r.width && r.top >= 0 && r.bottom <= innerHeight && !e.disabled && e.checkVisibility({ opacityProperty: true, visibilityProperty: true }) && e.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)); })
+      .slice(0, 5).map((e) => { const r = e.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })`);
+    for (const [x, y] of buttons) { await (view.touch ? b.tap(x, y) : b.click(x, y)); await sleep(700); }
+    const events = await b.ev('__qa.events');
+    check(name, 'slowest interaction', Math.max(0, ...events.map((e) => e[1])), L.interaction, 'ms');
+
+    await sleep(2500);
+    const idle = async () => b.ev('__gl.draws()');
+    const d0 = await idle();
+    await sleep(2000);
+    check(name, 'draw calls in 2 s of rest', (await idle()) - d0, L.idle);
+
+    const cls = await b.ev('({ cls: __qa.cls, shifts: __qa.shifts })');
+    check(name, 'layout shift, full read', +cls.cls.toFixed(3), L.cls);
+    out.readMB = mb(b.requests);
+    check(name, 'bytes, full read', out.readMB, L.readMB, 'MB');
+    out.long = (await b.ev('__qa.long')).slice(longBefore);
+    out.shifts = cls.shifts;
+    out.gl = await b.ev('__gl.report()');
+    if (out.long.length) console.log('long tasks after the first view:', out.long.map(([, d]) => d).join(', '), 'ms');
+    if (b.errors.length) console.log('errors:', [...new Set(b.errors)].slice(0, 5));
+  } finally {
+    await b.close();
+  }
+  return out;
+}
+
+async function crystals(name) {
+  const b = await launch(PROFILES[name], { port });
+  try {
+    await b.goto(`${base}/${lang}/crystals/`);
+    await b.until(`document.querySelector('canvas')`, 30000);
+    // useful = the map is drawn and nothing has been asked from the network for 600 ms
+    let quiet = 0, n = -1;
+    const t0 = performance.now();
+    while (quiet < 6 && performance.now() - t0 < 30000) {
+      await sleep(100);
+      const open = [...b.requests.values()].filter((r) => !r.end).length;
+      quiet = open === 0 && b.requests.size === n ? quiet + 1 : 0;
+      n = b.requests.size;
+    }
+    const ms = Math.round(await b.ev('performance.now()')) - 600;
+    const L = BUDGET.crystals[name];
+    if (L.useful) check(name, 'crystal page, useful view', ms, L.useful, 'ms');
+    check(name, 'crystal page, bytes to useful view', mb(b.requests), L.usefulMB, 'MB');
+    check(name, 'crystal page, globe files loaded', [...b.requests.values()].filter((r) => /globe/i.test(r.url)).length, 0);
+    return { name: `crystals-${name}`, ms, MB: mb(b.requests) };
+  } finally {
+    await b.close();
+  }
+}
+
+const t0 = performance.now();
+const results = [];
+for (const name of ['desktop', 'phone']) if (only.includes(name)) results.push(await story(name));
+if (only.includes('crystals')) for (const name of ['desktop', 'phone']) results.push(await crystals(name));
+if (args.slow) results.push(await story('desktop', { slow: true }));
+if (args.json) writeFileSync(args.json, JSON.stringify({ base, date: new Date().toISOString(), rows, results }, null, 1));
+console.log(`\n${rows.length - broken} of ${rows.length} budgets held, ${Math.round((performance.now() - t0) / 1000)} s`);
+process.exit(broken ? 1 : 0);
