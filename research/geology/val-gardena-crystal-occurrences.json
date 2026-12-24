@@ -1,0 +1,1058 @@
+[
+  {
+    "id": "monument-lafreider-hoehl",
+    "names": {
+      "de": "Die Lafreider Höhl, Schlucht des Frötschbaches",
+      "it": "La Lafreider Höhl gola del Rio Frötsch",
+      "lad": null
+    },
+    "minerals": [
+      "analcime",
+      "apophyllite",
+      "natrolite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.51762,
+    "lon": 11.59761,
+    "coord_source": "Province of Bolzano WFS p_bz-TerritorialPlans:LandscapePlan-NaturalMonuments-Points, NSO_CODE 033_P13",
+    "coord_precision_m": 100,
+    "source_key": "bz-natural-monument-033-p13",
+    "source_url": "https://geoservices.buergernetz.bz.it/newplan/naturalmonuments.jsp?id=1872",
+    "source_type": "official_register",
+    "quote_or_paraphrase": "\"Fundstelle von Analcym, Apophyllit und Natrolit.\"",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [],
+    "notes": "Protected geological natural monument since 1974: no collecting. The register gives no positional accuracy; 100 m is this project's estimate. The register names minerals but no host rock: host_units and process are inferred.",
+    "carg_unit_at_point": "VABa",
+    "carg_distance_to_vab_m": 0,
+    "host_basis": "inferred by this project"
+  },
+  {
+    "id": "monument-tschapit-p14",
+    "names": {
+      "de": "Tschapitfundstellen",
+      "it": "Località mineralogica del Ciapit",
+      "lad": null
+    },
+    "minerals": [
+      "calcite",
+      "natrolite",
+      "analcime",
+      "apophyllite",
+      "quartz",
+      "celadonite"
+    ],
+    "host_units": [
+      "VABa",
+      "WENa"
+    ],
+    "lat": 46.51846,
+    "lon": 11.60598,
+    "coord_source": "Province of Bolzano WFS p_bz-TerritorialPlans:LandscapePlan-NaturalMonuments-Points, NSO_CODE 033_P14",
+    "coord_precision_m": 100,
+    "source_key": "bz-natural-monument-033-p14",
+    "source_url": "https://geoservices.buergernetz.bz.it/newplan/naturalmonuments.jsp?id=1873",
+    "source_type": "official_register",
+    "quote_or_paraphrase": "\"Vorkommen von Kalzit, Natrolit, Analcym, Apophyllit, Quarzen und Seladonit.\"",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [],
+    "notes": "Protected geological natural monument since 1974: no collecting. The register gives no positional accuracy; 100 m is this project's estimate. The register names minerals but no host rock: host_units and process are inferred. The point lies on WENa, which the map describes as conglomerate of volcanic components with Cipit blocks, so the crystals may sit in reworked lava blocks.",
+    "carg_unit_at_point": "WENa",
+    "carg_distance_to_vab_m": 233,
+    "host_basis": "inferred by this project"
+  },
+  {
+    "id": "monument-tschapit-p15",
+    "names": {
+      "de": "Tschapitfundstellen",
+      "it": "Località mineralogica del Ciapit",
+      "lad": null
+    },
+    "minerals": [
+      "calcite",
+      "natrolite",
+      "analcime",
+      "apophyllite",
+      "quartz",
+      "celadonite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.51403,
+    "lon": 11.60341,
+    "coord_source": "Province of Bolzano WFS p_bz-TerritorialPlans:LandscapePlan-NaturalMonuments-Points, NSO_CODE 033_P15",
+    "coord_precision_m": 100,
+    "source_key": "bz-natural-monument-033-p15",
+    "source_url": "https://geoservices.buergernetz.bz.it/newplan/naturalmonuments.jsp?id=1874",
+    "source_type": "official_register",
+    "quote_or_paraphrase": "\"Vorkommen von Kalzit, Natrolit, Analcym, Apophyllit, Quarzen und Seladonit.\"",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [],
+    "notes": "Protected geological natural monument since 1974: no collecting. The register gives no positional accuracy; 100 m is this project's estimate. The register names minerals but no host rock: host_units and process are inferred. The point lies on dolomite (TRR), 57 m from mapped lava: within the assumed 100 m.",
+    "carg_unit_at_point": "TRR",
+    "carg_distance_to_vab_m": 57,
+    "host_basis": "inferred by this project"
+  },
+  {
+    "id": "monument-schwarze-haenge",
+    "names": {
+      "de": "Fundstellen an den schwarzen Hängen",
+      "it": "Località mineralogica",
+      "lad": null
+    },
+    "minerals": [
+      "quartz"
+    ],
+    "host_units": [
+      "VABd",
+      "VABc"
+    ],
+    "lat": 46.50337,
+    "lon": 11.65109,
+    "coord_source": "Province of Bolzano WFS p_bz-TerritorialPlans:LandscapePlan-NaturalMonuments-Points, NSO_CODE 033_P16",
+    "coord_precision_m": 100,
+    "source_key": "bz-natural-monument-033-p16",
+    "source_url": "https://geoservices.buergernetz.bz.it/newplan/naturalmonuments.jsp?id=1875",
+    "source_type": "official_register",
+    "quote_or_paraphrase": "\"Vor allem Quarzvorkommen mit Einschlüssen.\"; Italian text: \"Soprattutto druse e geodi di quarzo con inclusioni.\"",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [],
+    "notes": "Protected geological natural monument since 1974: no collecting. The register gives no positional accuracy; 100 m is this project's estimate. Close to Dialer. The register names minerals but no host rock: host_units and process are inferred.",
+    "carg_unit_at_point": "VABd",
+    "carg_distance_to_vab_m": 0,
+    "host_basis": "inferred by this project"
+  },
+  {
+    "id": "frommer-lahn",
+    "names": {
+      "de": "Frommer Lahn",
+      "it": "conoide di Frommer",
+      "lad": "Fram"
+    },
+    "minerals": [
+      "analcime",
+      "apophyllite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.53413,
+    "lon": 11.5955,
+    "coord_source": "Museum Gherdeina geoportal, object ge0031 (source states it)",
+    "coord_precision_m": 500,
+    "source_key": "museum-gherdeina-ge0031",
+    "source_url": "https://geo.museumgherdeina.it/en/obj/ge0031",
+    "source_type": "museum",
+    "quote_or_paraphrase": "66 cm wide specimen found in 1966 in a huge hollow; analcime set in apophyllite; in pillow lavas.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [],
+    "notes": "",
+    "carg_unit_at_point": "PTG detrito di versante",
+    "carg_distance_to_vab_m": 58,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "frombach",
+    "names": {
+      "de": "Frombach (historical); probably today's Frommerbach",
+      "it": "Torrente Fromm",
+      "lad": "Fram"
+    },
+    "minerals": [
+      "analcime",
+      "apophyllite",
+      "calcite",
+      "natrolite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.53664,
+    "lon": 11.59217,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: way 124401003 Frommerbach / Torrente Fromm (centre)",
+    "coord_precision_m": 1500,
+    "source_key": "richthofen-1857",
+    "source_url": "https://archive.org/download/biostor-222317/biostor-222317.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "\"An ersterem Ort erreichen sie eine Grösse von 3-4 [Zoll] und kleiden grosse Hohlräume aus\" (p. 361, OCR dash and unit sign normalised): analcime with apophyllite at Frombach, west edge of the Seiser Alm; pp. 360-362.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [
+      "zepharovich-1859 pp. 12, 26, 82, 286",
+      "himmelbauer-1910 p. 92 (analcime, apophyllite; museum specimens)"
+    ],
+    "notes": "Equating Frombach with Frommerbach is this project's inference from the name and from Richthofen placing it on the west edge, north of Cipit. Same mineral field as frommer-lahn: do not count as independent.",
+    "carg_unit_at_point": "PTG deposito di frana",
+    "carg_distance_to_vab_m": 330,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "cipit-tschapitbach",
+    "names": {
+      "de": "Cipit / Tschapitbach",
+      "it": "Rio Ciapit",
+      "lad": "Cepëi"
+    },
+    "minerals": [
+      "analcime",
+      "apophyllite",
+      "calcite",
+      "natrolite",
+      "chabazite",
+      "datolite",
+      "celadonite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.52062,
+    "lon": 11.585,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: way 327287786 Tschapitbach / Rio Ciapit (centre)",
+    "coord_precision_m": 1000,
+    "source_key": "richthofen-1857",
+    "source_url": "https://archive.org/download/biostor-222317/biostor-222317.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "\"Auch auf Cipit ist er mandelsteinartig ausgebildet und führt Analcim mit Apophyllit und Kalkspath\" (p. 349); natrolite balls with analcime cores in fractures on the left bank of the Frötschbach (p. 362); green earth in large cavities and fractures (p. 373).",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [
+      "zepharovich-1859 pp. 12, 26, 82, 122, 286-287, 392",
+      "himmelbauer-1910 p. 92-93 (analcime, apophyllite at Cipit and Tschabitbach; analcime, natrolite, apophyllite labelled \"Ratzes, Seiseralpe\", downstream)"
+    ],
+    "notes": "Datolite (very small crystals, stream-bed blocks) and chabazite at Cipit come from Zepharovich pp. 122 and 26, not Richthofen. Richthofen p. 370 knew chabazite only from Pufler Loch.",
+    "carg_unit_at_point": "VABa",
+    "carg_distance_to_vab_m": 0,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "cipit-celestine",
+    "names": {
+      "de": "Cipit / Tschapitbach",
+      "it": "Rio Ciapit",
+      "lad": "Cepëi"
+    },
+    "minerals": [
+      "celestine"
+    ],
+    "host_units": [
+      "limestone (unit not stated in source)"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "zepharovich-1859",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/Zepharovich_1859_Mineralogisches_Lexicon.pdf",
+    "source_type": "historical_lexicon",
+    "quote_or_paraphrase": "p. 117 (paraphrase): tabular, intergrown crystals up to 1 1/2 Zoll, water-clear, sky blue to reddish, rarely with analcime, in druses and fractures of LIMESTONE.",
+    "verified": true,
+    "role": "local",
+    "process": "sulphate precipitated in cavities and fractures of limestone",
+    "also_reported_by": [],
+    "notes": "Nineteenth-century record with no modern confirmation found. Limestone \"Cipit blocks\" of the Wengen Fm are a plausible host, but the source does not say so. Point withdrawn on review: the place-name point lay on colluvium, 593 m from mapped WEN, and the source says only \"am Cipit-Bache\".",
+    "carg_unit_at_point": null,
+    "carg_distance_to_vab_m": null,
+    "host_basis": "inferred by this project"
+  },
+  {
+    "id": "pufler-loch",
+    "names": {
+      "de": "Pufler Loch (Planruf)",
+      "it": "Planruf, Bulla",
+      "lad": "Strënt de Bula"
+    },
+    "minerals": [
+      "chabazite",
+      "stilbite (\"Puflerit\")",
+      "thomsonite",
+      "analcime",
+      "heulandite",
+      "prehnite (disputed)",
+      "calcite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.55422,
+    "lon": 11.63297,
+    "coord_source": "Museum Gherdeina geoportal, object ge0032 (source states it)",
+    "coord_precision_m": 500,
+    "source_key": "richthofen-1857",
+    "source_url": "https://archive.org/download/biostor-222317/biostor-222317.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 349: augite porphyry strongly weathered, disc-shaped cavities, single ones 6 Zoll across; p. 370: spherical prehnite (\"Puflerit\") covering cavity walls, with small chabazite rhombohedra on it.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [
+      "museum-gherdeina-ge0032",
+      "zepharovich-1859 pp. 102, 497, 500",
+      "himmelbauer-1910 p. 92-93 (thomsonite, \"Pufflerit\", chabazite, heulandite, analcime)"
+    ],
+    "notes": "\"Puflerit\": prehnite for Richthofen, stilbite (Desmin) for Zepharovich p. 500, Himmelbauer p. 92 and Museum Gherdeina. Stilbite is the better supported reading. The museum point lies on the Puflerbach, 1.2 km south of the hamlet Bulla (the museum text says south-west).",
+    "carg_unit_at_point": "PTG detrito di versante",
+    "carg_distance_to_vab_m": 297,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "puflatsch",
+    "names": {
+      "de": "Puflatsch",
+      "it": "Bullaccia",
+      "lad": "Bulacia"
+    },
+    "minerals": [
+      "thomsonite",
+      "natrolite",
+      "analcime",
+      "apophyllite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.55484,
+    "lon": 11.61026,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: relation 11293638 Puflatsch Alpe (centre)",
+    "coord_precision_m": 1500,
+    "source_key": "richthofen-1857",
+    "source_url": "https://archive.org/download/biostor-222317/biostor-222317.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 369 (paraphrase): the mineral from Puflatsch long sold as scolecite is thomsonite (Haidinger); only sheaf-like aggregates, never well-formed crystals. Zepharovich p. 118: in fractures of melaphyre, on analcime and apophyllite.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [
+      "zepharovich-1859 pp. 118, 286-287"
+    ],
+    "notes": "",
+    "carg_unit_at_point": "VABa",
+    "carg_distance_to_vab_m": 0,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "nw-seiser-alm-pufels",
+    "names": {
+      "de": "Nordwestende der Seiser Alm gegen Pufels",
+      "it": null,
+      "lad": null
+    },
+    "minerals": [
+      "analcime",
+      "apophyllite",
+      "thomsonite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "zepharovich-1859",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/Zepharovich_1859_Mineralogisches_Lexicon.pdf",
+    "source_type": "historical_lexicon",
+    "quote_or_paraphrase": "pp. 13, 27 (paraphrase): formerly large, mostly weathered crystals of analcime with comptonite (thomsonite) and apophyllite.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [],
+    "notes": "No point: overlaps puflatsch and pufler-loch.",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "jenderbach",
+    "names": {
+      "de": "Jenderbach unter dem Zemmerloch",
+      "it": "valle Jender, sotto la conca Zemmer",
+      "lad": "ruf de Iender"
+    },
+    "minerals": [
+      "analcime",
+      "calcite",
+      "datolite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.54393,
+    "lon": 11.69344,
+    "coord_source": "Museum Gherdeina geoportal, object ge0026 (source states it)",
+    "coord_precision_m": 1000,
+    "source_key": "museum-gherdeina-ge0026",
+    "source_url": "https://geo.museumgherdeina.it/en/obj/ge0026",
+    "source_type": "museum",
+    "quote_or_paraphrase": "Single analcime crystal on calcite, \"a rare find\"; datolite before 1900; site exhausted by collectors.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [],
+    "notes": "OSM Zemmeralm lies at 46.53508, 11.67658, 1.6 km south-west of the museum point.",
+    "carg_unit_at_point": "PTG deposito di frana",
+    "carg_distance_to_vab_m": 70,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "saltaria-barite",
+    "names": {
+      "de": "Saltaria",
+      "it": "Saltaria",
+      "lad": null
+    },
+    "minerals": [
+      "baryte",
+      "prehnite",
+      "analcime",
+      "apophyllite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "zepharovich-1859",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/Zepharovich_1859_Mineralogisches_Lexicon.pdf",
+    "source_type": "historical_lexicon",
+    "quote_or_paraphrase": "pp. 50, 322 (paraphrase): in 1853 small baryte plates standing on dripstone-like prehnite, on veins in melaphyre.",
+    "verified": true,
+    "role": "local",
+    "process": "hydrothermal vein in altered basalt",
+    "also_reported_by": [
+      "himmelbauer-1910 p. 92 (two museum specimens: analcime, then apophyllite, on a green celadonite-like mass)"
+    ],
+    "notes": "Historical alp name placed at the modern hamlet; true site unknown. Point withdrawn on review: the modern hamlet Saltria stands on landslide deposits 662 m from the nearest mapped lava, so it does not mark the site.",
+    "carg_unit_at_point": null,
+    "carg_distance_to_vab_m": null,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "molignon-mahlknecht",
+    "names": {
+      "de": "Molignon / Mahlknecht (Mahlknechtjoch)",
+      "it": "Passo Duron",
+      "lad": "Jëuf da Duron"
+    },
+    "minerals": [
+      "calcite",
+      "quartz",
+      "apophyllite",
+      "stilbite",
+      "talc"
+    ],
+    "host_units": [
+      "VABd",
+      "VABc"
+    ],
+    "lat": 46.49751,
+    "lon": 11.6536,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: node 269036807 Mahlknechtjoch / Passo Duron",
+    "coord_precision_m": 1000,
+    "source_key": "richthofen-1857",
+    "source_url": "https://archive.org/download/biostor-222317/biostor-222317.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "pp. 346-348, 355, 360, 372 (paraphrase): cube-like calcite rhombohedra up to 1 1/2 Zoll and rock crystal in unusually large irregular cavities and dense fractures of black tuffs on the Duron-Saltaria watershed; rock crystal \"fast allein auf den Molignon beschränkt\".",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals in cavities and fractures of altered, crushed volcaniclastic rock",
+    "also_reported_by": [
+      "zepharovich-1859 pp. 82, 351, 429, 436, 497"
+    ],
+    "notes": "\"Molignon\" here is the volcanic pass, NOT the dolomite peaks of the same name 1.4 km south-west. Red \"Stilbit\" is Blätterzeolith; modern identity could be heulandite. Talc is a single remark by Richthofen (p. 372), repeated by Zepharovich p. 429.",
+    "carg_unit_at_point": "SGDt deposito alluvionale e/o fluvioglaciale",
+    "carg_distance_to_vab_m": 12,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "molignon-cavity",
+    "names": {
+      "de": "Molignonhöhle",
+      "it": "cavità del Molignon",
+      "lad": "chëul dl Molignon"
+    },
+    "minerals": [
+      "calcite",
+      "dolomite"
+    ],
+    "host_units": [
+      "CAT"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "museum-gherdeina-ge0028",
+    "source_url": "https://geo.museumgherdeina.it/en/obj/ge0028",
+    "source_type": "museum",
+    "quote_or_paraphrase": "Calcite on dolomite crystals from Molignon; the Molignon cavity has calcite crystals \"of up to 50 cm in length\".",
+    "verified": true,
+    "role": "local",
+    "process": "crystals lining shrinkage or solution cavities in dolomitised limestone",
+    "also_reported_by": [],
+    "notes": "Host unit CAT is inferred: the museum says only that dolomitisation makes such cavities, and CAT forms the Molignon peaks. Point withdrawn on review: the museum point (46.50111, 11.65923) lies on colluvium beside volcaniclastics, 942 m from mapped CAT and 1.9 km from the nearest Molignon peak. The cavity itself was not located.",
+    "carg_unit_at_point": null,
+    "carg_distance_to_vab_m": null,
+    "host_basis": "inferred by this project"
+  },
+  {
+    "id": "groeden-dolomite-druses",
+    "names": {
+      "de": "Grödner Tal, Weg von St. Ulrich zum Grödner Joch",
+      "it": null,
+      "lad": null
+    },
+    "minerals": [
+      "dolomite"
+    ],
+    "host_units": [
+      "dolomite rock (unit not stated in source)"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "zepharovich-1859",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/Zepharovich_1859_Mineralogisches_Lexicon.pdf",
+    "source_type": "historical_lexicon",
+    "quote_or_paraphrase": "p. 131 (paraphrase): on the way from St. Ulrich to the Grödner Joch one meets many fallen dolomite blocks whose cavities are lined with pretty white, pearly crystals; the same at many other places in South Tyrol, including the Schlern.",
+    "verified": true,
+    "role": "local",
+    "process": "dolomite crystals lining cavities in dolomite rock",
+    "also_reported_by": [],
+    "notes": "Added on review: the earlier list missed it. Small druses, not zeolites. St. Ulrich and the pass are 11 km apart in a straight line, so no point is given.",
+    "carg_unit_at_point": null,
+    "carg_distance_to_vab_m": null,
+    "host_basis": "rock type stated in source; no unit assigned"
+  },
+  {
+    "id": "dialer-agate",
+    "names": {
+      "de": "Dialer",
+      "it": "Dialer",
+      "lad": "Dialer"
+    },
+    "minerals": [
+      "agate"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.49987,
+    "lon": 11.65985,
+    "coord_source": "Museum Gherdeina geoportal, object ge0029 (source states it)",
+    "coord_precision_m": 700,
+    "source_key": "museum-gherdeina-ge0029",
+    "source_url": "https://geo.museumgherdeina.it/en/obj/ge0029",
+    "source_type": "museum",
+    "quote_or_paraphrase": "Geode from Dialer completely filled with concentric agate rings; \"Geodes occur only in pillow lavas\".",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [],
+    "notes": "The CARG map shows VABd (volcaniclastics) at the point; nearest VABa lava 505 m. The museum text allows geodes only in pillow lava, which does not fit VABd at the point; pillow breccia (VABc) is 420 m away.",
+    "carg_unit_at_point": "VABd",
+    "carg_distance_to_vab_m": 0,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "dialer-bohlen",
+    "names": {
+      "de": "Dialer Bohlen",
+      "it": "Dialer Bohlen",
+      "lad": "Peles dl Dialer"
+    },
+    "minerals": [
+      "quartz",
+      "celadonite",
+      "goethite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.50029,
+    "lon": 11.65106,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: node 11809397855 Ex Rifugio Dialer",
+    "coord_precision_m": 1500,
+    "source_key": "museum-gherdeina-ge0030",
+    "source_url": "https://geo.museumgherdeina.it/en/obj/ge0030",
+    "source_type": "museum",
+    "quote_or_paraphrase": "11 cm geode with quartz, green celadonite and goethite, between Sasso Piatto and the Rosszähne; area famous for coloured quartz geodes.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [],
+    "notes": "Museum gives 46.50732, 11.70371, the same point as ge0027 and about 4 km east of Dialer; replaced here by the gazetteer point. The museum says pillow lava; nearest mapped VABa is 918 m away, pillow breccia (VABc) 97 m.",
+    "carg_unit_at_point": "PTG deposito colluviale",
+    "carg_distance_to_vab_m": 28,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "gardejea-curasoa",
+    "names": {
+      "de": "Gardejea-Curasòa",
+      "it": "Gardejea-Curasòa",
+      "lad": "Gardejea-Curasòa"
+    },
+    "minerals": [
+      "smoky quartz",
+      "calcite",
+      "goethite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.50616,
+    "lon": 11.67192,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: node 7717322891 Gardejea / Gardesea (locality)",
+    "coord_precision_m": 1000,
+    "source_key": "museum-gherdeina-ge0027",
+    "source_url": "https://geo.museumgherdeina.it/en/obj/ge0027",
+    "source_type": "museum",
+    "quote_or_paraphrase": "Two-part geode, 23 cm high, smoky quartz with calcite and goethite.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [],
+    "notes": "Museum gives 46.50732, 11.70371, 2.4 km east of the mapped place name and on Wengen Fm. OpenStreetMap also maps a wood \"Bosc de Gardejea - Bosco Curosoa\" 0.5 km north-west (46.50987, 11.66883).",
+    "carg_unit_at_point": "PTG conoide di origine mista",
+    "carg_distance_to_vab_m": 71,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "alpe-di-siusi-zeolites",
+    "names": {
+      "de": "Seiser Alm",
+      "it": "Alpe di Siusi",
+      "lad": "Mont de Sëuc"
+    },
+    "minerals": [
+      "analcime",
+      "natrolite",
+      "mesolite",
+      "thomsonite",
+      "heulandite",
+      "clinoptilolite",
+      "chabazite",
+      "mordenite",
+      "dachiardite",
+      "laumontite"
+    ],
+    "host_units": [
+      "VABa",
+      "VABc"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "vezzalini-alberti-1975",
+    "source_url": "https://iris.unimore.it/handle/11380/738488",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "Abstract (paraphrase): the porphyrites of the western Dolomites contain these ten zeolites; clinoptilolite and dachiardite also occur in macrocrystalline form.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [],
+    "notes": "Only the repository abstract was opened. Full text (Rend. SIMP 31, 711-719) returned HTTP 403; it probably has site names, so it is the first thing to obtain.",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "palaccia-dachiardite",
+    "names": {
+      "de": "Palatsch",
+      "it": "La Palaccia",
+      "lad": "Palacia"
+    },
+    "minerals": [
+      "dachiardite-Na"
+    ],
+    "host_units": [
+      "VABa",
+      "VABc"
+    ],
+    "lat": 46.50091,
+    "lon": 11.68389,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: node 4005987612 La Palaccia (peak)",
+    "coord_precision_m": 1500,
+    "source_key": "webmineral-dachiardite-na",
+    "source_url": "https://webmineral.com/data/Dachiardite-Na.shtml",
+    "source_type": "collector_database",
+    "quote_or_paraphrase": "Webmineral locality: \"La Pallaccia and Orli di Fassa, Alpe di Siusi\". Alberti 1975, abstract (paraphrase): dachiardite as thin parallel fibres in the basalt of Alpe di Siusi.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [
+      "alberti-1975 abstract, https://link.springer.com/article/10.1007/BF00371079 (does not name La Palaccia)"
+    ],
+    "notes": "Fibrous, not a display crystal. The peak is a gazetteer point; the source gives no position. \"Orli di Fassa\" was not located.",
+    "carg_unit_at_point": "VABc",
+    "carg_distance_to_vab_m": 0,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "prossliner-path",
+    "names": {
+      "de": "Weg zur Prossliner Schwaige",
+      "it": "Malga Brusamolin",
+      "lad": null
+    },
+    "minerals": [
+      "analcime",
+      "zeolite (unspecified)",
+      "celadonite"
+    ],
+    "host_units": [
+      "VABa",
+      "VABc"
+    ],
+    "lat": 46.51918,
+    "lon": 11.5995,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: way 288351901 Prossliner Schwaige",
+    "coord_precision_m": 1000,
+    "source_key": "brandner-2016-geoalp13",
+    "source_url": "https://www.natura.museum/wp-content/uploads/2020/05/GeoAlp_013_0007-0070.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 46, stop 2.5: \"Vesiculae and interstitial cavities in the breccias are filled by zeolite minerals (analcime, etc.)\"; celadonite in joints of lava breccia further up.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [
+      "OEGG Schlernexkursion 1982: \"Zeolithe, Analcime, Calcit und Quarz als Neubildungen in Hohlräumen von Gasblasen (Mandelsteinlaven) oder Breccien\""
+    ],
+    "notes": "Field-trip guide by the regional mapping geologists. Overlaps the Cipit field. The point is the hut; the outcrops are along the path below it.",
+    "carg_unit_at_point": "PTG detrito di versante",
+    "carg_distance_to_vab_m": 54,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "seiser-alm-bulla-road",
+    "names": {
+      "de": "Seiser Alm, oberhalb der Strasse nach Pufels",
+      "it": "Alpe di Siusi, strada verso Bulla",
+      "lad": null
+    },
+    "minerals": [
+      "zeolite (unspecified)"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "coro-2010-thesis",
+    "source_url": "https://thesis.unipd.it/retrieve/eeb792ae-d659-4f9e-b4a3-3597ceb81607/TESI_COMPLETA.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 11: beside the sampled lava flow, scree \"nel quale si rinvengono campioni di zeoliti\"; rock probably very altered.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [],
+    "notes": "Bachelor thesis; no coordinates.",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "colfosco-calcite",
+    "names": {
+      "de": "Kolfuschg",
+      "it": "Colfosco",
+      "lad": "Calfosch"
+    },
+    "minerals": [
+      "calcite"
+    ],
+    "host_units": [
+      "unknown (marly limestone)"
+    ],
+    "lat": 46.55438,
+    "lon": 11.85485,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: node 287629655 Kolfuschg (village)",
+    "coord_precision_m": 2500,
+    "source_key": "zepharovich-1859",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/Zepharovich_1859_Mineralogisches_Lexicon.pdf",
+    "source_type": "historical_lexicon",
+    "quote_or_paraphrase": "p. 82 (paraphrase): scalenohedra of considerable size in marly limestone.",
+    "verified": true,
+    "role": "local",
+    "process": "calcite in cavities or veins of marly limestone",
+    "also_reported_by": [],
+    "notes": "Only documented crystal record found on the Sella/Puez side. No modern confirmation.",
+    "carg_unit_at_point": "PTG deposito di frana",
+    "carg_distance_to_vab_m": 425,
+    "host_basis": "inferred by this project"
+  },
+  {
+    "id": "teis-geodes",
+    "names": {
+      "de": "Teis (Teiser Kugeln)",
+      "it": "Tiso",
+      "lad": "Tëies"
+    },
+    "minerals": [
+      "chalcedony/agate",
+      "quartz",
+      "amethyst",
+      "calcite",
+      "prehnite",
+      "datolite",
+      "chabazite",
+      "stilbite",
+      "laumontite",
+      "heulandite"
+    ],
+    "host_units": [
+      "Permian andesite and basaltic andesite (not in the CARG layer on disk)"
+    ],
+    "lat": 46.65271,
+    "lon": 11.62019,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: node 302392417 Mineralienmuseum Teis",
+    "coord_precision_m": 1500,
+    "source_key": "schifferle-2017",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/oemg_2017_77.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 77: \"found as geodes in basaltic andesites and andesites, both of Lower Permian age\"; prehnite, datolite, chabazite, stilbite confirmed by Raman and XRD; hematite inclusions in amethyst.",
+    "verified": true,
+    "role": "benchmark",
+    "process": "geodes in Permian lava: chalcedony, then quartz, then calcite, then datolite/prehnite/zeolites",
+    "also_reported_by": [
+      "ladurner-purtscheller-1971 (85 geodes; laumontite, heulandite and chlorite by XRD)",
+      "zepharovich-1859 pp. 26, 82, 102, 118, 122, 233, 322, 351-352"
+    ],
+    "notes": "Best-documented benchmark, but Teis lies in the CARG gap. The museum offers a walk to an old prospecting adit on trail 11; its position was not found in a gazetteer.",
+    "carg_unit_at_point": null,
+    "carg_distance_to_vab_m": null,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "drio-le-palle",
+    "names": {
+      "de": null,
+      "it": "Drio le Palle (Do' le Pale)",
+      "lad": "Do' le Pale"
+    },
+    "minerals": [
+      "analcime",
+      "calcite",
+      "quartz",
+      "mordenite"
+    ],
+    "host_units": [
+      "Ladinian volcanic breccia, Trentino"
+    ],
+    "lat": 46.45532,
+    "lon": 11.72671,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: way 610632007 Sentiero Forestale Do' le Pale (centre)",
+    "coord_precision_m": 1500,
+    "source_key": "richthofen-1857",
+    "source_url": "https://archive.org/download/biostor-222317/biostor-222317.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 362 (paraphrase): glassy analcime crystals growing in the gaps of a breccia whose binder was leached out.",
+    "verified": true,
+    "role": "benchmark",
+    "process": "secondary minerals in leached breccia",
+    "also_reported_by": [
+      "giordani-2022 p. 3",
+      "zepharovich-1859 p. 13"
+    ],
+    "notes": "Mordenite from Giordani et al. 2022, p. 3.",
+    "carg_unit_at_point": null,
+    "carg_distance_to_vab_m": null,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "buffaure-giumela",
+    "names": {
+      "de": null,
+      "it": "Buffaure / Giumela",
+      "lad": "Giumela"
+    },
+    "minerals": [
+      "agate",
+      "jasper",
+      "quartz",
+      "heulandite",
+      "apophyllite",
+      "laumontite",
+      "chabazite"
+    ],
+    "host_units": [
+      "Ladinian tuffs, Trentino"
+    ],
+    "lat": 46.4302,
+    "lon": 11.72244,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: node 8617453699 Buffaure (locality)",
+    "coord_precision_m": 2500,
+    "source_key": "richthofen-1857",
+    "source_url": "https://archive.org/download/biostor-222317/biostor-222317.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 355 (paraphrase): agate amygdales with free crystals inside are frequent on Giumella, Cigolon, Bufaure, Pozza, Campai and other alps; jasper and carnelian on Giumella; apophyllite with laumontite p. 360.",
+    "verified": true,
+    "role": "benchmark",
+    "process": "silica and zeolites in tuff cavities and veins",
+    "also_reported_by": [
+      "zepharovich-1859 pp. 27, 102, 351"
+    ],
+    "notes": "",
+    "carg_unit_at_point": null,
+    "carg_distance_to_vab_m": null,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "val-duron",
+    "names": {
+      "de": null,
+      "it": "Val Duron",
+      "lad": "Duron"
+    },
+    "minerals": [
+      "mordenite",
+      "agate",
+      "phillipsite"
+    ],
+    "host_units": [
+      "Ladinian volcanics, Trentino"
+    ],
+    "lat": 46.49256,
+    "lon": 11.6928,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: way 904805144 Val Duron (centre)",
+    "coord_precision_m": 3000,
+    "source_key": "giordani-2022",
+    "source_url": "https://ora.uniurb.it/retrieve/711d18ed-2fd1-40a2-a58b-171e8c5cf13c/49%20Giordani%20et%20al%202022%20MINERALS.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 3: mordenite sample FAS1 is from Val Duron; p. 4: soft pink masses of centimetric size made of needle crystals. Page 2 describes Fassa and Lessini mordenite in general as fibre masses with microcrystalline quartz, hematite and calcite.",
+    "verified": true,
+    "role": "benchmark",
+    "process": "secondary minerals precipitated from circulating water in gas bubbles, inter-pillow gaps and fractures of altered Ladinian basalt",
+    "also_reported_by": [
+      "zepharovich-1859 p. 352 (agate)",
+      "himmelbauer-1910 p. 91 (1 mm phillipsite in a block of melaphyre tuff near the Duron hut)"
+    ],
+    "notes": "Mordenite fibres are studied there as a possible inhalation hazard: relevant to any visitor advice. The sample was donated and no find spot is given.",
+    "carg_unit_at_point": "PTG deposito alluvionale e/o fluvioglaciale",
+    "carg_distance_to_vab_m": null,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "monzoni",
+    "names": {
+      "de": null,
+      "it": "Monzoni",
+      "lad": "Munciogn"
+    },
+    "minerals": [
+      "vesuvianite",
+      "fassaite",
+      "garnet",
+      "pyrite",
+      "quartz",
+      "chabazite",
+      "epidote",
+      "calcite"
+    ],
+    "host_units": [
+      "Monzoni intrusion and contact aureole, Trentino"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "zepharovich-1859",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/Zepharovich_1859_Mineralogisches_Lexicon.pdf",
+    "source_type": "historical_lexicon",
+    "quote_or_paraphrase": "pp. 42, 82, 102 (paraphrase): augite over garnet on syenite joints; blue calcite with vesuvianite and fassaite; chabazite on fractures in syenite.",
+    "verified": true,
+    "role": "benchmark",
+    "process": "contact metamorphism and metasomatism around an intrusion; later zeolites on fractures",
+    "also_reported_by": [
+      "wyhlidal-abart-2006 PANGEO pp. 372-373 (aureole about 1 km wide)"
+    ],
+    "notes": "A different process from Val Gardena: use only as a negative analogue. Several sites, so no single point.",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "predazzo-bedovina",
+    "names": {
+      "de": null,
+      "it": "La Bedovina, Predazzo",
+      "lad": null
+    },
+    "minerals": [
+      "scheelite",
+      "tourmaline",
+      "chalcopyrite",
+      "pyrite",
+      "sphalerite",
+      "galena",
+      "quartz"
+    ],
+    "host_units": [
+      "Predazzo intrusive complex, Trentino"
+    ],
+    "lat": 46.33087,
+    "lon": 11.61911,
+    "coord_source": "OpenStreetMap (ODbL) via Nominatim/Overpass: node 14345580500 La Bedovina (locality)",
+    "coord_precision_m": 500,
+    "source_key": "frizzo-2010",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/GeoALP_07_055_070.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "Abstract: \"stockwork of veins which intersects the volcanics and, occasionally, granitoid masses\"; tungsten phase, then copper-polymetallic phase.",
+    "verified": true,
+    "role": "benchmark",
+    "process": "magmatic-hydrothermal veins",
+    "also_reported_by": [],
+    "notes": "No comparable intrusion appears on the mapped part of the box.",
+    "carg_unit_at_point": null,
+    "carg_distance_to_vab_m": null,
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "klausen-pfundererberg",
+    "names": {
+      "de": "Pfundererberg bei Klausen",
+      "it": "Montefondoli, Chiusa",
+      "lad": null
+    },
+    "minerals": [
+      "galena",
+      "sphalerite",
+      "chalcopyrite",
+      "pyrite",
+      "calcite"
+    ],
+    "host_units": [
+      "Klausen diorite, hornfels, quartz phyllite"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "exel-1998",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/BR0042_001_A.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "pp. 9-10 (paraphrase): hydrothermal ore veins in diorite, contact rocks and quartz phyllite, between 843 and 1410 m; mine abandoned since 1944.",
+    "verified": true,
+    "role": "benchmark",
+    "process": "hydrothermal ore veins linked to a Permian intrusion",
+    "also_reported_by": [
+      "zepharovich-1859 p. 82 (calcite)"
+    ],
+    "notes": "Shows that quartz phyllite can carry ore where a diorite intrudes it. The mine lies inside the box but in the unmapped CARG gap, so the layer cannot show the intrusion.",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  }
+]
