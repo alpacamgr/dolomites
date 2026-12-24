@@ -53,7 +53,8 @@ function clientChapter({ chapter: ch, beats }: (typeof chapters)[number]): Clien
 }
 
 const { features } = JSON.parse(fs.readFileSync(path.join(PUBLIC_DATA_DIR, 'terrain/peaks.geojson'), 'utf8'));
-const peaks: PeakName[] = features.map(({ geometry, properties: p }: any) => {
+// a pressed rock names a summit near it, never the town
+const peaks: PeakName[] = features.filter((f: any) => !f.properties.town).map(({ geometry, properties: p }: any) => {
   // English pages use the German name
   const name = locale === 'it' ? p.name_it : p.name_de;
   return { at: geometry.coordinates, text: [p.name_lld && p.name_lld !== name ? `${name} / ${p.name_lld}` : name, p.ele_m && `${p.ele_m} m`].filter(Boolean).join(', ') };

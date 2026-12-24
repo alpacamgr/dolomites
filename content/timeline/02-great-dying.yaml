@@ -85,6 +85,8 @@ scene:
     # lib/swimmer, act dying
     - id: sea-arrives
       lead: 1.5
+      # the globe falls on the light point until the shallow sea there fills the picture
+      camera: { lat: 5.05, lon: 25.86, distance: 1.02 }
       swimmer: { act: dying, at: 0.28 }
       layers:
         - { id: swimmer-scene, label: illustrative, source_ref: posenato-2019 }

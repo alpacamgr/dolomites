@@ -157,6 +157,7 @@ Built from `content/peaks.yaml` (top level `peaks:`, a list of entries with `id`
 | `name_lld` | Ladin name, only for summits in and around Val Gardena; otherwise null |
 | `ele_m` | integer, or null when the official height and the highest 2.5 m cell within 60 m differ by more than 15 m |
 | `rank` | 1 = most important; the smaller rank wins when names collide |
+| `town`, `name_en` | only on `bolzano`, the one town, which the cards about the ice name: no height, and its own name on English pages |
 
 Four of a beat's names are shown, three on a phone, the first ones that fit. On a wide screen a name that would touch the age or the timeline stays hidden.
 
@@ -164,7 +165,7 @@ Label text: the name in the page language (English pages use the German name). O
 
 Ids that scenes may use. WP-E delivers all of them or reports the ones it cannot verify; engines ignore unknown ids:
 
-`schlern`, `santnerspitze`, `rosengarten`, `vajolettuerme`, `latemar`, `marmolada`, `langkofel`, `plattkofel`, `grohmannspitze`, `fuenffingerspitze`, `zahnkofel`, `piz-boe`, `pisciadu`, `sassongher`, `grosse-cirspitze`, `puezspitze`, `piz-duleda`, `col-dala-pieres`, `sass-rigais`, `furchetta`, `seceda`, `peitlerkofel`, `tullen`, `raschoetz`, `puflatsch`, `monte-parei`
+`schlern`, `santnerspitze`, `rosengarten`, `vajolettuerme`, `latemar`, `marmolada`, `langkofel`, `plattkofel`, `grohmannspitze`, `fuenffingerspitze`, `zahnkofel`, `piz-boe`, `pisciadu`, `sassongher`, `grosse-cirspitze`, `puezspitze`, `piz-duleda`, `col-dala-pieres`, `sass-rigais`, `furchetta`, `seceda`, `peitlerkofel`, `tullen`, `raschoetz`, `puflatsch`, `monte-parei`, `bolzano`
 
 The letters come from `/fonts/source-serif-4-600.woff2`, a Latin-1 subset: it has ë, ä, ö, ü, ß, à, è, ì, ò, ù, but not ć, ń, š or ž.
 

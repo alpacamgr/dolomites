@@ -132,8 +132,8 @@ export class PeakLabels {
     ctx.font = `600 ${this.size}px "${FONT_FAMILY}", Georgia, serif`;
     for (const f of fc.features) {
       const p = f.properties as Record<string, string | number | null>;
-      // English pages use the German name; the Ladin one stands in the card of a pressed rock (story/RockCard)
-      p.label = String(this.locale === 'it' ? p.name_it : p.name_de);
+      // English pages use the German name of a peak; the Ladin one stands in the card of a pressed rock (story/RockCard)
+      p.label = String(this.locale === 'it' ? p.name_it : (this.locale === 'en' && p.name_en) || p.name_de);
       p.height = p.ele_m == null ? '' : `\n${p.ele_m} m`;
       const id = String(p.id);
       this.peaks.set(id, {
