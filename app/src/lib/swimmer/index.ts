@@ -77,7 +77,6 @@ export function createSwimmer({ light, reduced = false }: { light: boolean; redu
     const t = performance.now();
     const dt = Math.min(0.05, (t - now) / 1000);
     now = t;
-    if (reduced) return;
     left = Math.max(0, left - dt);
     const goal = Math.min(1, left / (GLIDE / 2));
     pace = Math.min(goal, pace + (goal - pace) * Math.min(1, dt * 5));
@@ -97,7 +96,7 @@ export function createSwimmer({ light, reduced = false }: { light: boolean; redu
     return [parts.get(list[i][0]), THREE.MathUtils.clamp((at - from) / (to - from), 0, 1)];
   }
   function draw() {
-    if (!renderer || !last || !warm.has(last.act) || renderer.getContext().isContextLost()) return;
+    if (!renderer || !last?.cover || !warm.has(last.act) || renderer.getContext().isContextLost()) return;
     advance();
     const [part, t] = partAt(last.act, last.at);
     const view: View = { width, height, tall: height > width, padding: last.padding, cover: last.cover };
@@ -166,7 +165,7 @@ export function createSwimmer({ light, reduced = false }: { light: boolean; redu
     frame(f) {
       if (last && same(last, f)) return;
       last = f;
-      left = GLIDE;
+      left = reduced ? 0 : GLIDE;
       watchPace();
       draw();
       drawn = true;

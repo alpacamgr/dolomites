@@ -210,7 +210,9 @@ export async function boneGeometry(rest: Rest, only: (b: BoneOf) => boolean = ()
   };
   if (only({ kind: 'flipper', n: -1 })) {
     flipper(0.198, -0.13, -1.0, 0.62, 1.1, 5);
+    await rest();
     flipper(0.212, -0.06, -0.46, 0.6, 1.05, 5);
+    await rest();
     flipper(HIPS, -0.06, -0.92, 0.43, 0.8, 4);
     flipper(HIPS + 0.008, -0.03, -0.48, 0.41, 0.76, 4);
   }

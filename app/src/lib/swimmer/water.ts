@@ -49,8 +49,9 @@ void main() {
     c = mix(mirror, sky, inside) * left + c * (1.0 - left);
   }
   c += SHAFT * shafts(d, far, STEPS) * 0.9;
-  // darker towards the card
-  c *= 1.0 - 0.40 * step(0.01, frame.x) * smoothstep(0.35, 1.35, frame.x - at.x);
+  // behind the card, left or below, the bright patches are held down: its text is white
+  float card = smoothstep(-0.10, 1.00, frame.x > 0.01 ? frame.x - at.x : (frame.y - at.y) * step(0.01, frame.y));
+  c *= (1.0 - 0.15 * card) / (1.0 + 0.9 * card * dot(c, vec3(0.2, 0.7, 0.1)));
   color = vec4(finish(mix(c, dusk(at), join)), 1.0);
 }`;
 
