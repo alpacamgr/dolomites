@@ -124,11 +124,21 @@ export function polyhedron(planes: [THREE.Vector3, number][]): THREE.BufferGeome
 const signs = [-1, 1];
 const all = (x: number, y: number, z: number, d: number): [THREE.Vector3, number][] => signs.flatMap((a) => signs.flatMap((b) => signs.map((c): [THREE.Vector3, number] => [new THREE.Vector3(a * x, b * y, c * z).normalize(), d])));
 
-/** Analcime: the 24 faces {211}, corners at a radius of 1. */
-export const analcimeBody = () => { const d = 2 / Math.sqrt(6); return polyhedron([...all(2, 1, 1, d), ...all(1, 2, 1, d), ...all(1, 1, 2, d)]); };
+/** Analcime: the 24 faces {211}, corners at a radius of about 1. `faces`: distance of each pair of opposite faces, in the order of the shader. */
+export const analcimeBody = (faces: number[]) => polyhedron(faces.flatMap((d, i) => {
+  const [y, z] = [i & 1 ? -1 : 1, i & 2 ? -1 : 1];
+  const n = i < 4 ? new THREE.Vector3(2, y, z) : i < 8 ? new THREE.Vector3(1, 2 * y, z) : new THREE.Vector3(1, y, 2 * z);
+  n.normalize();
+  return [[n, d], [n.clone().negate(), d]] as [THREE.Vector3, number][];
+}));
+/** Some analcimes that grew unevenly: the angles stay, the faces differ in size. */
+export const analcimeFaces = (() => {
+  const r = random(41);
+  return Array.from({ length: 5 }, () => Array.from({ length: 12 }, () => 0.8165 * (0.84 + 0.24 * r())));
+})();
 
 /** share of the corner that the pyramid leaves of an apophyllite plate */
-export const CUT = 0.88;
+export const CUT = 0.93;
 /** Apophyllite: a square prism with a flat base, its corners cut by a pyramid that stands at 45 degrees to it. */
 export const apophylliteBody = (flatness: number) => polyhedron([
   ...signs.flatMap((s): [THREE.Vector3, number][] => [[new THREE.Vector3(s, 0, 0), 1], [new THREE.Vector3(0, s, 0), 1], [new THREE.Vector3(0, 0, s), flatness]]),
@@ -193,7 +203,7 @@ export async function crystals(light: boolean, rest: Rest) {
 
   const analcime: Body[] = LARGE.map(([x, y, size, from]) => {
     const { point, out } = under(x, y);
-    return { root: point, out, spin: turned(), size, lift: size * 0.3, span: [from, 0.5], seed: r() };
+    return { root: point, out, spin: turned(), size: 1.18 * size, lift: size * 0.1, span: [from, 0.5], seed: r() };
   });
   // a crust of smaller ones, thick at the bottom of the hollow and open towards the edge, where the lining shows
   const most = light ? 400 : 860;
@@ -204,9 +214,21 @@ export async function crystals(light: boolean, rest: Rest) {
     wall(r() * 2 * Math.PI, t, point, out);
     const gap = 0.4 * bumps(point.x * 0.8 + 4, point.y * 0.8, point.z) + (t - 0.55) * 1.2;
     if (r() < THREE.MathUtils.smoothstep(gap, 0.12, 0.6)) continue;
-    const size = 0.08 + 0.26 * r() ** 1.7;
-    if (analcime.some((c) => c.root.distanceTo(point) < 0.46 * (c.size + size))) continue;
-    analcime.push({ root: point, out, spin: turned(), size, lift: size * (-0.1 + 0.45 * r()), span: [0.26 + 0.34 * r(), 0.3], seed: r() });
+    // large at the bottom, a fine crust towards the edge
+    const size = (0.11 + 0.42 * r() ** 1.5) * (1 - 0.5 * THREE.MathUtils.smoothstep(t, 0.3, 0.8));
+    if (analcime.some((c) => c.root.distanceTo(point) < 0.4 * (c.size + size))) continue;
+    analcime.push({ root: point, out, spin: turned(), size, lift: size * (-0.25 + 0.4 * r()), span: [0.26 + 0.34 * r(), 0.3], seed: r() });
+  }
+  // the smallest fill the corners between the large ones
+  const feet = analcime.slice();
+  for (let i = 0; i < (light ? 420 : 1500); i++) {
+    if (i % 60 === 0) await rest();
+    const by = feet[Math.floor(r() ** 1.5 * feet.length)];
+    const o = r() * 2 * Math.PI, far = by.size * (0.8 + 0.5 * r());
+    const { point, out } = under(by.root.x + Math.cos(o) * far, by.root.y + Math.sin(o) * far);
+    if (Math.hypot(point.x, point.y) > 0.97 * lipRadius(Math.atan2(point.y, point.x))) continue;
+    const size = 0.045 + 0.075 * r() ** 2;
+    analcime.push({ root: point, out, spin: turned(), size, lift: 0, span: [by.span[0] + 0.08 + 0.2 * r(), 0.25], seed: r() });
   }
   // nearest to the reader first: what is hidden behind them is then not computed
   analcime.sort((a, b) => b.root.z - a.root.z);
@@ -223,13 +245,18 @@ export async function crystals(light: boolean, rest: Rest) {
   });
 
   await rest();
-  const plates: (Body & { flat: number })[] = PLATES.map(([x, y, radius, from, flat]) => {
+  const plates: (Body & { flat: number })[] = PLATES.flatMap(([x, y, radius, from, flat]) => {
     const { point, out } = under(x, y);
-    const size = 1.15 * radius;
-    // they stand askew, half on an edge
+    const size = 0.92 * radius;
+    // they stand askew, half on an edge, two or three nearly parallel
     const side = around(out, 0.4).cross(around(new THREE.Vector3(0, 0, 1), 1)).normalize().addScaledVector(out, 0.35 + 0.75 * r()).normalize();
     const spin = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), side).multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 0, 1), r() * 1.57));
-    return { root: point, out, spin, size, lift: size * 0.6, span: [from, 0.3], seed: r(), flat };
+    return Array.from({ length: 2 }, (_, i) => {
+      const own = size * (1 - 0.24 * i);
+      const root = point.clone().addScaledVector(side, i * size * (0.26 + 0.1 * r()));
+      const lean = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(r() - 0.5, r() - 0.5, r() - 0.5).normalize(), i ? 0.22 : 0);
+      return { root, out, spin: lean.multiply(spin), size: own, lift: own * 0.45, span: [from + 0.03 * i, 0.27] as Span, seed: r(), flat };
+    });
   });
   return { analcime, natrolite, plates };
 }

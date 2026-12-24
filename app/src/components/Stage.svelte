@@ -56,7 +56,7 @@
   let chapter = $derived(s?.chapter ?? 0);
   let view = $derived(s?.frame.view ?? 'terrain');
   /** the rock of the last scene covers the map */
-  let inside = $derived((s?.frame.hollow?.alpha ?? 0) > 0.5);
+  let inside = $derived((s?.frame.hollow?.cover ?? 0) > 0.5);
   /** the opening's view again, at the end */
   let evening = $derived((s?.frame.strengths.evening ?? 0) > 0.25);
   let opening = $derived(s?.opening ?? true);
@@ -175,12 +175,12 @@
     {#if s}
       <TimeRail
         {chapters} {chapter} {ics} {locale} {uiStrings}
-        shownMa={s.shownMa} interval={s.ink ? null : s.frame.interval} undated={(s.frame.hollow?.camera.grow ?? 0) > 0.03}
+        shownMa={s.shownMa} interval={s.ink ? null : s.frame.interval} undated={(s.frame.hollow?.grow ?? 0) > 0.03}
         onjump={jump} onstep={(delta) => story?.step(delta)}
       />
     {/if}
     <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.loading ?? false} onopen={openKey} />
-    {#if s?.frame.hollow}<HollowScale alpha={s.frame.hollow.alpha} metres={s.frame.hollow.camera.scale} {locale} {uiStrings} />{/if}
+    {#if s?.frame.hollow}<HollowScale alpha={s.frame.hollow.cover} metres={reason ? null : s.frame.hollow.scale} {locale} {uiStrings} />{/if}
     {#if s?.canReturn}
       <button type="button" class="btn btn-primary back" onclick={() => story?.goBack()}>{t('stage.rock.back')}</button>
     {/if}

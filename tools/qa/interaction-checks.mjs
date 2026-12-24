@@ -86,7 +86,7 @@ async function contextLoss(b, where, chapter, view) {
 
 /** The hollow at the end: there after a jump to the last card, again after its context is lost, and gone above it. */
 async function hollow(b, where) {
-  const shown = `!__s.ink && __s.frame.hollow?.alpha === 1 && (() => { const s = document.querySelectorAll('.slot')[2], c = s.querySelector('canvas');
+  const shown = `!__s.ink && __s.frame.hollow?.cover === 1 && (() => { const s = document.querySelectorAll('.slot')[2], c = s.querySelector('canvas');
     return s.style.opacity === '1' && c && !c.getContext('webgl2').isContextLost(); })()`;
   await b.ev(`(() => { const c = [...document.querySelectorAll('[data-shot]')].at(-1); scrollTo({ top: c.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(c).scrollMarginTop), behavior: 'instant' }); })()`);
   const ms = await b.until(shown, 12000);

@@ -5,8 +5,8 @@
 <script lang="ts">
   let { alpha, metres, locale, uiStrings }: {
     alpha: number;
-    /** size of a pixel */
-    metres: number;
+    /** size of a pixel, or null for the still picture */
+    metres: number | null;
     locale: string;
     uiStrings: Record<string, string>;
   } = $props();
@@ -19,6 +19,7 @@
   };
   /** the longest bar that fits, and the next shorter one while the longest is about to leave */
   let bars = $derived.by(() => {
+    if (metres === null) return [];
     const i = steps.findLastIndex((m) => m / metres <= MAX);
     const seen = Math.min(1, (MAX - steps[i] / metres) / 16);
     return [{ m: steps[i], seen }, { m: steps[i - 1], seen: 1 - seen }].filter((b) => b.seen > 0).map((b) => ({ ...b, px: b.m / metres }));
@@ -26,9 +27,11 @@
 </script>
 
 <div class="scale" style:opacity={alpha}>
+  {#if bars.length}
   <div class="bars" aria-hidden="true">
     {#each bars as b (b.m)}<span style:width="{b.px}px" style:opacity={b.seen}><b>{name(b.m)}</b></span>{/each}
   </div>
+  {/if}
   <p>{uiStrings['stage.hollow.note']}</p>
 </div>
 

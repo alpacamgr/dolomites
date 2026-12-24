@@ -11,8 +11,8 @@
  *    of a monotone curve, not stops; the distance between two cards grows with the time between them (NarrativeSection).
  *  - Between the opening and the first globe card the globe turns back from today to 300 Ma.
  *  - The end comes back to the opening's camera and passes exactly through it. From there the same path leads down to a
- *    bubble in the lava, one zoom level after the other. The rock of the hollow (lib/hollow) fades in over the map while
- *    both show the same dark ground at the same scale.
+ *    bubble in the lava, one zoom level after the other. The rock of the hollow (lib/hollow) spreads over the map from
+ *    the place where the way leads, while both show the same dark ground at the same scale.
  *  - Light, painted rock and data layers ease along the same spline as the camera. Names, key and the card of the
  *    moment change once, in the middle of a gap.
  */
@@ -34,8 +34,8 @@ export interface Frame {
   alpha: number;
   /** strengths of the terrain's lights, painted rock and layers (`setLayerProgress`), 0 to 1 */
   strengths: Record<string, number>;
-  /** the bubble in the lava and its opacity over the terrain */
-  hollow: { alpha: number; camera: HollowCamera } | null;
+  /** the bubble in the lava; `cover`: how much of the terrain its rock covers */
+  hollow: HollowCamera | null;
   time: { unit: TimeUnit; value: number };
   /** what the age numeral reads, Ma */
   shownMa: number;
@@ -81,8 +81,8 @@ const RISE = [{ at: 0.19, scale: 0.62, turn: 0.75 }, { at: 0.38, scale: 3, turn:
 const REWIND = [0.5, 1];
 /** The first card of the globe has the whole Earth of today before it. */
 const SPACE: GlobeCamera = { lat: 24, lon: 14, distance: 2.7 };
-/** Zoom levels over which the rock of the hollow comes in over the map. */
-const ROCK = [13, 14.1];
+/** Zoom levels over which the rock of the hollow comes in over the map, from the middle outwards. */
+const ROCK = [12.9, 15];
 /** The way down into the rock is even: waypoints by share of the way. */
 const PLUNGE = [0.2, 0.4, 0.6, 0.8];
 /** The opening's view again: waypoints on both sides, by share of the shorter gap, moved by this share of the way between the neighbours. */
@@ -338,7 +338,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const { subject, time: own } = chapters[chapter];
     return {
       stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, evening: clamp01(pose.evening), ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) },
-      hollow: rock ? { alpha: rock, camera: { scale: 2 ** pose.scale * 1000, pitch: pose.pitch, bearing: pose.bearing, padding: paddingOf(pose), grow: clamp01(pose.grow) } } : null,
+      hollow: rock ? { scale: 2 ** pose.scale * 1000, pitch: pose.pitch, bearing: pose.bearing, padding: paddingOf(pose), grow: clamp01(pose.grow), cover: rock } : null,
       time,
       shownMa: view === 'globe' || own.start !== own.end ? toMa(time.unit, time.value) : 0,
       interval: subject && own.start === own.end && !flying ? subject : null,

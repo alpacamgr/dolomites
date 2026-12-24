@@ -1,6 +1,6 @@
 /**
  * The hollow in the lava (lib/hollow) on the stage: made in an idle moment before the story comes to it, over the
- * terrain, as opaque as the story says. On a phone it is given back when the reader is far away. When it cannot start,
+ * terrain. On a phone it is given back when the reader is far away. When it cannot start,
  * its still picture stands in.
  */
 import type { Hollow } from '../hollow';
@@ -26,12 +26,13 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
   let lost = 0;
 
   function show() {
-    const alpha = ready && last ? last.alpha : 0;
+    // the live rock spreads by itself, the still picture fades in
+    const alpha = ready && last ? (hollow ? Math.ceil(last.cover) : last.cover) : 0;
     const ms = Math.max(0, easeUntil - performance.now());
     el.style.transition = reduced ? 'opacity 150ms' : ms ? `opacity ${Math.round(ms)}ms` : 'none';
     el.style.opacity = String(alpha);
     el.style.visibility = alpha || reduced ? '' : 'hidden';
-    el.style.pointerEvents = alpha > 0.5 ? 'auto' : 'none';
+    el.style.pointerEvents = last && last.cover > 0.5 ? 'auto' : 'none';
   }
   function still() {
     release();
@@ -54,7 +55,7 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
     await made.mount(el).catch((err) => { if (made === hollow) throw err; });
     if (made !== hollow) return;
     ready = true;
-    if (last) { hollow.frame(last.camera); easeUntil = performance.now() + LATE_FADE_MS; }
+    if (last) { hollow.frame(last); easeUntil = performance.now() + LATE_FADE_MS; }
     show();
   }
   function warm() {
@@ -73,7 +74,7 @@ export function createHollowSlot(el: HTMLElement, { light, reduced }: { light: b
     frame(f) {
       if (!f && !last) return;
       last = f;
-      if (f) { void warm(); if (f.alpha) hollow?.frame(f.camera); }
+      if (f) { void warm(); if (f.cover) hollow?.frame(f); }
       show();
     },
     warm,

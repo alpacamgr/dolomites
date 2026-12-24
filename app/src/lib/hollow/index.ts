@@ -12,9 +12,9 @@
 import * as THREE from 'three';
 import type { ViewPadding } from '../scene-api';
 import {
-  analcimeFragment, apophylliteFragment, bakeVertex, bodyVertex, depthFragment, needleFragment, needleVertex, pitHeight, rockFragment, rockHeight, rockVertex, slopes,
+  analcimeFragment, apophylliteFragment, bakeVertex, pillowHeight, bodyVertex, depthFragment, needleFragment, needleVertex, pitHeight, rockFragment, rockHeight, rockVertex, slopes,
 } from './shaders';
-import { analcimeBody, apophylliteBody, crystals, CUT, needleBody, rockGeometry, TARGET, type Body } from './shape';
+import { analcimeBody, analcimeFaces, apophylliteBody, crystals, CUT, needleBody, rockGeometry, TARGET, type Body } from './shape';
 
 export interface HollowCamera {
   /** size of a pixel in the middle of the picture, metres */
@@ -24,6 +24,8 @@ export interface HollowCamera {
   padding: ViewPadding;
   /** the reader's way through the growth, 0 to 1 */
   grow: number;
+  /** how much of the picture the rock covers, 0 to 1: it comes from the middle, the rest is transparent */
+  cover: number;
 }
 
 export interface Hollow {
@@ -40,7 +42,7 @@ const CAMERA_HEIGHTS = 1.5;
 export const HOLLOW_NORTH = 172;
 /** cm */
 const LAMP = new THREE.Vector3(-8.2, 7.9, 11.1);
-const PLATES = [0.07, 0.12];
+const PLATES = [0.12, 0.18];
 
 const breathe = () => new Promise((r) => setTimeout(r, 16));
 /** Work in pieces of a few milliseconds, so that the reader's scroll never waits for it. */
@@ -81,9 +83,9 @@ export function createHollow({ light }: { light: boolean }): Hollow {
   const casters: { mesh: THREE.Mesh; seen: THREE.Material; dark: THREE.Material; from: number }[] = [];
 
   const shared = {
-    lamp: { value: LAMP }, grow: { value: 0 }, eye: { value: new THREE.Vector3() }, rock: { value: null as THREE.Texture | null }, pits: { value: null as THREE.Texture | null },
+    lamp: { value: LAMP }, grow: { value: 0 }, eye: { value: new THREE.Vector3() }, rock: { value: null as THREE.Texture | null }, pillows: { value: null as THREE.Texture | null }, pits: { value: null as THREE.Texture | null },
     shadowMap: { value: depth }, shadowMatrix: { value: new THREE.Matrix4() }, shadowTexel: { value: 0.0075 },
-    zoom: { value: 0 }, night: { value: 1 }, finest: { value: 0.004 },
+    zoom: { value: 0 }, cover: { value: 1 }, field: { value: 1 }, night: { value: 1 }, finest: { value: 0.004 },
     behind: { value: null as THREE.Texture | null }, toScreen: { value: new THREE.Matrix4() },
   };
   function material(vertexShader: string, fragmentShader: string, own: Record<string, THREE.IUniform> = {}) {
@@ -190,7 +192,7 @@ export function createHollow({ light }: { light: boolean }): Hollow {
   let rockMesh: THREE.Mesh | null = null;
   function draw() {
     if (!renderer || !last || !ready || renderer.getContext().isContextLost()) return;
-    const { scale, pitch, bearing, padding, grow } = last;
+    const { scale, pitch, bearing, padding, grow, cover } = last;
     const pixel = scale * 100;
     const d = pixel * CAMERA_HEIGHTS * height;
     const [p, b] = [(pitch * Math.PI) / 180, ((bearing - HOLLOW_NORTH) * Math.PI) / 180];
@@ -206,6 +208,8 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     camera.updateMatrixWorld();
     shared.eye.value.copy(camera.position);
     shared.grow.value = grow;
+    shared.cover.value = cover;
+    shared.field.value = pixel * height;
     shared.zoom.value = Math.log(pixel) / Math.log(4);
     shared.night.value = 0.3 + 0.7 * THREE.MathUtils.smoothstep(shared.zoom.value, -1, 3);
     shared.finest.value = (pixel * 0.6) / renderer.getPixelRatio();
@@ -238,6 +242,8 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     const size = light ? 512 : 1024;
     shared.rock.value = await bake(size, rockHeight, 26);
     await breathe();
+    shared.pillows.value = await bake(size, pillowHeight, 62);
+    await breathe();
     shared.pits.value = await bake(size, pitHeight, 15);
     if (disposed) return;
     const stone = await rockGeometry(light ? 144 : 240, light ? 56 : 96, light ? 40 : 56, rest);
@@ -250,7 +256,10 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     const all = await crystals(light, rest);
     await breathe();
     if (disposed) return;
-    add(scene, bodies(analcimeBody(), all.analcime), material(bodyVertex, analcimeFragment), bodyVertex, firstOf(all.analcime));
+    analcimeFaces.forEach((faces, i) => {
+      const list = all.analcime.filter((_, k) => k % analcimeFaces.length === i);
+      add(scene, bodies(analcimeBody(faces), list), material(bodyVertex, analcimeFragment, { faces: { value: faces } }), bodyVertex, firstOf(list));
+    });
     const n = all.natrolite;
     add(scene, instanced(needleBody(), {
       root: { size: 3, values: n.flatMap((c) => c.root.toArray()) }, way: { size: 3, values: n.flatMap((c) => c.way.toArray()) },
@@ -271,9 +280,9 @@ export function createHollow({ light }: { light: boolean }): Hollow {
   return {
     async mount(container) {
       el = container;
-      renderer = new THREE.WebGLRenderer({ antialias: true, stencil: false, powerPreference: 'high-performance' });
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: false, powerPreference: 'high-performance' });
       renderer.autoClear = false;
-      renderer.setClearColor(0x05070a, 1);
+      renderer.setClearColor(0x000000, 0);
       const canvas = renderer.domElement;
       canvas.style.cssText = 'display:block;width:100%;height:100%';
       canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); ready = false; contextListeners.forEach((cb) => cb('lost')); });
@@ -294,7 +303,7 @@ export function createHollow({ light }: { light: boolean }): Hollow {
       ready = true;
       shadowOf = -1;
       const wanted = last;
-      last = { scale: 6e-5, pitch: 5, bearing: HOLLOW_NORTH, padding: { top: 0, right: 0, bottom: 0, left: 0 }, grow: 1 };
+      last = { scale: 6e-5, pitch: 5, bearing: HOLLOW_NORTH, padding: { top: 0, right: 0, bottom: 0, left: 0 }, grow: 1, cover: 1 };
       renderer.setViewport(0, 0, 64, 64);
       draw();
       renderer.setViewport(0, 0, width, height);
@@ -303,7 +312,7 @@ export function createHollow({ light }: { light: boolean }): Hollow {
       if (last) draw();
     },
     frame(c) {
-      const same = last && c.scale === last.scale && c.pitch === last.pitch && c.bearing === last.bearing && c.grow === last.grow && c.padding.left === last.padding.left && c.padding.bottom === last.padding.bottom;
+      const same = last && c.scale === last.scale && c.pitch === last.pitch && c.bearing === last.bearing && c.grow === last.grow && c.cover === last.cover && c.padding.left === last.padding.left && c.padding.bottom === last.padding.bottom;
       last = c;
       if (same || !ready) return;
       watchPace();
