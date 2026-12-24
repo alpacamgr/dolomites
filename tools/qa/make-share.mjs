@@ -51,8 +51,8 @@ try {
     for (const lang of ['en', 'de', 'it']) {
       await b.goto(`${base}/${lang}${path}`);
       await b.until('document.readyState === "complete"', 30000);
+      const ok = await b.until(ready, 30000); // the map frames itself beside the panel as readers see it
       await b.ev(`(() => { const s = document.createElement('style'); s.textContent = ${JSON.stringify(`body * { visibility: hidden !important; } ${css}`)}; document.head.append(s); })()`);
-      const ok = await b.until(ready, 30000);
       await sleep(5000); // fades of look and tiles
       const { data } = await b.send('Page.captureScreenshot', { format: 'png' });
       const picture = await sharp(Buffer.from(data, 'base64')).extract(crop).resize(1200, 630).png().toBuffer();
