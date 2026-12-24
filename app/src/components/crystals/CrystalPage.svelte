@@ -368,7 +368,7 @@
   .map :global(canvas:focus-visible) { outline: 2px solid var(--glow); outline-offset: -3px; }
 
   .cross { position: absolute; display: none; inset: 0 var(--side) var(--cover) 0; place-items: center; pointer-events: none; }
-  .wide .cross { left: 396px; top: 48px; }
+  .wide .cross { left: 396px; top: 48px; bottom: 110px; } /* the same box as frame() */
   .map:has(:global(canvas:focus-visible)) + .cross { display: grid; }
   .cross i, .cross span { grid-area: 1 / 1; }
   .cross i { width: 34px; height: 34px; background: linear-gradient(#fff, #fff) center / 2px 100% no-repeat, linear-gradient(#fff, #fff) center / 100% 2px no-repeat; filter: drop-shadow(0 0 2px #000); }
