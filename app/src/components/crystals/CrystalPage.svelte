@@ -10,7 +10,7 @@
 </script>
 
 <script lang="ts">
-  import { onMount, tick, untrack } from 'svelte';
+  import { onMount, tick, untrack, type Snippet } from 'svelte';
   import Sheet, { type SheetHeight } from '../ui/Sheet.svelte';
   import LabelBadge from '../ui/LabelBadge.svelte';
   import GameResult from './GameResult.svelte';
@@ -23,8 +23,13 @@
   import type { CrystalGrid, LngLat } from '@/lib/crystals/score';
   import { makeT, type Strings } from '@/lib/crystals/text';
   import type { Find, Lang, Mineral } from '@/lib/crystals/types';
+  import type { LicenseLink } from '@/lib/story/licenseText';
 
-  let { lang, uiStrings, finds, minerals }: { lang: Lang; uiStrings: Strings; finds: Find[]; minerals: Mineral[] } = $props();
+  let { lang, uiStrings, finds, minerals, licenses, languages }: {
+    lang: Lang; uiStrings: Strings; finds: Find[]; minerals: Mineral[]; licenses: LicenseLink[];
+    /** phones: the header with its language links is not shown there */
+    languages?: Snippet;
+  } = $props();
   const t = $derived(makeT(uiStrings));
 
   type View = 'intro' | 'place' | 'mineral' | 'game' | 'result';
@@ -153,6 +158,8 @@
   }
 
   function play() {
+    // the pressed button goes away: a keyboard player continues on the map
+    const byKey = document.activeElement?.matches(':focus-visible');
     clearPlace();
     flags = [];
     missed = false;
@@ -163,6 +170,7 @@
     void getGrid().catch(() => {});
     map?.colours(false);
     scrollTop();
+    if (byKey) el.querySelector('canvas')?.focus();
   }
   function undo() {
     flags = flags.slice(0, -1);
@@ -259,6 +267,7 @@
     })().catch((err) => {
       console.warn('[crystals] no map:', err);
       mapState = 'failed';
+      document.documentElement.classList.add('no-map'); // the list hides its "show on the map"
     });
     const resize = () => map?.resize();
     window.addEventListener('resize', resize);
@@ -276,9 +285,9 @@
 
 {#snippet content()}
   {#if view === 'intro'}
-    <Intro {t} {lang} {uiStrings} {minerals} phone={!wide} {credits} onplay={play} onmineral={openMineral} onlist={() => list(true)} />
+    <Intro {t} {lang} {uiStrings} {minerals} phone={!wide} {credits} {licenses} {languages} onplay={mapState === 'failed' ? undefined : play} onmineral={openMineral} onlist={() => list(true)} />
   {:else if view === 'mineral'}
-    <MineralCard {t} {lang} mineral={mineral!} {finds} onfind={goToFind} />
+    <MineralCard {t} {lang} mineral={mineral!} {finds} {licenses} onfind={mapState === 'failed' ? undefined : goToFind} />
     {#if !wide}<button type="button" class="btn" onclick={home}>{t('place.back')}</button>{/if}
   {:else if view === 'game'}
     <p class="game-row">
@@ -336,18 +345,20 @@
   {#if photo}<p class="photo-credit" style:--above={`${rulesH + 28}px`}><LabelBadge label="observed" {uiStrings} /> {t('credits.photo')}</p>{/if}
 
   {#if view === 'game' && (missed || !flags.length)}
-    <p class="banner" role="status">{missed ? `${t('place.outside')}. ${t('place.outside_text')}` : t('game.intro')}</p>
+    <p class="banner" role="status">{missed ? `${t('place.outside')}. ${t('place.outside_text')}` : wide ? t('game.intro') : `${t('game.intro')} ${t('game.hint')}`}</p>
   {/if}
   <p class="sr-only" role="status">{view === 'place' && !trouble ? `${title}. ${place?.cell.unit?.[`name_${lang}`] ?? ''}` : view === 'game' || view === 'result' ? title : ''}</p>
 
   <div class="controls" role="group" aria-label={t('controls.group')} style:--above={`${rulesH + 8}px`}>
-    {#if wide}
+    {#if wide && mapState !== 'failed'}
       <button type="button" aria-label={t('controls.in')} title={t('controls.in')} onclick={() => map?.zoom(1)}><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></button>
       <button type="button" aria-label={t('controls.out')} title={t('controls.out')} onclick={() => map?.zoom(-1)}><svg viewBox="0 0 24 24"><path d="M5 12h14" /></svg></button>
     {/if}
-    <button type="button" aria-label={t(flat ? 'controls.tilted' : 'controls.flat')} title={t(flat ? 'controls.tilted' : 'controls.flat')} onclick={() => map?.tilt()}>
-      <svg class="compass" viewBox="0 0 24 24" style:transform={`rotate(${-bearing}deg)`}><circle cx="12" cy="12" r="10.5" /><path class="n" d="M12 4l3.2 8H8.8z" /><path d="M8.8 12h6.4L12 20z" /></svg>
-    </button>
+    {#if mapState !== 'failed'}
+      <button type="button" aria-label={t(flat ? 'controls.tilted' : 'controls.flat')} title={t(flat ? 'controls.tilted' : 'controls.flat')} onclick={() => map?.tilt()}>
+        <svg class="compass" viewBox="0 0 24 24" style:transform={`rotate(${-bearing}deg)`}><circle cx="12" cy="12" r="10.5" /><path class="n" d="M12 4l3.2 8H8.8z" /><path d="M8.8 12h6.4L12 20z" /></svg>
+      </button>
+    {/if}
     {#if hasPhoto}
       <button type="button" aria-pressed={photo} aria-label={t(photo ? 'controls.photo_off' : 'controls.photo_on')} title={t(photo ? 'controls.photo_off' : 'controls.photo_on')} onclick={() => map!.photo((photo = !photo))}>
         <svg viewBox="0 0 24 24"><path d="M4 7h4l2-2h4l2 2h4v12H4z" /><circle cx="12" cy="13" r="3.4" /></svg>
@@ -363,7 +374,7 @@
 
 <style>
   .explorer { position: fixed; inset: 0; overflow: hidden; background: linear-gradient(#2b3a52, #6f5f62 34%, #4a4552 46%, #2a2c38); color: var(--paper); }
-  .map { position: absolute; inset: 0; opacity: 0; transition: opacity 500ms; }
+  .map { position: absolute; inset: 0; opacity: 0; forced-color-adjust: none; transition: opacity 500ms; }
   .map.ready { opacity: 1; }
   .map :global(canvas:focus-visible) { outline: 2px solid var(--glow); outline-offset: -3px; }
 
@@ -419,6 +430,7 @@
   .wide .controls button { width: 44px; height: 44px; }
   .controls button:hover { background: var(--ink); }
   .controls [aria-pressed="true"], .controls [aria-pressed="true"]:hover { background: var(--glow); color: var(--ink); }
+  @media (forced-colors: active) { .controls [aria-pressed="true"] { forced-color-adjust: none; background: Highlight; color: HighlightText; } }
   .compass { width: 28px; height: 28px; stroke-width: 1.4; }
   .n { fill: currentColor; }
 

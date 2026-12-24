@@ -92,7 +92,7 @@
   .name { display: flex; align-items: center; gap: 10px; color: var(--paper); font: 500 15px/1.4 var(--font-sans); }
   .ages li { display: flex; align-items: center; gap: 10px; min-height: 26px; font: var(--type-note); }
   .strip { flex: none; display: flex; width: 34px; height: 12px; border-radius: 3px; overflow: hidden; }
-  .strip i { flex: 1; }
+  .strip i { forced-color-adjust: none; flex: 1; }
   .credits { color: var(--paper-2); font: var(--type-note); overflow-wrap: anywhere; }
   .credits li + li { margin-top: 8px; }
   a { color: var(--glow); }

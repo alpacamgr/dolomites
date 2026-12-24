@@ -120,7 +120,7 @@ scene:
     - { id: geology-suedtirol, label: interpreted, source_ref: [bolzano-geologia, pat-geologia, veneto-litologia, ispra-geologia-100k, swisstopo-geocover, geosphere-ge-500k] }
   beats:
     - id: names-on
-      camera: { lon: 11.67, lat: 46.45, zoom: 11, pitch: 62, bearing: 78 }
+      camera: { lon: 11.70, lat: 46.44, zoom: 10.4, pitch: 58, bearing: 30 }
       camera_phone: { lon: 11.705, lat: 46.45, zoom: 9.22, pitch: 56, bearing: 27 }
       labels: [schlern, rosengarten, latemar, marmolada]
       sources: [bosellini-2003, preto-2021, ics-2026]

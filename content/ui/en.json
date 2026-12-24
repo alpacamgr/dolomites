@@ -144,5 +144,9 @@
     "data_files_note": "These curve files ship in the site's data folder; no page draws them at present.",
     "software": "Licences of the program code in this website"
   },
+  "share": {
+    "story": "The Dolomites at dusk: the last sun on the high peaks, the valleys already in shade",
+    "crystals": "Relief map of Val Gardena and the Seiser Alm, with the ground that is favourable for crystals in turquoise"
+  },
   "language_nav": "Language"
 }

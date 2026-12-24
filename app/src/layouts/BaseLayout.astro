@@ -1,6 +1,7 @@
 ---
 import '@/styles/tokens.css';
 import '@/styles/global.css';
+import ShareTags from '@/components/ui/ShareTags.astro';
 import { LOCALES, type Locale } from '@/lib/i18n';
 
 interface Props {
@@ -9,10 +10,12 @@ interface Props {
   description?: string;
   /** hreflang alternates for the same path in the other languages (off for the 404 page) */
   alternates?: boolean;
+  /** link preview with the picture public/share/<share>-<locale>.jpg; none on the 404 page */
+  share?: 'story' | 'crystals';
   robots?: string;
 }
 
-const { locale, title, description, alternates = true, robots } = Astro.props;
+const { locale, title, description, alternates = true, share, robots } = Astro.props;
 
 // The same page in the other languages: the path below the language folder, with its trailing slash.
 const suffix = Astro.url.pathname.replace(/^\/(?:en|de|it)(?=\/|$)/, '').replace(/\/*$/, '/');
@@ -28,9 +31,10 @@ const suffix = Astro.url.pathname.replace(/^\/(?:en|de|it)(?=\/|$)/, '').replace
     <meta name="theme-color" content="#12151c" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {alternates && LOCALES.map((l) => (
-      <link rel="alternate" hreflang={l} href={`/${l}${suffix}`} />
+      <link rel="alternate" hreflang={l} href={new URL(`/${l}${suffix}`, Astro.site)} />
     ))}
-    {alternates && <link rel="alternate" hreflang="x-default" href={`/en${suffix}`} />}
+    {alternates && <link rel="alternate" hreflang="x-default" href={new URL(`/en${suffix}`, Astro.site)} />}
+    {share && <ShareTags locale={locale} title={title} description={description!} path={`/${locale}${suffix}`} picture={share} />}
   </head>
   <body>
     <slot />

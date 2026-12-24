@@ -2,9 +2,11 @@
 /** Every documented find as text: by place, with minerals, source and rule. Works without JavaScript and without the map. */
 import { makeT, LINKS, type Strings } from '@/lib/crystals/text';
 import type { Find, Lang, Mineral } from '@/lib/crystals/types';
+import type { LicenseLink } from '@/lib/story/licenseText';
+import LicensedText from '../ui/LicensedText.svelte';
 
-interface Props { lang: Lang; uiStrings: Strings; finds: Find[]; minerals: Mineral[] }
-const { lang, uiStrings, finds, minerals } = Astro.props;
+interface Props { lang: Lang; uiStrings: Strings; finds: Find[]; minerals: Mineral[]; licenses: LicenseLink[] }
+const { lang, uiStrings, finds, minerals, licenses } = Astro.props;
 const t = makeT(uiStrings);
 const mineral = new Map(minerals.map((m) => [m.id, m]));
 const places = [...new Set(finds.map((f) => f.place))];
@@ -44,7 +46,7 @@ const places = [...new Set(finds.map((f) => f.place))];
     </section>
     <section>
       <h3>{t('credits.title')}</h3>
-      <p>{t('credits.text')} <a href="/data/crystals/README.txt">{t('credits.download')}</a></p>
+      <p><LicensedText text={t('credits.text')} licenses={licenses} /> <a href="/data/crystals/README.txt">{t('credits.download')}</a></p>
     </section>
   </div>
 </section>
@@ -73,5 +75,6 @@ const places = [...new Set(finds.map((f) => f.place))];
   .minerals dt span { margin-left: 6px; font-weight: 400; color: #55524b; }
   button { min-height: 44px; padding: 8px 16px; border: 1px solid var(--read-link); border-radius: var(--r-btn); background: none; color: var(--read-link); font: 500 15px/1.3 var(--font-sans); cursor: pointer; }
   .show { margin-top: 8px; }
+  :global(html.no-map) .show { display: none; }
   .close { position: sticky; top: 8px; background: var(--read-bg); }
 </style>

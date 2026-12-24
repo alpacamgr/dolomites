@@ -2,7 +2,7 @@
   The one sheet of the site (brief section 4.3): key, credits and rock details in the story, place card on the
   crystal page.
 
-  Phone and portrait tablet: a bottom sheet with three heights. Peek 104 px, half 46svh, full 100svh - 56 px.
+  Phone and portrait tablet: a bottom sheet with three heights. Peek 112 px, half 46svh, full 100svh - 56 px.
   It moves by `transform` only. Dragging starts on the 48 px bar only, so scrolling the content never moves it;
   the bar is also a button that steps the heights, and the up and down arrow keys work on it.
   The page behind stays usable at peek and half; at full it is inert.
@@ -15,7 +15,7 @@
   const ORDER: SheetHeight[] = ['closed', 'peek', 'half', 'full'];
   const NEXT: Record<SheetHeight, SheetHeight> = { closed: 'half', peek: 'half', half: 'full', full: 'peek' };
   const PANEL = '(min-width: 901px), (orientation: landscape) and (max-height: 500px)';
-  const PEEK_PX = 104;
+  const PEEK_PX = 112;
   const MOVE_MS = 220;
   const DRAG_START_PX = 6;
 </script>
@@ -223,7 +223,7 @@
   }
   .sheet:focus { outline: none; }
   .closed { --shown: 0px; visibility: hidden; transition-delay: 0s, 220ms; }
-  .peek { --shown: calc(104px + var(--safe)); }
+  .peek { --shown: calc(112px + var(--safe)); }
   .half { --shown: 46svh; }
   .full { --shown: 100%; }
   .dragging { transition: none; }
@@ -245,11 +245,11 @@
   .close svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; }
 
   .content {
-    --room: 104px;
+    --room: 112px;
     height: calc(var(--room) - 48px); padding: 0 18px var(--safe);
     overflow-y: auto; overscroll-behavior: contain;
   }
-  .room-peek .content { --room: calc(104px + var(--safe)); overflow: hidden; }
+  .room-peek .content { --room: calc(112px + var(--safe)); overflow: hidden; }
   .room-half .content { --room: 46svh; }
   .room-full .content, .dragging .content { --room: calc(100svh - 56px); }
 

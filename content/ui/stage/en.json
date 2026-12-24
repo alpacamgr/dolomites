@@ -79,6 +79,24 @@
       "class_rule": "Age derived from the type of deposit."
     },
     "back": "Back to the mountain",
+    "water": "There is no rock to see.",
+    "title": {
+      "reef": "Reef rock",
+      "loose": "Loose ground",
+      "water": "Water or ice",
+      "dolomite": "Dolomite",
+      "limestone": "Limestone",
+      "marl": "Marl",
+      "sandstone": "Sandstone",
+      "conglomerate": "Conglomerate",
+      "volcanic": "Volcanic rock",
+      "granite": "Granitic rock",
+      "gneiss": "Gneiss",
+      "schist": "Schist",
+      "phyllite": "Phyllite",
+      "layers": "Layered rock",
+      "rock": "Rock"
+    },
     "source": {
       "bz-geology-carg": "Geological map of South Tyrol (CARG)",
       "pat-geology-carta-geologica": "Geological map of Trentino",

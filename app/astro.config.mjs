@@ -21,6 +21,8 @@ const stripUnserved = {
 };
 
 export default defineConfig({
+  // link previews and hreflang need absolute addresses
+  site: 'https://dolomites.alpacamgr.workers.dev',
   output: 'static',
   devToolbar: { enabled: false },
   integrations: [svelte(), stripUnserved],

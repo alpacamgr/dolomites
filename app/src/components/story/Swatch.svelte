@@ -7,7 +7,8 @@
 <i class={entry.kind} style:--c={entry.color} aria-hidden="true"></i>
 
 <style>
-  i { flex: none; display: inline-block; width: 18px; height: 12px; border-radius: 3px; }
+  /* the colour is the information: keep it in forced-colours mode, here and at the other swatches */
+  i { forced-color-adjust: none; flex: none; display: inline-block; width: 18px; height: 12px; border-radius: 3px; }
   .fill { background: var(--c); }
   .line, .dash { height: 0; border-top: 3px solid var(--c); border-radius: 0; box-shadow: 0 0 0 1px rgba(255, 244, 228, 0.6); }
   .dash { box-shadow: none; }

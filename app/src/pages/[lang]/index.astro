@@ -57,7 +57,7 @@ const start = `#chapter-${story[0].chapter.id}`;
 // the engines read the last five groups
 const uiStrings = pickUi(strings, ['stage.', 'play.', 'sheet.', 'label.', 'nav.', 'alt_', 'engine.', 'time.', 'ics_names.', 'geology_key.', 'geology_popup.', 'map_hint.']);
 ---
-<BaseLayout locale={locale} title={strings['site.title']} description={strings['site.tagline']}>
+<BaseLayout locale={locale} title={strings['site.title']} description={strings['site.tagline']} share="story">
   <a class="btn btn-primary skip-link" href={start}>{strings['stage.skip']}</a>
   <SiteHeader locale={locale} overOpening />
   <main>

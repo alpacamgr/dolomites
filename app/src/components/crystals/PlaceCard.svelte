@@ -9,6 +9,7 @@
   import { roundMetres, strength, uphill, type Place } from '@/lib/crystals/place';
   import { LINKS, decimals, type Strings, type T } from '@/lib/crystals/text';
   import type { Lang } from '@/lib/crystals/types';
+  import { HIGHLIGHTS } from '@/lib/terrain/palette';
 
   let { t, lang, uiStrings, place }: { t: T; lang: Lang; uiStrings: Strings; place: Place } = $props();
 
@@ -18,6 +19,8 @@
 
   const cell = $derived(place.cell);
   const unit = $derived(cell.unit);
+  /** painted as reef rock in the story: the same words here */
+  const reef = $derived(!!unit?.code && HIGHLIGHTS.reefs.units['bz-geology-carg'].includes(unit.code));
   const cls = $derived(String(cell.class ?? 'none'));
   const n = $derived(decimals(lang));
   const quote = $derived(unit?.[`quote_${lang}`] ?? null);
@@ -62,7 +65,7 @@
   <h3>{t('place.rock')}</h3>
   {#if unit}
     {#if place.site}<p class="name">{unit[`name_${lang}`]}</p>{/if}
-    <p>{t(`kind.${unit.kind}`)} {#if unit.loose && unit.kind !== 'water'}{t(`place.uphill.${uphill(cell)}`)}{/if}</p>
+    <p>{reef ? `${uiStrings['stage.rock.title.reef']}. ` : ''}{t(`kind.${unit.kind}`)} {#if unit.loose && unit.kind !== 'water'}{t(`place.uphill.${uphill(cell)}`)}{/if}</p>
     {#if quote}<p class="quote">{t('place.quote')}{#if lang === 'en'}&nbsp;({t('place.translated')}){/if}: <q>{quote}</q></p>{/if}
     <Meter label={t('place.meter_rock')} word={t(`place.meter.${rockWord}`)} value={rockWord} />
   {:else}
@@ -127,7 +130,7 @@
   p { margin: 0; font: 400 15px/1.5 var(--font-sans); color: var(--paper); }
   p + p { margin-top: 6px; }
   .head { min-height: 46px; margin-bottom: 12px; }
-  .swatch { float: right; width: 30px; height: 30px; margin: 4px 0 0 12px; border: 1px solid var(--line); border-radius: 8px; }
+  .swatch { forced-color-adjust: none; float: right; width: 30px; height: 30px; margin: 4px 0 0 12px; border: 1px solid var(--line); border-radius: 8px; }
   .swatch.c-2 { background: var(--crystal); }
   .swatch.c-1 { background: repeating-linear-gradient(135deg, var(--crystal) 0 2px, #1f4c50 2px 7px); }
   .swatch.c-0 { background: #6a6763; }
@@ -135,6 +138,10 @@
   .head p { font-size: 14px; line-height: 1.4; margin: 0; }
   .rock { font-weight: 600; }
   .rule { color: var(--paper-2); }
+  /* bottom sheet at peek: a long name must not push the rule off the screen */
+  @media (max-width: 900px) and (min-height: 501px), (max-width: 900px) and (orientation: portrait) {
+    :global(.sheet.peek) .rock { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  }
   .name { font-weight: 600; }
   .area { margin-top: 12px; }
   section, details { padding: 14px 0; border-top: 1px solid var(--line); }

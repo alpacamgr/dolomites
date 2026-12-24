@@ -99,6 +99,13 @@
   input::-moz-range-track { height: 4px; border-radius: 2px; background: var(--line); }
   input::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -11px; border: 0; border-radius: 50%; background: var(--glow); }
   input::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 50%; background: var(--glow); }
+  @media (forced-colors: active) {
+    input { forced-color-adjust: none; }
+    input::-webkit-slider-runnable-track { background: CanvasText; }
+    input::-moz-range-track { background: CanvasText; }
+    input::-webkit-slider-thumb { background: Highlight; }
+    input::-moz-range-thumb { background: Highlight; }
+  }
   ul { list-style: none; margin: 0 0 10px; padding: 0; }
   li { display: grid; min-height: 24px; grid-template-columns: 88px 1fr auto; align-items: center; gap: 10px; padding: 5px 0; border-top: 1px solid var(--line); }
   li strong { font: 600 16px/1.3 var(--font-serif); font-variant-numeric: tabular-nums; }

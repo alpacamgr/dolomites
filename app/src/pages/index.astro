@@ -1,18 +1,25 @@
 ---
-import { LOCALES } from '@/lib/i18n';
+/** The root address: sends the reader to a language. Preview robots stop here, so it has the English preview. */
+import ShareTags from '@/components/ui/ShareTags.astro';
+import { LOCALES, loadUi } from '@/lib/i18n';
+
+const en = loadUi('en');
+const title = en['site.title'];
+const description = en['site.tagline'];
 ---
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>The Dolomites through deep time</title>
-    <meta name="description" content="A scroll-driven, data-honest journey through the geological history of the Dolomites, in German, Italian and English." />
+    <title>{title}</title>
+    <meta name="description" content={description} />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     {LOCALES.map((l) => (
-      <link rel="alternate" hreflang={l} href={`/${l}/`} />
+      <link rel="alternate" hreflang={l} href={new URL(`/${l}/`, Astro.site)} />
     ))}
-    <link rel="alternate" hreflang="x-default" href="/en/" />
+    <link rel="alternate" hreflang="x-default" href={new URL('/en/', Astro.site)} />
+    <ShareTags locale="en" title={title} description={description} path="/" picture="story" />
     <script is:inline>
       (function () {
         var locales = ['de', 'it', 'en'];
@@ -28,7 +35,7 @@ import { LOCALES } from '@/lib/i18n';
   </head>
   <body style="margin: 0; padding: 2rem; background: #12151c; color: #f4ede2; font: 18px/1.55 system-ui, sans-serif;">
     <main>
-      <h1>The Dolomites through deep time</h1>
+      <h1>{title}</h1>
       <p>If you are not redirected automatically, choose a language:</p>
       <ul>
         <li><a style="color: #f0a067" href="/en/">English</a></li>

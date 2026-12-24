@@ -64,7 +64,7 @@
     <svg viewBox="0 0 12 12" aria-hidden="true"><path d="M7.5 2 3.5 6l4 4" /></svg>
   </button>
 
-  <div class="age">
+  <div class={['age', { ranged: interval }]}>
     <span class="numeral">{age.numeral}</span>
     <span class="unit">{age.unit}</span>
     <span class="period">{#if age.color}<i style:background={age.color}></i>{/if}<span>{age.period}</span></span>
@@ -116,7 +116,7 @@
   .axis { position: relative; height: 43px; }
   .band { position: absolute; inset: 25px 0 0; }
   .seg { position: absolute; top: 0; padding-right: 1px; }
-  .seg i { display: block; height: 4px; }
+  .seg i { forced-color-adjust: none; display: block; height: 4px; }
   .seg b { display: block; overflow: hidden; color: var(--paper-2); font: 400 12px/14px var(--font-sans); white-space: nowrap; text-overflow: ellipsis; }
   em { position: absolute; top: -3px; height: 10px; background: repeating-linear-gradient(105deg, transparent 0 4px, var(--paper-2) 4px 5.5px); }
   .marker { position: absolute; left: -1px; top: 0; width: 2px; height: 31px; background: var(--paper); pointer-events: none; will-change: transform; }
@@ -157,7 +157,7 @@
   .unit { margin-top: 4px; white-space: nowrap; }
   .period span { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
   .period { min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 8px; min-height: 18px; color: var(--paper-2); }
-  .period i { flex: none; width: 10px; height: 10px; border-radius: 3px; }
+  .period i { forced-color-adjust: none; flex: none; width: 10px; height: 10px; border-radius: 3px; }
   .map-today { margin-top: 2px; color: var(--paper-2); font: var(--type-note); }
 
   @media (max-width: 900px), (orientation: landscape) and (max-height: 500px) { .age { width: auto; border: 0; background: none; } }
@@ -174,7 +174,11 @@
     }
     .unit { align-self: end; max-width: 100%; margin: 0 0 2px; font: var(--type-note); overflow: hidden; text-overflow: ellipsis; }
     .period { grid-column: 1 / -1; min-height: 16px; font: var(--type-note); }
-    .map-today, .ticks, .stop, .seg b { display: none; }
+    /* today's mountains stand under an old age: that sentence matters more than the name of the period */
+    .map-today { grid-column: 1 / -1; max-width: 100%; margin: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .numeral { justify-self: end; }
+    .unit { justify-self: start; }
+    .ranged .period, .ticks, .stop, .seg b { display: none; }
     .axis { height: 6px; margin: 0 14px; }
     .band { inset: 0; }
     .marker { top: -4px; height: 12px; }
@@ -194,11 +198,16 @@
     .arrow { top: 0; left: 0; }
     .next { left: auto; right: 0; }
     .age {
-      position: static; height: 44px; padding: 0 46px; display: flex; align-items: baseline; justify-content: center; gap: 8px;
-      font: var(--type-note);
+      position: static; height: 44px; padding: 0 46px; align-content: center; align-items: center; justify-content: center; justify-items: center;
+      grid-template-columns: auto minmax(0, auto); gap: 0 8px; font: var(--type-note);
     }
-    .numeral { font-size: 24px; line-height: 44px; }
-    .unit { align-self: auto; margin: 0; }
-    .map-today, .axis { display: none; }
+    .numeral { justify-self: end; font-size: 20px; line-height: 22px; }
+    .unit { align-self: auto; justify-self: start; margin: 0; }
+    .period, .map-today { grid-column: 1 / -1; min-height: 16px; margin: 0; font: var(--type-note); line-height: 16px; }
+    .ranged .period, .axis { display: none; }
+  }
+  @media (forced-colors: active) {
+    .marker { forced-color-adjust: none; background: CanvasText; }
+    .stop[aria-current] .dot { forced-color-adjust: none; background: Highlight; color: HighlightText; }
   }
 </style>

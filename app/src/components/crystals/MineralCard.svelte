@@ -1,17 +1,19 @@
 <!-- One specimen: big photo, what we know of it here, where it is named, and whose picture it is. -->
 <script lang="ts">
+  import LicensedText from '../ui/LicensedText.svelte';
   import { DATA } from '@/lib/crystals/data';
   import type { T } from '@/lib/crystals/text';
   import type { Find, Lang, Mineral } from '@/lib/crystals/types';
+  import type { LicenseLink } from '@/lib/story/licenseText';
 
-  let { t, lang, mineral, finds, onfind }: { t: T; lang: Lang; mineral: Mineral; finds: Find[]; onfind: (f: Find) => void } = $props();
+  let { t, lang, mineral, finds, licenses, onfind }: { t: T; lang: Lang; mineral: Mineral; finds: Find[]; licenses: LicenseLink[]; onfind?: (f: Find) => void } = $props();
   const credit = $derived(mineral.photo_credit);
 </script>
 
 {#if credit}
   <figure>
     <img src={`${DATA}/photos/${mineral.photo}-480.webp`} alt={mineral.name[lang]} width={credit.size[0]} height={credit.size[1]} />
-    <figcaption>{t('minerals.photo')}: <a href={credit.url}>{credit.author}, {credit.license}</a> ({t('minerals.modified')})</figcaption>
+    <figcaption>{t('minerals.photo')}: <a href={credit.url}>{credit.author}</a>, <LicensedText text={credit.license} {licenses} /> ({t('minerals.modified')})</figcaption>
   </figure>
 {/if}
 <p>{mineral.note[lang]}</p>
@@ -19,7 +21,7 @@
 <h3>{t('minerals.places')}</h3>
 <ul>
   {#each finds.filter((f) => mineral.finds.includes(f.id)) as f (f.id)}
-    <li>{#if f.lat}<button type="button" onclick={() => onfind(f)}>{f.names[lang]}</button>{:else}{f.names[lang]}{/if}</li>
+    <li>{#if f.lat && onfind}<button type="button" onclick={() => onfind(f)}>{f.names[lang]}</button>{:else}{f.names[lang]}{/if}</li>
   {/each}
 </ul>
 

@@ -186,5 +186,9 @@
     "data_files_note": "Questi file di curve sono nella cartella dati del sito; al momento nessuna pagina li rappresenta.",
     "software": "Licenze del codice di programma di questo sito"
   },
+  "share": {
+    "story": "Le Dolomiti al crepuscolo: l'ultimo sole sulle cime alte, le valli già in ombra",
+    "crystals": "Mappa in rilievo della Val Gardena e dell'Alpe di Siusi, con le zone favorevoli ai cristalli in turchese"
+  },
   "language_nav": "Lingua"
 }

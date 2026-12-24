@@ -45,5 +45,5 @@
   }
   p { margin: 0; font: var(--type-note); }
   @media (max-width: 900px) { .message { left: 12px; right: 12px; top: calc(max(8px, env(safe-area-inset-top)) + 76px); max-width: none; } .opening { top: 47svh; } }
-  @media (orientation: landscape) and (max-height: 500px) { .message { left: auto; right: 12px; top: 56px; max-width: 45vw; } }
+  @media (orientation: landscape) and (max-height: 500px) { .message { left: auto; right: 12px; top: 56px; max-width: 45vw; } .opening { top: auto; bottom: 64px; max-width: 220px; } }
 </style>

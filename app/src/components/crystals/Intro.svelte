@@ -1,14 +1,18 @@
 <!-- First view of the panel: what the map shows, the game, specimens, and the two honest questions. -->
 <script lang="ts">
+  import type { Snippet } from 'svelte';
   import LabelBadge from '../ui/LabelBadge.svelte';
+  import LicensedText from '../ui/LicensedText.svelte';
   import ClassKey from './ClassKey.svelte';
   import { DATA } from '@/lib/crystals/data';
   import { LINKS, type Strings, type T } from '@/lib/crystals/text';
   import type { Lang, Mineral } from '@/lib/crystals/types';
+  import type { LicenseLink } from '@/lib/story/licenseText';
 
-  let { t, lang, uiStrings, minerals, phone, credits, onplay, onmineral, onlist }: {
-    t: T; lang: Lang; uiStrings: Strings; minerals: Mineral[]; phone: boolean; credits: string[];
-    onplay: () => void; onmineral: (m: Mineral) => void; onlist: () => void;
+  let { t, lang, uiStrings, minerals, phone, credits, licenses, languages, onplay, onmineral, onlist }: {
+    t: T; lang: Lang; uiStrings: Strings; minerals: Mineral[]; phone: boolean; credits: string[]; licenses: LicenseLink[]; languages?: Snippet;
+    /** not given: there is no map to press or to play on */
+    onplay?: () => void; onmineral: (m: Mineral) => void; onlist: () => void;
   } = $props();
 </script>
 
@@ -17,14 +21,14 @@
   <div class="press">
     <div>
       <p class="legend"><i class="c-2"></i>{t('class.2.name')} <i class="c-1"></i>{t('class.1.name')}</p>
-      <p>{t('press')}</p>
+      {#if onplay}<p>{t('press')}</p>{/if}
     </div>
-    <button type="button" class="btn btn-primary" aria-label={t('game.start')} onclick={onplay}>{t('game.play')}</button>
+    {#if onplay}<button type="button" class="btn btn-primary" aria-label={t('game.start')} onclick={onplay}>{t('game.play')}</button>{/if}
   </div>
   <h2 class="question">{t('question')}</h2>
 {/if}
 <p class="lead">{t('explainer')}</p>
-{#if !phone}<p><button type="button" class="btn btn-primary wide" onclick={onplay}>{t('game.start')}</button></p>{/if}
+{#if !phone && onplay}<p><button type="button" class="btn btn-primary wide" onclick={onplay}>{t('game.start')}</button></p>{/if}
 
 <h2>{t(phone ? 'key.title' : 'layer')}</h2>
 <ClassKey {t} />
@@ -57,8 +61,9 @@
 </ul>
 <p class="note">{t('key.relief')}</p>
 <h2>{t('credits.title')}</h2>
-<p class="note">{t('credits.text')} <a href={`${DATA}/README.txt`}>{t('credits.download')}</a>.</p>
-{#each credits as c}<p class="note">{c}</p>{/each}
+<p class="note"><LicensedText text={t('credits.text')} {licenses} /> <a href={`${DATA}/README.txt`}>{t('credits.download')}</a>.</p>
+{#each credits as c}<p class="note"><LicensedText text={c} {licenses} /></p>{/each}
+{#if phone}{@render languages?.()}{/if}
 
 <style>
   p { margin: 0 0 14px; font: 400 15px/1.5 var(--font-sans); color: var(--paper); }
@@ -66,7 +71,7 @@
   .press { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .press p { margin: 0; font: 400 13px/1.3 var(--font-sans); color: var(--paper-2); }
   .press .legend { display: flex; align-items: center; margin-bottom: 1px; color: var(--paper); font-weight: 500; }
-  .legend i { flex: none; width: 14px; height: 14px; margin-right: 6px; border-radius: 4px; }
+  .legend i { forced-color-adjust: none; flex: none; width: 14px; height: 14px; margin-right: 6px; border-radius: 4px; }
   .legend .c-1 { margin-left: 14px; }
   .c-2 { background: var(--crystal); }
   .c-1 { background: repeating-linear-gradient(135deg, var(--crystal) 0 2px, #1f4c50 2px 7px); }
