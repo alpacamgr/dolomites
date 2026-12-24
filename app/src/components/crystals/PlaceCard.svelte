@@ -1,5 +1,6 @@
 <!-- One place: what is allowed and what is dangerous stand first and are never folded; then why, finds, what to look for. -->
 <script lang="ts">
+  import { onMount } from 'svelte';
   import LicensedText from '../ui/LicensedText.svelte';
   import LawSign from './LawSign.svelte';
   import Marks from './Marks.svelte';
@@ -14,6 +15,10 @@
     kind: string;
     n: number; total: number; licenses: LicenseLink[];
   } = $props();
+
+  // the first lines at once, the rest a frame later: a slow phone answers a press sooner
+  let rest = $state(false);
+  onMount(() => requestAnimationFrame(() => setTimeout(() => (rest = true))));
 
   /** these say how sure we are, not why the place is on the list */
   const DOUBT = ['shadow', 'coarse', 'nofind', 'findonly'];
@@ -38,6 +43,7 @@
   <p><strong>{t('rules.danger_title')}</strong> {t('place.paths')}</p>
 </section>
 
+{#if rest}
 <section>
   <h3>{t('place.where')}</h3>
   <p>{t('place.landmark', { m: metres(at.metres, lang), side: t(`side.${at.side}`), name: at.name })}. {t('place.height', { a: place.height_m[0], b: place.height_m[1] })}, {t('place.faces', { sides: list.format(place.facing.map((s) => t(`face.${s}`))) })}.
@@ -103,6 +109,7 @@
   <p>{finder.law.single}</p>
   <p class="muted">{t('rules.checked')} <a href={LINKS.law_bz}>{t('rules.law_bz')}</a> (<a href={LINKS.law_bz_copy}>{t('rules.law_bz_copy')}</a>), <a href={LINKS.law_park[lang]}>{t('rules.law_park')}</a>{#if place.law.some(([r]) => r === 'trentino')}, <a href={LINKS.law_tn}>{t('rules.law_tn')}</a>{/if}</p>
 </section>
+{/if}
 
 <style>
   p { margin: 0; font: 400 15px/1.5 var(--font-sans); color: var(--paper); }

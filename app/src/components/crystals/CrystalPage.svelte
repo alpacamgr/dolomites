@@ -212,7 +212,7 @@
         touch: window.matchMedia('(pointer: coarse)').matches,
         reduceMotion: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
         padding: frame(),
-        startZoom: wide || window.innerWidth > window.innerHeight ? 11.6 : 10.6,
+        startZoom: wide ? Math.min(12, 11.6 + Math.log2(Math.max(1, (window.innerWidth - PANEL_W) / 1040))) : Math.min(11.6, 10.6 + Math.log2((window.innerWidth - frame().right) / 390)),
         onCredits: (lines) => { if (lines.join() !== credits.join()) credits = lines; },
         onPlace: openPlace,
         onPress,
@@ -420,10 +420,10 @@
 
   :global(.crystal-pin) { width: 18px; height: 18px; border: 3px solid #fff; border-radius: 50%; background: var(--ink); box-shadow: 0 0 0 2px rgba(18, 21, 28, 0.7), 0 2px 8px rgba(0, 0, 0, 0.6); pointer-events: none; }
   /* 44 px to press; the badge inside is smaller. The list says the same to keyboard and screen reader. */
-  :global(.crystal-mark) { display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
+  :global(.crystal-mark) { position: absolute; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; cursor: pointer; }
   :global(.crystal-mark b) { grid-area: 1 / 1; display: grid; place-items: center; width: 30px; height: 30px; border: 2px solid var(--glow); border-radius: 50%; background: var(--ink); color: var(--glow); font: 600 14px/1 var(--font-sans); box-shadow: 0 1px 6px rgba(0, 0, 0, 0.55); }
-  :global(.crystal-mark span) { position: absolute; left: 40px; display: none; padding: 3px 8px 4px; border-radius: 8px; background: rgba(18, 21, 28, 0.82); color: var(--paper); font: 600 13px/1.3 "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
-  :global(.crystal-mark.named span) { display: block; }
+  :global(.crystal-mark span) { position: absolute; left: 40px; opacity: 0; visibility: hidden; transition: opacity 160ms, visibility 160ms; padding: 3px 8px 4px; border-radius: 8px; background: rgba(18, 21, 28, 0.82); color: var(--paper); font: 600 13px/1.3 "Segoe UI", system-ui, sans-serif; white-space: nowrap; }
+  :global(.crystal-mark.named span) { opacity: 1; visibility: visible; }
   :global(.crystal-mark.flip span) { left: auto; right: 40px; }
   :global(.crystal-mark.dot b) { width: 12px; height: 12px; border-width: 2px; font-size: 0; }
   :global(.crystal-mark:hover b), :global(.crystal-mark.open b) { background: var(--glow); color: var(--ink); }

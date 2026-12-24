@@ -19,6 +19,8 @@ const PEAKS = ['langkofel', 'schlern', 'seceda', 'sass-rigais', 'plattkofel', 'm
 /** the good ground: on the overview, and with a place open, where the photo should show through */
 const GROUND = { all: 0.66, one: 0.4 };
 const FADE_MS = 280;
+/** zooms of the photo tiles above the overview picture */
+const PHOTO = [13, 14];
 const ANGLE: Record<string, number> = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 };
 
 export interface CrystalMapOptions {
@@ -70,7 +72,8 @@ function tileCorners([w, s, e, n]: [number, number, number, number], z: number):
   return [[left, top], [right, top], [right, bottom], [left, bottom]];
 }
 
-const smooth = (t: number) => (t < 0.5 ? 4 * t ** 3 : 1 - (2 - 2 * t) ** 3 / 2);
+/** soft at both ends, and never much faster in the middle than on average */
+const smooth = (t: number) => (1 - Math.cos(Math.PI * t)) / 2;
 
 export async function createCrystalMap(container: HTMLElement, o: CrystalMapOptions) {
   const engine = createTerrainEngine({ gestures: 'map', maxTileZoom: o.touch ? 13 : 14, reduceMotion: o.reduceMotion, locale: o.lang });
@@ -104,8 +107,10 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
     // one picture of the whole area below, the sharp tiles above it from the zoom where they show more
     map.addSource('crystal-overview', { type: 'image', url: `${DATA}/photo-overview.webp`, coordinates: tileCorners(photo.bounds, photo.minzoom) });
     map.addLayer({ id: 'crystal-overview', type: 'raster', source: 'crystal-overview', paint: { 'raster-fade-duration': 0 } }, aboveLight);
-    map.addSource('crystal-ortho', { type: 'raster', tiles: [photo.tiles], tileSize: 512, minzoom: photo.minzoom + 1, maxzoom: photo.maxzoom, bounds: photo.bounds });
-    map.addLayer({ id: 'crystal-ortho', type: 'raster', source: 'crystal-ortho', paint: { 'raster-fade-duration': 0 } }, aboveLight);
+    for (const z of PHOTO) {
+      map.addSource(`crystal-photo-${z}`, { type: 'raster', tiles: [photo.tiles], tileSize: 512, minzoom: z, maxzoom: z, bounds: photo.bounds });
+      map.addLayer({ id: `crystal-photo-${z}`, type: 'raster', source: `crystal-photo-${z}`, minzoom: z - 0.5, paint: { 'raster-fade-duration': 0 } }, aboveLight);
+    }
   }
   // two pictures of the good ground: a new choice is drawn into the hidden one, then they change places
   const grounds = [0, 1].map((i) => {
@@ -147,7 +152,9 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
   }
 
   // ---------- numbers ----------
-  interface Mark { id: string; at: LngLat; marker: Marker; el: HTMLElement; width: number }
+  // Plain elements that follow `move`. MapLibre's own markers read the depth buffer back for every one of them while the
+  // camera flies, which a phone cannot afford.
+  interface Mark { id: string; at: LngLat; el: HTMLElement; width: number; look: string }
   let marks: Mark[] = [];
   let open: string | null = null;
   const measure = document.createElement('canvas').getContext('2d')!;
@@ -159,17 +166,18 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
   function layout() {
     const taken = towns.map(({ at, half }): [number, number, number, number] => { const { x, y } = map.project(at); return [x - half, y - 20, x + half, y + 20]; });
     const free = (x: number, y: number, w: number, h: number) => taken.every(([a, b, c, d]) => x + w < a || x > c || y + h < b || y > d);
+    const width = canvas.clientWidth - (map.getPadding().right ?? 0); // read before anything is written, or every number costs a layout of the page
     const ordered = open ? [...marks].sort((a, b) => Number(b.id === open) - Number(a.id === open)) : marks;
     for (const m of ordered) {
       const { x, y } = map.project(m.at);
       const [left, top] = [x - 17, y - 17];
       const wide = 38 + m.width;
-      const flip = left + wide > canvas.clientWidth; // the name goes to the other side of the number
+      const flip = left + wide > width; // the name goes to the other side of the number
       const from = flip ? left + 34 - wide : left;
       const as = m.id === open || free(from, top, wide, 34) ? 'named' : free(left, top, 34, 34) ? '' : 'dot';
-      m.el.classList.toggle('named', as === 'named');
-      m.el.classList.toggle('flip', flip);
-      m.el.classList.toggle('dot', as === 'dot');
+      m.el.style.transform = `translate(${x - 22}px, ${y - 22}px)`;
+      const look = `crystal-mark ${as}${flip ? ' flip' : ''}${m.id === open ? ' open' : ''}`;
+      if (look !== m.look) m.el.className = m.look = look;
       if (as === 'named') taken.push([from, top, from + wide, top + 34]);
       else if (!as) taken.push([left, top, left + 34, top + 34]);
     }
@@ -198,6 +206,14 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
     o.onPress([p.lng, p.lat]);
   }, true);
   map.on('move', () => { layout(); o.onTurn(map.getBearing(), map.getPitch()); });
+  map.on('idle', layout); // finer relief has arrived: the ground under the numbers moved
+  // Phones: the sharpest photo tiles wait until the camera rests. Unpacking them on the way costs a third of the frames.
+  let photoOn = true;
+  if (photo && o.touch) {
+    const sharp = (on: boolean) => { if (photoOn) map.setLayoutProperty(`crystal-photo-${PHOTO[1]}`, 'visibility', on ? 'visible' : 'none'); };
+    map.on('movestart', () => sharp(false));
+    map.on('moveend', () => { sharp(true); release(); });
+  }
 
   // ---------- colours ----------
   const pin = new Marker({ element: Object.assign(document.createElement('div'), { className: 'crystal-pin' }), anchor: 'center', opacityWhenCovered: '1' });
@@ -264,13 +280,13 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
         const found = old.get(place.id);
         old.delete(place.id);
         if (found) { found.el.querySelector('b')!.textContent = String(n); return found; }
-        const el = Object.assign(document.createElement('div'), { className: 'crystal-mark' });
+        const el = document.createElement('div');
         el.dataset.id = place.id;
         el.append(Object.assign(document.createElement('b'), { textContent: String(n) }), Object.assign(document.createElement('span'), { textContent: place.title }));
-        const marker = new Marker({ element: el, anchor: 'center', opacityWhenCovered: '1' }).setLngLat(place.point).addTo(map);
-        return { id: place.id, at: place.point, marker, el, width: Math.ceil(measure.measureText(place.title).width) };
+        map.getCanvasContainer().append(el);
+        return { id: place.id, at: place.point, el, width: Math.ceil(measure.measureText(place.title).width), look: '' };
       });
-      for (const m of old.values()) m.marker.remove();
+      for (const m of old.values()) m.el.remove();
       marks.forEach((m, i) => { m.el.style.zIndex = String(m.id === open ? 99 : 50 - i); });
       map.setFilter('crystal-places', ['in', ['get', 'id'], ['literal', marks.map((m) => m.id)]] as never);
       release();
@@ -282,7 +298,7 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
       open = place?.id ?? null;
       for (const id of ['crystal-open', 'crystal-open-edge']) map.setFilter(id, ['==', ['get', 'id'], open ?? ''] as never);
       map.getSource<GeoJSONSource>('crystal-finds')!.setData({ type: 'FeatureCollection', features: finds.filter((f) => f.display !== 'text').map(circle) });
-      marks.forEach((m, i) => { m.el.classList.toggle('open', m.id === open); m.el.style.zIndex = String(m.id === open ? 99 : 50 - i); });
+      marks.forEach((m, i) => { m.el.style.zIndex = String(m.id === open ? 99 : 50 - i); });
       level = place ? GROUND.one : GROUND.all;
       fadeGrounds();
       layout();
@@ -324,7 +340,8 @@ export async function createCrystalMap(container: HTMLElement, o: CrystalMapOpti
       map.easeTo({ pitch: flat ? START.pitch : 0, bearing: flat ? START.bearing : 0, duration: ms(1200), easing: smooth, essential: true });
     },
     photo(on: boolean) {
-      for (const id of ['crystal-overview', 'crystal-ortho']) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
+      photoOn = on;
+      for (const id of ['crystal-overview', ...PHOTO.map((z) => `crystal-photo-${z}`)]) map.setLayoutProperty(id, 'visibility', on ? 'visible' : 'none');
       release();
     },
 

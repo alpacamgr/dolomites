@@ -17,6 +17,7 @@
 
   const FIRST = 10;
   let all = $state(false);
+  const chosen = $derived(kinds.find((k) => k.id === choice.kind));
   const q = $derived(fold(query.trim()));
   const found = $derived(q ? rows.filter((r) => r.place.words.includes(q)) : rows);
   const shown = $derived(q || all ? found : found.slice(0, FIRST));
@@ -40,6 +41,8 @@
 
 {#if !phone}<h2 class="question">{t('question')}</h2>{/if}
 <KindChips {t} {kinds} bind:value={() => choice.kind, (kind) => (choice = { ...choice, kind })} />
+
+{#if chosen}<p class="note look"><strong>{chosen.name}.</strong> {chosen.look[0]}</p>{/if}
 
 <label class="switch">
   <input type="checkbox" role="switch" bind:checked={() => choice.outside, (outside) => (choice = { ...choice, outside })} />
@@ -95,6 +98,8 @@
   .switch :checked + i::before { background: var(--ink); transform: translateX(16px); }
   .switch:has(:focus-visible) { outline: 2px solid var(--glow); outline-offset: 2px; border-radius: 8px; }
   .note { margin: 0 0 10px; font: var(--type-note); color: var(--paper); }
+
+  .look { margin: 10px 0 4px; }
 
   .search { position: relative; margin: 2px 0 10px; }
   .search svg { position: absolute; left: 12px; top: 14px; width: 16px; height: 16px; fill: none; stroke: var(--paper-2); stroke-width: 1.6; stroke-linecap: round; pointer-events: none; }

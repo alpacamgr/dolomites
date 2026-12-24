@@ -6,7 +6,7 @@
   let { t, kinds, value = $bindable() }: { t: T; kinds: Kind[]; value: string } = $props();
 </script>
 
-<div class="chips" role="radiogroup" aria-label={t('question')}>
+<div class="chips" style:--n={kinds.length < 5 ? kinds.length + 1 : 3} role="radiogroup" aria-label={t('question')}>
   {#each [null, ...kinds] as k (k?.id ?? 'all')}
     <label>
       <input type="radio" name="kind" value={k?.id ?? 'all'} bind:group={value} />
@@ -41,11 +41,11 @@
 </div>
 
 <style>
-  .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(58px, 1fr)); gap: 6px; }
+  .chips { display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); gap: 5px; }
   label { position: relative; display: grid; gap: 4px; min-width: 0; padding: 3px 3px 6px; border: 2px solid transparent; border-radius: 10px; color: var(--glow); cursor: pointer; }
   input { position: absolute; inset: 0; margin: 0; opacity: 0; cursor: pointer; }
   img, svg { display: block; width: 100%; height: 52px; object-fit: cover; border-radius: 7px; }
-  span { font: 500 12px/1.2 var(--font-sans); text-align: center; overflow-wrap: anywhere; }
+  span { margin: 0 -4px; font: 500 12px/1.2 var(--font-sans); text-align: center; overflow-wrap: anywhere; }
   label:hover { border-color: var(--line); }
   label:has(:checked) { border-color: var(--glow); background: rgba(240, 160, 103, 0.16); color: var(--paper); }
   label:has(:focus-visible) { outline: 2px solid var(--glow); outline-offset: 2px; }
