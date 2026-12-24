@@ -139,8 +139,8 @@ out vec4 color;
 float stripes(vec2 along, float scale) {
   vec2 p = v_uv * u_noise_tiles * scale;
   float sum = 0.;
-  for (int i = -7; i <= 7; i++) sum += texture(u_noise, p + along * float(i)).r;
-  return (sum / 15. - .5) * 7.;
+  for (int i = -8; i <= 8; i++) sum += texture(u_noise, p + along * float(i)).r;
+  return (sum / 17. - .5) * 7.;
 }
 void main() {
   vec3 land = ground(v_pos);
@@ -159,7 +159,7 @@ void main() {
   float speed = length(flow);
   float strength = smoothstep(.04, .45, speed) * smoothstep(40., 250., depth);
   if (strength > 0.) {
-    vec2 along = flow / speed * (1.4 / ${NOISE.size}.);
+    vec2 along = flow / speed * (1.15 / ${NOISE.size}.);
     float s = stripes(along, 1.) * .6 + stripes(along, .27) * .5;
     c = mix(c, s > 0. ? u_stripe * c : u_lit, min(abs(s), 1.) * strength * .6);
   }

@@ -38,6 +38,7 @@ import {
   mixLooks, HIGHLIGHTS, geologyIsDatedExpression, isDatedColor, faultColorExpression, GEOLOGY_UNDATED_FILL,
 } from './palette';
 import { checkElevationTile, detectTerrain, fetchJson, noTile, readTileJson, type DetectedTerrain, type IceIndex, type Meta } from './data';
+import { easeTo, type Eased } from './ease';
 import { IceLayer } from './ice';
 import { drawLetters, FAULT_NAMES, faultNames, PeakLabels, PEAK_FONT } from './labels';
 import { unitKey, type GeologyFocus, type GeologyKeyData } from '../story/geologyKey';
@@ -61,6 +62,13 @@ export interface TerrainOptions {
 export interface TerrainEngine extends SceneEngine {
   onPick(cb: (p: RockPick | null) => void): () => void;
   onContext(cb: (s: 'lost' | 'restored') => void): () => void;
+  /**
+   * Hand the strength of one layer to the caller, 0 to 1, on every frame if need be: a dataset id, a highlight
+   * ('reefs', 'volcanics') or 'look' (0 day, 1 dusk). While it is held, the engine neither fades it nor changes
+   * it with the state; null gives it back, and it goes to what the state asks for with the engine's own fade.
+   * The layer has to be named in a state or in `preload` before, so that its data are there.
+   */
+  setLayerProgress(id: string, value: number | null): void;
   /** Remove the ring at the picked rock; the pick listeners get null. */
   clearPick(): void;
   getMap(): maplibregl.Map | null;
@@ -202,8 +210,9 @@ const AGE_OPACITY = { dated: 0.55, undated: 0.34, focus: 0.72, dimmed: 0.3, coar
  */
 const GAP_MIN_WIDTH_M = 200;
 
+/** Fades: 95 % of the way after this time (ease.ts). */
 const LOOK_MS = 900;
-const COLOR_MS = 500;
+const COLOR_MS = 600;
 const LABEL_DELAY_MS = 250;
 const REDUCED_MS = 150;
 /** time constants of the soft parts of the camera */
@@ -334,14 +343,19 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   function setLoading(v: boolean) { if (v !== loading) { loading = v; emitStatus(); } }
 
   // ---------- fades: one value per thing that can appear, each turns round where it is ----------
-  interface Fade { value: number; to: number; ms: number; draw(value: number): void }
+  interface Fade extends Eased { to: number; ms: number; draw(value: number): void }
   const fades = new Map<string, Fade>();
+  /** strengths the caller sets itself */
+  const held = new Map<string, number>();
   function addFade(key: string, ms: number, draw: (value: number) => void) {
-    fades.set(key, { value: 0, to: 0, ms: reduceMotion ? Math.min(ms, REDUCED_MS) : ms, draw });
+    fades.set(key, { value: 0, speed: 0, to: 0, ms: reduceMotion ? Math.min(ms, REDUCED_MS) : ms, draw });
   }
-  function fadeTo(key: string, to: number) {
+  function fadeTo(key: string, goal: number) {
     const f = fades.get(key);
-    if (f && f.to !== to) { f.to = to; wake(); }
+    const to = held.get(key) ?? goal;
+    if (!f || f.to === to) return;
+    f.to = to;
+    if (held.has(key)) { f.value = to; f.speed = 0; f.draw(to); } else wake();
   }
   /** Layers that are switched off when fully transparent, so MapLibre does not load or draw them. */
   function drawLayers(layers: Array<{ id: string; type: string }>, base: number[], value: number) {
@@ -352,9 +366,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     });
   }
   function drawLook() {
-    const t = fades.get('look')!.value;
     const quiet = Math.max(...Object.keys(HIGHLIGHTS).map((id) => fades.get(id)?.value ?? 0));
-    const v = mixLooks(t * t * (3 - 2 * t), quiet);
+    const v = mixLooks(fades.get('look')!.value, quiet);
     const m = map!;
     m.setPaintProperty('color-relief', 'color-relief-color', v.relief as never, { validate: false });
     m.setPaintProperty('valley-shade', 'color-relief-color', v.veil as never, { validate: false });
@@ -374,10 +387,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     let busy = false;
     for (const f of fades.values()) {
       if (f.value === f.to) continue;
-      const d = dt / f.ms;
-      f.value = f.to > f.value ? Math.min(f.to, f.value + d) : Math.max(f.to, f.value - d);
+      if (easeTo(f, f.to, dt, f.ms)) busy = true;
       f.draw(f.value);
-      busy ||= f.value !== f.to;
     }
     if (stepCamera()) busy = true;
     if (labels?.step(now, dt, padding)) busy = true;
@@ -463,16 +474,16 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   // ---------- fine elevation tiles wait for a slow camera ----------
   /** screens per second, from the last two cameras of the caller */
   let speed = 0;
-  const held: Array<() => void> = [];
+  const queue: Array<() => void> = [];
   let releasing = 0;
   function whenSlow(): Promise<void> {
     releasing ||= window.setInterval(() => {
       if (Number(document.timeline.currentTime) - steppedAt > 100) speed = 0;
       // the latest requests first: the older ones may already be out of view
-      if (speed < fast) held.splice(touch ? -1 : -4).forEach((go) => go());
-      if (!held.length) { clearInterval(releasing); releasing = 0; }
+      if (speed < fast) queue.splice(touch ? -1 : -4).forEach((go) => go());
+      if (!queue.length) { clearInterval(releasing); releasing = 0; }
     }, RELEASE_MS);
-    return new Promise((go) => held.push(go));
+    return new Promise((go) => queue.push(go));
   }
   function requestTile(url: string): maplibregl.RequestParameters | Promise<maplibregl.RequestParameters> {
     const [, set, z, x, y] = /\/([^/]+)\/(\d+)\/(\d+)\/(\d+)\.[^/]+$/.exec(url) ?? [];
@@ -702,22 +713,23 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     // Hidden unless the age map is on or a press reads the rock: the tiles are by far the heaviest of the page.
     const hidden = { layout: { visibility: 'none' as const } };
     addOrdered({ id: 'geology-fill', type: 'fill', ...source, ...hidden, paint: { 'fill-color': ageColor() as never, 'fill-opacity': 0 } });
-    addFade('ages', COLOR_MS, (v) => drawLayers([{ id: 'geology-fill', type: 'fill' }, { id: 'geology-line', type: 'line' }], [1, 0.35], v));
     addOrdered({
       id: 'geology-line', type: 'line', ...source, ...hidden,
       paint: { 'line-color': '#3d352c', 'line-width': zoomWidth(9, 0.2, 13, 0.8), 'line-opacity': 0 },
     });
     // the hatched gaps and the outer border of the maps belong to the age map
-    const extras: string[] = [];
+    const layers = [{ id: 'geology-fill', type: 'fill' }, { id: 'geology-line', type: 'line' }];
+    const strengths = [1, 0.35];
     if (meta?.coverage?.gaps_file) {
       map.addImage('tg-hatch', hatchPattern(), { pixelRatio: 2 });
       map.addSource('geology-gaps', { type: 'geojson', data: `${dataBase}/terrain/${meta.coverage.gaps_file}` });
       addOrdered({
         id: 'geology-gaps', type: 'fill', source: 'geology-gaps', layout: { visibility: 'none' },
         filter: ['>=', ['to-number', ['get', 'mean_width_m'], 0], GAP_MIN_WIDTH_M],
-        paint: { 'fill-pattern': 'tg-hatch', 'fill-opacity': 0.9 },
+        paint: { 'fill-pattern': 'tg-hatch', 'fill-opacity': 0 },
       });
-      extras.push('geology-gaps');
+      layers.push({ id: 'geology-gaps', type: 'fill' });
+      strengths.push(0.9);
     }
     const [w, s, e, n] = geologyBounds = tj.bounds;
     map.addSource('geology-extent', {
@@ -726,13 +738,13 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     });
     addOrdered({
       id: 'geology-extent', type: 'line', source: 'geology-extent', layout: { visibility: 'none' },
-      paint: { 'line-color': '#4a4238', 'line-width': zoomWidth(6, 0.6, 12, 1.2), 'line-opacity': 0.45, 'line-dasharray': [3, 2.5] },
+      paint: { 'line-color': '#4a4238', 'line-width': zoomWidth(6, 0.6, 12, 1.2), 'line-opacity': 0, 'line-dasharray': [3, 2.5] },
     });
-    extras.push('geology-extent');
-    ageExtras = extras;
+    layers.push({ id: 'geology-extent', type: 'line' });
+    strengths.push(0.45);
+    addFade('ages', COLOR_MS, (v) => drawLayers(layers, strengths, v));
     return true;
   }
-  let ageExtras: string[] = [];
   let geologyBounds: [number, number, number, number] | null = null;
 
   // ---------- a press reads the rock ----------
@@ -949,7 +961,6 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     for (const id of Object.keys(HIGHLIGHTS)) fadeTo(id, s.highlight === id ? 1 : 0);
     if (installed.has(GEOLOGY) && (fades.get('ages')?.to === 1) !== !!s.ageMap) {
       fadeTo('ages', s.ageMap ? 1 : 0);
-      for (const id of ageExtras) map!.setLayoutProperty(id, 'visibility', s.ageMap ? 'visible' : 'none');
       if (s.ageMap) keyDirty = true; else publishKey(null);
     }
     labels?.set(s.labels ?? [], reduceMotion ? 0 : LABEL_DELAY_MS);
@@ -1207,6 +1218,16 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       if (container) container.style.visibility = '';
       // the incoming state is applied without fades; from the next frame on the reader sees changes
       requestAnimationFrame(() => requestAnimationFrame(() => { if (!paused) unseen = false; }));
+    },
+
+    setLayerProgress(id, value) {
+      const key = canonical(id);
+      if (value === null) {
+        if (held.delete(key) && live) sync();
+        return;
+      }
+      held.set(key, value);
+      if (live) fadeTo(key, value);
     },
 
     onStatus(cb) {
