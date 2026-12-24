@@ -9,8 +9,8 @@ Every visual element on the site carries exactly one of these labels, visible on
 | Label | Meaning | Examples |
 |---|---|---|
 | **Observed** | Measured today. | LiDAR terrain, glacier outlines, fault traces. |
-| **Modeled** | Output of a published numerical model, cited with version. | Ice thickness from an ice-sheet model, plate positions from a rotation model, paleo-topography rasters. |
-| **Interpreted** | Drawn by researchers from field evidence, published in a paper or map. | Geological map units (a researcher's map drawn from field evidence) and their stratigraphic ages, including ages this project derives from them (legend joins, deposit-type rules); ages the project withholds are not shown as colour. Triassic platform-and-basin sketch maps, stratigraphic columns, restored cross-sections. |
+| **Modeled** | Output of a published numerical model, cited with version. A calculation of our own is not a published model. | Ice thickness from an ice-sheet model, plate positions from a rotation model, paleo-topography rasters. |
+| **Interpreted** | Drawn by researchers from field evidence, published in a paper or map. | Geological map units (a researcher's map drawn from field evidence) and their stratigraphic ages, including ages this project derives from them (legend joins, deposit-type rules); ages the project withholds are not shown as colour. A score this project derives from a published map also belongs here, if it says so wherever it appears: "interpreted, scored by this project" (ADR 0007). Triassic platform-and-basin sketch maps, stratigraphic columns, restored cross-sections. |
 | **Illustrative** | Artwork or a schematic with no claim to spatial accuracy. | Reef life reconstructions, block diagrams, cartoon volcanoes. |
 
 Two qualifiers may be added to a label where they help: **dated** (an observed or interpreted item whose age comes from a chronometer with a quoted uncertainty, e.g. cosmogenic exposure ages) and **compiled** (a harmonized multi-source database such as a glacier inventory or a proxy compilation). They refine a label; they never replace it.
@@ -26,7 +26,9 @@ If an element cannot be placed in one of these classes with a source, it does no
 5. **Disagreement is content, not noise.** Where sources disagree materially (for example on the cause of Ladinian magmatism or the timing of uplift), the narrative presents the alternatives.
 6. **No interpolation that creates false detail.** Upsampling a 1-degree paleogeography raster to look like 30 m terrain is fabrication. Coarse data is shown coarse, or is used only for context views at the scale it supports.
 7. **Research notes carry verification tags.** In `research/`, each cited fact is tagged `[verified YYYY-MM-DD]` (source opened and checked), `[from search, not opened]`, or `[unverified - from memory]`. Unverified claims never reach `content/`.
-8. **Licenses are respected in full**, including attribution text and share-alike obligations. The license register in `research/sources/` lists every dataset with its license and required attribution string.
+8. **No fact is published while its check is pending.** The build refuses it (docs/04 section 5.2).
+9. **A score is not a probability.** A ranked score is shown in classes with words, with the recipe open to the reader, and never as a percentage or a chance.
+10. **Licenses are respected in full**, including attribution text and share-alike obligations. The license register in `research/sources/` lists every dataset with its license and required attribution string.
 
 ## Review
 

@@ -10,7 +10,7 @@ import { loadBeats } from '@/lib/content/beats';
 import { loadFixtureChapters } from '@/lib/content/chapters';
 import { loadUi, pickUi } from '@/lib/content/ui-strings';
 
-const locale = LOCALES.find((l) => l === Astro.url.searchParams.get('lang')) ?? 'en';
+const locale = 'en';
 const strings = loadUi(locale);
 const chapter = loadFixtureChapters().find((c) => c.scene.beats)!;
 const labels = ['observed', 'modeled', 'interpreted', 'illustrative'] as const;

@@ -1,4 +1,5 @@
 // @ts-check
+import { fileURLToPath } from 'node:url';
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
 
@@ -26,6 +27,8 @@ export default defineConfig({
   },
   vite: {
     build: { target: 'es2022' },
+    // lib/content/paths.ts reads content/, research/ and data/ relative to this folder
+    define: { __APP_DIR__: JSON.stringify(fileURLToPath(new URL('.', import.meta.url))) },
     // Data files are served as static assets and never need a reload. Watching them makes Windows
     // hold directory handles, which blocks the pipeline's atomic folder renames (export_tiles.py).
     // Consequence: files added under public/data while the dev server runs are only served after a restart.

@@ -7,6 +7,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import YAML from 'yaml';
+import { z } from 'zod';
 import { chapterSchema, type Chapter } from './schema';
 import { checkContent } from './beats';
 import { CONTENT_DIR, FIXTURES_DIR } from './paths';
@@ -31,8 +32,9 @@ function readDir(dir: string): string[] {
 function parseFile(dir: string, file: string, fixture: boolean): LoadedChapter {
   const raw = fs.readFileSync(path.join(dir, file), 'utf8');
   const parsed = YAML.parse(raw);
-  const validated = chapterSchema.parse(parsed);
-  return { ...validated, file, fixture };
+  const result = chapterSchema.safeParse(parsed);
+  if (!result.success) throw new Error(`[content] ${file}\n${z.prettifyError(result.error)}`);
+  return { ...result.data, file, fixture };
 }
 
 export function loadChapters(): LoadedChapter[] {

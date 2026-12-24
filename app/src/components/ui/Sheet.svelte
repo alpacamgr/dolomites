@@ -131,10 +131,10 @@
     lastY = e.clientY;
     lastT = e.timeStamp;
   }
-  function up() {
+  function up(e: PointerEvent) {
     if (dragged === null) return;
-    // where a flick would carry it in 150 ms, then the nearest height
-    const target = dragged + speed * 150;
+    // the nearest height to where a flick would carry it in 300 ms; a finger that rested first is no flick
+    const target = dragged + (e.timeStamp - lastT > 60 ? 0 : speed * 300);
     const px = pixels();
     height = ORDER.reduce((best, h) => (Math.abs(px[h] - target) < Math.abs(px[best] - target) ? h : best));
     dragged = null;
@@ -167,7 +167,8 @@
 <div class="sheet-anchor">
   <div bind:this={root}>
     {#if modal}
-      <button type="button" class="scrim" tabindex="-1" aria-hidden="true" onclick={() => (height = 'half')}></button>
+      <!-- keeps the focus where it is; Escape and the bar do the same on the keyboard -->
+      <button type="button" class="scrim" tabindex="-1" aria-hidden="true" onmousedown={(e) => e.preventDefault()} onclick={() => (height = 'half')}></button>
     {/if}
     <div
       bind:this={sheet}
@@ -208,12 +209,12 @@
   .sheet-anchor { display: contents; }
   .sheet {
     --safe: env(safe-area-inset-bottom, 0px);
-    position: fixed; inset: auto 0 0; z-index: var(--z-sheet);
+    position: fixed; inset: auto 0 0; z-index: var(--z-sheet); max-width: 640px; margin: 0 auto;
     height: calc(100svh - 56px);
     transform: translateY(calc(100% - var(--shown)));
     visibility: visible;
     background: var(--ink); color: var(--paper);
-    border: solid var(--line); border-width: 1px 0 0; border-radius: var(--r-card) var(--r-card) 0 0;
+    border: solid var(--line); border-width: 1px 1px 0; border-radius: var(--r-card) var(--r-card) 0 0;
     font: var(--type-beat);
     transition: transform 220ms cubic-bezier(0.3, 0, 0.1, 1), visibility 0s;
   }

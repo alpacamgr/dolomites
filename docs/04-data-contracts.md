@@ -1,6 +1,6 @@
 # 04 - Data contracts between pipeline and app
 
-Status: accepted 2026-09-06. Pipeline scripts write exactly these files; the app reads exactly these files. Change this document first, then both sides.
+Status: accepted 2026-09-06, extended for version 2 on 2026-12-24 (sections 2.1 to 2.7, 5.1 to 5.3, 6 and 7; "v2" marks what is new). Pipeline scripts write exactly these files; the app reads exactly these files. Change this document first, then both sides.
 
 All paths are relative to `app/public/data/`. All JSON is UTF-8, no BOM. Coordinates are WGS84 lon/lat unless stated. Ages: `ma` = million years before present (float), `ka` = thousand years before present (integer).
 
@@ -44,7 +44,7 @@ Every dataset directory contains a `meta.json` with: `dataset_id` (matches `data
 
 ### 2.1 Elevation — served as `terrain/elevation/{z}/{x}/{y}.webp` + `terrain/elevation/tiles.json`
 
-Served layout (ADR 0006, 2026-09-12): individual lossless WebP tiles under `terrain/elevation/`, described by a TileJSON 3.0 file `tiles.json` (`tiles: ["{base}/terrain/elevation/{z}/{x}/{y}.webp"]` with a path relative to the data base, plus `minzoom`, `maxzoom`, `bounds`, `attribution`, `encoding: "mapbox"`, `tileSize: 512`). Heights keep the 0.1 m Terrain-RGB precision; no rounding. The PMTiles archive `data/processed/terrain/dolomites-terrain.pmtiles` is the pipeline intermediate the tiles are exported from and is not shipped.
+Served layout (ADR 0006, 2026-09-12): individual lossless WebP tiles under `terrain/elevation/`, described by a TileJSON 3.0 file `tiles.json` (`tiles: ["{base}/terrain/elevation/{z}/{x}/{y}.webp"]` with a path relative to the data base, plus `minzoom`, `maxzoom`, `bounds`, `attribution`, `encoding: "mapbox"`, `tileSize: 512`). Heights are written in the 0.1 m Terrain-RGB encoding. The PMTiles archive `data/processed/terrain/dolomites-terrain.pmtiles` is the pipeline intermediate the tiles are exported from and is not shipped.
 
 Tile properties: 512 px tiles, EPSG:3857, Mapbox Terrain-RGB encoding (`height = -10000 + (R * 65536 + G * 256 + B) * 0.1`), zoom 6 to 12. Bounding box 9.0 E to 14.0 E, 45.0 N to 48.0 N (widened 2026-09-13, docs/ux/2026-09-13-terrain-ring.md). Two nested coverage areas:
 
@@ -53,13 +53,27 @@ Tile properties: 512 px tiles, EPSG:3857, Mapbox Terrain-RGB encoding (`height =
 
 All three sources are recorded in `meta.json`; the archive also carries `core_bbox` (as [minLon, minLat, maxLon, maxLat]) and `ring_max_zoom` (9) for clients that want to know which z10-12 tiles to short-circuit. Metadata in the archive: `attribution`, `encoding: mapbox`, `minzoom`, `maxzoom`, `bounds`, `core_bbox`, `ring_max_zoom`, `source_datasets`, `seam_feather_m`.
 
+**v2, rounding.** Heights are rounded to 1 m up to z9, 0.5 m at z10-11 and 0.1 m from z12 on. The meta states it as `height_step_m: { "6-9": 1, "10-11": 0.5, "12-14": 0.1 }`.
+
+**v2, detail window.** z10-12 inside 11.50-11.95 E / 46.45-46.68 N are rebuilt from the South Tyrol DTM 2.5 m. z13-14 exist only for 11.55-11.86 E / 46.47-46.63 N. TINITALY 10 m fills the Trentino side, feathered at the province border. `tiles.json` announces it:
+
+```json
+{ "minzoom": 6, "maxzoom": 14, "detail_min_zoom": 13, "detail_bbox": [11.55, 46.47, 11.86, 46.63] }
+```
+
+A client must not request tiles from `detail_min_zoom` on that do not touch `detail_bbox`, and shows the parent tile there. Without `detail_bbox` there is no detail window and `maxzoom` is 12. The story caps itself at z12, the crystal page at z14, or z13 on touch devices.
+
 ### 2.2 Geology — served as `terrain/geology/{z}/{x}/{y}.pbf` + `terrain/geology/tiles.json`
 
 Served layout (ADR 0006): individual MVT tiles exported from `geology-dolomites.pmtiles` (pipeline intermediate in `data/processed/terrain/`), described by TileJSON `terrain/geology/tiles.json` with `vector_layers: [{ id: "units" }]`. Tiles are gzip-free raw MVT so any static host serves them without content-encoding configuration.
 
-Coverage finding 2026-09-12: the CC0 South Tyrol layer contains only the province's published CARG sheets (66,133 features, equal to the server's numberMatched). It covers Schlern/Sciliar, Sella, Rosengarten, Seiser Alm, Geisler/Odle, Drei Zinnen and Prati di Stuores, but not Latemar, Marmolada, Bletterbach, Bolzano, Brixen, or anything in Trentino or Belluno.
+**v2, licence.** The provincial geology is treated as CC BY-SA (ADR 0008). The merged tiles are published under CC BY-SA 4.0: `meta.license` says so, the attribution names the Ufficio Geologia e prove materiali with a link to the licence and "(modified)", and no public text calls the layer CC0.
 
-Vector PMTiles (MVT), layer `units`, zoom 8 to 13, merged from every open vector geological map whose licence permits redistribution of derived tiles. Each feature carries `source` (dataset id). Priority, where a lower source only fills area that no higher source covers (so no area has double polygons): 1 `bz-geology-carg` South Tyrol CARG (CC0, 1:25,000 from 1:10,000 survey), 2 `pat-geology-carta-geologica` Trentino (CC BY 4.0, 1:10,000), 3 `veneto-litologia-250k` Veneto lithology (IODL 2.0, 1:250,000), 4 `swisstopo-geocover` swisstopo GeoCover (swisstopo OGD terms, 1:25,000; Swiss strip), 5 `ispra-geologia-100k-inspire` ISPRA Carta Geologica d'Italia 1:100,000 (CC BY 4.0; South Tyrol outside the CARG sheets, Lombardy and Friuli edges), 6 `geosphere-geologicunits-500k` GeoSphere Austria (CC BY 4.0, 1:500,000; Austria). The meta lists each source with `scale`, `scale_denominator` and a `scale_note` for maps coarser than 1:25,000, whose polygons must not be read as detailed mapping at z11-13.
+**v2, merged polygons.** Within one tile, polygons with identical attributes are one feature. Coverage and the set of units stay the same; clients must not count features.
+
+Coverage finding 2026-09-12: the South Tyrol layer contains only the province's published CARG sheets (66,133 features, equal to the server's numberMatched). It covers Schlern/Sciliar, Sella, Rosengarten, Seiser Alm, Geisler/Odle, Drei Zinnen and Prati di Stuores, but not Latemar, Marmolada, Bletterbach, Bolzano, Brixen, or anything in Trentino or Belluno.
+
+Vector PMTiles (MVT), layer `units`, zoom 8 to 13, merged from every open vector geological map whose licence permits redistribution of derived tiles. Each feature carries `source` (dataset id). Priority, where a lower source only fills area that no higher source covers (so no area has double polygons): 1 `bz-geology-carg` South Tyrol CARG (treated as CC BY-SA 3.0, 1:25,000 from 1:10,000 survey), 2 `pat-geology-carta-geologica` Trentino (CC BY 4.0, 1:10,000), 3 `veneto-litologia-250k` Veneto lithology (IODL 2.0, 1:250,000), 4 `swisstopo-geocover` swisstopo GeoCover (swisstopo OGD terms, 1:25,000; Swiss strip), 5 `ispra-geologia-100k-inspire` ISPRA Carta Geologica d'Italia 1:100,000 (CC BY 4.0; South Tyrol outside the CARG sheets, Lombardy and Friuli edges), 6 `geosphere-geologicunits-500k` GeoSphere Austria (CC BY 4.0, 1:500,000; Austria). The meta lists each source with `scale`, `scale_denominator` and a `scale_note` for maps coarser than 1:25,000, whose polygons must not be read as detailed mapping at z11-13.
 
 Geometry (2026-09-12): all sources form one polygon coverage (boundaries noded together, each face given to the highest-priority polygon containing it), so neighbouring units share edges and no polygon is dropped. z13 is unsimplified; at z8-z12 units smaller than about one tile pixel are merged into the neighbour with the longest shared edge (the area stays covered and shows that neighbour's attributes) and the coverage is simplified topologically (`shapely.coverage_simplify`). Tiles are clipped with a 16/4096-unit buffer. `data/scripts/terrain/check_geology_tiles.py` samples random points on the served tiles and reports per zoom covered, dated, missing versus z13 and tile bytes; the meta embeds its before/after results under `verification.served_tiles_check`.
 
@@ -74,6 +88,7 @@ Until the merged archive exists, `geology-suedtirol.pmtiles` stays in place with
 - `index.json`: `{ "ages_ka": [120, 119, "...", 0], "path_pattern": "terrain/ice/{ka}.webp", "bounds": [minLon, minLat, maxLon, maxLat], "crs": "EPSG:3857", "size": [w, h], "thickness_size": [w, h], "native_resolution_m": 1000, "render_scale": 2, "encoding": "rgba-colorized", "thickness_stops_m": [[0, "transparent"], [50, "..."], "..."], "run": "alpcyc.1km.epica.pp", "resolution_m": 1000 }`
 - `{ka}.webp`: lossless WebP, RGBA at twice the native 1 km model resolution (bilinear), already colorized and alpha-blended by thickness so the app can drop it into a MapLibre `image` source using `bounds` as the four corners (in lon/lat, but the image itself must be rendered in Web Mercator so it drapes correctly). Areas with thickness below 10 m are fully transparent.
 - Also `thickness/{ka}.png`: 16-bit grayscale PNG (metres, 0..65535) at native 1 km resolution (`thickness_size`), same bounds, for numeric readouts. The app reads `path_pattern` and sizes from `index.json` and never hardcodes them.
+- **v2:** `encoding: "alpha"`, `size: [320, 232]`, `render_scale: 1`. The colour channels are all 0 and the alpha channel is the same function of thickness as before (the fourth value of each entry in `thickness_stops_m`). The app colours the frame from alpha. Everything else in `index.json` stays.
 
 ### 2.4 Vector overlays — `terrain/`
 
@@ -82,6 +97,49 @@ Until the merged archive exists, `geology-suedtirol.pmtiles` stays in place with
 - `lgm-extent.geojson`: LGM ice extent polygon(s) clipped to the Alps; source in `meta.json`.
 - `faults.geojson`: DISS 3.3.1 sources clipped; `properties.name`, `type`.
 - `localities.geojson`: hand-curated points from `content/localities.yaml` (GSSPs, geosites, viewpoints); `properties.id`, `kind`, `name`, `source_ref`. Built by `data/scripts/content/build_localities.py`; entries without `source_url` and `verified` are skipped. Metadata in `localities.meta.json`.
+
+### 2.5 Rock groups for the highlights (v2)
+
+`SceneState.highlight` paints units by code, never by age. The lists live in the terrain engine; this is their source of truth. Computed 2026-12-24 from the z11 tiles, 11.3-12.3 E, 46.25-46.75 N; not yet reviewed by a geologist.
+
+```
+reefs:                          (--reef at .78)
+  bz-geology-carg:              SCI, SCIa, CTR, CAT, CATa, CAT1, TRR, TRRa
+  pat-geology-carta-geologica:  SCI, SCII, SCIIa, SCIS, SCISa, SCIb, CTR
+  veneto-litologia-250k:        "20"   (mixed class, also holds younger Cassian dolomite: draw at .45, note in the key)
+  ispra-geologia-100k-inspire:  GU_667, GU_668, GU_680, GU_1179
+volcanics:                      (--crystal at .72)
+  bz-geology-carg:              VAB, VABa, VABc, VABd
+  pat-geology-carta-geologica:  IMFb, IMFc, IMFd, IMFe, IMFf, IMFg
+  veneto-litologia-250k:        "22 b"
+  ispra-geologia-100k-inspire:  GU_671
+```
+
+Key text for the reefs: "Reef rock of the Middle Triassic, interpreted". The upper part of the Sella is younger and stays dark.
+
+### 2.6 Peak names — `terrain/peaks.geojson` (v2)
+
+Built from `content/peaks.yaml` (top level `peaks:`, a list of entries with `id`, names, coordinates, `source_url` and `verified`). One Point feature per summit, properties:
+
+| Property | Content |
+|---|---|
+| `id` | from the list below |
+| `name_de`, `name_it` | names in full, abbreviations of the official list written out; both always filled |
+| `name_lld` | Ladin name, only for summits in and around Val Gardena; otherwise null |
+| `ele_m` | integer, or null when the official height and the highest 2.5 m cell within 60 m differ by more than 15 m |
+| `rank` | 1 = most important; the smaller rank wins when names collide |
+
+Label text: the name in the page language (English pages use the German name), then " / " and `name_lld` if it is filled and different, and the height on a second line if it is filled ("Langkofel / Sas Lonch", "3181 m").
+
+Ids that scenes may use. WP-E delivers all of them or reports the ones it cannot verify; engines ignore unknown ids:
+
+`schlern`, `santnerspitze`, `rosengarten`, `vajolettuerme`, `latemar`, `marmolada`, `langkofel`, `plattkofel`, `grohmannspitze`, `fuenffingerspitze`, `zahnkofel`, `piz-boe`, `pisciadu`, `sassongher`, `grosse-cirspitze`, `puezspitze`, `piz-duleda`, `col-dala-pieres`, `sass-rigais`, `furchetta`, `seceda`, `peitlerkofel`, `tullen`, `raschoetz`, `puflatsch`, `monte-parei`
+
+The letters come from `/fonts/source-serif-4-600.woff2`, a Latin-1 subset: it has ë, ä, ö, ü, ß, à, è, ì, ò, ù, but not ć, ń, š or ž.
+
+### 2.7 Aerial photo — `terrain/ortho/{z}/{x}/{y}.webp` (v2)
+
+Aerial photo 2023 of the Province of Bolzano, z12-14 in the detail window of section 2.1, 512 px WebP, transparent outside South Tyrol. `tiles.json` as in section 2.1 with `bounds`. Label `observed`, licence CC BY 4.0, "(modified)". Loaded only when the reader switches it on. The package may be dropped: a client treats a missing `tiles.json` as "no photo" and hides the button.
 
 ## 3. Curves — `curves/`
 
@@ -98,7 +156,9 @@ Each file: `{ "dataset_id": "...", "label": "modeled", "x": "ma" | "ka", "unit":
 
 ## 5. Content — built from `content/` at build time
 
-`content/timeline/*.yaml` (schema in `content/README.md`, plus the `scene` block below) is read by Astro at build time; no runtime YAML parsing. Scene block:
+### 5.1 Chapters
+
+`content/timeline/*.yaml` (schema in `app/src/lib/content/schema.ts`; files that start with `_` are not chapters; the `scene` block is below) is read by Astro at build time; no runtime YAML parsing. Scene block:
 
 ```yaml
 scene:
@@ -115,10 +175,162 @@ scene:
     - { id: "earthbyte-muller2019", label: modeled, source_ref: "muller-2019", style: "boundaries" }
 ```
 
+**v2:** `scene.look: day | dusk` sets the terrain light of the chapter. `scene.emphasis` is deprecated; beats use `highlight`.
+
 Optional `emphasis` (added 2026-09-12): `emphasis: { age_start_ma: 247.0, age_end_ma: 237.0 }` (older bound first). The terrain view emphasises geological units whose mapped age range (`age_min_ma`..`age_max_ma`) lies entirely within the interval and dims the rest; the geology key names it "Rocks mapped as <interval>". Containment, not overlap, is deliberate: units with very wide envelopes (for example "Paleozoico (?) - Mesozoico (?)", 66-538.8 Ma) overlap almost any interval and would otherwise be painted as rocks of that age. Engines without age-coloured data ignore it.
 
 `source_ref` on a layer (in `scene.layers` and `map_state.layers`) is a bibliography key or, for a layer merged from several sources, a list of keys (added 2026-09-12; a plain string stays valid). The legend shows the single short cite, or "n sources" linking to the Sources section with every short cite in its tooltip and accessible name; the Sources section lists every key.
 
+### 5.2 Beats (v2)
+
+A chapter is a title card and a few beats. A beat is one claim, at least one source and one change on the map. The state is in the YAML, the text in the three narrative files.
+
+```yaml
+scene:
+  view: terrain
+  time: { unit: ka, start: 120, end: 0 }
+  look: day
+  camera: { terrain: { lon: 11.45, lat: 46.45, zoom: 8.9, pitch: 55, bearing: 20 } }
+  layers: [ ... ]
+  beats:
+    - id: ice-at-24-ka                 # lower-case words with hyphens, unique in the chapter
+      camera: { lon: 11.35, lat: 46.5, zoom: 10, pitch: 60, bearing: 20 }   # flat; globe: { lat, lon, distance }
+      camera_phone: { ... }            # optional; without it terrain zoom is 0.7 lower
+      look: dusk                       # day | dusk
+      highlight: null                  # reefs | volcanics | null
+      labels: [schlern, langkofel]     # peak ids of section 2.6, most important first, at most 8; phones show 4
+      layers: [ ... ]                  # replaces the whole list
+      time: 24                         # anchor, in scene.time.unit
+      sources: [seguinot-2018]         # bibliography keys, at least one
+      action: crystals                 # crystals | latitude-guess | time-machine
+```
+
+Only `id` and `sources` are required. **A field that is left out keeps what the previous beat showed**; the first beat starts from the chapter's scene, with no highlight and no names. `highlight: null` and `labels: []` switch off again. A new `camera` without `camera_phone` also ends the previous beat's phone camera. `time`, `sources` and `action` are never carried over.
+
+**Time.** A beat with `time` is an anchor: that time is shown when its card is at the reading position. Before the first anchor, between anchors and after the last one, time runs linearly with the scroll distance, from `scene.time.start` to `scene.time.end`. Two beats with the same `time` hold the clock.
+
+**Text.** In `content/narrative/<lang>/<file>.md`, matched by the front matter `chapter`:
+
+```markdown
+---
+chapter: ice-ages
+---
+
+<!-- beat:ice-at-24-ka -->
+In the model, about 2,150 m of ice lay above Bolzano 24,000 years ago [@seguinot-2018].
+```
+
+Citations keep the form `[@key]` or `[@a; @b]`. In a beat the printed number is the position of the key in the beat's `sources`.
+
+**Facts.** What the Source control shows. Each entry of the chapter's `facts` names its beat with `beat: <id>`, and its `source_ref` must be one of that beat's `sources`. New optional fields: `label` (honesty label), `method` (how a value computed by this project was obtained), and `value` may be `{ en, de, it }` where it contains words. `value` holds the exact number with unit and uncertainty.
+
+**Checks.** They fail `astro build`; the dev server prints them. For every chapter with beats: beat ids equal and in the same order in the YAML and all three languages; no text before the first beat; no empty beat; at most 45 words in English, 55 in German and Italian (citations do not count); every source in the bibliography; every cited key in the beat's `sources`; cameras match the view; anchors in order and inside `scene.time`; every fact has a beat, text in three languages and is not pending. `strict: true` in `content/timeline/_checks.yaml` adds: no pending fact in any chapter, at most 1,900 English words in all beats together, every peak id in `content/peaks.yaml`.
+
+**About the data.** The former first chapter is `content/narrative/<lang>/about-data.md` with `chapter: about-data`, without beats and without a timeline file. Pages read it with `loadNarrative('about-data', locale)`.
+
+### 5.3 Interface strings (v2)
+
+| File | Prefix in the app | Owner |
+|---|---|---|
+| defaults in `app/src/lib/content/ui-strings.ts` | none (`nav.*`, `sheet.*`, `label.*`) | frozen |
+| `content/ui/{lang}.json` | none; wins over the defaults | WP-D |
+| `content/ui/stage/{lang}.json` | `stage.` | WP-A |
+| `content/ui/play/{lang}.json` | `play.` | WP-C |
+| `content/ui/crystals/{lang}.json` | `crystals.` | WP-F |
+
+The JSON may be nested; keys become dot paths, so `{ "key": { "open": "Key" } }` in `stage/en.json` is `stage.key.open`. Do not write the prefix in the file. A key that is missing or empty in one of the three languages fails the build. The only exception is `ics_names`: the English names come from the chart itself.
+
 ## 6. Component API — `app/src/lib/scene-api.ts`
 
 Both engines implement `SceneEngine` from that file. The story controller only talks to that interface.
+
+**v2.** All additions are optional members, so callers test for them (`engine.onPick?.(...)`).
+
+| Member | Engine | Meaning |
+|---|---|---|
+| `SceneState.look`, `highlight`, `labels`, `ageMap` | terrain | light, painted rock group (section 2.5), peak ids (section 2.6), full age map with its key |
+| `SceneState.padding` | both | pixels covered at each edge; the camera centres in the rest |
+| `onPick` | terrain | the rock under a press, or null when the pick is cleared |
+| `onContext` | both | WebGL context lost or restored |
+| `latitudeGuess`, `showLatitudes` | globe | the latitude toy |
+
+`RockPick` copies the tile attributes of section 2.2: `ageBasis` is `age_basis`; both ages are null for `withheld` and `none`. The interval is always shown as an interval, never as one year.
+
+Engine options are engine-specific. Agreed between WP-B and WP-F: `createTerrainEngine({ maxTileZoom })` (12 in the story, 14 on the crystal page, 13 there on touch devices) and `getMap()` on the terrain engine for the crystal layers.
+
+## 7. Crystals of Val Gardena — `crystals/` (v2)
+
+Written by `data/scripts/crystals/`, read by `/[lang]/crystals/`. Decision and label: ADR 0007. Every file in this folder is CC BY-SA 4.0 (ADR 0008), except the photos, which keep their own licence. Area: E 697000-716000, N 5151500-5166000, EPSG:25832.
+
+### 7.1 Score
+
+```
+score    = host x (0.4 + 0.6 x exposure)
+class    = 0 "no known reason" below 0.20 | 1 "possible" from 0.20 | 2 "favourable" from 0.45
+host     = bedrock: value of the unit (VABa 1.0, VABc 0.7, VABd 0.4, fo 0.4, all others 0)
+           loose ground: 0.6 x mean host value of the ground uphill
+exposure = the larger of (slope - 15) / 20, clamped to 0..1, and 1 within one cell of a stream with more than 10 ha of catchment
+```
+
+Outside mapped geology there is no score: "not assessed". Slope and uphill share are rounded to their stored steps **before** scoring, so the browser can repeat the sum exactly.
+
+### 7.2 Files
+
+| File | Content |
+|---|---|
+| `meta.json` | the standard fields plus those below |
+| `grid.bin` | gzip bytes (read with `DecompressionStream`; the file has no content encoding of its own). Four Uint8 planes of `cols x rows`, row 0 at the north, in the order of `meta.grid.planes` |
+| `classes.geojson` | dissolved cells, `properties: { "class": 1 | 2 }`, all parts, unsimplified |
+| `units.json` | `[{ i, code, name_de, name_it, name_en, host, strength, quote_de, quote_it, loose }]`; `strength` is `strong | inferred | weak | none`; quotes are literal from the map or null |
+| `zones.geojson` | `properties: { zone: "park" | "seiser-alm" | "trentino", name_de, name_it }`, simplified to 10 m |
+| `finds.json` | `[{ id, names: { de, it, lad }, minerals: [mineral id], display, lat, lon, radius_m, host_basis, source_ref, source_url, statement: { en, de, it } }]` |
+| `minerals.json` | `[{ id, name: { en, de, it }, formula, photo, photo_credit: { author, license, url }, finds: [find id], note: { en, de, it } }]`; `photo` and `photo_credit` are null without a local open photo |
+| `photos/*.webp` | `<name>-480.webp` and `<name>-960.webp`; `photo` in `minerals.json` is `<name>` |
+
+`meta.json`:
+
+```json
+{
+  "dataset_id": "crystal-favourability-v1", "label": "interpreted", "license": "CC BY-SA 4.0",
+  "source_ref": "...", "attribution": "...", "generated": "YYYY-MM-DD", "script": "data/scripts/crystals/...",
+  "recipe": { "host": { "VABa": 1.0, "VABc": 0.7, "VABd": 0.4, "fo": 0.4 }, "loose_factor": 0.6,
+              "base": 0.4, "exposure_weight": 0.6, "slope_deg": [15, 35], "stream_ha": 10, "cuts": [0.2, 0.45] },
+  "grid": { "cols": 950, "rows": 725, "cell_m": 20, "epsg": 25832, "origin": [697000, 5166000],
+            "planes": ["unit", "slope", "upslope", "flags"],
+            "lonlat_to_colrow": { "lon0": 0, "lat0": 0, "col": [0, 0, 0, 0, 0, 0], "row": [0, 0, 0, 0, 0, 0] },
+            "fit_error_m": 0 },
+  "areas_km2": { "mapped": 0, "favourable": 0, "possible": 0, "not_assessed": 0 },
+  "site_check": [ { "id": "...", "score": 0, "class": 0, "favourable_within_100m": true } ],
+  "rules_checked": "2026-12-24"
+}
+```
+
+(The zeros stand for numbers the script writes.)
+
+- `grid.origin`: easting of the west edge, northing of the north edge.
+- `lonlat_to_colrow`: with x = lon - `lon0` and y = lat - `lat0`, col = c0 + c1 x + c2 y + c3 x² + c4 xy + c5 y², the same for row. (0, 0) is the north-west corner of the first cell; the cell is `floor(col)`, `floor(row)`. The largest error `fit_error_m` stays under 2 m.
+
+### 7.3 Planes
+
+| Plane | Value |
+|---|---|
+| `unit` | `i` in `units.json`; 0 = no mapped unit |
+| `slope` | degrees, rounded to 2-degree steps |
+| `upslope` | 0-200 = mean host value uphill x 200 |
+| `flags` | bits 0-1 class; bit 2 within one cell of a stream; bit 3 loose ground; bit 4 mapped; bits 5-7 zone |
+
+Zone: 0 South Tyrol elsewhere, 1 nature park, 2 Seiser Alm plan, 3 Trentino, 4 Veneto. A park wins over the plan where they overlap. Monuments are not a zone: the client reads them from `finds.json`.
+
+### 7.4 Finds
+
+| `display` | Which | Coordinates |
+|---|---|---|
+| `ring` | the four official monuments 033_P13 to 033_P16 | from the register, `radius_m: 100`, called "our estimate" because the register gives no accuracy |
+| `area` | frommer-lahn 500 m, pufler-loch 500 m, dialer-agate 700 m, jenderbach 1,000 m | the museum's own point, soft circle |
+| `text` | every other local record | `lat`, `lon` and `radius_m` are null; no gazetteer point is shipped |
+
+Within 250 m of a monument the place card leads with the documented site and never shows a bare "no known reason".
+
+### 7.5 Checks
+
+Before rounding the script must give: mapped 263.8 km2, favourable 13.5 (5.1 %), possible 9.3 (3.5 %), not assessed 11.7; 033_P13 = 1.00, 033_P16 = 0.40, 033_P14 and 033_P15 = 0 at the exact point; 3 of 4 sites with favourable ground within 100 m. After rounding, which is what is published: favourable 13.4 km2, possible 9.4 km2, the four sites unchanged. A test recomputes the class of every cell from the planes and `meta.recipe` and compares it with the stored bits.

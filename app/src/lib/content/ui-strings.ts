@@ -174,7 +174,12 @@ function flatten(obj: unknown, prefix = '', out: Strings = {}): Strings {
 
 function readJson(...parts: string[]): unknown {
   const file = path.join(CONTENT_DIR, 'ui', ...parts);
-  return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
+  if (!fs.existsSync(file)) return {};
+  try {
+    return JSON.parse(fs.readFileSync(file, 'utf8'));
+  } catch (err) {
+    throw new Error(`[ui strings] content/ui/${parts.join('/')}: ${(err as Error).message}`);
+  }
 }
 
 function loadFiles(locale: Locale): Strings {
