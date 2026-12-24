@@ -116,6 +116,8 @@
   const onList = () => view === 'list' && !info;
   /** the part of the address that is on screen */
   let shown = '';
+  /** a step back is on its way: Escape reaches the sheet and this page, and a second one would leave the page */
+  let going = false;
   function note(hash: string, push = onList(), over: Entry['info'] = null) {
     const up = onList() ? 0 : entry().up;
     history[push ? 'pushState' : 'replaceState']({ up: up === undefined ? up : up + Number(push), info: over } satisfies Entry, '', hash ? `#${hash}` : location.pathname);
@@ -123,6 +125,7 @@
   }
   /** Show what the address says: at the start, and on the browser's Back and Forward. */
   function follow() {
+    going = false;
     if (document.documentElement.classList.contains('list-open')) list(false);
     const hash = location.hash.slice(1), over = entry().info ?? null;
     if (hash !== shown) {
@@ -251,9 +254,9 @@
   /** One step back, the same as the browser's Back; a card that a link opened has no list below it yet. */
   function back() {
     const { up } = entry();
-    if (info) history.back();
-    else if (up) history.go(-up);
-    else { note(''); showList(); }
+    if (!info && !up) { note(''); return showList(); }
+    if (!going) history.go(info ? -1 : -up!);
+    going = true;
   }
 
   /** Phones: closing a card brings the list back; closing the list shows the whole map. */
