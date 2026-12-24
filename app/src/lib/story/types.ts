@@ -27,6 +27,10 @@ export interface Shot {
   guess: boolean;
   /** time anchor in the chapter's unit */
   time: number | null;
+  /** the opening's view again: no room is left for the card */
+  opening?: boolean;
+  /** inside a bubble in the lava below `camera` */
+  hollow?: { width_cm: number; pitch: number; bearing: number; grow: number } | null;
 }
 
 export interface ClientChapter {

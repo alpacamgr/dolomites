@@ -40,6 +40,8 @@ export interface Beat {
   /** bibliography keys; [@key] links in `html` carry the position in this list (from 1) */
   sources: string[];
   action: BeatAction | null;
+  opening: boolean;
+  hollow: BeatDef['hollow'] | null;
   html: string;
   /** facts for the Source control: exact value, uncertainty, label */
   facts: Fact[];
@@ -74,6 +76,8 @@ export function loadBeats(ch: LoadedChapter, locale: Locale): Beat[] {
       time: b.time ?? null,
       sources: b.sources,
       action: b.action ?? null,
+      opening: b.opening ?? false,
+      hollow: b.hollow ?? null,
       html: renderMarkdown(text?.beats.find((t) => t.id === b.id)?.text ?? '', b.sources).html,
       facts: (ch.facts ?? []).filter((f) => f.beat === b.id),
     };

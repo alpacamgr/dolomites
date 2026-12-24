@@ -26,14 +26,22 @@
     "today": "oggi"
   },
   "beat": {
-    "crystals": "Dove potrebbero essere cresciuti i cristalli?",
+    "crystals": "Dove potrebbero essere cresciuti i cristalli in Val Gardena?",
     "press_keyboard": "Scegli una roccia con la tastiera"
+  },
+  "hollow": {
+    "note": "Cavità inventata. Forme e ordine dei cristalli secondo uno studio del 1910.",
+    "undated": "Senza data",
+    "undated_what": "per questi cristalli",
+    "lava": "La lava: circa 238 milioni di anni"
   },
   "source": {
     "open": "Fonte",
     "method": "Come è stato ottenuto il valore"
   },
   "key": {
+    "hollow": "Cavità nella lava",
+    "hollow_note": "Questa cavità, la sua grandezza, la luce e il posto di ogni cristallo sono inventati. Le forme dei cristalli e l'ordine in cui crescono seguono la fonte.",
     "open": "Legenda",
     "title": "Che cosa vedi",
     "relief": "Rilievo: osservato. Luce e colore: illustrativi.",

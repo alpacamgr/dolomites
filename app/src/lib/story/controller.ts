@@ -15,6 +15,7 @@
  */
 import type { EngineStatus, SceneState, ViewPadding } from '../scene-api';
 import { createEngineManager, type EngineManager, type Health } from './engineManager';
+import { createHollowSlot } from './hollowSlot';
 import { buildTrack, type Frame, type Place, type Track, type View } from './track';
 import type { ClientChapter } from './types';
 
@@ -59,6 +60,7 @@ interface StartOptions {
   stage: HTMLElement;
   globeEl: HTMLElement;
   terrainEl: HTMLElement;
+  hollowEl: HTMLElement;
   /** false: no engines, the stage shows still pictures */
   threeD: boolean;
   /** passed to the engine factories (strings, locale, ICS intervals) */
@@ -97,6 +99,9 @@ export function startStory(opts: StartOptions): StoryController {
   const em = opts.threeD
     ? createEngineManager({ globe: opts.globeEl, terrain: opts.terrainEl }, { reduceMotion: reduced.matches, engineOptions: opts.engineOptions })
     : null;
+  const hollow = em && createHollowSlot(opts.hollowEl, { light: coarse.matches, reduced: reduced.matches });
+  /** from this many cards before the hollow on it is made ready */
+  const HOLLOW_AHEAD = 4;
 
   // ---- layout ----------------------------------------------------------------------------
   let screen = 1;
@@ -209,6 +214,9 @@ export function startStory(opts: StartOptions): StoryController {
       // the opening warms the globe itself, while its picture stands still
       if (em.isMounted(other.view) || f.chapter > 0) whenIdle(load);
     }
+    const toHollow = track.stops.findIndex((s) => s.shot.hollow) - f.stop;
+    if (toHollow <= HOLLOW_AHEAD) whenIdle(() => { void hollow!.warm(); });
+    else if (coarse.matches && toHollow > 2 * HOLLOW_AHEAD) hollow!.release();
     if (coarse.matches && f.chapter >= lastGlobe + 2) em.release('globe');
     else if (f.view === 'terrain' && f.chapter === lastGlobe + 1) whenIdle(() => { void em.warm('globe'); });
   }
@@ -225,13 +233,14 @@ export function startStory(opts: StartOptions): StoryController {
     if (em) {
       if (instant) em.cut();
       em.frame(f);
+      hollow!.frame(f.hollow);
       for (const view of ['globe', 'terrain'] as const) {
         if (f.stops[view] === undefined || f.stops[view] === shown[view]) continue;
         if (view !== f.view && !state.live) continue; // the first picture comes first
         shown[view] = f.stops[view];
         const job = em.apply(sceneState(f, view));
         if (view !== f.view) continue;
-        applied = job;
+        applied = f.hollow ? Promise.all([job, hollow!.warm()]).then(() => {}) : job;
         whenIdle(() => { if (f.stop === state.frame.stop) prepare(f); });
       }
     }
@@ -358,6 +367,7 @@ export function startStory(opts: StartOptions): StoryController {
       velocity = 0;
     }
     em?.resize();
+    hollow?.resize();
     schedule();
   });
   ro.observe(narrative);
@@ -415,6 +425,7 @@ export function startStory(opts: StartOptions): StoryController {
       events.abort();
       ro.disconnect();
       em?.destroy();
+      hollow?.release();
     },
   };
 }

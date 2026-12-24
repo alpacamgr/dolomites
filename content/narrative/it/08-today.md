@@ -9,5 +9,17 @@ La linea esterna mostra fin dove arrivavano i ghiacciai intorno al 1850 [@reinth
 <!-- beat:nine-glaciers-left -->
 Alla fine degli anni Cinquanta le Dolomiti avevano 33 ghiacciai. Solo da nove a dodici sono ancora considerati ghiacciai montani. I nove misurati si sono ridotti da 4,11 chilometri quadrati negli anni Ottanta a 1,81 nel 2023. Il più grande è qui, sulla Marmolada [@securo-2025].
 
+<!-- beat:same-view -->
+La vista dell'inizio, nell'ultima luce. Ora la conosci: scogliere di un mare caldo, lava scura, valli che erano piene di ghiaccio. La roccia sale ancora, uno o due millimetri all'anno [@sanchez-2018]. La sua luce rossa della sera ha un nome ladino: Enrosadira [@altabadia-enrosadira].
+
+<!-- beat:lava-meadow -->
+Laggiù, sopra la Val Gardena, c'è l'Alpe di Siusi. Una parte è la lava scura che circa 238 milioni di anni fa scese nel mare. Il gas vi lasciò delle bolle [@brandner-2016]. Entriamo in una.
+
+<!-- beat:lining-and-analcime -->
+All'inizio la bolla è vuota. Poi i minerali si depositano sulla parete. All'Alpe di Siusi sotto i cristalli può esserci uno strato verde. L'analcime bianco, con 24 facce, è tra i primi a crescerci sopra [@himmelbauer-1910].
+
+<!-- beat:needles-and-plates -->
+Poi viene la natrolite, in ciuffi di aghi sottili, e per ultime le lamine di apofillite. Uno studioso lesse quest'ordine nel 1910 su campioni dell'Alpe di Siusi [@himmelbauer-1910]. La lava è datata [@brandner-2016]. Per i cristalli non abbiamo trovato un'età.
+
 <!-- beat:your-turn -->
-Il ghiaccio se ne va, e la roccia continua a salire, di uno o due millimetri all'anno [@sanchez-2018]. Questa storia non ha un'ultima pagina. Sotto di te ci sono la Val Gardena e l'Alpe di Siusi, dove un tempo la lava scorreva nel mare. Dove potrebbero essere cresciuti i cristalli? Tocca a te.
+Questa cavità l'abbiamo inventata. La lava intorno è vera, e ci puoi camminare [@brandner-2016]. Dove potrebbero essere cresciuti i cristalli in Val Gardena?

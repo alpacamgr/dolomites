@@ -22,6 +22,7 @@ const LAYERS: Record<string, Pick<KeyEntry, 'id' | 'kind' | 'color' | 'note'>> =
   'diss-3-3-1': { id: 'faults', kind: 'line', color: '#b8321a', note: true },
   'scotese-paleodem-2018-v2': { id: 'globe', kind: 'relief', color: '', note: true },
   'scotese-wright-2018-model': { id: 'plates', kind: 'line', color: '#f3a58f', note: true },
+  'lava-hollow': { id: 'hollow', kind: 'fill', color: '#5b7f6b', note: true },
 };
 
 export function keyEntries(shot: Shot): KeyEntry[] {

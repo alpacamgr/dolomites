@@ -64,8 +64,8 @@ export interface TerrainEngine extends SceneEngine {
   onContext(cb: (s: 'lost' | 'restored') => void): () => void;
   /**
    * Hand the strength of one layer to the caller, 0 to 1, on every frame if need be: a dataset id, a highlight
-   * ('reefs', 'volcanics'), 'look' (0 day, 1 dusk) or 'space' (1 the light and
-   * colours of the globe). While it is held, the engine neither fades it nor changes it with the state; null gives it back, and it goes to what the state asks for with the engine's own fade.
+   * ('reefs', 'volcanics'), 'look' (0 day, 1 dusk), 'space' (1 the light and
+   * colours of the globe) or 'evening' (dusk goes on: 0.5 the last glow, 1 night). While it is held, the engine neither fades it nor changes it with the state; null gives it back, and it goes to what the state asks for with the engine's own fade.
    * The layer has to be named in a state or in `preload` before, so that its data are there.
    */
   setLayerProgress(id: string, value: number | null): void;
@@ -371,7 +371,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   function drawLook() {
     lookChanged = false;
     const quiet = Math.max(...Object.keys(HIGHLIGHTS).map((id) => fades.get(id)?.value ?? 0));
-    const v = mixLooks(fades.get('look')!.value, quiet, fades.get('space')!.value);
+    const v = mixLooks(fades.get('look')!.value, quiet, fades.get('space')!.value, fades.get('evening')!.value);
     const m = map!;
     m.setPaintProperty('color-relief', 'color-relief-color', v.relief as never, { validate: false });
     m.setPaintProperty('valley-shade', 'color-relief-color', v.veil as never, { validate: false });
@@ -957,6 +957,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (!s) return;
     fadeTo('look', s.look === 'dusk' ? 1 : 0);
     fadeTo('space', 0);
+    fadeTo('evening', 0);
     const shown = new Map(s.layers.map((l) => [canonical(l.id), l.opacity ?? 1]));
     for (const id of Object.keys(OVERLAYS)) if (installed.has(id)) fadeTo(id, shown.get(id) ?? 0);
     if (ice) {
@@ -1051,7 +1052,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       center: [(w + e) / 2, (s + n) / 2],
       zoom: 8,
       minZoom: 7,
-      maxZoom: maxTileZoom + 1,
+      // the story goes on down to where the rock of its last scene covers the map (story/track.ts)
+      maxZoom: options.maxTileZoom ? maxTileZoom + 1 : 14.2,
       maxPitch: MAX_PITCH,
       // at pitch 0 the view never leaves the elevation data; pitched views end in fog
       maxBounds: [[w, s], [e, n]],
@@ -1067,7 +1069,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       centerClampedToGround: !pageOwnsFinger,
     });
     m.getCanvasContainer().appendChild(cross);
-    for (const id of ['look', 'space']) addFade(id, LOOK_MS, () => { lookChanged = true; });
+    for (const id of ['look', 'space', 'evening']) addFade(id, LOOK_MS, () => { lookChanged = true; });
 
     m.on('terrain', tuneTerrain);
     m.on('dataloading', () => setLoading(true));

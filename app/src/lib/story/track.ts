@@ -10,9 +10,13 @@
  *  - Time runs with every pixel of a chapter that has a clock, from its first to its last anchor. The cards are anchors
  *    of a monotone curve, not stops; the distance between two cards grows with the time between them (NarrativeSection).
  *  - Between the opening and the first globe card the globe turns back from today to 300 Ma.
+ *  - The end comes back to the opening's camera and passes exactly through it. From there the same path leads down to a
+ *    bubble in the lava, one zoom level after the other. The rock of the hollow (lib/hollow) fades in over the map while
+ *    both show the same dark ground at the same scale.
  *  - Light, painted rock and data layers ease along the same spline as the camera. Names, key and the card of the
  *    moment change once, in the middle of a gap.
  */
+import type { HollowCamera } from '../hollow';
 import type { GlobeCamera, TerrainCamera, TimeUnit, ViewPadding } from '../scene-api';
 import { toMa, type ClientChapter, type Shot } from './types';
 
@@ -30,6 +34,8 @@ export interface Frame {
   alpha: number;
   /** strengths of the terrain's lights, painted rock and layers (`setLayerProgress`), 0 to 1 */
   strengths: Record<string, number>;
+  /** the bubble in the lava and its opacity over the terrain */
+  hollow: { alpha: number; camera: HollowCamera } | null;
   time: { unit: TimeUnit; value: number };
   /** what the age numeral reads, Ma */
   shownMa: number;
@@ -75,6 +81,14 @@ const RISE = [{ at: 0.24, scale: 0.75, turn: 0.7 }, { at: 0.42, scale: 5, turn: 
 const REWIND = [0.5, 1];
 /** The first card of the globe has the whole Earth of today before it. */
 const SPACE: GlobeCamera = { lat: 24, lon: 14, distance: 2.7 };
+/** Zoom levels over which the rock of the hollow comes in over the map. */
+const ROCK = [13, 14.1];
+/** The way down into the rock is even: waypoints by share of the way. */
+const PLUNGE = [0.2, 0.4, 0.6, 0.8];
+/** The opening's view again: waypoints on both sides, by share of the shorter gap, moved by this share of the way between the neighbours. */
+const PASS = { at: 0.36, move: 0.13 };
+/** Evening light at and around that view, from dusk over the last glow to night. */
+const EVENING = { before: 0.04, at: 0.5, after: 0.66, land: 0.86 };
 /** Rates of time between two pairs of cards differ at most this much; between them the curve adds a little. */
 const RATE_SPREAD = 2.2;
 
@@ -140,6 +154,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     look: look === 'dusk' ? 1 : 0, reefs: highlight === 'reefs' ? 1 : 0, volcanics: highlight === 'volcanics' ? 1 : 0,
     ...Object.fromEntries(layerIds.map((id) => { const l = layers.find((x) => x.id === id); return [id, l ? l.opacity ?? 1 : 0]; })),
   });
+  const again = stops.find((s) => s.shot.opening)?.y ?? Infinity;
   const scaleOfDistance = (d: number) => Math.log2(((d - 1) * EARTH_KM) / (CAMERA_HEIGHTS * height));
   const scaleOfZoom = (zoom: number, lat: number) => Math.log2((KM_PER_PX * cosLat(lat)) / 2 ** zoom);
 
@@ -151,12 +166,17 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   const globePose = (c: GlobeCamera, p: ViewPadding): Pose => ({ lon: c.lon, lat: c.lat, scale: scaleOfDistance(fitted(c.distance, p)), pitch: 0, bearing: 0, ...p });
 
   function poseOf(s: Stop): Pose {
-    const p = s.chapter === 0 ? NONE : screen.padding;
+    const p = s.chapter === 0 || s.shot.opening ? NONE : screen.padding;
+    const { hollow } = s.shot;
+    const inside = { evening: hollow ? 1 : s.shot.opening ? EVENING.at : s.y > again ? EVENING.land : 0, grow: hollow?.grow ?? 0 };
     const own = phone && s.shot.cameraPhone;
     const c = own || s.shot.camera;
-    if ('distance' in c) return { ...globePose(c, p), ...strengthsOf(s.shot) };
+    if ('distance' in c) return { ...globePose(c, p), ...strengthsOf(s.shot), ...inside };
     const zoom = c.zoom - (phone && !own ? PHONE_ZOOM : 0);
-    return { lon: c.lon, lat: c.lat, scale: scaleOfZoom(zoom, c.lat), pitch: c.pitch, bearing: c.bearing, ...p, ...strengthsOf(s.shot) };
+    const camera = hollow
+      ? { scale: Math.log2((hollow.width_cm * 1e-5) / Math.min(width - p.left - p.right, height - p.top - p.bottom)), pitch: hollow.pitch, bearing: hollow.bearing }
+      : { scale: scaleOfZoom(zoom, c.lat), pitch: c.pitch, bearing: c.bearing };
+    return { lon: c.lon, lat: c.lat, ...camera, ...p, ...strengthsOf(s.shot), ...inside };
   }
 
   /** The scale at which the terrain just covers the screen, straight from above the Alps. MapLibre keeps the middle of the whole screen inside too. */
@@ -194,8 +214,31 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     // the short way round from the camera before
     const last = nodes.at(-1)?.pose.bearing ?? pose.bearing;
     pose.bearing = last + wrap180(pose.bearing - last);
+    if (s.shot.hollow && before && !before.shot.hollow) {
+      const from = nodes.at(-1)!.pose;
+      for (const t of PLUNGE) {
+        const mid = Object.fromEntries(Object.keys(pose).map((k) => [k, lerp(from[k], pose[k], t)]));
+        nodes.push({ y: lerp(before.y, s.y, t), pose: { ...mid, evening: 1, grow: 0 } });
+      }
+    }
     nodeOf.push(nodes.push({ y: s.y, pose }) - 1);
   });
+  const passing = stops.findIndex((s) => s.shot.opening);
+  if (passing > 0) {
+    // the mean of two waypoints that lie opposite each other is the view itself: the path goes exactly through it
+    const at = nodeOf[passing];
+    const [a, { y, pose }, c] = nodes.slice(at - 1, at + 2);
+    const way = PASS.at * Math.min(y - a.y, c.y - y);
+    const beside = (side: number): Node => ({ y: y + side * way, pose: {
+      ...pose, ...Object.fromEntries(['lon', 'lat', 'scale', 'pitch', 'bearing'].map((k) => [k, pose[k] + side * PASS.move * (c.pose[k] - a.pose[k])])),
+      evening: side < 0 ? EVENING.before : EVENING.after,
+    } });
+    nodes.splice(at, 1, beside(-1), nodes[at], beside(1));
+    for (let i = passing; i < nodeOf.length; i++) nodeOf[i] += i === passing ? 1 : 2;
+  }
+  // the page goes on after the last card, and so does the camera
+  const end = nodes.at(-1)!;
+  if (stops.at(-1)!.shot.hollow) nodes.push({ y: end.y + 0.7 * height, pose: { ...end.pose, scale: end.pose.scale - 0.12, bearing: end.pose.bearing - 9, grow: 1 } });
   const keys = Object.keys(nodes[0].pose);
   /** beyond both ends: the path starts and ends exactly in the first and the last camera */
   const mirror = (a: Pose, b: Pose): Pose => Object.fromEntries(keys.map((k) => [k, 2 * a[k] - b[k]]));
@@ -265,6 +308,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     }
     const leg = still ? undefined : legs.find((l) => l.from === i);
     const pose = still ? poseOf(stops[i]) : poseAt(y);
+    const rock = stops[i].view === 'terrain' && pose.scale < rockFrom ? 1 - ramp(rockTo, rockFrom, pose.scale) : 0;
     let alpha = stops[i].view === 'terrain' ? 1 : 0;
     let space = 0;
     const cameras: Frame['cameras'] = {};
@@ -281,9 +325,10 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       cameras.globe = globeCamera(alpha === 1 ? ready.globe : pose);
       cameras.terrain = terrainCamera(alpha === 0 ? ready.terrain : pose, cover);
     } else {
-      if (!still && next && along(y) - nodeOf[i] > 0.5) stop++;
+      const crosses = next?.shot.hollow && !stops[i].shot.hollow;
+      if (!still && next && (crosses ? rock > 0.5 : along(y) - nodeOf[i] > (nodeOf[i + 1] - nodeOf[i]) / 2)) stop++;
       const { view } = stops[stop];
-      cameras[view] = (view === 'globe' ? globeCamera(pose) : terrainCamera(pose)) as never;
+      cameras[view] = (view === 'globe' ? globeCamera(pose) : terrainCamera(rock === 1 ? (covered ??= poseAtScale(rockTo)) : pose)) as never;
       states[view] = stop;
     }
     const { chapter, shot, view } = stops[stop];
@@ -292,10 +337,22 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const flying = leg && y < leg.y1 - 0.55 * height;
     const { subject, time: own } = chapters[chapter];
     return {
-      stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) }, time,
+      stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, evening: clamp01(pose.evening), ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) },
+      hollow: rock ? { alpha: rock, camera: { scale: 2 ** pose.scale * 1000, pitch: pose.pitch, bearing: pose.bearing, padding: paddingOf(pose), grow: clamp01(pose.grow) } } : null,
+      time,
       shownMa: view === 'globe' || own.start !== own.end ? toMa(time.unit, time.value) : 0,
       interval: subject && own.start === own.end && !flying ? subject : null,
     };
+  }
+
+  /** Where the rock covers the map, the map stands still. */
+  const [rockFrom, rockTo] = ROCK.map((zoom) => scaleOfZoom(zoom, stops.at(-1)!.shot.camera.lat));
+  let covered: Pose | undefined;
+  function poseAtScale(scale: number): Pose {
+    let [lo, hi] = [stops.at(-1)!.y, stops.at(-1)!.y];
+    lo = again;
+    for (let i = 0; i < 30; i++) { const mid = (lo + hi) / 2; if (poseAt(mid).scale > scale) lo = mid; else hi = mid; }
+    return poseAt(hi);
   }
 
   /** The camera in a flight where the terrain is `depth` zoom levels deeper than at its first possible height. */
