@@ -41,12 +41,12 @@ export const SCENES: Record<string, 'sea' | 'rise'> = {
  * Seiser Alm, looks at the slope of the Schlern from inside the water and comes up again on the way to the Latemar.
  */
 export const WAYS: { after: string; way: number; camera: TerrainCamera; phone?: Partial<TerrainCamera> }[] = [
-  { after: 'reef-rock', way: 0.36, camera: { lon: 11.62, lat: 46.53, zoom: 12.5, pitch: 74, bearing: 125, elevation: REEF_SEA } },
-  { after: 'reef-rock', way: 0.62, camera: { lon: 11.602, lat: 46.52, zoom: 14.1, pitch: 83, bearing: 158, elevation: 2330 } },
-  { after: 'reef-rock', way: 0.82, camera: { lon: 11.594, lat: 46.517, zoom: 14.5, pitch: 85, bearing: 184, elevation: 2090 }, phone: { bearing: 176 } },
-  { after: 'depth-beside-the-schlern', way: 0.2, camera: { lon: 11.584, lat: 46.512, zoom: 14.5, pitch: 85, bearing: 208, elevation: 2070 }, phone: { bearing: 196 } },
-  { after: 'depth-beside-the-schlern', way: 0.48, camera: { lon: 11.58, lat: 46.505, zoom: 13.8, pitch: 82, bearing: 202, elevation: 2360 }, phone: { bearing: 186 } },
-  { after: 'depth-beside-the-schlern', way: 0.72, camera: { lon: 11.578, lat: 46.43, zoom: 12.4, pitch: 75, bearing: 200, elevation: REEF_SEA }, phone: { bearing: 184, zoom: 12.1 } },
+  { after: 'reef-rock', way: 0.28, camera: { lon: 11.62, lat: 46.53, zoom: 12.5, pitch: 74, bearing: 125, elevation: REEF_SEA } },
+  { after: 'reef-rock', way: 0.51, camera: { lon: 11.602, lat: 46.52, zoom: 14.1, pitch: 83, bearing: 158, elevation: 2330 } },
+  { after: 'reef-rock', way: 0.79, camera: { lon: 11.594, lat: 46.517, zoom: 14.5, pitch: 85, bearing: 184, elevation: 2090 }, phone: { bearing: 176 } },
+  { after: 'depth-beside-the-schlern', way: 0.17, camera: { lon: 11.584, lat: 46.512, zoom: 14.5, pitch: 85, bearing: 208, elevation: 2070 }, phone: { bearing: 196 } },
+  { after: 'depth-beside-the-schlern', way: 0.53, camera: { lon: 11.58, lat: 46.505, zoom: 13.8, pitch: 82, bearing: 202, elevation: 2360 }, phone: { bearing: 186 } },
+  { after: 'depth-beside-the-schlern', way: 0.77, camera: { lon: 11.578, lat: 46.43, zoom: 12.4, pitch: 75, bearing: 200, elevation: REEF_SEA }, phone: { bearing: 184, zoom: 12.1 } },
   // the Latemar stays in the middle of its card before the camera turns back to the lava
   { after: 'pace-of-the-latemar', way: 0.36, camera: { lon: 11.585, lat: 46.4, zoom: 12.1, pitch: 69, bearing: 190, elevation: REEF_SEA }, phone: { bearing: 182, zoom: 11.4 } },
   // the peaks stand: from low down, before the camera draws back

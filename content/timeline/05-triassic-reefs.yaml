@@ -133,19 +133,19 @@ scene:
       action: time-machine
     - id: depth-beside-the-schlern
       # below the surface; the way down and up again is in app/src/lib/story/sea.ts
-      lead: 4.5
+      lead: 2.7
       camera: { lon: 11.589, lat: 46.514, zoom: 14.5, pitch: 85, bearing: 204, elevation: 2030 }
       camera_phone: { lon: 11.589, lat: 46.514, zoom: 14.5, pitch: 85, bearing: 190, elevation: 2030 }
       labels: [schlern]
       sources: [brandner-keim-2011]
     - id: pace-of-the-latemar
-      lead: 4
+      lead: 2.4
       camera: { lon: 11.578, lat: 46.368, zoom: 12.35, pitch: 70, bearing: 197, elevation: 2480 }
       camera_phone: { lon: 11.576, lat: 46.366, zoom: 11.7, pitch: 66, bearing: 186, elevation: 2480 }
       labels: [latemar, rosengarten, schlern, langkofel, marmolada]
       sources: [spahn-2013, bosellini-2003]
     - id: lava-with-bubbles
-      lead: 2.4
+      lead: 1.5
       camera: { lon: 11.65, lat: 46.53, zoom: 11.6, pitch: 60, bearing: 165 }
       camera_phone: { lon: 11.655, lat: 46.52, zoom: 10.4, pitch: 58, bearing: 165 }
       highlight: volcanics

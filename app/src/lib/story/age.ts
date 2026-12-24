@@ -26,13 +26,15 @@ export function createAgeReader(locale: string, strings: Record<string, string>,
     return { period: ends.map(name).join(' – '), color: use[0]?.color };
   }
 
-  return (ma: number, interval: AgeInterval | null): AgeReadout => {
+  /** `clock`: a big numeral, which gives an interval up to today both ends; in a sentence it reads "35 million years ago to today" */
+  return (ma: number, interval: AgeInterval | null, clock = false): AgeReadout => {
     if (interval && interval.start_ma > 0) {
       const { start_ma, end_ma } = interval;
       const [older, younger, unit] = start_ma < 1 ? [start_ma * 1e6, end_ma * 1e6, 'years'] : [start_ma, end_ma, 'million_years'];
+      const both = clock || end_ma > 0;
       return {
-        numeral: end_ma > 0 ? `${whole.format(older)}–${whole.format(younger)}` : whole.format(older),
-        unit: s(`${unit}_${end_ma > 0 ? 'ago' : 'to_today'}`),
+        numeral: both ? `${whole.format(older)}–${whole.format(younger)}` : whole.format(older),
+        unit: s(`${unit}_${both ? 'ago' : 'to_today'}`),
         ...period(interval),
       };
     }

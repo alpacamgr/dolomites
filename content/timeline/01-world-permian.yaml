@@ -101,13 +101,13 @@ scene:
     - { id: scotese-paleodem-2018-v2, label: interpreted, source_ref: scotese-2018 }
   beats:
     - id: one-continent
-      time: 296
+      time: 294
       sources: [scotese-2018]
     - id: bolzano-volcanoes
-      time: 286
+      time: 284.5
       camera: { lat: -3, lon: 25, distance: 2 }
       sources: [marocchi-2008, brandner-keim-2011, chiaro-2024, scotese-2018]
     - id: last-eruption
-      time: 276
+      time: 275
       camera: { lat: 0, lon: 27, distance: 1.75 }
       sources: [chiaro-2024, wifo-2026, scotese-2018]

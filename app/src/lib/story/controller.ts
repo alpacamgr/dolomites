@@ -8,7 +8,8 @@
  *    the spring has settled.
  *  - A card is at its reading position when its top is `scroll-margin-top` below the top of the screen. The
  *    same CSS value places native `#chapter-…` links, so jumps, links and the track agree.
- *  - Jumps of up to two screens scroll. Longer ones, and scrollbar drags or End, cut through ink.
+ *  - Whoever scrolls sees the film run, however hard the wheel or the finger throws the page: the camera only runs
+ *    faster. Jumps of up to six screens fly. Longer ones, and scrollbar drags, Home or End, cut through ink.
  *  - A turned phone or a new window size makes the page longer or shorter: the reader keeps the place in the
  *    story, not the scroll position. A browser bar that folds changes neither the stage nor the cards.
  *  - The hash follows the chapter (`replaceState`), so the language links keep the place.
@@ -70,8 +71,14 @@ interface StartOptions {
 /** Spring rate per second. A wheel sends steps that need smoothing; a finger already moves smoothly. */
 const SPRING_WHEEL = 8;
 const SPRING_TOUCH = 13;
-/** Further behind than this many screens the camera does not chase the page, it cuts. */
+/** The browser scrolls to a chapter in under a second, the camera takes about two. */
+const SPRING_FLIGHT = 4;
+/** A page that nobody scrolls by hand and that is further ahead than this many screens has jumped: the camera cuts. */
 const CUT_SCREENS = 2.2;
+/** A jump up to this long is a flight. */
+const FLY_SCREENS = 6.5;
+/** These keys scroll like the wheel. */
+const SCROLL_KEYS = [' ', 'PageUp', 'PageDown', 'ArrowUp', 'ArrowDown'];
 const INK_MS = 200;
 /** The opening's camera turns this far, once, starting from the still picture. */
 const DRIFT_DEG = 5;
@@ -151,6 +158,8 @@ export function startStory(opts: StartOptions): StoryController {
   // ---- state -----------------------------------------------------------------------------
   let y = window.scrollY;
   let velocity = 0;
+  /** the reader scrolls by hand, or a jump is flown: the camera follows and never cuts, until it has caught up */
+  let follow: 'hand' | 'flight' | null = null;
   let lastT = 0;
   let scheduled = false;
   let destroyed = false;
@@ -273,17 +282,19 @@ export function startStory(opts: StartOptions): StoryController {
     lastT = now;
     const target = window.scrollY;
     if (!hold && !anchor) {
-      if (Math.abs(target - y) > CUT_SCREENS * screen) void cut(null);
-      else if (reduced.matches) y = target;
-      else {
+      if (!follow && Math.abs(target - y) > CUT_SCREENS * screen) void cut(null);
+      else if (reduced.matches) { y = target; follow = null; }
+      else if (y !== target) {
         // critically damped spring, solved exactly for this time step
-        const w = coarse.matches ? SPRING_TOUCH : SPRING_WHEEL;
+        const w = follow === 'flight' ? SPRING_FLIGHT : coarse.matches ? SPRING_TOUCH : SPRING_WHEEL;
         const x = y - target;
         const k = (velocity + w * x) * dt;
         const e = Math.exp(-w * dt);
         velocity = (velocity - w * k) * e;
         y = target + (x + k) * e;
-        if (Math.abs(y - target) < 0.2 && Math.abs(velocity) < 2) { y = target; velocity = 0; }
+        // more than a screen behind it gains on the page by the spring's rate once more
+        y += Math.sign(target - y) * Math.max(0, Math.abs(target - y) - screen) * (1 - e);
+        if (Math.abs(y - target) < 0.2 && Math.abs(velocity) < 2) { y = target; velocity = 0; follow = null; }
       }
     }
     if (!hold) render(now);
@@ -320,8 +331,8 @@ export function startStory(opts: StartOptions): StoryController {
   }
 
   function goTo(top: number) {
-    if (reduced.matches || Math.abs(top - window.scrollY) > 2 * screen) void cut(top);
-    else window.scrollTo({ top, behavior: 'smooth' });
+    if (reduced.matches || Math.abs(top - window.scrollY) > FLY_SCREENS * screen) void cut(top);
+    else { follow = 'flight'; window.scrollTo({ top, behavior: 'smooth' }); }
   }
 
   function goToChapter(index: number) {
@@ -347,6 +358,11 @@ export function startStory(opts: StartOptions): StoryController {
   window.addEventListener('scrollend', () => { pending = null; }, { signal });
   // another jump, link or finger takes over from the one in progress
   for (const type of ['wheel', 'touchstart']) window.addEventListener(type, () => { pending = null; }, { passive: true, signal });
+  for (const type of ['wheel', 'touchmove']) window.addEventListener(type, () => { follow = 'hand'; }, { passive: true, signal });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Home' || e.key === 'End') follow = null;
+    else if (SCROLL_KEYS.includes(e.key) && !e.ctrlKey && !e.metaKey) follow = 'hand';
+  }, { signal });
   document.addEventListener('click', (e) => {
     const link = (e.target as Element).closest<HTMLAnchorElement>('a[href^="#chapter-"]');
     if (!link || e.ctrlKey || e.metaKey || e.shiftKey) return;

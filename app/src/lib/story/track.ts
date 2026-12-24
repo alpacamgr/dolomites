@@ -42,7 +42,7 @@ export interface Frame {
   time: { unit: TimeUnit; value: number };
   /** what the age numeral reads, Ma */
   shownMa: number;
-  /** the numeral reads the chapter's subject interval instead of one age */
+  /** the numeral reads the subject interval of the card or chapter instead of one age */
   interval: { start_ma: number; end_ma: number } | null;
 }
 
@@ -79,7 +79,7 @@ const FADE_LEVELS = 1.4;
 const LIGHT_LEVELS = 1.7;
 /** The flights between the views, by share of the way: scale 1 = where the terrain covers the screen. */
 const DIVE = [{ at: 0.36, scale: 5.5, pad: 0.5 }, { at: 0.68, scale: 0.8, pad: 0 }];
-const RISE = [{ at: 0.19, scale: 0.62, turn: 0.75 }, { at: 0.38, scale: 3, turn: 0.35 }, { at: 0.52, scale: 13, turn: 0.1 }, { at: 0.66, scale: 0, turn: 0 }];
+const RISE = [{ at: 0.27, scale: 0.62, turn: 0.72 }, { at: 0.46, scale: 3, turn: 0.32 }, { at: 0.6, scale: 13, turn: 0.1 }, { at: 0.75, scale: 0, turn: 0 }];
 /** Share of the way from the opening to the first globe card in which time runs back. */
 const REWIND = [0.5, 1];
 /** The first card of the globe has the whole Earth of today before it. */
@@ -92,8 +92,10 @@ const PLUNGE = [0.2, 0.4, 0.6, 0.8];
 const PASS = { at: 0.36, move: 0.13 };
 /** Evening light at and around that view, from dusk over the last glow to night. */
 const EVENING = { before: 0.04, at: 0.5, after: 0.66, land: 0.86 };
-/** Rates of time between two pairs of cards differ at most this much; between them the curve adds a little. */
-const RATE_SPREAD = 2.2;
+/** Rates of time between two pairs of cards differ at most this much. */
+const RATE_SPREAD = 2.75;
+/** The clock changes its pace over this many pixels on both sides of a card, and runs evenly in between. */
+const TURN = 220;
 
 const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
@@ -137,6 +139,17 @@ function even(points: Point[]): Point[] {
   }
   let value = points[0][1];
   return [points[0], ...run(hi).map((dv, i): Point => [points[i + 1][0], (value -= dv)])];
+}
+
+/** The same broken line with its corners rounded off: next to a card the mean of both paces, so that no pace is ever higher or lower than on the line. */
+function rounded(points: Point[]): Point[] {
+  return points.flatMap(([y, v], i): Point[] => {
+    const [before, after] = [points[i - 1], points[i + 1]];
+    if (!before || !after) return [[y, v]];
+    const w = Math.min(TURN, 0.45 * (y - before[0]), 0.45 * (after[0] - y));
+    const [a, b] = [v + ((before[1] - v) * w) / (y - before[0]), v + ((after[1] - v) * w) / (after[0] - y)];
+    return [[y - w, a], [y, (a + 2 * v + b) / 4], [y + w, b]];
+  });
 }
 
 /** Share of the way from the last card to the end at which each time of a tail is reached. */
@@ -334,7 +347,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     }
     run.from = paced[0][0];
     run.to = paced.at(-1)![0];
-    const at = curve(paced, [1, 0.55]);
+    const at = curve(rounded(paced), [1, 0.75]);
     run.at = (y) => Math.max(end, at(y));
   }
   const globeRun = runs.find((r) => chapters[r.first].view === 'globe');
@@ -399,7 +412,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       hollow: rock ? { scale: 2 ** pose.scale * 1000, pitch: pose.pitch, bearing: pose.bearing, padding: paddingOf(pose), grow: clamp01(pose.grow), cover: rock } : null,
       sea: seaAt(y), time,
       shownMa: view === 'globe' || running || own.start !== own.end ? toMa(time.unit, time.value) : 0,
-      interval: subject && own.start === own.end && !flying ? subject : null,
+      interval: subject && own.start === own.end && !flying ? shot.subject ?? subject : null,
     };
   }
 

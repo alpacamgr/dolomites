@@ -27,6 +27,8 @@ const FIRST_FADE_MS = 900;
 const REST_MS = 400;
 /** the first picture is shown after this long even if a tile is still missing */
 const FIRST_WAIT_MS = 6000;
+/** a picture that another engine stands in for is shown after this long: coarse is better than the wrong place */
+const STAND_IN_MS = 300;
 const wait = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 
 interface Slot {
@@ -186,7 +188,7 @@ export function createEngineManager(
     if (kind === 'terrain') setStrengths();
     const settled = engine.setState(state);
     if (!slot.ready) {
-      if (first || standIn) await Promise.race([settled, wait(FIRST_WAIT_MS)]);
+      if (first || standIn) await Promise.race([settled, wait(first ? FIRST_WAIT_MS : STAND_IN_MS)]);
       if (slot.engine !== engine) return;
       slot.ready = true;
       ease(reduceMotion ? FADE_REDUCED_MS : first ? FIRST_FADE_MS : LATE_FADE_MS);

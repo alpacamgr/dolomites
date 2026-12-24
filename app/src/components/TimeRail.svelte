@@ -57,7 +57,7 @@
 
   let axisW = $state(1000);
   let stopX = $derived(relax(stops.map((c) => (c.x / 100) * axisW), 26, 12, axisW - 12));
-  let age = $derived(readAge(shownMa, interval));
+  let age = $derived(readAge(shownMa, interval, true));
   let marker = $derived(xPct(shownMa, spec));
   let span = $derived(interval ? [xPct(interval.start_ma, spec), xPct(interval.end_ma, spec)] : null);
   const label = (i: number) => `${t('rail.chapter').replace('{n}', String(i)).replace('{total}', String(chapters.length - 1))}: ${chapters[i].title}`;
