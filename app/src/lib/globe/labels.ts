@@ -1,7 +1,6 @@
 /**
- * Words on the globe, as HTML over the canvas: the marker's name, the equator, the labelled parallels
- * of the latitude toy and the handle that drags the marker. Real text stays sharp, uses the page's
- * fonts and can be read by a screen reader; only `transform` changes while the globe moves.
+ * Words on the globe, as HTML over the canvas: the marker's name and the equator. Real text stays sharp,
+ * uses the page's fonts and can be read by a screen reader; only `transform` changes while the globe moves.
  */
 import * as THREE from 'three';
 import { lonLatToVec3 } from './geo';
@@ -11,7 +10,6 @@ const EDGE = '-webkit-text-stroke:4px #10141d;paint-order:stroke fill;stroke-lin
 
 export class Labels {
   readonly root = document.createElement('div');
-  readonly handle = document.createElement('div');
   private readonly items = new Set<{ el: HTMLElement; at: THREE.Vector3; dx: number; dy: number }>();
   private readonly v = new THREE.Vector3();
   private w = 1;
@@ -19,9 +17,6 @@ export class Labels {
 
   constructor() {
     this.root.style.cssText = 'position:absolute;inset:0;overflow:hidden;pointer-events:none';
-    this.handle.style.cssText = 'position:absolute;left:0;top:0;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;'
-      + 'cursor:ns-resize;pointer-events:auto;touch-action:none;display:none';
-    this.root.append(this.handle);
   }
 
   /** `dx`, `dy`: pixels from the point to the middle of the left edge of the text. */
@@ -36,11 +31,6 @@ export class Labels {
     return item;
   }
 
-  remove(item: { el: HTMLElement }) {
-    item.el.remove();
-    this.items.delete(item as never);
-  }
-
   resize(w: number, h: number) { this.w = w; this.h = h; }
 
   /** Screen position of a point on the globe, in CSS pixels; null behind the limb. */
@@ -50,15 +40,12 @@ export class Labels {
     return { x: ((this.v.x + 1) / 2) * this.w, y: ((1 - this.v.y) / 2) * this.h };
   }
 
-  frame(camera: THREE.PerspectiveCamera, handleAt: THREE.Vector3 | null) {
+  frame(camera: THREE.PerspectiveCamera) {
     for (const i of this.items) {
       const s = this.project(i.at, camera, 1.12);
       i.el.style.opacity = s ? '1' : '0';
       if (s) i.el.style.transform = `translate(${(s.x + i.dx).toFixed(1)}px,${(s.y + i.dy - 8).toFixed(1)}px)`;
     }
-    const s = handleAt && this.project(handleAt, camera);
-    this.handle.style.display = s ? 'block' : 'none';
-    if (s) this.handle.style.transform = `translate(${s.x.toFixed(1)}px,${s.y.toFixed(1)}px)`;
   }
 
   static onParallel(latDeg: number, lonDeg: number, out: THREE.Vector3): THREE.Vector3 {

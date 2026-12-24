@@ -16,7 +16,7 @@ import { toMa } from '@/lib/story/types';
 interface Props { chapter: LoadedChapter; beats: BeatData[]; locale: Locale; next?: LoadedChapter }
 
 const { chapter, beats, locale, next } = Astro.props;
-const { unit, start, end } = chapter.scene.time;
+const { unit, start, end, tail } = chapter.scene.time;
 const age = createAgeReader(locale, loadUi(locale), loadIcs())(0, {
   start_ma: chapter.subject_age_start_ma ?? toMa(unit, start),
   end_ma: chapter.subject_age_end_ma ?? toMa(unit, end),
@@ -26,6 +26,7 @@ const flight = next && next.scene.view !== chapter.scene.view;
 const times = [start, ...beats.map((b) => b.time), end];
 const legs = times.slice(1).map((t, i) => {
   if (flight && i === beats.length) return '--d: var(--flight)';
+  if (tail && i === beats.length) return `--d: calc(${tail.reduce((sum, t) => sum + t.scroll, 0)} * var(--${unit}))`;
   return start === end || t === null || times[i] === null ? undefined : `--d: calc(${times[i] - t} * var(--${unit}))`;
 });
 ---

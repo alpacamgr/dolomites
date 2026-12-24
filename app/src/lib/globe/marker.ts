@@ -13,7 +13,6 @@ const POINTS = 61;
 const TRAIL_RADIUS = 1.004;
 const MARKER_RADIUS = 1.006;
 const PAPER = 0xfff6e8;
-const GLOW = 0xf0a067;
 
 const vertexShader = /* glsl */ `
   attribute float age;
@@ -37,7 +36,6 @@ export class Marker {
   private readonly today: THREE.Vector3;
   private readonly q = new Float32Array(4);
   private readonly spot = new THREE.Group();
-  private readonly tint: THREE.MeshBasicMaterial[] = [];
   private readonly path = Array.from({ length: POINTS }, () => new THREE.Vector3());
   private readonly side = new THREE.Vector3();
   private readonly trail: THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
@@ -51,12 +49,11 @@ export class Marker {
       const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ color, transparent: true, opacity, depthWrite: false, depthTest: false }));
       m.renderOrder = order;
       this.spot.add(m);
-      return m.material;
     };
     // in CSS pixels; frame() scales them to the screen
     mesh(new THREE.CircleGeometry(12, 48), 0x0a0d14, 0.42, 5);
-    this.tint.push(mesh(new THREE.RingGeometry(7.4, 9.2, 48), PAPER, 1, 6));
-    this.tint.push(mesh(new THREE.CircleGeometry(3.4, 32), PAPER, 1, 6));
+    mesh(new THREE.RingGeometry(7.4, 9.2, 48), PAPER, 1, 6);
+    mesh(new THREE.CircleGeometry(3.4, 32), PAPER, 1, 6);
 
     const geom = new THREE.BufferGeometry();
     geom.setAttribute('position', new THREE.BufferAttribute(new Float32Array(POINTS * 6), 3).setUsage(THREE.DynamicDrawUsage));
@@ -81,15 +78,6 @@ export class Marker {
     this.ma = ma;
     for (let i = 0; i < POINTS; i++) this.place(ma + (i / (POINTS - 1)) * TRAIL_MA, this.path[i]);
     this.at.copy(this.path[0]);
-  }
-
-  /** The latitude toy moves the marker along its meridian; null puts it back on its plate. */
-  setGuess(lat: number | null) {
-    this.trail.visible = lat === null;
-    for (const m of this.tint) m.color.setHex(lat === null ? PAPER : GLOW);
-    const p = this.path[0];
-    if (lat === null) this.at.copy(p);
-    else lonLatToVec3(Math.atan2(-p.z, p.x) / (Math.PI / 180), lat, 1, this.at);
   }
 
   /** Keep dot and ribbon at a constant size on screen. `perPx`: radius units per CSS pixel at distance 1. */

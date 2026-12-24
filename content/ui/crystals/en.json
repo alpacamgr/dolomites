@@ -128,7 +128,7 @@
       "none": "No detailed open geological map covers this spot, so we cannot say."
     },
     "rock": "The rock",
-    "map": "Geological map, Autonomous Province of Bolzano",
+    "map": "Geological map of South Tyrol (CARG)",
     "visible": "Can you see it?",
     "bare": "In the photo of 2023, about {pct} % of this square is bare: rock, scree or earth.",
     "covered": "Covered. The photo of 2023 shows grass, trees or buildings.",

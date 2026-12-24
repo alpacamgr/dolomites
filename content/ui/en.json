@@ -107,7 +107,7 @@
       "class_rule": "Age from the deposit type"
     },
     "source": {
-      "bz-geology-carg": "South Tyrol geological map (CARG)",
+      "bz-geology-carg": "Geological map of South Tyrol (CARG)",
       "pat-geology-carta-geologica": "Trentino geological map (PAT)",
       "veneto-litologia-250k": "Veneto lithology map",
       "swisstopo-geocover": "GeoCover geological vector data (swisstopo)",

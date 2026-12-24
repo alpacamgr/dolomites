@@ -99,7 +99,15 @@ review:
   date: ""
 scene:
   view: terrain
-  time: { unit: ka, start: 120, end: 0 }
+  time:
+    unit: ka
+    start: 120
+    end: 0
+    # nearly all the ice of the model melts between 17 and 14 ka, and nothing is left to melt after it
+    tail:
+      - { time: 14, scroll: 15 }
+      - { time: 11, scroll: 4 }
+      - { time: 0, scroll: 8 }
   look: day
   camera:
     terrain: { lon: 11.6, lat: 46.47, zoom: 9.3, pitch: 56, bearing: 20 }

@@ -4,7 +4,6 @@
  *   built-in defaults below          header, sheet, honesty labels
  *   content/ui/{locale}.json         no prefix; wins over the defaults
  *   content/ui/stage/{locale}.json   keys get the prefix "stage."
- *   content/ui/play/{locale}.json    "play."
  *   content/ui/crystals/{locale}.json "crystals."
  *
  * JSON may be nested; keys become dot paths. A key that is missing or empty in one language
@@ -190,7 +189,7 @@ function loadFiles(locale: Locale): Strings {
     else if (KEY_MAP[k]) out[KEY_MAP[k]] = v;
     else if (!k.startsWith('language.')) out[k] = v;
   }
-  for (const part of ['stage', 'play', 'crystals']) flatten(readJson(part, `${locale}.json`), part, out);
+  for (const part of ['stage', 'crystals']) flatten(readJson(part, `${locale}.json`), part, out);
   return out;
 }
 

@@ -33,6 +33,10 @@
     "open": "Source",
     "method": "How this value was obtained"
   },
+  "globe": {
+    "marker": "Dolomites",
+    "equator": "Equator"
+  },
   "key": {
     "open": "Key",
     "title": "What you see",
@@ -43,6 +47,7 @@
     "volcanics": "Lava and other volcanic rock of the Triassic",
     "volcanics_note": "Painted by rock unit from the geological maps.",
     "ice": "Ice in the model",
+    "ice_note": "Height of the ice from a computer model in squares of 1 km. Thin ice is spread over the finer relief of the map. Peaks stand out because of that relief. The stripes follow the modelled flow; single stripes are drawn, not observed.",
     "glaciers_today": "Glaciers in 2003",
     "glaciers_1850": "Glaciers around 1850",
     "faults": "Faults that can cause strong earthquakes",
@@ -68,7 +73,7 @@
     "age": "{older} to {younger} million years old",
     "go": "Go there",
     "older": "Older than this story.",
-    "loose": "Loose ground, younger than the story's rocks.",
+    "loose": "Younger than the rocks of this story.",
     "undated": "The map gives no age for this rock.",
     "withheld": "The map states an age, but it is not reliable enough to use.",
     "interval": "The interval covers the whole rock unit. Nobody can name the year.",

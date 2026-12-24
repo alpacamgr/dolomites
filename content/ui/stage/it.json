@@ -33,6 +33,10 @@
     "open": "Fonte",
     "method": "Come è stato ottenuto il valore"
   },
+  "globe": {
+    "marker": "Dolomiti",
+    "equator": "Equatore"
+  },
   "key": {
     "open": "Legenda",
     "title": "Che cosa vedi",
@@ -43,6 +47,7 @@
     "volcanics": "Lave e altre rocce vulcaniche del Triassico",
     "volcanics_note": "Colorate per unità rocciosa dalle carte geologiche.",
     "ice": "Ghiaccio nel modello",
+    "ice_note": "Altezza del ghiaccio da un modello al computer in quadrati di 1 km. Il ghiaccio sottile è distribuito sul rilievo più fine della mappa. Le cime spuntano per via di quel rilievo. Le strisce seguono il flusso del modello; le singole strisce sono disegnate, non osservate.",
     "glaciers_today": "Ghiacciai nel 2003",
     "glaciers_1850": "Ghiacciai intorno al 1850",
     "faults": "Faglie capaci di forti terremoti",
@@ -68,7 +73,7 @@
     "age": "Da {older} a {younger} milioni di anni",
     "go": "Vai là",
     "older": "Più antica di questa storia.",
-    "loose": "Terreno sciolto, più giovane delle rocce della storia.",
+    "loose": "Più giovane delle rocce di questa storia.",
     "undated": "La carta non indica l'età di questa roccia.",
     "withheld": "La carta indica un'età, ma non è abbastanza affidabile.",
     "interval": "L'intervallo vale per tutta l'unità rocciosa. Nessuno conosce l'anno esatto.",

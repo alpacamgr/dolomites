@@ -288,7 +288,7 @@
       <div class="top" bind:this={panelEl} tabindex="-1">
         {#if view === 'list'}
           <h1>{t('page_title')}</h1>
-          <p class="press">{t('press')}</p>
+          {#if mapState !== 'failed'}<p class="press">{t('press')}</p>{/if}
         {:else}
           {@render arrows()}
           <h2>{title}</h2>

@@ -14,7 +14,6 @@ const html = beat.html.replace(/<a href="#src-[^>]*>(\d+)<\/a>/g, '$1');
 <article class="card beat" data-shot data-beat={beat.id}>
   <Fragment set:html={html} />
   {beat.action === 'crystals' && <a class="btn btn-primary" href={`/${locale}/crystals/`}>{t['stage.beat.crystals']}</a>}
-  {beat.action === 'latitude-guess' && <div data-latitude-guess></div>}
   {beat.action === 'time-machine' && (
     <button type="button" class="btn keyboard-only" data-focus-map>{t['stage.beat.press_keyboard']}</button>
   )}

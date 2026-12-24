@@ -23,8 +23,6 @@ export interface Shot {
   highlight: HighlightId | null;
   labels: string[];
   layers: ClientLayer[];
-  /** the latitude toy is in this card */
-  guess: boolean;
   /** time anchor in the chapter's unit */
   time: number | null;
 }
@@ -33,7 +31,8 @@ export interface ClientChapter {
   id: string;
   title: string;
   view: 'globe' | 'terrain';
-  time: { unit: TimeUnit; start: number; end: number };
+  /** `tail`: how the scroll after the last beat is shared out (docs/04 section 5.2) */
+  time: { unit: TimeUnit; start: number; end: number; tail?: { time: number; scroll: number }[] };
   /** past interval the chapter is about while its map shows today (Ma, older first) */
   subject?: { start_ma: number; end_ma: number };
   /** same order and number as the `[data-shot]` cards of the chapter in the page */

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Does a running build behave? Jumps, one-finger scrolling, lost WebGL contexts, the latitude toy, the language
+ * Does a running build behave? Jumps, one-finger scrolling, lost WebGL contexts, the language
  * switch, tap targets, text sizes, overflow, and what happens when files are missing or the phone is turned
  * (docs/ux/2026-12-v2-brief.md section 12). Exits with 1 on a failure.
  *
@@ -12,10 +12,10 @@
  * its own --port.
  *
  *   layout  seven screen sizes in three languages: overflow, text of 12 px or more, 44 px controls on touch
- *   mouse   1280x720: jumps both ways, toy by keyboard, language switch, lost context of both engines
- *   touch   390x844: jumps, a finger on the picture of every chapter, toy by touch, lost context
+ *   mouse   1280x720: jumps both ways, language switch, lost context of both engines
+ *   touch   390x844: jumps, a finger on the picture of every chapter, lost context
  *   faults  a network gap, blocked files, a context lost out of view, credits after a change of view, a turned phone,
- *           a time jump to the toy. The network is switched off in the browser, not on the server
+ *           time jumps. The network is switched off in the browser, not on the server
  */
 import { launch, sleep, args } from './chrome.mjs';
 
@@ -82,37 +82,6 @@ async function contextLoss(b, where, chapter, view) {
   await b.ev(`document.querySelector('.still button').click()`);
   const back = await b.until(`!document.querySelector('.still') && __s.health === 'ok' && !__s.loading && __gl.ctx.some((c) => c.canvas.closest('.slot[aria-hidden="false"]') && !c.gl.isContextLost() && c.draws)`, 12000);
   check(where, `${view}: the button brings the live map back`, back !== null, back === null ? '' : `${back} ms`);
-}
-
-/** The latitude toy: move the marker, show the answers, every value has a source link. */
-async function toy(b, where, how) {
-  const at = await b.ev(`(() => { const t = document.querySelector('[data-latitude-guess]'); if (!t) return null;
-    const card = t.closest('[data-shot]'); scrollTo({ top: card.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(card).scrollMarginTop), behavior: 'instant' }); return true; })()`);
-  if (!at) { check(where, 'latitude toy is in the page', false); return; }
-  await settle(b);
-  const slider = `[data-latitude-guess] input[type=range]`;
-  if (await b.until(`document.querySelector('${slider}') && !__s.loading`, 10000) === null) { check(where, `toy by ${how}`, false, 'no slider'); return; }
-  const value = () => b.ev(`+document.querySelector('${slider}').value`);
-  const box = (sel) => b.ev(`(() => { const r = ${sel}.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
-  const button = `document.querySelector('[data-latitude-guess] button')`;
-  const handle = `[...document.querySelectorAll('.slot [role=slider]')].at(-1)`;
-  await sleep(1200); // the marker glides to its start
-  const v0 = await value();
-  if (how === 'keyboard') {
-    await b.ev(`${handle}.focus()`);
-    for (let i = 0; i < 5; i++) await b.key('ArrowDown');
-  } else {
-    const [x, y] = await box(handle);
-    await b.swipe([x, y], [x, y + 60], 300);
-  }
-  await sleep(200);
-  const v1 = await value();
-  check(where, `toy by ${how}: the marker on the globe moves`, v1 < v0 - 3, `${v0} to ${v1} degrees`);
-  if (how === 'keyboard') { await b.ev(`${button}.focus()`); await b.key('Enter'); } else await b.tap(...await box(button));
-  await sleep(1500);
-  const links = await b.ev(`[...new Set([...document.querySelectorAll('[data-latitude-guess] a[href^="#src-"]')].map((a) => a.hash))].map((h) => [h, !!document.getElementById(h.slice(1))])`);
-  check(where, `toy by ${how}: four sources, all in the list below`, links.length >= 4 && links.every((l) => l[1]), links.filter((l) => !l[1]).map((l) => l[0]).join(' ') || `${links.length} sources`);
-  if (args.shots) await b.shot(`${args.shots}/toy-${how}.png`);
 }
 
 /** A finger drawn 150 px up over the picture: the page scrolls, the camera stays the story's. */
@@ -309,14 +278,14 @@ async function credits(b, where) {
 
 async function timeJump(b, where) {
   const bad = [];
-  for (const ma of [240, 241, 242]) {
+  for (const ma of [280, 240, 60]) {
     await b.ev(`__story.goToTime(${ma})`);
     await sleep(600);
     await settle(b);
-    const s = await b.ev(`({ beat: document.querySelectorAll('[data-shot]')[__s.frame.stop].dataset.beat, ma: Math.round(__s.shownMa) })`);
-    if (s.beat === 'guess-the-latitude' || Math.abs(s.ma - ma) > 3) bad.push(`${ma} Ma: ${s.beat} at ${s.ma} Ma`);
+    const at = await b.ev('__s.shownMa');
+    if (Math.abs(at - ma) > 0.5) bad.push(`${ma} Ma: lands at ${at.toFixed(1)} Ma`);
   }
-  check(where, 'a time jump lands within 3 Myr, never in the latitude toy', bad.length === 0, bad.join('; '));
+  check(where, 'a time jump lands within half a million years', bad.length === 0, bad.join('; '));
 }
 
 /** Turn the phone and back at every kind of place; then fold the browser bar. */
@@ -385,7 +354,6 @@ for (const [kind, size] of [['mouse', SIZES[4]], ['touch', SIZES[1]]]) {
     const views = await b.ev(`(async () => { const v = []; for (const c of document.querySelectorAll('[data-chapter]')) v.push(c.dataset.chapter); return v; })()`);
     await jumps(b, kind, views.length);
     if (kind === 'touch') await finger(b, kind, views.length);
-    await toy(b, kind, kind === 'touch' ? 'touch' : 'keyboard');
     if (kind === 'mouse') {
       await b.ev('__story.goToChapter(6)');
       await settle(b);

@@ -33,6 +33,10 @@
     "open": "Quelle",
     "method": "So wurde der Wert ermittelt"
   },
+  "globe": {
+    "marker": "Dolomiten",
+    "equator": "Äquator"
+  },
   "key": {
     "open": "Legende",
     "title": "Was du siehst",
@@ -43,6 +47,7 @@
     "volcanics": "Lava und anderes Vulkangestein der Trias",
     "volcanics_note": "Nach Gesteinseinheiten der geologischen Karten eingefärbt.",
     "ice": "Eis im Modell",
+    "ice_note": "Höhe des Eises aus einem Computermodell in Kästchen von 1 km. Dünnes Eis ist über das feinere Relief der Karte verteilt. Gipfel ragen wegen dieses Reliefs heraus. Die Streifen folgen dem Fluss im Modell; einzelne Streifen sind gezeichnet, nicht beobachtet.",
     "glaciers_today": "Gletscher 2003",
     "glaciers_1850": "Gletscher um 1850",
     "faults": "Störungen, die starke Erdbeben auslösen können",
@@ -68,7 +73,7 @@
     "age": "{older} bis {younger} Millionen Jahre alt",
     "go": "Dorthin",
     "older": "Älter als diese Geschichte.",
-    "loose": "Lockerer Boden, jünger als die Gesteine der Geschichte.",
+    "loose": "Jünger als die Gesteine dieser Geschichte.",
     "undated": "Die Karte nennt kein Alter für dieses Gestein.",
     "withheld": "Die Karte nennt ein Alter, das nicht verlässlich genug ist.",
     "interval": "Die Spanne gilt für die ganze Gesteinseinheit. Ein genaues Jahr kennt niemand.",

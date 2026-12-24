@@ -4,7 +4,7 @@ lang: de
 ---
 
 <!-- beat:one-continent -->
-Vor 300 Millionen Jahren hing fast alles Land der Erde zusammen, in einem einzigen Kontinent: Pangaea. Der Punkt markiert das Stück Erdkruste, aus dem einmal die Dolomiten werden. In diesem Modell startet es rund zehn Grad südlich des Äquators [@scotese-2018]. Scrolle weiter, und es macht sich auf den Weg nach Norden.
+Vor rund 300 Millionen Jahren hing fast alles Land der Erde zusammen, in einem einzigen Kontinent: Pangaea. Der Punkt markiert das Stück Erdkruste, aus dem einmal die Dolomiten werden. In diesem Modell startet es rund zehn Grad südlich des Äquators [@scotese-2018]. Scrolle weiter, und es macht sich auf den Weg nach Norden.
 
 <!-- beat:bolzano-volcanoes -->
 Wo heute Bozen liegt, dehnt sich die Erdkruste und reißt auf. Rund zehn Millionen Jahre lang füllen Vulkane die Senke mit Lava und heißer Asche [@marocchi-2008], stellenweise drei Kilometer hoch [@brandner-keim-2011]. Aus dieser Zeit, dem Perm, gibt es in Europa kein größeres Vulkangebiet [@chiaro-2024].

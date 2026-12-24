@@ -389,10 +389,8 @@ export function startStory(opts: StartOptions): StoryController {
     sample: (at) => track.sample(at),
     step(delta) { goToChapter((pending ?? state.chapter) + delta); },
     goToTime(ma) {
-      let top = track.yAt(ma);
+      const top = track.yAt(ma);
       if (top === null) return false;
-      // the latitude toy hides the dot of the Dolomites: go a little further, to where its card has made room
-      while (track.sample(top, reduced.matches).shot.guess) top += 20;
       returnTo = anchorAt(window.scrollY);
       void cut(Math.round(top)).then(() => { state.canReturn = returnTo !== null; emit(); });
       return true;

@@ -1,12 +1,11 @@
 ---
-// Development harness for the globe and the latitude toy; stripped from the build.
-// ?t=240&lat=20&lon=25&dist=2.6&pad=0,0,44,490 (top, right, bottom, left) &toy=1 &bounds=0 &lang=de &ui=0
+// Development harness for the globe; stripped from the build.
+// ?t=240&lat=20&lon=25&dist=2.6&pad=0,0,44,490 (top, right, bottom, left) &bounds=0 &lang=de &ui=0
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Toy from '@/lib/globe/dev/Toy.svelte';
 import { loadUi, pickUi } from '@/lib/content/ui-strings';
 import { LOCALES } from '@/lib/content/schema';
 export const prerender = true;
-const strings = Object.fromEntries(LOCALES.map((l) => [l, pickUi(loadUi(l), ['play.', 'label.'])]));
+const strings = Object.fromEntries(LOCALES.map((l) => [l, pickUi(loadUi(l), ['stage.globe.'])]));
 ---
 <BaseLayout locale="en" title="Globe engine - dev">
   <div id="globe-stage" data-strings={JSON.stringify(strings)}></div>
@@ -16,7 +15,6 @@ const strings = Object.fromEntries(LOCALES.map((l) => [l, pickUi(loadUi(l), ['pl
     <button id="play">Play</button>
     <span id="info"></span>
   </div>
-  <div id="globe-toy" hidden><Toy client:only="svelte" /></div>
   <script>import '@/lib/globe/dev/panel';</script>
   <style is:global>
     html, body { height: 100%; margin: 0; overflow: hidden; background: var(--ink); color: var(--paper); }
@@ -24,7 +22,5 @@ const strings = Object.fromEntries(LOCALES.map((l) => [l, pickUi(loadUi(l), ['pl
     #globe-panel { position: fixed; left: 12px; right: 12px; bottom: 8px; display: flex; gap: 12px; align-items: center; font: var(--type-note); }
     #globe-panel[hidden] { display: none; }
     #globe-panel input { flex: 1; }
-    #globe-toy { position: fixed; left: var(--card-left); top: 90px; width: var(--card-w); box-sizing: border-box; padding: 24px; background: var(--card); border-radius: var(--r-card); }
-    @media (max-width: 900px) { #globe-toy { top: auto; bottom: 40px; padding: 14px 16px; } }
   </style>
 </BaseLayout>

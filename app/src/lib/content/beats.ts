@@ -92,7 +92,7 @@ function beatProblems(ch: LoadedChapter, beats: BeatDef[]): string[] {
   const ids = beats.map((b) => b.id);
   if (new Set(ids).size !== ids.length) out.push(`beat ids are not unique: ${ids.join(', ')}`);
 
-  const { start, end, unit } = ch.scene.time;
+  const { start, end, unit, tail } = ch.scene.time;
   let previous = start;
   for (const b of beats) {
     for (const cam of [b.camera, b.camera_phone]) {
@@ -105,6 +105,10 @@ function beatProblems(ch: LoadedChapter, beats: BeatDef[]): string[] {
       previous = b.time;
     }
     for (const key of b.sources) if (!bibEntry(key)) out.push(`${b.id}: source "${key}" is not in the bibliography`);
+  }
+  if (tail) {
+    const times = [beats.at(-1)!.time ?? NaN, ...tail.map((t) => t.time)];
+    if (times.at(-1) !== end || times.slice(1).some((t, i) => !(t < times[i]))) out.push(`time.tail must run from the time of the last beat to ${end}`);
   }
 
   for (const f of ch.facts ?? []) {

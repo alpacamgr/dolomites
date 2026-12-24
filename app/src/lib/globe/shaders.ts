@@ -27,8 +27,6 @@ export const globeVertexShader = /* glsl */ `
   }
 `;
 
-export const MAX_LATITUDES = 5;
-
 export const globeFragmentShader = /* glsl */ `
   precision highp float;
   uniform sampler2D mapA;      // R height code, G shading (0.5 = flat), B mean of the coast fields towards the younger and the older map, A older - younger
@@ -51,8 +49,6 @@ export const globeFragmentShader = /* glsl */ `
   uniform float ready;         // 0 = neutral sphere, 1 = relief
   uniform vec3 coastCode;      // highest sea code, coast, lowest land code
   uniform vec3 lightDir;       // from the ground to the light
-  uniform vec4 latitudes[${MAX_LATITUDES}]; // latitude, half width of the band (radians), opacity, line width (px)
-  uniform vec3 latitudeColor[${MAX_LATITUDES}];
   uniform float equator;       // opacity of the equator line
 
   varying vec3 vPos;
@@ -180,15 +176,6 @@ export const globeFragmentShader = /* glsl */ `
     float lon = atan(-p.z, p.x);
     float dash = smoothstep(0.42, 0.5, abs(fract(lon * 90.0 / PI) - 0.5) * 2.0);
     color = mix(color, vec3(0.90, 0.84, 0.76), equator * dash * (1.0 - smoothstep(0.4, 1.2, abs(lat) / px)));
-    for (int i = 0; i < ${MAX_LATITUDES}; i++) {
-      vec4 l = latitudes[i];
-      if (l.z <= 0.0) continue;
-      float d = abs(lat - l.x) / px;
-      float line = 1.0 - smoothstep(l.w * 0.5 - 0.4, l.w * 0.5 + 0.6, d);
-      float edge = l.y > 0.0 ? 1.0 - smoothstep(0.3, 1.3, abs(abs(lat - l.x) - l.y) / px) : 0.0;
-      float band = l.y > 0.0 ? 1.0 - smoothstep(-0.5, 0.5, (abs(lat - l.x) - l.y) / px) : 0.0;
-      color = mix(color, latitudeColor[i], l.z * max(line, max(edge * 0.7, band * 0.24)));
-    }
 
     gl_FragColor = vec4(color, 1.0);
     #include <colorspace_fragment>
