@@ -80,7 +80,7 @@ engines.frame(f);
 ```
 
 - Up to 900 px wide it is a bottom sheet with `peek`, `half` and `full`. Wider, **and on landscape phones**, every height except `closed` is the same 340 px panel at the right.
-- `title` stays visible at peek. On the crystal page it is the class in words; rock and rule follow in the first 48 px of the content.
+- `title` stays visible at peek. On the crystal page it is the name of the place, or the answer for the pressed spot; the rule stands at the top of the content.
 - `oncover` gives the covered pixels for `SceneState.padding`. At `full` it stays at the half value, because nothing of the map is visible then.
 - `grabFocus={false}` when a press on the map opens it. Otherwise the focus moves in, and goes back to the button on close.
 - It moves itself to the end of `<body>`, so it lies above stage and cards from wherever you mount it. Style your content in your own component.
@@ -190,8 +190,8 @@ scene:
 ```
 
 - `path` keeps the language links on this page, and they carry your `#p=...` hash along. `phone={false}` leaves room for your own back button and title chip.
-- File formats, planes, bits and the fitted polynomial: docs/04 section 7. Label and wording: ADR 0007.
-- A map press opens the sheet with `height = 'peek'` and `grabFocus={false}`; pass `cover.bottom` to the map as bottom padding.
+- File formats, planes, bits and the fitted polynomial: docs/04 section 7. Label and wording: ADR 0007 and ADR 0010.
+- A map press opens the sheet with `height = 'half'` and `grabFocus={false}`; pass `cover.bottom` to the map as bottom padding.
 
 ## Changed from the brief, and why
 

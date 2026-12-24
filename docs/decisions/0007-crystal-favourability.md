@@ -1,6 +1,6 @@
 # 0007 - Crystal favourability is a ranked score with the label "interpreted"
 
-Date: 2026-12-24 - Status: accepted
+Date: 2026-12-24 - Status: accepted; recipe, classes, check and the ban on place lists superseded by [ADR 0010](0010-crystal-finder.md)
 
 ## Context
 

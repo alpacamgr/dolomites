@@ -34,3 +34,6 @@ processing:
   - step: "One WMS picture per tile z12-14, averaged 2 x 2 to 512 px, WebP quality 78, colours unchanged"
     script: data/scripts/terrain/build_ortho_tiles.py
     output: app/public/data/terrain/ortho/
+  - step: "Zoom 12 tiles joined to one overview picture of 1536 px, WebP quality 72"
+    script: data/scripts/crystals/build_photo_overview.py
+    output: app/public/data/crystals/photo-overview.webp

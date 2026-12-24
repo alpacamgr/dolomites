@@ -1,0 +1,49 @@
+id: crystal-finder-v2
+title: Crystal finder for Val Gardena and the Seiser Alm (derived product)
+provider: "Derived by this project from bz-geology-carg, bz-ortho-2023, bz-dtm-25m, tinitaly-v1-1-10m, bz-crystal-layers, bz-geographical-names, bz-landscape-zones, bz-natural-monuments, pat-geology-carta-geologica and veneto-litologia-250k"
+version: "2, 2026-12-24"
+citation: >-
+  Crystal finder v2, interpreted by this project from the geological map CARG (Provincia autonoma di Bolzano - Alto Adige,
+  CC BY-SA 3.0, modified), the orthophoto of 2023 (Provincia autonoma di Bolzano - Alto Adige, CC BY 4.0, modified), the 2.5 m
+  terrain model and other open layers of the province (CC0) and TINITALY 1.1 (Tarquini et al. 2023, INGV, CC BY 4.0).
+  Finds: research/geology/val-gardena-crystal-occurrences.json.
+doi: ""
+landing_page: ""
+download_url: ""
+download_date: 2026-12-24
+license:
+  name: "CC BY-SA 4.0"
+  url: https://creativecommons.org/licenses/by-sa/4.0/
+  attribution_text: >-
+    Interpreted by this project from the geological map CARG, © Ufficio Geologia e prove materiali, Provincia autonoma di Bolzano
+    (CC BY-SA 3.0, modified); Orthophoto 2023: Provincia autonoma di Bolzano - Alto Adige, CC BY 4.0 (modified); relief 2.5 m,
+    names, streams, trails, land use and protected areas: Provincia autonoma di Bolzano (CC0); TINITALY 1.1, Tarquini et al. 2023, INGV (CC BY 4.0)
+  derivatives_allowed: true
+  share_alike: true
+spatial:
+  crs: EPSG:25832
+  bbox: [11.565, 46.480, 11.823, 46.619]
+  resolution: "20 m grid from 2.5 m relief and photo, E 697000-716000, N 5151500-5166000"
+temporal:
+  coverage: "present; photo of 2023"
+  step: "static"
+format: "JSON, GeoJSON, gzip Uint8 planes (docs/04 sections 7.6 to 7.12)"
+size_bytes: 495000
+checksum:
+  algorithm: sha256
+  value: ""  # derived; rebuilt from the checksummed inputs
+honesty_label: interpreted  # ADR 0010
+caveats: |
+  - A ranking, not a statement about finds. Not yet reviewed by a geologist.
+  - Bare ground: 20 of 30 cells called bare and 30 of 30 called covered were right by eye (one labeller, 60 random cells on
+    volcanic ground). 21 false patches were taken out by hand afterwards.
+  - Shadow hides about a third of the volcanic ground from the photo. There only the relief counts.
+  - With one area hidden at a time, 10 of 17 known places beat three out of four random spots; the first map reaches 12.
+  - Part of Trentino has no photo and only the 10 m relief.
+processing:
+  - step: "Bare ground, steep steps, gullies, shadow and land use per 20 m cell"
+    script: data/scripts/crystals/build_ground.py
+    output: data/processed/crystals/ground.npz
+  - step: "Score per kind, places, finds, rules, checks"
+    script: data/scripts/crystals/build_finder.py
+    output: app/public/data/crystals/{finder.json,places.geojson,documented.json,finder.bin}

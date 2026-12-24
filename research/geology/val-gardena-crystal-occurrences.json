@@ -798,6 +798,404 @@
     "host_basis": "rock type stated in source; map unit inferred by this project"
   },
   {
+    "id": "frombach-munich",
+    "names": {
+      "de": "Frombach, Seiser Alm",
+      "it": "Frombach, Alpe di Siusi",
+      "lad": null
+    },
+    "minerals": [
+      "analcime"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.53664,
+    "lon": 11.59217,
+    "coord_source": "same anchor as frombach",
+    "coord_precision_m": 1500,
+    "source_key": "museum-mineralogia-munich",
+    "source_url": "https://msm.snsb.de/dezember-2025-analcime/?lang=en",
+    "source_type": "museum",
+    "quote_or_paraphrase": "Mineral of the month December 2025: analcime, \"Frombach, Seiser Alm\", 14 x 12 x 7.5 cm, 1100 g.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "saltaria-red-tuff",
+    "names": {
+      "de": "Hänge am Saltariabach",
+      "it": "Pendii del Rio Saltaria",
+      "lad": null
+    },
+    "minerals": [
+      "heulandite"
+    ],
+    "host_units": [
+      "VABd"
+    ],
+    "lat": 46.54393,
+    "lon": 11.69344,
+    "coord_source": "same anchor as jenderbach",
+    "coord_precision_m": 1500,
+    "source_key": "richthofen-1857",
+    "source_url": "https://archive.org/download/biostor-222317/biostor-222317.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "pp. 366-367 (paraphrase): red \"Stilbit\" as small patches in the eruptive tuffs on the steep slopes on both sides of the Saltaria stream, rarely free crystals.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "Richthofen's red \"Stilbit\" is Blätterzeolith, today heulandite.",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "piz-sella-suns",
+    "names": {
+      "de": "Piz Sella",
+      "it": "Piz Sella",
+      "lad": null
+    },
+    "minerals": [
+      "zeolite (unspecified)",
+      "quartz"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.53205,
+    "lon": 11.75046,
+    "coord_source": "OpenStreetMap (ODbL) node 4281651889 Piz Sella",
+    "coord_precision_m": 500,
+    "source_key": "mutschlechner-1935",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0851_021_A.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 30: \"Besonders schöne und große, radialstrahlig gebaute Ausfüllungen („Sonnen\") gibt es am Piz de Sella.\" Small fillings are quartz, larger ones pale red zeolites.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "pegnabach",
+    "names": {
+      "de": "Pegnabach unter dem Fassajoch",
+      "it": "Rio Pegna sotto il Giogo di Fassa",
+      "lad": null
+    },
+    "minerals": [
+      "zeolite (unspecified)",
+      "quartz"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.5047,
+    "lon": 11.7008,
+    "coord_source": "Province of Bolzano, GeographicalNames-Points: Jeuf de Fascia / Fassajoch / Giogo di Fassa",
+    "coord_precision_m": 1000,
+    "source_key": "mutschlechner-1935",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0851_021_A.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 30 (paraphrase): amygdaloidal lavas at the Pegnabach below the Fassajoch, from 2060 m upwards.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "Anchor is the pass; the stream runs below it on the Trentino side.",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "zallinger-amethyst",
+    "names": {
+      "de": "Südlich der Zallinger-Alpe",
+      "it": "A sud dell'Alpe Zallinger",
+      "lad": null
+    },
+    "minerals": [
+      "zeolite (unspecified)",
+      "quartz"
+    ],
+    "host_units": [
+      "VABc"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "mutschlechner-1935",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0851_021_A.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 31 (paraphrase): the volcanic conglomerates south of the Zallinger Alpe hold reddish zeolites (\"Stilbit\"); the author found a larger amethyst druse there; such druses are said to have been fairly common once.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "The author writes \"Stilbit\"; in older German use that can be heulandite or stilbite, so it is kept as an unspecified zeolite. Amethyst entered as quartz.",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "charlottenwandl-prehnite",
+    "names": {
+      "de": "Charlottenwandl, nordwestlich der Zallinger-Alpe",
+      "it": "Charlottenwandl, a nord-ovest dell'Alpe Zallinger",
+      "lad": null
+    },
+    "minerals": [
+      "prehnite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "mutschlechner-1935",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0851_021_A.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 30 (paraphrase): beautiful green spherical prehnite, almost completely exhausted by the Fassa mineral collectors.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "The name is not in the official layers or OpenStreetMap; no position assigned.",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "cisles-almonds",
+    "names": {
+      "de": "Zwischen Cislesbach und La Poza; Weg zur Regensburger Hütte",
+      "it": "Tra il Rio Cisles e La Poza; via verso il Rifugio Firenze",
+      "lad": null
+    },
+    "minerals": [
+      "calcite",
+      "zeolite (unspecified)"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.5636,
+    "lon": 11.74464,
+    "coord_source": "OpenStreetMap (ODbL) node 519660715 Tubla",
+    "coord_precision_m": 700,
+    "source_key": "reithofer-1928-puez",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0781_257_A.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 283: visible druses of calcite and zeolites \"zwischen dem Cislesbach und La Pozza am Grödner-Bach\"; p. 284: on the way to the Regensburger Hütte the lower and upper parts of the upper flow are rich in amygdales, below Tubla the higher layers are very poor in them.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "kerpatscha-druses",
+    "names": {
+      "de": "Kerpatscha, Grödner-Joch-Straße",
+      "it": "Kerpatscha, strada del Passo Gardena",
+      "lad": null
+    },
+    "minerals": [
+      "zeolite (unspecified)",
+      "calcite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "reithofer-1928-puez",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0781_257_A.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "pp. 284-285 (paraphrase): plagioclase porphyrite at Kerpatscha with white to pale red zeolite druses up to 2 cm; at the Grödner Joch road east below Kerpatscha 10 m of this lava lies on augite porphyrite.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "The name is not in the official layers or OpenStreetMap; no position assigned.",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "piz-culac-almonds",
+    "names": {
+      "de": "Piz Culac",
+      "it": "Piz Culac",
+      "lad": "Piz Culac"
+    },
+    "minerals": [
+      "zeolite (unspecified)"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.5402,
+    "lon": 11.7809,
+    "coord_source": "OpenStreetMap (ODbL) node Piz Culac (peak)",
+    "coord_precision_m": 500,
+    "source_key": "reithofer-1928-sella",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0783_529_A.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 538: \"Am Piz Culatsch fanden sich in höheren Lagen auch hellgrüne Laven, die massenhaft Zeolithmandeln enthalten.\"",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "cuca-calcite",
+    "names": {
+      "de": "Aschkler Alm gegen den Cuca-Sattel",
+      "it": "Malga Aschkler verso la Sella Cuca",
+      "lad": null
+    },
+    "minerals": [
+      "calcite"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": 46.5876,
+    "lon": 11.7233,
+    "coord_source": "Province of Bolzano, GeographicalNames-Points: Cuca Sattel / Sella Cuca",
+    "coord_precision_m": 500,
+    "source_key": "heissel-ladurner-1936",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0861_001_A.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "pp. 18-19 (paraphrase): towards the Kuka Sattel amygdaloidal lavas whose bubbles are partly filled with small calcite crystals.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "schlern-south-zeolites",
+    "names": {
+      "de": "Südseite des Schlernplateaus, Tierser Alpl",
+      "it": "Lato sud dell'altopiano dello Sciliar, Alpe di Tires",
+      "lad": null
+    },
+    "minerals": [
+      "zeolite (unspecified)"
+    ],
+    "host_units": [
+      "VABa"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "heissel-ladurner-1936",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0861_001_A.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 23: on the south side of the Schlern plateau, as at the Tierser Alpl, dark lavas; \"Die Blasenräume sind meist von Zeolithen erfüllt.\"",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "roterd-dolomite",
+    "names": {
+      "de": "Weg vom Tierser Alpl zur Roterdspitze",
+      "it": "Sentiero dall'Alpe di Tires alla Cima di Terrarossa",
+      "lad": null
+    },
+    "minerals": [
+      "dolomite",
+      "goethite"
+    ],
+    "host_units": [
+      "CAT"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "heissel-ladurner-1936",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0861_001_A.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 24: white Schlern dolomite above the lava \"auf Klüften und Hohlräumen schöne Rasen von Dolomitkristallen mit aufgewachsenen kleinen Brauneisenerznieren\".",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "Brauneisenerz (limonite) entered as goethite.",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "cassian-celestine",
+    "names": {
+      "de": "Seiser Alm, Cassianer Schichten",
+      "it": "Alpe di Siusi, strati di San Cassiano",
+      "lad": null
+    },
+    "minerals": [
+      "celestine"
+    ],
+    "host_units": [
+      "SCS"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "heissel-ladurner-1936",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/JB0861_001_A.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 61: minerals of the Seiser Alm: in the augite porphyry analcime, heulandite, stilbite, chabazite, datolite, calcite and quartz, \"in den Cassianer Schichten Coelestin\".",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
+    "id": "cipit-baryte",
+    "names": {
+      "de": "Cipitblöcke am Nordrand des Schlernmassivs",
+      "it": "Blocchi del Cipit lungo il margine nord dello Sciliar",
+      "lad": null
+    },
+    "minerals": [
+      "baryte"
+    ],
+    "host_units": [
+      "SCS"
+    ],
+    "lat": null,
+    "lon": null,
+    "coord_source": null,
+    "coord_precision_m": null,
+    "source_key": "oegg-1982",
+    "source_url": "https://opac.geologie.ac.at/ais312/dokumente/OEGG_Schlernexkursion_1982.pdf",
+    "source_type": "primary_study",
+    "quote_or_paraphrase": "p. 93: near the start of the Prossliner profile \"ein loser, großer Cipitblock mit einer schönen Barytvererzung\"; several such blocks along the north edge of the Schlern massif in the Cassian beds.",
+    "verified": true,
+    "role": "local",
+    "process": "secondary minerals precipitated from circulating water in cavities and fractures of the host rock",
+    "also_reported_by": [],
+    "notes": "",
+    "host_basis": "rock type stated in source; unit code assigned by this project"
+  },
+  {
     "id": "teis-geodes",
     "names": {
       "de": "Teis (Teiser Kugeln)",

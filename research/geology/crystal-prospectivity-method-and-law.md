@@ -5,6 +5,8 @@ Tags: `[verified 2026-12-24]` = I opened the source; `[from search, not opened]`
 `[computed 2026-12-24]` = my own calculation on project data (throw-away scripts, section A7); `[judgement]` = my choice, no source.
 **Second pass, 2026-12-24:** an independent check re-opened the laws and re-ran the prototype. It changed the scoring formula, downgraded the validation and closed the Seiser Alm question. Its changes are marked `[2nd pass]`.
 
+**Superseded in part, 2026-12-24:** the recipe of A4, the check of A5 and the advice against lists of places (end of B5) describe the first map. The finder uses ADR 0010. Law (part B) and safety (part C) stay valid; the finder shows the longer safety text.
+
 ## Bottom line
 
 1. **Do not use the word "probability".** Call it **crystal favourability**, a ranked score in three classes. With this few, clustered, collector-made records nobody can calibrate a probability.
@@ -285,7 +287,7 @@ On a clicked point, one line by zone:
 
 Show "Rules checked: [date]" with links to the laws.
 
-**Do not build:** routes or directions to sites, GPS export, "best spots" lists, or user-submitted find locations. Point visitors to Museum Gherdëina in Ortisei instead, where the real crystals are on show.
+**Do not build:** routes or directions to sites, GPS export, or user-submitted find locations. (The first version also advised against lists of places. The owner asked for exactly that; ADR 0010 sets the limits.) Point visitors to Museum Gherdëina in Ortisei instead, where the real crystals are on show.
 
 ---
 

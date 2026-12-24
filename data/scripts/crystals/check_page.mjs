@@ -1,191 +1,221 @@
 /**
- * Opens the crystal page in its own headless Chrome and checks what a reader gets:
- *   node data/scripts/crystals/check_page.mjs http://localhost:4346 <temporary folder> [debug port]
- * Four monuments in three languages, sources on the place card, rules on screen, keyboard, the game, one finger, tap sizes,
- * no JavaScript, and what the page loads or stores. Exits with 1 when something fails.
+ * Opens the crystal finder in its own headless Chrome and checks what a reader gets:
+ *   node data/scripts/crystals/check_page.mjs --url http://localhost:4346 --port 9346 [--out <folder for pictures of failures>]
+ * Every place in three languages with all its rules, reasons, marks and sources; kinds, switch and search; a pressed spot; what
+ * stays on screen; keyboard; one finger and flights that can be stopped; tap sizes; no JavaScript; what the page loads or
+ * stores. Exits with 1 when something fails.
  */
-import { spawn } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
+import { args, launch, sleep } from '../../../tools/qa/chrome.mjs';
 
-const [base, dir, port = '9346'] = process.argv.slice(2);
-if (!dir) throw new Error('usage: check_page.mjs <url> <temporary folder> [debug port]');
-mkdirSync(dir, { recursive: true });
+const base = (args.url ?? 'http://localhost:4346').replace(/\/+$/, '');
 const root = new URL('../../../', import.meta.url);
 const json = (p) => JSON.parse(readFileSync(new URL(p, root), 'utf8'));
-const meta = json('app/public/data/crystals/meta.json'), finds = json('app/public/data/crystals/finds.json');
-const ui = Object.fromEntries(['en', 'de', 'it'].map((l) => [l, json(`content/ui/crystals/${l}.json`)]));
+const data = (f) => json(`app/public/data/crystals/${f}`);
+const finder = data('finder.json'), finds = data('documented.json'), places = data('places.geojson').features.map((f) => f.properties);
+const LANGS = ['en', 'de', 'it'];
+const ui = Object.fromEntries(LANGS.map((l) => [l, json(`content/ui/crystals/${l}.json`)]));
+const only = args.only?.split(',');
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-const chrome = spawn(process.env.CHROME ?? 'C:/Program Files/Google/Chrome/Application/chrome.exe', [
-  '--headless=new', `--remote-debugging-port=${port}`, `--user-data-dir=${dir}/profile`, '--no-first-run',
-  '--no-default-browser-check', '--ignore-gpu-blocklist', '--mute-audio', 'about:blank'], { stdio: 'ignore' });
-let ws;
-for (let i = 0; i < 80 && !ws; i++) {
-  await sleep(200);
-  try {
-    const page = (await (await fetch(`http://127.0.0.1:${port}/json/list`)).json()).find((t) => t.type === 'page');
-    ws = new WebSocket(page.webSocketDebuggerUrl);
-    await new Promise((r) => ws.addEventListener('open', r, { once: true }));
-  } catch { ws = undefined; }
-}
-let id = 0;
-const waiting = new Map(), problems = [], requests = [];
-ws.addEventListener('message', (e) => {
-  const m = JSON.parse(e.data);
-  if (m.id) { const [ok, no] = waiting.get(m.id); waiting.delete(m.id); m.error ? no(new Error(m.error.message)) : ok(m.result); }
-  else if (m.method === 'Runtime.exceptionThrown') problems.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
-  else if (m.method === 'Runtime.consoleAPICalled' && ['error', 'warning'].includes(m.params.type)) problems.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
-  else if (m.method === 'Network.requestWillBeSent') requests.push(m.params.request.url);
-});
-const send = (method, params = {}) => new Promise((ok, no) => { waiting.set(++id, [ok, no]); ws.send(JSON.stringify({ id, method, params })); });
-const ev = async (expression) => {
-  const r = await send('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: true });
-  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
-  return r.result.value;
-};
-const until = async (expression, ms = 40000) => {
-  for (const t = Date.now(); Date.now() - t < ms; await sleep(100)) if (await ev(expression)) return;
-  throw new Error(`waited in vain for ${expression}`);
-};
-const size = async (width, height, mobile) => {
-  await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: 1, mobile });
-  await send('Emulation.setTouchEmulationEnabled', { enabled: mobile, maxTouchPoints: 5 });
-};
-const open = async (path, wait = `!!document.querySelector('.map.ready')`) => {
-  await send('Page.navigate', { url: 'about:blank' });
-  await send('Page.navigate', { url: base + path });
-  await sleep(300);
+const b = await launch({ width: 1440, height: 900 }, { port: Number(args.port ?? 9346) });
+const { ev } = b;
+const until = async (x, ms = 40000) => { if ((await b.until(x, ms)) === null) throw new Error(`waited in vain for ${x}`); };
+const size = (width, height, touch = false) => b.setView({ width, height, touch });
+const open = async (path, wait = `document.querySelector('.map.ready')`) => {
+  await b.goto('about:blank');
+  await b.goto(base + path);
   await until(wait);
 };
-const KEYS = { Enter: 13, Tab: 9, Escape: 27, ArrowUp: 38, ArrowRight: 39 };
-const press = async (key) => {
-  for (const type of ['keyDown', 'keyUp']) await send('Input.dispatchKeyEvent', { type, key, code: key, windowsVirtualKeyCode: KEYS[key], ...(key === 'Enter' && type === 'keyDown' ? { text: '\r' } : {}) });
-};
-const click = async (x, y) => { for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x, y, button: 'left', clickCount: 1 }); };
-const shot = async (name) => writeFileSync(`${dir}/${name}.jpg`, Buffer.from((await send('Page.captureScreenshot', { format: 'jpeg', quality: 80 })).data, 'base64'));
 /** every part of an element is on the screen and nothing lies over its middle */
-const seen = (sel) => ev(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(sel)})].find((x) => x.offsetParent !== null || getComputedStyle(x).position === 'fixed'); if (!e) return false;
+const seen = (sel) => ev(`(() => { const e = [...document.querySelectorAll(${JSON.stringify(sel)})].find((x) => x.checkVisibility({ visibilityProperty: true })); if (!e) return false;
   const r = e.getBoundingClientRect(); const at = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2);
-  return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight && r.right <= innerWidth && e.contains(at); })()`);
+  return r.top >= 0 && r.left >= 0 && r.bottom <= innerHeight + 1 && r.right <= innerWidth + 1 && !!at && (e.contains(at) || at.contains(e)); })()`);
+const camera = () => ev(`document.querySelector('.compass').style.transform`);
 
 let failed = 0;
 const check = (name, ok, more = '') => { if (!ok) failed++; console.log(`${ok ? 'pass' : 'FAIL'}  ${name}${more ? `  (${more})` : ''}`); };
-const step = async (name, fn) => { try { await fn(); } catch (e) { check(name, false, e.message); await shot(`fail-${name.replace(/\W+/g, '-')}`); } };
+const step = async (name, fn) => {
+  if (only && !only.includes(name)) return;
+  try { await fn(); } catch (e) { check(name, false, e.message); if (args.out) await b.shot(`${args.out}/fail-${name.replace(/\W+/g, '-')}.jpg`); }
+};
 
-try {
-  for (const d of ['Page', 'Runtime', 'Network']) await send(`${d}.enable`);
-
-  await step('monuments', async () => {
-    await size(1440, 900, false);
-    for (const lang of ['en', 'de', 'it']) {
-      for (const s of meta.site_check) {
-        const f = finds.find((x) => x.id === s.id);
-        await open(`/${lang}/crystals/#p=${f.lat},${f.lon}&z=14`, `!!document.querySelector('.top details')`);
-        const card = await ev(`({ title: document.querySelector('.panel h2').textContent, name: document.querySelector('.head .rock').textContent, rule: document.querySelector('.head .rule').textContent, cls: document.querySelector('.class').textContent,
-          parts: [...document.querySelectorAll('.top section, .top details')].map((x) => [x.innerText.slice(0, 30), !!x.querySelector('.source'), !!x.querySelector('.source')?.textContent.trim()]) })`);
-        const t = ui[lang];
-        check(`${lang} ${s.register_code}`, card.title === t.place.site_title && card.name === f.names[lang] && card.rule === t.rules.zone.protected && card.cls === t.class[s.class].name, `${card.title} | ${card.name} | ${card.cls} | ${card.rule}`);
-        const bare = card.parts.filter((p) => !p[1] || !p[2]);
-        if (bare.length) check(`${lang} ${s.register_code} source on every part`, false, JSON.stringify(bare));
-      }
+await step('places', async () => {
+  await size(1440, 900);
+  for (const lang of LANGS) {
+    await open(`/${lang}/crystals/`);
+    const list = await ev(`document.querySelector('.panel').textContent`);
+    const both = [finder.check.sentence[lang], finder.photo_check[lang], finder.rule[lang]];
+    check(`${lang}: list says how it ranks and what the two checks gave`, both.every((x) => list.includes(x)));
+    await ev(`document.querySelector('.more').click()`);
+    const wrong = [];
+    for (const [i, id] of finder.ranking.all.entries()) {
+      const p = places.find((x) => x.id === id);
+      await ev(i ? `document.querySelectorAll('.step')[1].click()` : `document.querySelector('.row').click()`);
+      await until(`document.querySelector('.panel h2').textContent === ${JSON.stringify(p.names[lang])} && document.querySelector('.panel .danger')`, 5000);
+      const card = await ev(`({ text: document.querySelector('.panel').textContent, links: [...document.querySelectorAll('.find a')].map((a) => a.href), marks: document.querySelectorAll('.dots').length })`);
+      const want = [
+        ...Object.keys(p.law.shares).map((k) => finder.law[k][lang]), finder.law.danger[lang], finder.law.single[lang],
+        ...p.reasons.map((r) => finder.reasons[r.code][lang].split('{')[0]), ...p.finds.map((f) => finds.find((x) => x.id === f).statement[lang]),
+      ];
+      const missing = want.filter((x) => !card.text.includes(x));
+      const sources = p.finds.filter((f) => !card.links.includes(new URL(finds.find((x) => x.id === f).source_url).href));
+      if (missing.length || sources.length || card.marks !== 2 * Object.keys(p.kinds).length) wrong.push(`${id}: ${missing[0] ?? sources[0] ?? `${card.marks} marks`}`);
+      if (/\{|undefined|NaN|\b(place|crystals)\.[a-z_]+\b/.test(card.text)) wrong.push(`${id}: a hole in the text`);
     }
-    check('every part of the 12 cards has a label word and a source', !failed);
-  });
+    check(`${lang}: ${places.length} places, each with all rules, danger, reasons, marks, finds and sources`, !wrong.length, wrong.slice(0, 3).join(' | '));
+  }
+});
 
-  await step('rules on screen', async () => {
-    for (const [w, h, m] of [[360, 740, true], [1440, 900, false], [390, 844, true], [1280, 720, false], [844, 390, true]]) {
-      await size(w, h, m);
-      await open('/en/crystals/');
-      check(`rules visible at ${w}x${h}`, await seen('.rules'), await ev(`document.querySelector('.rules.open') ? 'in full' : 'first sentence, one press opens the rest'`));
+await step('choice', async () => {
+  await size(1440, 900);
+  await open('/en/crystals/');
+  const names = (ids) => ids.map((id) => places.find((p) => p.id === id).names.en);
+  const shown = () => ev(`(document.querySelector('.more')?.click(), new Promise((r) => setTimeout(() => r([...document.querySelectorAll('.row .title')].map((x) => x.textContent)), 60)))`);
+  const marks = () => ev(`document.querySelectorAll('.crystal-mark').length`);
+  for (const kind of ['all', ...finder.kinds.map((k) => k.id)]) {
+    await ev(`document.querySelector('.chips [value="${kind}"]').click()`);
+    const got = await shown();
+    check(`kind "${kind}" re-orders list and map`, got.join() === names(finder.ranking[kind]).join() && (await marks()) === got.length, `${got.length} places`);
+  }
+  await ev(`document.querySelector('.switch input').click()`);
+  check('no place outside for the last kind: the page says so', (await shown()).length === 0 && (await ev(`document.querySelector('.count').textContent`)) === ui.en.places.none);
+  await ev(`document.querySelector('.chips [value="all"]').click()`);
+  check('only outside protected areas', (await shown()).join() === names(finder.ranking.outside).join());
+  await ev(`document.querySelector('.switch input').click()`);
+  const type = (q) => ev(`(() => { const i = document.querySelector('[type=search]'); i.value = ${JSON.stringify(q)}; i.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await type('strent de bula');
+  check('search finds a Ladin name without its accents', (await shown()).join() === 'Pufler Loch');
+  await type('agate');
+  check('search finds a mineral', (await shown()).includes('Dialer'));
+  await type('urtijei');
+  await ev(`document.querySelector('button.name').click()`);
+  await until(`document.querySelector('.panel .danger') && location.hash.startsWith('#p=')`, 5000);
+  check('search takes the reader to a town', true, await ev('location.hash'));
+});
+
+await step('spot', async () => {
+  await size(1440, 900);
+  for (const lang of LANGS) for (const f of finds.filter((x) => x.display === 'ring')) {
+    await open(`/${lang}/crystals/#p=${f.lat},${f.lon}`, `document.querySelector('.panel .danger')`);
+    const text = await ev(`document.querySelector('.panel').textContent`);
+    const place = places.find((p) => p.id === f.places[0]);
+    check(`${lang} ${f.id}: rule, danger, nearest place`, [finder.law.monument[lang], finder.law.danger[lang], place.names[lang]].every((x) => text.includes(x)) && !/\{|undefined|NaN/.test(text));
+  }
+  await open('/en/crystals/#p=46.40,11.40', `document.querySelector('.panel h2')`);
+  await until(`document.querySelector('.panel h2').textContent === ${JSON.stringify(ui.en.spot.outside)}`, 8000);
+  check('a spot outside the map says so', true);
+});
+
+await step('on screen', async () => {
+  for (const [w, h, touch] of [[360, 740, true], [1440, 900], [390, 844, true], [1280, 720], [844, 390, true]]) {
+    await size(w, h, touch);
+    await open('/de/crystals/#place=cepei', `document.querySelector('.map.ready') && document.querySelector('.law')`);
+    await sleep(500);
+    check(`${w}x${h}: honest line, "look, don't take" and the law of the open place`, (await seen('.explorer .rules')) && (await ev(`['.honest', '.rules strong'].every((s) => document.querySelector(s).checkVisibility())`)) && (await seen('.law p')));
+  }
+});
+
+await step('layout', async () => {
+  for (const [w, h, touch] of [[360, 740, true], [430, 932, true], [820, 1180, true], [844, 390, true], [1280, 720], [1920, 1080]]) {
+    await size(w, h, touch);
+    for (const lang of LANGS) for (const hash of ['', '#place=palacia-south']) {
+      await open(`/${lang}/crystals/${hash}`, `document.querySelector('.map.ready') && document.querySelector('${hash ? '.danger' : '.row'}')`);
+      await sleep(200);
+      const r = await ev(`({ over: document.documentElement.scrollWidth - innerWidth,
+        wide: [...document.querySelectorAll('.top, .sheet .content, .note, .bar h1')].filter((e) => e.scrollWidth > e.clientWidth + 1).map((e) => e.className),
+        small: [...document.querySelectorAll('button, .bar a, .site-header a, .chips label, .switch, [type=search]')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('[inert]') && !e.matches('.skip, .scrim')).map((e) => [e, e.getBoundingClientRect()]).filter(([, b]) => b.width > 0 && (b.width < 43.5 || b.height < 43.5)).map(([e, b]) => (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height)),
+        tiny: [...document.querySelectorAll('.explorer *, .sheet *')].filter((e) => !e.closest('.dot') && e.checkVisibility({ visibilityProperty: true }) && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length,
+        cls: +__qa.cls.toFixed(3) })`);
+      check(`${lang} ${w}x${h} ${hash || 'list'}: nothing too wide, targets 44 px, text 12 px, no jump`, r.over <= 0 && !r.wide.length && !r.small.length && !r.tiny && r.cls < 0.02, JSON.stringify(r));
     }
-  });
+  }
+});
 
-  await step('layout', async () => {
-    for (const [w, h, m] of [[360, 740, true], [430, 932, true], [820, 1180, true], [844, 390, true], [1280, 720, false], [1920, 1080, false]]) {
-      await size(w, h, m);
-      for (const lang of ['en', 'de', 'it']) {
-        await open(`/${lang}/crystals/`, `!!document.querySelector('.controls button')`);
-        await sleep(300);
-        const r = await ev(`({ over: document.documentElement.scrollWidth - innerWidth,
-          small: [...document.querySelectorAll('button, .bar a, .site-header a, summary')].filter((e) => e.checkVisibility({ visibilityProperty: true }) && !e.closest('[inert]') && !e.matches('.skip, .scrim')).map((e) => [e, e.getBoundingClientRect()]).filter(([, b]) => b.width > 0 && (b.width < 43.5 || b.height < 43.5)).map(([e, b]) => (e.getAttribute('aria-label') ?? e.textContent).trim().slice(0, 30) + ' ' + Math.round(b.width) + 'x' + Math.round(b.height)),
-          tiny: [...document.querySelectorAll('.explorer *, .sheet *')].filter((e) => e.checkVisibility() && [...e.childNodes].some((n) => n.nodeType === 3 && n.data.trim()) && parseFloat(getComputedStyle(e).fontSize) < 12).length })`);
-        check(`${lang} ${w}x${h}: no sideways scroll, targets 44 px, text 12 px`, r.over <= 0 && !r.small.length && !r.tiny, JSON.stringify(r));
-      }
-    }
-  });
+await step('keyboard', async () => {
+  await size(1440, 900);
+  await open('/en/crystals/');
+  await b.key('Tab');
+  check('first stop is the text version', await ev(`document.activeElement.matches('[data-list-open]')`));
+  await b.key('Enter');
+  check('it opens from the keyboard', await ev(`document.documentElement.classList.contains('list-open') && document.activeElement.id === 'text-title'`));
+  await b.key('Escape');
+  const tabTo = async (what, max = 60) => { for (let i = 1; i <= max; i++) { await b.key('Tab'); if (await ev(`!!document.activeElement.matches(${JSON.stringify(what)})`)) return i; } return null; };
+  check('map can be reached with Tab', (await tabTo('canvas')) !== null);
+  check('centre cross shows', await ev(`getComputedStyle(document.querySelector('.cross')).display !== 'none'`));
+  await b.key('Enter');
+  await until(`document.querySelector('.panel .danger')`, 8000);
+  const first = await ev('location.hash');
+  check('the answer takes the focus', await ev(`document.activeElement.matches('.top')`));
+  await ev(`document.querySelector('canvas').focus()`);
+  await b.key('ArrowRight'); await sleep(900); await b.key('Enter'); await sleep(500);
+  check('Enter asks, arrows move', first.startsWith('#p=') && (await ev('location.hash')) !== first, `${first} then ${await ev('location.hash')}`);
+  await b.key('Escape');
+  check('Escape goes back to the list', await ev(`!!document.querySelector('.panel h1')`));
+  await tabTo('.chips input');
+  await b.key('ArrowRight');
+  check('arrow keys change the kind', (await ev(`document.querySelector('.chips :checked').value`)) === finder.kinds[0].id);
+  check('a place can be reached with Tab', (await tabTo('.row')) !== null);
+  await b.key('Enter');
+  await until(`document.querySelector('.panel .danger')`, 5000);
+  check('and opens with Enter, focus at its top', await ev(`document.activeElement.matches('.top') && document.activeElement.scrollTop === 0`));
+  const nameless = await ev(`[...document.querySelectorAll('button, a, input, [role=img]')].filter((e) => e.checkVisibility() && !e.closest('[aria-hidden=true]') && !(e.getAttribute('aria-label') ?? (e.closest('label') ?? e).textContent).trim()).length`);
+  check('everything to press has a name', nameless === 0);
+});
 
-  await step('keyboard', async () => {
-    await size(1440, 900, false);
-    await open('/en/crystals/');
-    await press('Tab');
-    check('first stop is the list of finds', await ev(`document.activeElement.matches('[data-list-open]')`));
-    await press('Enter');
-    check('list opens from the keyboard', await ev(`document.documentElement.classList.contains('list-open') && document.activeElement.id === 'finds-title'`));
-    await press('Escape');
-    let steps = 0;
-    while (steps++ < 60 && !(await ev(`document.activeElement.tagName === 'CANVAS'`))) await press('Tab');
-    check('map can be reached with Tab', await ev(`document.activeElement.tagName === 'CANVAS'`), `${steps} stops`);
-    check('centre cross shows', await ev(`getComputedStyle(document.querySelector('.cross')).display !== 'none'`));
-    await press('Enter');
-    await until(`!!document.querySelector('.head .rock')`);
-    const first = await ev('location.hash');
-    await press('ArrowRight'); await sleep(900); await press('Enter'); await sleep(500);
-    check('Enter picks, arrows move', first.startsWith('#p=') && (await ev('location.hash')) !== first, `${first} then ${await ev('location.hash')}`);
-    await press('Escape');
-    check('Escape goes back', await ev(`!!document.querySelector('.panel h1')`));
-    // the game without a pointer
-    await ev(`document.querySelector('.top .btn-primary').focus()`);
-    await press('Enter'); await sleep(900);
-    await ev(`document.querySelector('.map canvas').focus()`);
-    for (let i = 0; i < 3; i++) { await press('Enter'); await sleep(300); await press('ArrowUp'); await sleep(700); }
-    check('game ends with three reasons', (await ev(`document.querySelectorAll('.top ol li').length`)) === 3, await ev(`document.querySelector('.panel h2').textContent`));
-    await shot('game');
-  });
+await step('fingers and flights', async () => {
+  await size(390, 844, true);
+  await open('/en/crystals/');
+  const tap = async () => { await b.tap(60, 330); await sleep(1500); return ev('location.hash'); };
+  const a = await tap();
+  check('a tap answers with rule and rock', (await seen('.sheet .law p')) && a.startsWith('#'), a);
+  await b.swipe([200, 280], [230, 340], 200);
+  await sleep(1200);
+  const second = await tap();
+  check('one finger moves the map, the page does not scroll', second && a !== second && (await ev('scrollY')) === 0, `${a} then ${second}`);
+  await ev(`document.querySelector('.sheet .back').click()`);
+  await sleep(2600);
+  const rest = await camera();
+  await ev(`document.querySelectorAll('.row')[1].click()`);
+  await sleep(900);
+  await b.touch('touchStart', [[200, 300]]);
+  await b.touch('touchMove', [[190, 300]]);
+  await sleep(100);
+  const held = await camera();
+  await sleep(700);
+  check('a finger stops the flight', held !== rest && held === (await camera()), `${rest} to ${held}`);
+  await b.touch('touchEnd', []);
+  await ev(`document.querySelector('.sheet .close').click()`);
+  await sleep(400);
+  await ev(`document.querySelector('.controls button:last-child').click()`);
+  await sleep(400);
+  check('a closed sheet comes back with one press', await seen('.sheet .back'));
+});
 
-  await step('one finger', async () => {
-    await size(390, 844, true);
-    await open('/en/crystals/');
-    const pick = async () => { await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 150, y: 300 }] }); await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await sleep(900); return ev('location.hash'); };
-    const a = await pick();
-    check('a tap answers at peek with class, rock and rule', await seen('.sheet .head .rule'), await ev(`document.querySelector('.sheet').innerText.split('\\n').slice(0, 3).join(' | ')`));
-    await send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 400 }] });
-    for (let i = 1; i <= 10; i++) { await send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: 200, y: 400 - 12 * i }] }); await sleep(16); }
-    await send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
-    await sleep(1200);
-    const b = await pick();
-    check('one finger moves the map, the page does not scroll', a !== b && (await ev('scrollY')) === 0, `${a} then ${b}`);
-  });
+await step('privacy and weight', async () => {
+  await size(412, 915, true);
+  b.requests.clear();
+  await open('/en/crystals/');
+  await sleep(1500);
+  const urls = [...b.requests.values()].map((r) => r.url);
+  const outside = urls.filter((u) => /^https?:/.test(u) && new URL(u).host !== new URL(base).host);
+  check('no request to another host', !outside.length, outside.slice(0, 3).join(' '));
+  check('no globe code or data', !urls.some((u) => /globe|three/i.test(u)));
+  check('nothing stored', await ev(`document.cookie === '' && localStorage.length === 0 && sessionStorage.length === 0`));
+});
 
-  await step('privacy and weight', async () => {
-    await size(412, 915, true);
-    requests.length = 0;
-    await open('/en/crystals/');
-    await sleep(1500);
-    const host = new URL(base).host;
-    const outside = requests.filter((u) => /^https?:/.test(u) && new URL(u).host !== host);
-    check('no request to another host', !outside.length, outside.slice(0, 3).join(' '));
-    check('no globe code or data', !requests.some((u) => /globe|three/i.test(u)));
-    check('nothing stored', await ev(`document.cookie === '' && localStorage.length === 0 && sessionStorage.length === 0`));
-  });
+await step('without JavaScript', async () => {
+  await b.send('Emulation.setScriptExecutionDisabled', { value: true });
+  await b.goto(`${base}/de/crystals/`);
+  await sleep(1500);
+  const { root: doc } = await b.send('DOM.getDocument', { depth: 0 });
+  const count = async (sel) => (await b.send('DOM.querySelectorAll', { nodeId: doc.nodeId, selector: sel })).nodeIds.length;
+  const { outerHTML: html } = await b.send('DOM.getOuterHTML', { nodeId: doc.nodeId });
+  check('every place and find is there as text, with source and rules', (await count('#as-text .rule')) === places.length && finds.every((f) => html.includes(`href="${f.source_url.replaceAll('&', '&amp;')}"`)) && html.includes(finder.law.danger.de));
+  await b.send('Emulation.setScriptExecutionDisabled', { value: false });
+});
 
-  await step('without JavaScript', async () => {
-    await send('Emulation.setScriptExecutionDisabled', { value: true });
-    await send('Page.navigate', { url: `${base}/de/crystals/` });
-    await sleep(1500);
-    const { root: doc } = await send('DOM.getDocument', { depth: 0 });
-    const count = async (sel) => (await send('DOM.querySelectorAll', { nodeId: doc.nodeId, selector: sel })).nodeIds.length;
-    check('24 finds with source and rule', (await count('#finds li')) === finds.length && (await count('#finds li dd a')) >= finds.length);
-    check('rules text in the page', (await count('.rules')) === 1);
-    await shot('no-js');
-    await send('Emulation.setScriptExecutionDisabled', { value: false });
-  });
-
-  const real = [...new Set(problems)].filter((p) => !/GPU stall|ReadPixels/.test(p));
-  check('no script errors or warnings', !real.length, real.slice(0, 4).join(' | '));
-} finally {
-  try { await send('Browser.close'); } catch { /* it is gone already */ }
-  await sleep(300);
-  chrome.kill();
-}
+const real = [...new Set(b.errors)];
+check('no script errors', !real.length, real.slice(0, 4).join(' | '));
+await b.close();
 console.log(failed ? `${failed} checks failed` : 'all checks passed');
 process.exitCode = failed ? 1 : 0;

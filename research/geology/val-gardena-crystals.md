@@ -1,6 +1,6 @@
 # Crystals and collectable minerals in and around Val Gardena
 
-Research note, 2026-12-24, corrected the same day after an adversarial check (section 10 lists what changed). Companion data: `val-gardena-crystal-occurrences.json` (31 records: 24 local, 7 benchmark; 22 with a point, 17 of them local).
+Research note, 2026-12-24, corrected the same day after an adversarial check (section 10 lists what changed). Companion data: `val-gardena-crystal-occurrences.json` (45 records: 38 local, 7 benchmark; 29 with a point, 24 of them local; sections 1 to 10 describe the first 31, section 11 the 14 that were added for the finder).
 Tags follow `docs/03-data-policy.md`: `[verified 2026-12-24]` means the source itself was opened; anything else is `[from search, not opened]`.
 The scoring method, law and safety text are worked out in `crystal-prospectivity-method-and-law.md`; this note covers the mineral evidence.
 Sentences marked **Inference** are this project's reading, not a source's statement.
@@ -221,3 +221,30 @@ Method: every cited source except those named here was downloaded again and the 
 ### Checked and upheld
 
 The four monument records and points; all museum facts, points and Ladin names; the Richthofen and Zepharovich passages for Frombach, Cipit, Pufler Loch, Puflatsch and Molignon ("3-4 Zoll" confirmed on the page image); all CARG quotes and areas; the quoted law articles; the Teis, Val Duron, Drio le Palle, Buffaure, Bedovina and Klausen benchmarks.
+
+## 11. Added for the finder, 2026-12-24
+
+Fourteen local records, all [verified 2026-12-24]: the source itself was opened and read. Points are places of the named summit, stream or hut, not find spots. "Place" is the id in `data/scripts/crystals/places.yaml`.
+
+| id | names (de) | minerals | host units | lat, lon | source | place |
+|---|---|---|---|---|---|---|
+| frombach-munich | Frombach, Seiser Alm | analcime | VABa | 46.53664, 11.59217 (±1500 m) | [museum-mineralogia-munich](https://msm.snsb.de/dezember-2025-analcime/?lang=en) | frommer |
+| saltaria-red-tuff | Hänge am Saltariabach | heulandite | VABd | 46.54393, 11.69344 (±1500 m) | [richthofen-1857](https://archive.org/download/biostor-222317/biostor-222317.pdf) | jender-west, jender-east |
+| piz-sella-suns | Piz Sella | zeolite (unspecified), quartz | VABa | 46.53205, 11.75046 (±500 m) | [mutschlechner-1935](https://opac.geologie.ac.at/ais312/dokumente/JB0851_021_A.pdf) | piz-sella |
+| pegnabach | Pegnabach unter dem Fassajoch | zeolite (unspecified), quartz | VABa | 46.5047, 11.7008 (±1000 m) | [mutschlechner-1935](https://opac.geologie.ac.at/ais312/dokumente/JB0851_021_A.pdf) | fassajoch |
+| zallinger-amethyst | Südlich der Zallinger-Alpe | zeolite (unspecified), quartz | VABc | none | [mutschlechner-1935](https://opac.geologie.ac.at/ais312/dokumente/JB0851_021_A.pdf) | palacia-north |
+| charlottenwandl-prehnite | Charlottenwandl, nordwestlich der Zallinger-Alpe | prehnite | VABa | none | [mutschlechner-1935](https://opac.geologie.ac.at/ais312/dokumente/JB0851_021_A.pdf) | none |
+| cisles-almonds | Zwischen Cislesbach und La Poza; Weg zur Regensburger Hütte | calcite, zeolite (unspecified) | VABa | 46.5636, 11.74464 (±700 m) | [reithofer-1928-puez](https://opac.geologie.ac.at/ais312/dokumente/JB0781_257_A.pdf) | tubla |
+| kerpatscha-druses | Kerpatscha, Grödner-Joch-Straße | zeolite (unspecified), calcite | VABa | none | [reithofer-1928-puez](https://opac.geologie.ac.at/ais312/dokumente/JB0781_257_A.pdf) | none |
+| piz-culac-almonds | Piz Culac | zeolite (unspecified) | VABa | 46.5402, 11.7809 (±500 m) | [reithofer-1928-sella](https://opac.geologie.ac.at/ais312/dokumente/JB0783_529_A.pdf) | none |
+| cuca-calcite | Aschkler Alm gegen den Cuca-Sattel | calcite | VABa | 46.5876, 11.7233 (±500 m) | [heissel-ladurner-1936](https://opac.geologie.ac.at/ais312/dokumente/JB0861_001_A.pdf) | none |
+| schlern-south-zeolites | Südseite des Schlernplateaus, Tierser Alpl | zeolite (unspecified) | VABa | none | [heissel-ladurner-1936](https://opac.geologie.ac.at/ais312/dokumente/JB0861_001_A.pdf) | roterd |
+| roterd-dolomite | Weg vom Tierser Alpl zur Roterdspitze | dolomite, goethite | CAT | none | [heissel-ladurner-1936](https://opac.geologie.ac.at/ais312/dokumente/JB0861_001_A.pdf) | roterd |
+| cassian-celestine | Seiser Alm, Cassianer Schichten | celestine | SCS | none | [heissel-ladurner-1936](https://opac.geologie.ac.at/ais312/dokumente/JB0861_001_A.pdf) | schlern-foot |
+| cipit-baryte | Cipitblöcke am Nordrand des Schlernmassivs | baryte | SCS | none | [oegg-1982](https://opac.geologie.ac.at/ais312/dokumente/OEGG_Schlernexkursion_1982.pdf) | cepei, schlern-foot |
+
+- Mutschlechner 1935, Jahrb. Geol. Bundesanst. 85, pp. 30-31; Reithofer 1928, Jahrb. 78 (Puez, pp. 283-285; Sella, p. 538); Heissel & Ladurner 1936, Jahrb. 86, pp. 24 and 61; OEGG excursion guide 1982, pp. 88 and 93.
+- Mutschlechner, p. 30, also names amethyst in cracks in the "Ghiarvennaschlucht" on the south side of the Plattkofel. We could not find that gorge on a map, so it is not a record.
+- Kerpatscha and Cuca have no place in the finder: the first could not be located, the second has almost no good ground on our map.
+- Mineral names marked "(unspecified)" are as vague in the source.
+- **Outside the area, but legal and guided:** the Mineralienmuseum in Teis (Villnöss) runs guided searches for Teis geodes at an old dig site. [verified 2026-12-24 on the tourist office's pages: https://suedtirol.live/de/event/teiser-kugeln-suchen-mit-dem-sammler-fur-die-ganze-familie-e293331 and https://suedtirol.live/de/tour/wanderung-zum-schuerfstollen-in-teis-t23711] The pages showed no new dates; ask the museum. For readers who want to hold a crystal, this is the honest answer.

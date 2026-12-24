@@ -1,17 +1,16 @@
-/** Strings, numbers and links shared by the crystal components. */
+/** Strings and links shared by the crystal components. */
 import type { Lang } from './types';
 
 export type Strings = Record<string, string>;
-export type T = (key: string, vars?: Record<string, string | number>) => string;
+export type T = (key: string, vars?: Record<string, string | number>, fallback?: string) => string;
 
-/** t('place.slope', { deg: 30 }) reads `crystals.place.slope`. */
-export const makeT = (strings: Strings): T => (key, vars = {}) =>
-  (strings[`crystals.${key}`] ?? key).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+/** t('place.rank', { n: 1, total: 26 }) reads `crystals.place.rank`. */
+export const makeT = (strings: Strings): T => (key, vars = {}, fallback = key) =>
+  (strings[`crystals.${key}`] ?? fallback).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
 
-export const decimals = (lang: Lang) => {
-  const nf = new Intl.NumberFormat(lang, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  return (v: number) => nf.format(v);
-};
+/** 650 m, 1.3 km */
+export const metres = (m: number, lang: Lang) =>
+  (m < 1000 ? `${m} m` : `${(m / 1000).toLocaleString(lang, { maximumFractionDigits: 1 })} km`);
 
 /** Pages opened on 24 December 2026. The law portal answered "service not available" that day, hence the archived copy beside it. */
 export const LINKS = {
@@ -25,7 +24,5 @@ export const LINKS = {
   law_tn: 'https://www25.consiglio.provincia.tn.it/leggi/codice-provinciale/pagine/legge?id=1165',
   source_112: 'https://www.112.gov.it/',
   carg: 'https://data.civis.bz.it/de/dataset/servizi-ogc-p_bz-carta-geologica-carg',
-  relief: 'https://tinitaly.pi.ingv.it/Download_Area1_1.html',
   museum: 'https://www.museumgherdeina.it/',
-  worked_out: 'https://geo.museumgherdeina.it/en/node/193',
 };

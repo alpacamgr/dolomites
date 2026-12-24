@@ -1,156 +1,138 @@
-<!--
-  The answer for one press, in the order of brief section 8.5. Each part ends with its label word and its source.
-  Within 250 m of a protected monument the documented site comes first (docs/04 section 7.4).
--->
+<!-- One place: what is allowed and what is dangerous stand first and are never folded; then why, finds, what to look for. -->
 <script lang="ts">
   import { onMount } from 'svelte';
-  import Meter from './Meter.svelte';
+  import LicensedText from '../ui/LicensedText.svelte';
+  import LawSign from './LawSign.svelte';
+  import Marks from './Marks.svelte';
   import Source from './Source.svelte';
-  import { roundMetres, strength, uphill, type Place } from '@/lib/crystals/place';
-  import { LINKS, decimals, type Strings, type T } from '@/lib/crystals/text';
-  import type { Lang } from '@/lib/crystals/types';
-  import { HIGHLIGHTS } from '@/lib/terrain/palette';
+  import { LINKS, metres, type Strings, type T } from '@/lib/crystals/text';
+  import type { Finder, Lang, Place } from '@/lib/crystals/types';
+  import type { LicenseLink } from '@/lib/story/licenseText';
 
-  let { t, lang, uiStrings, place }: { t: T; lang: Lang; uiStrings: Strings; place: Place } = $props();
+  let { t, lang, uiStrings, finder, place, kind, n, total, licenses }: {
+    t: T; lang: Lang; uiStrings: Strings; finder: Finder; place: Place;
+    /** the kind the reader looks for, or 'all' */
+    kind: string;
+    n: number; total: number; licenses: LicenseLink[];
+  } = $props();
 
-  // the two lines a phone shows come first, the rest a frame later: a slow phone answers a press sooner
+  // the first lines at once, the rest a frame later: a slow phone answers a press sooner
   let rest = $state(false);
-  onMount(() => { requestAnimationFrame(() => setTimeout(() => (rest = true))); });
+  onMount(() => requestAnimationFrame(() => setTimeout(() => (rest = true))));
 
-  const cell = $derived(place.cell);
-  const unit = $derived(cell.unit);
-  /** painted as reef rock in the story: the same words here */
-  const reef = $derived(!!unit?.code && HIGHLIGHTS.reefs.units['bz-geology-carg'].includes(unit.code));
-  const cls = $derived(String(cell.class ?? 'none'));
-  const n = $derived(decimals(lang));
-  const quote = $derived(unit?.[`quote_${lang}`] ?? null);
-  const m = (v: number) => roundMetres(v);
-  const rockWord = $derived(strength(cell.host));
-  const groundWord = $derived(strength(cell.exposure));
-  const lawLink = $derived(place.rule === 'trentino' ? LINKS.law_tn : cell.zone === 'park' ? LINKS.law_park[lang] : LINKS.law_bz);
-  const lawText = $derived(t(place.rule === 'trentino' ? 'rules.law_tn' : cell.zone === 'park' ? 'rules.law_park' : 'rules.law_bz'));
+  /** these say how sure we are, not why the place is on the list */
+  const DOUBT = ['shadow', 'coarse', 'nofind', 'findonly'];
+  const why = $derived(place.reasons.filter((r) => !DOUBT.includes(r.code)));
+  const doubt = $derived(place.reasons.filter((r) => DOUBT.includes(r.code)));
+  const finds = $derived(place.finds.map((id) => finder.finds.find((f) => f.id === id)!));
+  /** what the reader asked for first, then the better marks */
+  const kinds = $derived(finder.kinds.filter((k) => place.kinds[k.id]).sort((a, b) =>
+    Number(b.id === kind) - Number(a.id === kind) || place.kinds[b.id].sum - place.kinds[a.id].sum));
+  const look = $derived(kinds.filter((k) => k.id === kind || kind === 'all' || !place.kinds[kind]));
+  const list = $derived(new Intl.ListFormat(lang, { type: 'conjunction' }));
+  const at = $derived(place.landmark);
 </script>
 
-<!-- the two lines that show at peek on a phone -->
-<div class="head">
-  <span class={`swatch c-${cls}`} aria-hidden="true"></span>
-  {#if place.site}
-    <p class="rock">{place.site.find.names[lang]}</p>
-    <p class="rule">{t('rules.zone.protected')}</p>
-  {:else}
-    <p class="rock">{unit?.[`name_${lang}`] ?? t('class.none.text')}</p>
-    <p class="rule">{t(`rules.zone.${place.rule}`)}</p>
-  {/if}
-</div>
+<p class="rank">{t('place.rank', { n, total })} <LawSign {t} law={place.law} /></p>
+
+<section class="law">
+  <h3>{t('place.law')}</h3>
+  {#each place.law as [rule, share] (rule)}
+    <p>{#if share < 0.05}<span>{t('place.sliver')}</span>{:else if share < 0.99}<span>{t('place.share', { pct: Math.round(share * 100) })}</span>{/if} {finder.law[rule]}</p>
+  {/each}
+  <p><strong>{t('rules.danger_title')}</strong> {t('place.paths')}</p>
+</section>
 
 {#if rest}
-{#if place.site}
-  <section>
-    <p>{place.site.inside ? t('place.site_at') : t('place.site_near', { m: m(place.site.metres) })} {place.site.find.statement[lang]}</p>
-    <Source label="interpreted" text={t(`source.${place.site.find.source_ref}`)} href={place.site.find.source_url} {uiStrings} />
-  </section>
-{/if}
+<section>
+  <h3>{t('place.where')}</h3>
+  <p>{t('place.landmark', { m: metres(at.metres, lang), side: t(`side.${at.side}`), name: at.name })}. {t('place.height', { a: place.height_m[0], b: place.height_m[1] })}, {t('place.faces', { sides: list.format(place.facing.map((s) => t(`face.${s}`))) })}.
+    {#if place.streams.length}{t('place.streams', { names: place.streams.join(', ') })}.{/if}</p>
+  <p class="muted">
+    {#if place.trails.metres === null}{t('place.trail_none')}.
+    {:else}{t(place.trails.metres ? 'place.trail_near' : 'place.trails', { codes: place.trails.codes.join(', '), m: place.trails.metres })}. {t('place.no_route')}{/if}
+  </p>
+</section>
 
 <section>
-  {#if place.site}<h3>{t('place.map_score')}</h3><p class={`class c-${cls}`}>{t(`class.${cls}.name`)}</p>{/if}
-  <p>{place.site?.inside && cell.class !== 2 ? t('place.site_low') : t(`class.${cls}.text`)}</p>
-  <Source label="interpreted" text={t('source.score')} {uiStrings} />
-  {#each place.nearby.filter((x) => x.inside && x.find.display === 'area') as x (x.find.id)}
-    <p class="area">{t('place.in_area', { name: x.find.names[lang] })}</p>
-    <Source label="interpreted" text={t(`source.${x.find.source_ref}`)} href={x.find.source_url} {uiStrings} />
+  <h3>{t('place.why')}</h3>
+  <ul class="why">{#each why as r (r.code)}<li>{r.text}</li>{/each}</ul>
+  {#each kinds as k (k.id)}
+    <div class="kind"><h4>{k.name}</h4><Marks {t} marks={place.kinds[k.id]} levels={finder.levels} /></div>
+  {/each}
+  <Source label="interpreted" text={t('about.interpreted')} {uiStrings} />
+</section>
+
+<section>
+  <h3>{t('place.finds')}</h3>
+  {#each finds as f (f.id)}
+    <div class="find">
+      <p>{f.statement}</p>
+      <Source text={[f.source, f.year && !f.source.includes(String(f.year)) ? f.year : ''].filter(Boolean).join(', ')} href={f.source_url} {uiStrings} />
+    </div>
+  {:else}<p>{doubt.find((r) => r.code === 'nofind')?.text}</p>{/each}
+  {#if finds.some((f) => f.display === 'ring')}<p class="muted">{t('place.ring')}</p>{/if}
+  {#if finds.some((f) => f.display === 'area')}<p class="muted">{t('place.circle')}</p>{/if}
+  {#if finds.some((f) => f.display === 'text')}<p class="muted">{t('place.spot_unknown')}</p>{/if}
+</section>
+
+<section>
+  <h3>{t('place.look')}</h3>
+  {#each look as k (k.id)}
+    <h4>{k.name}</h4>
+    {#each k.look as line (line)}<p>{line}</p>{/each}
+    {#if k.photos.length}
+      <ul class="photos">
+        {#each k.photos as p (p.src)}
+          <li><figure>
+            <img src={p.src} alt={p.name} width={p.size[0]} height={p.size[1]} loading="lazy" decoding="async" />
+            <figcaption>{p.name}. {t('photo.by')}: <a href={p.url}>{p.author}</a>, <LicensedText text={p.license} {licenses} /> ({t('photo.modified')})</figcaption>
+          </figure></li>
+        {/each}
+      </ul>
+    {:else}<p class="muted">{t('photo.none')}</p>{/if}
   {/each}
 </section>
 
-<section>
-  <h3>{t('place.rock')}</h3>
-  {#if unit}
-    {#if place.site}<p class="name">{unit[`name_${lang}`]}</p>{/if}
-    <p>{reef ? `${uiStrings['stage.rock.title.reef']}. ` : ''}{t(`kind.${unit.kind}`)} {#if unit.loose && unit.kind !== 'water'}{t(`place.uphill.${uphill(cell)}`)}{/if}</p>
-    {#if quote}<p class="quote">{t('place.quote')}{#if lang === 'en'}&nbsp;({t('place.translated')}){/if}: <q>{quote}</q></p>{/if}
-    <Meter label={t('place.meter_rock')} word={t(`place.meter.${rockWord}`)} value={rockWord} />
-  {:else}
-    <p>{t('place.no_rock')}</p>
-  {/if}
-  <Source label="interpreted" text={`${t('source.carg')}${unit?.code ? ` (${unit.code})` : ''}`} href={LINKS.carg} {uiStrings} />
+<section class="danger">
+  <h3>{t('place.danger')}</h3>
+  <p>{finder.law.danger}</p>
 </section>
-
-<section>
-  <h3>{t('place.ground')}</h3>
-  <p>{t('place.slope', { deg: cell.slope })}{cell.stream ? `, ${t('place.stream')}` : ''}{unit ? `, ${t(cell.loose ? 'place.loose' : 'place.solid')}` : ''}.
-    {#if cell.loose && unit?.kind !== 'water'}{t('place.loose_note')}{/if}</p>
-  <Meter label={t('place.meter_ground')} word={t(`place.visible.${groundWord}`)} value={groundWord} />
-  <Source label="observed" text={t('source.relief')} href={LINKS.relief} {uiStrings} />
-</section>
-
-{#if !place.site || place.nearby.length || place.favourableAt !== null || place.lavaAt !== null}<section>
-  <h3>{t('place.nearby')}</h3>
-  {#each place.nearby as x (x.find.id)}
-    <p>{x.inside && x.find.display === 'area' ? t('place.find_in', { name: x.find.names[lang] }) : t('place.find_at', { name: x.find.names[lang], m: m(x.metres) })}. {x.find.statement[lang]}</p>
-    <Source label="interpreted" text={t(`source.${x.find.source_ref}`)} href={x.find.source_url} {uiStrings} />
-  {/each}
-  {#if place.favourableAt !== null}<p>{t('place.favourable_near', { m: m(place.favourableAt) })}</p>{/if}
-  {#if place.lavaAt !== null}<p>{t('place.lava_near', { m: m(place.lavaAt) })}</p>{/if}
-  {#if place.favourableAt !== null || place.lavaAt !== null}<Source label="interpreted" text={t('source.score')} {uiStrings} />{/if}
-  {#if !place.nearby.length && !place.site}<p>{t('place.nothing_near')}</p><Source label="interpreted" text={t('source.register')} href="https://geoservices.buergernetz.bz.it/newplan/naturalmonuments.jsp?id=1872" {uiStrings} />{/if}
-</section>{/if}
 
 <section>
   <h3>{t('place.unknown')}</h3>
+  {#each doubt.filter((r) => r.code !== 'nofind') as r (r.code)}<p>{r.text}</p>{/each}
   <p>{t('place.unknown_text')}</p>
-  <Source label="interpreted" text={t('source.museum-gherdeina')} href={LINKS.worked_out} {uiStrings} />
 </section>
 
 <section>
-  <h3>{t('place.rule')}</h3>
-  <p>{t(`rules.zone.${place.rule}`)} <strong>{t('rules.title')}</strong></p>
-  <Source text={`${lawText}. ${t('rules.checked')}`} href={lawLink} {uiStrings} />
+  <p>{finder.law.single}</p>
+  <p class="muted">{t('rules.checked')} <a href={LINKS.law_bz}>{t('rules.law_bz')}</a> (<a href={LINKS.law_bz_copy}>{t('rules.law_bz_copy')}</a>), <a href={LINKS.law_park[lang]}>{t('rules.law_park')}</a>{#if place.law.some(([r]) => r === 'trentino')}, <a href={LINKS.law_tn}>{t('rules.law_tn')}</a>{/if}</p>
 </section>
-
-{#if cell.slope >= 30}
-  <section class="danger">
-    <h3>{t('place.danger')}</h3>
-    <p><strong>{t('rules.danger_title')}</strong> {t('rules.danger_text')}</p>
-    <Source label="observed" text={t('source.relief')} href={LINKS.relief} {uiStrings} />
-  </section>
-{/if}
-
-{#if unit}
-  <details>
-    <summary>{t('place.sum')}</summary>
-    <p>{cell.loose ? t('place.sum_loose', { share: n(cell.uphill), host: n(cell.host) }) : t('place.sum_solid', { host: n(cell.host) })}</p>
-    <p>{t('place.sum_exposure', { x: n(cell.exposure) })}</p>
-    <p class="sum">{t('place.sum_score', { host: n(cell.host), x: n(cell.exposure), score: n(cell.score) })}</p>
-    <p>{t('place.sum_cuts')}</p>
-    <Source label="interpreted" text={t('by_project')} {uiStrings} />
-  </details>
-{/if}
 {/if}
 
 <style>
   p { margin: 0; font: 400 15px/1.5 var(--font-sans); color: var(--paper); }
   p + p { margin-top: 6px; }
-  .head { min-height: 46px; margin-bottom: 12px; }
-  .swatch { forced-color-adjust: none; float: right; width: 30px; height: 30px; margin: 4px 0 0 12px; border: 1px solid var(--line); border-radius: 8px; }
-  .swatch.c-2 { background: var(--crystal); }
-  .swatch.c-1 { background: repeating-linear-gradient(135deg, var(--crystal) 0 2px, #1f4c50 2px 7px); }
-  .swatch.c-0 { background: #6a6763; }
-  .swatch.c-none { background: repeating-linear-gradient(135deg, #85817a 0 1px, #33343a 1px 6px); }
-  .head p { font-size: 14px; line-height: 1.4; margin: 0; }
-  .rock { font-weight: 600; }
-  .rule { color: var(--paper-2); }
-  /* bottom sheet at peek: a long name must not push the rule off the screen */
-  @media (max-width: 900px) and (min-height: 501px), (max-width: 900px) and (orientation: portrait) {
-    :global(.sheet.peek) .rock { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
-  }
-  .name { font-weight: 600; }
-  .area { margin-top: 12px; }
-  section, details { padding: 14px 0; border-top: 1px solid var(--line); }
-  h3 { margin: 0 0 4px; font: 600 16px/1.3 var(--font-serif); color: var(--paper); }
-  .quote { color: var(--paper-2); font-size: 14px; }
-  .class { font: 600 18px/1.3 var(--font-serif); }
+  .rank { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; margin-bottom: 10px; font: var(--type-note); color: var(--paper-2); }
+  section { padding: 14px 0; border-top: 1px solid var(--line); }
+  h3 { margin: 0 0 5px; font: 600 17px/1.3 var(--font-serif); }
+  h4 { margin: 10px 0 2px; font: 600 14px/1.4 var(--font-sans); }
+  .law { padding: 11px 14px 12px; border: 1px solid rgba(244, 237, 226, 0.36); border-radius: 10px; background: rgba(244, 237, 226, 0.05); }
+  .law + section { border-top: 0; }
+  .law p { font-size: 14px; }
+  .law span { color: var(--paper-2); }
+  .muted { font-size: 13px; color: var(--paper-2); }
   .danger { padding-left: 14px; border-left: 3px solid var(--reef); }
-  summary { min-height: 44px; display: flex; align-items: center; color: var(--glow); font: var(--type-control); cursor: pointer; }
-  summary::before { content: "+"; width: 20px; font-size: 18px; }
-  details[open] summary::before { content: "–"; }
-  .sum { font-variant-numeric: tabular-nums; font-weight: 600; }
+  ul { margin: 0; padding: 0; list-style: none; }
+  .why li { position: relative; padding: 0 0 5px 16px; font: 400 15px/1.45 var(--font-sans); }
+  .why li::before { content: ""; position: absolute; left: 0; top: 8px; width: 7px; height: 7px; border-radius: 2px; background: var(--crystal); }
+  .find + .find { margin-top: 12px; }
+  .find ~ .muted { margin-top: 10px; }
+  .photos { display: flex; gap: 12px; margin: 10px calc(-1 * var(--pad, 18px)) 0; padding: 0 var(--pad, 18px); overflow-x: auto; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  .photos li { flex: none; width: 210px; }
+  figure { margin: 0; }
+  img { display: block; width: 100%; height: 148px; object-fit: cover; border-radius: 10px; background: #e9e6e0; }
+  figcaption { margin-top: 5px; font: 400 12px/1.4 var(--font-sans); color: var(--paper-2); }
+  a { color: var(--glow); }
 </style>

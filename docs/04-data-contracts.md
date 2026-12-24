@@ -291,7 +291,7 @@ Engine options are engine-specific. Agreed between WP-B and WP-F: `createTerrain
 
 ## 7. Crystals of Val Gardena — `crystals/` (v2)
 
-Written by `data/scripts/crystals/`, read by `/[lang]/crystals/`. Decision and label: ADR 0007. Every file in this folder is CC BY-SA 4.0 (ADR 0008), except the photos, which keep their own licence. Area: E 697000-716000, N 5151500-5166000, EPSG:25832.
+Written by `data/scripts/crystals/`, read by `/[lang]/crystals/`. Decisions and label: ADR 0010, and ADR 0007 where 0010 does not replace it. **7.1 to 7.5 are the first map (one score), 7.6 to 7.12 are the finder, 7.13 are the names and the overview photo.** The page shows the finder only. From the first set it still reads `units.json`, `zones.geojson`, `minerals.json`, `photos/`, the grid position in `meta.json` and the `unit` plane of `grid.bin`. No page reads `classes.geojson`, `finds.json` or the other planes of `grid.bin` any more; `build_finder.py` still needs `grid.bin`. Every file in this folder is CC BY-SA 4.0 (ADR 0008), except the photos, which keep their own licence. Area: E 697000-716000, N 5151500-5166000, EPSG:25832.
 
 ### 7.1 Score
 
@@ -365,3 +365,140 @@ Within 250 m of a monument the place card leads with the documented site and nev
 ### 7.5 Checks
 
 Before rounding the script must give: mapped 263.8 km2, favourable 13.5 (5.1 %), possible 9.3 (3.5 %), not assessed 11.7; 033_P13 = 1.00, 033_P16 = 0.40, 033_P14 and 033_P15 = 0 at the exact point; 3 of 4 sites with favourable ground within 100 m. After rounding, which is what is published: favourable 13.4 km2, possible 9.4 km2, the four sites unchanged. One edge case: 113 cells of loose ground (0.045 km2, 0.017 % of the mapped area) are fully exposed and have a mean host value of 0.75 uphill. Their score is 0.6 x 0.75 = 0.45, exactly the limit, but the computer holds the product as 0.44999999999999996, so they are "possible" although the place card shows 0.45. Script and browser agree, and the difference is far below the accuracy of the map. A test recomputes the class of every cell from the planes and `meta.recipe` and compares it with the stored bits.
+
+### 7.6 The finder: two ingredients, never merged silently
+
+```
+rock score = host level x (0.3 + 0.7 x see)                      on bedrock
+             0.8 x share x (0.3 + 0.7 x see)                     on loose ground that blocks or a stream can reach
+see        = the larger of  bare share / 0.5, at most 1          aerial photo 2023
+                            0.5 x (steep share / 0.5, at most 1) relief 2.5 m, steeper than 45 degrees
+share      = host level of the rock that shows uphill, averaged over all rock that shows uphill
+class      = 2 "good" from 0.45 | 1 "possible" from 0.20 | 0
+
+rock mark  = 3 from 5 ha good ground in the place | 2 from 1 ha | 1 less, or only possible ground
+finds mark = 3 a site that a register or museum names | 2 named in a report | 1 old or vague | 0 none on record
+rank       = rock mark + finds mark; same sum: more good ground first
+```
+
+There is one score per kind of crystal. Host levels with their evidence are in `finder.json`, `kinds[].host`. Finds never enter the rock score. Where only the 10 m relief exists (part of Trentino), `see` = 0.5 x (slope - 25) / 20, clamped to 0..0.5.
+
+**Show both marks, always.** Do not show the sum alone, do not turn it into a percentage. Texts come from the files; only the interface words around them live in `content/ui/`.
+
+| File | Bytes | Load | Content |
+|---|---|---|---|
+| `finder.json` | 23 kB | first view | rules, kinds, texts, rankings, results of the checks |
+| `places.geojson` | 85 kB | first view | the named places, best first |
+| `documented.json` | 30 kB | first view or on tap | the documented finds |
+| `finder.bin` | 357 kB | with the map | five planes, 20 m cells |
+
+Attribution for all four: `finder.json`, `attribution`.
+
+### 7.7 `finder.json`
+
+```json
+{
+  "dataset_id": "crystal-finder-v2", "label": "interpreted", "source_ref": "crystal-finder-v2", "license": "CC BY-SA 4.0",
+  "attribution": "...", "generated": "2026-12-24", "script": "...", "rules_checked": "2026-12-24",
+  "recipe": { "base": 0.3, "see_weight": 0.7, "cuts": [0.2, 0.45], "rock_marks_ha": [5, 1], "host": { "zeolite": { "VABa": 1.0, "VABc": 0.7, "VABd": 0.4 } } },
+  "grid": { "cols": 950, "rows": 725, "cell_m": 20, "planes": ["kinds", "reasons", "bare", "origin", "law"],
+            "laws": ["permit", "park", "seiser-alm", "trentino", "veneto", "monument", "biotope"],
+            "reason_bits": ["bare", "step", "gully", "blocks", "stream", "photo_blind", "coarse", "over_30_deg"],
+            "corners": [[11.57303, 46.618619], [11.820897, 46.612771], "south-east", "south-west"] },
+  "kinds": [ { "id": "zeolite", "name": { "en": "Zeolites and apophyllite", "de": "...", "it": "..." }, "minerals": ["analcime", "apophyllite"],
+               "look": { "en": ["Round holes in dark, crumbly lava, ...", "Analcime: milky balls ..."], "de": [], "it": [] }, "look_source": "...",
+               "host": { "VABa": [ { "level": 1.0, "source": "Geological map CARG, text of unit VABa: ..." } ] } } ],
+  "levels": { "rock": { "3": { "en": "Much good ground" } }, "finds": { "3": { "en": "Known crystal site" } } },
+  "rule": { "en": "We add two marks from 0 to 3: ..." },
+  "reasons": { "step": { "en": "The relief shows steep rock steps, about {ha} ha. ..." } },
+  "law": { "park": { "en": "Nature park. No collecting here, no permit is given." }, "single": {}, "danger": {} },
+  "ranking": { "all": ["strent-bula"], "zeolite": [], "geode": [], "reef": [], "cipit": [], "outside": ["piz-sella"] },
+  "totals": { "good_km2": { "zeolite": 4.03 }, "possible_km2": {}, "volcanic_good_protected_share": 0.881, "volcanic_good_outside_ha": 43.0 },
+  "photo_check": { "called_bare": 30, "called_bare_right": 20, "called_covered": 30, "called_covered_right": 30, "en": "..." },
+  "check": { "sentence": { "en": "..." }, "hits": 10, "total": 17,
+             "finds": [ { "find": "frommer-lahn", "group": "frommer", "radius_m": 500, "good_share": 0.177, "against": "alm", "random_median": 0.002, "beats": 0.98, "hit": true } ] }
+}
+```
+
+- Kinds: `zeolite`, `geode`, `reef`, `cipit`. No others: the sources support no more.
+- `reasons` holds the sentences; `{pct}` and `{ha}` are filled from the place's own reason. The rock reasons carry `share` (0 to 1), which no sentence uses.
+- `law`: one sentence per rule of `grid.laws`, plus `single` (the one loose piece) and `danger`. `danger` belongs beside every place, in full.
+- `ranking.outside`: places with at least 1 ha of good ground outside all protected areas in South Tyrol, ranked on that ground alone. "Outside" still means: a personal permit is needed.
+- `totals.volcanic_*`: good ground for zeolites or geodes, South Tyrol only.
+- `grid.corners`: north-west, north-east, south-east, south-west, for an image source. A picture stretched to them is off by 12 m at most.
+- `beats`: share of 2,000 random spots near paths that have less good ground around them. A hit is 0.75 or more.
+
+### 7.8 `places.geojson`
+
+One feature per place, sorted by rank. The geometry is a Polygon or MultiPolygon, drawn around the good ground and smoothed.
+
+```json
+{ "type": "Feature", "id": 7, "geometry": { "type": "MultiPolygon", "coordinates": [] }, "properties": {
+  "rank": 7, "id": "tubla",
+  "names": { "lad": "Tubla", "de": "Tubla, über dem Cislesbach", "it": "Tubla, sopra il Rio Cisles", "en": "Tubla, above the Cisles stream" },
+  "point": [11.74217, 46.56672], "size_ha": 23.6, "good_ha": 6.3, "best": "zeolite",
+  "kinds": { "zeolite": { "rock": 3, "finds": 2, "sum": 5, "good_ha": 6.3, "possible_ha": 6.4 }, "geode": { "rock": 3, "finds": 2, "sum": 5, "good_ha": 6.3, "possible_ha": 6.4 } },
+  "reasons": [ { "code": "VABa", "share": 1.0 }, { "code": "step", "ha": 6 }, { "code": "shadow", "pct": 26 } ],
+  "finds": ["cisles-almonds"],
+  "height_m": [1620, 1890], "facing": ["S", "W"], "slope_deg": 45, "over_30_deg": 1.0, "bare_pct": 0, "photo_pct": 74,
+  "landmark": { "lad": "Plan da Tieja", "de": "Plan da Tieja", "it": "Plan da Tieja", "metres": 1050, "side": "NE" },
+  "trails": { "codes": ["26"], "metres": 0 }, "streams": [ { "de": "Cisles bach", "it": "Rio Cisles" } ],
+  "law": { "shares": { "permit": 1.0 }, "main": "permit" },
+  "outside": { "zeolite": { "rock": 3, "finds": 2, "sum": 5, "good_ha": 6.3 } } } }
+```
+
+- `names.lad` is null where we found no official Ladin name. Say nothing then; do not translate.
+- `point` is the middle of the good ground, for a label. It is **not a find spot** and must not be shown as coordinates.
+- `kinds` is sorted best first. `size_ha` is the outline, `good_ha` the good ground of the best kind inside it.
+- `height_m`, `facing`, `slope_deg`, `bare_pct`, `photo_pct` and `law` describe the good ground (or the possible ground where there is almost no good one). `facing`: up to two of N, NE, E ... `bare_pct` is the share of bare ground where the photo can tell, null where it can tell nowhere; `photo_pct` is how much of the ground that is.
+- `landmark`: nearest official name that is not the place itself. The place lies `metres` to the `side` of it. The register abbreviates some names.
+- `trails`: numbers of marked trails at or nearest to the good ground; `metres` 0 = a trail touches it; codes empty = none within 1 km in our data (South Tyrol only). Not a route.
+- `law.shares`: share of the good ground per rule. Show every rule that occurs. `main` is the largest one.
+- Reasons `nofind` ("no recorded find") and `findonly` ("the rock shows little here") must always be shown when present.
+
+### 7.9 `documented.json`
+
+```json
+{ "id": "frommer-lahn", "names": { "de": "Frommer Lahn", "it": "conoide di Frommer", "lad": "Fram" }, "minerals": ["analcime", "apophyllite"], "kinds": ["zeolite"],
+  "grade": "site", "year": 1966, "places": ["frommer"], "display": "area", "lat": 46.53413, "lon": 11.5955, "radius_m": 500,
+  "source": "Museum Gherdëina", "source_ref": "museum-gherdeina", "source_url": "https://...", "statement": { "en": "In 1966 a piece 66 cm wide was found here ...", "de": "...", "it": "..." } }
+```
+
+- `display` as in 7.4: `ring` 100 m, `area` the museum's soft circle, `text` no point (lat, lon and radius are null).
+- `grade`: `site` 3, `named` 2, `area` 1. `year` is the year of the find, or of the report, or null.
+- `places` can be empty: the record is real, but we cannot say on which ground it lies, or the map has no ground there. List these separately.
+- A finder's name never appears, also when the source gives one.
+
+### 7.10 `finder.bin`
+
+gzip, five Uint8 planes of `cols x rows` in the order of `grid.planes`, row 0 at the north, same cells as `grid.bin`. `lonlat_to_colrow` is in `meta.json`.
+
+| Plane | Value |
+|---|---|
+| `kinds` | two bits per kind, in the order of `kinds`: class 0, 1 or 2. Example: byte 6 = zeolite 2, geode 1 |
+| `reasons` | bits of `grid.reason_bits`. `photo_blind` = shadow or no photo; `coarse` = only the 10 m relief |
+| `bare` | bare ground in per cent; 0 where `photo_blind` |
+| `origin` | on loose ground: `i` in `units.json` of the rock uphill that the blocks come from; 0 elsewhere |
+| `law` | index in `grid.laws`, the strictest rule wins |
+
+```js
+const bytes = new Uint8Array(await new Response(res.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer());
+const n = cols * rows, cell = row * cols + col;
+const zeolite = bytes[cell] & 3, geode = (bytes[cell] >> 2) & 3, blocks = (bytes[n + cell] >> 3) & 1, law = laws[bytes[4 * n + cell]];
+```
+
+### 7.11 Limits to say on the page
+
+- Places in shadow (north slopes, morning light in the west) are judged by the relief alone. `photo_pct` says how much.
+- The photo ends at the province border; east of the Passo Duron the Trentino side has only the 10 m relief.
+- The ground checks and the result of hiding one area at a time are in `photo_check` and `check`. Show both sentences.
+
+### 7.12 Checks
+
+`check_finder.py` compares the four files with each other (ranking, sums, laws, links, planes, size) and prints every place as text: `check_finder.py de`. `check_words.py` reads the new files too. `build_finder.py` stops when a name is not in the official registers or when the list of misses in the check no longer matches its sentence. `check_browser.mjs` draws the places with the page's own `grid.ts` and compares their areas with `places.geojson`; `check_page.mjs` opens the page.
+
+### 7.13 `names.json` and `photo-overview.webp`
+
+`names.json`, written by `build_names.py`: `[{ kind: "town" | "hamlet" | ..., lad, de, it, at: [lon, lat] }]`. Official names of the province (CC0 1.0) for the search field and the town labels, abbreviations written out; a language the register does not give is null. The page works without this file, the search then finds only places of the list.
+
+`photo-overview.webp`, written by `build_photo_overview.py`: the zoom 12 tiles of the aerial photo of 2023 joined to one picture of 1536 px, about 18 m per pixel, for views from further out. CC BY 4.0, Autonomous Province of Bolzano, modified.

@@ -1,0 +1,153 @@
+# The finder's view of every documented local find (records: research/geology/val-gardena-crystal-occurrences.json).
+# grade  site  = official register or the museum's own point, 700 m or better
+#        named = the source names this very slope, stream or summit
+#        area  = the name covers a wide area, or the true place is unknown
+# places = ids of places.yaml that the source's own words fit; empty: we cannot tell where it is, or no place covers it.
+# kinds  = only where the minerals alone would give the wrong kind (finder.yaml).
+# year   = year of the find if the source gives it, otherwise of the report; null: the source gives none.
+# group  = area for the check that leaves one area out; anchor = point used for that check only, never shipped for text records.
+# The first 24 take their statement from finds.yaml; the new ones bring it along.
+
+- {id: monument-lafreider-hoehl, grade: site, group: cipit, year: null, places: [cepei]}
+- {id: monument-tschapit-p14, grade: site, group: cipit, year: null, places: [cepei]}
+- {id: monument-tschapit-p15, grade: site, group: cipit, year: null, places: [cepei]}
+- {id: monument-schwarze-haenge, grade: site, group: molignon, year: null, places: [schwarze-haenge]}
+- {id: frommer-lahn, grade: site, group: frommer, year: 1966, places: [frommer]}
+- {id: frombach, grade: named, group: frommer, year: 1857, places: [frommer]}
+- {id: cipit-tschapitbach, grade: named, group: cipit, year: 1857, places: [cepei]}
+- {id: cipit-celestine, grade: area, year: 1859, places: [cepei, schlern-foot]}
+- {id: pufler-loch, grade: site, group: puflatsch, year: 1857, places: [strent-bula]}
+- {id: puflatsch, grade: area, group: puflatsch, year: 1857, places: [bulacia-west, bulacia-north, bulacia-east]}
+- {id: nw-seiser-alm-pufels, grade: area, year: 1859, places: [bulacia-east, strent-bula]}
+- {id: jenderbach, grade: named, group: jender, year: null, places: [jender-west, jender-east]}
+- {id: saltaria-barite, grade: area, year: 1853, places: [jender-west, jender-east], kinds: [zeolite]}
+- {id: molignon-mahlknecht, grade: named, group: molignon, year: 1857, places: [mahlknecht]}
+- {id: molignon-cavity, grade: area, year: null, places: [molignon], kinds: [reef]}
+- {id: groeden-dolomite-druses, grade: area, year: 1859, places: [], kinds: [reef]}
+- {id: dialer-agate, grade: site, group: molignon, year: null, places: [dialer]}
+- {id: dialer-bohlen, grade: named, group: molignon, year: null, places: [dialer]}
+- {id: gardejea-curasoa, grade: area, group: palacia, year: null, places: [palacia-north]}
+- {id: alpe-di-siusi-zeolites, grade: area, year: 1975, places: []}
+- {id: palaccia-dachiardite, grade: area, group: palacia, year: null, places: [palacia-north, palacia-south]}
+- {id: prossliner-path, grade: named, group: cipit, year: 2016, places: [cepei]}
+- {id: seiser-alm-bulla-road, grade: area, year: 2010, places: [strent-bula]}
+- {id: colfosco-calcite, grade: area, year: 1859, places: [], kinds: [reef]}
+- id: frombach-munich
+  grade: area
+  year: null
+  places: [frommer]
+  statement:
+    en: "The mineral museum in Munich shows an analcime from Frombach, 14 cm long and 1.1 kg heavy."
+    de: "Das Mineralienmuseum in München zeigt einen Analcim vom Frombach, 14 cm lang und 1,1 kg schwer."
+    it: "Il museo dei minerali di Monaco mostra un'analcime del Frombach, lunga 14 cm e pesante 1,1 kg."
+- id: saltaria-red-tuff
+  grade: named
+  group: jender
+  year: 1857
+  places: [jender-west, jender-east]
+  statement:
+    en: "Small red patches of heulandite in the tuffs on the steep slopes on both sides of the Saltaria stream. Free crystals are rare."
+    de: "Kleine rote Flecken aus Heulandit in den Tuffen an den steilen Hängen beidseits des Saltariabaches. Freie Kristalle sind selten."
+    it: "Piccole macchie rosse di heulandite nei tufi sui pendii ripidi ai due lati del Rio Saltaria. I cristalli liberi sono rari."
+- id: piz-sella-suns
+  grade: named
+  group: piz-sella
+  year: 1935
+  places: [piz-sella]
+  statement:
+    en: "A geologist calls the fillings in the lava of Piz Sella especially beautiful and large: pale red zeolite suns, and quartz in the small holes."
+    de: "Ein Geologe nennt die Füllungen in der Lava am Piz Sella besonders schön und groß: blassrote Zeolith-Sonnen, in den kleinen Löchern Quarz."
+    it: "Un geologo descrive riempimenti particolarmente belli e grandi nella lava del Piz Sella: soli di zeolite rosso pallido, e quarzo nei buchi piccoli."
+- id: pegnabach
+  grade: area
+  group: fassajoch
+  year: 1935
+  places: [fassajoch]
+  statement:
+    en: "Lava with filled bubbles along the stream below the Fassajoch, from 2,060 m upwards."
+    de: "Lava mit gefüllten Blasen am Bach unter dem Fassajoch, ab 2.060 m aufwärts."
+    it: "Lava con bolle riempite lungo il ruscello sotto il Giogo di Fassa, da 2.060 m in su."
+- id: zallinger-amethyst
+  grade: area
+  group: palacia
+  year: 1935
+  places: [palacia-north]
+  statement:
+    en: "A larger amethyst druse and reddish zeolites in the volcanic conglomerate south of the Zallinger Alpe. They used to be more common, the author was told."
+    de: "Eine größere Amethystdruse und rötliche Zeolithe im vulkanischen Konglomerat südlich der Zallinger-Alpe. Früher sollen sie häufiger gewesen sein."
+    it: "Una drusa di ametista piuttosto grande e zeoliti rossastre nel conglomerato vulcanico a sud dell'Alpe Zallinger. Un tempo pare fossero più comuni."
+- id: charlottenwandl-prehnite
+  grade: area
+  year: 1935
+  places: []
+  statement:
+    en: "Beautiful green, round prehnite north-west of the Zallinger Alpe. Collectors had almost emptied the place by 1935."
+    de: "Schöner grüner, kugeliger Prehnit nordwestlich der Zallinger-Alpe. Schon 1935 war die Stelle fast ganz ausgebeutet."
+    it: "Bella prehnite verde in sferette a nord-ovest dell'Alpe Zallinger. Già nel 1935 il posto era quasi esaurito."
+- id: cisles-almonds
+  grade: named
+  group: tubla
+  year: 1928
+  places: [tubla]
+  statement:
+    en: "Druses of calcite and zeolites in the lava between the Cisles stream and La Poza. Above, on the way to the Regensburger Hütte, parts of the lava are full of small filled bubbles."
+    de: "Drusen aus Kalzit und Zeolithen in der Lava zwischen Cislesbach und La Poza. Darüber, am Weg zur Regensburger Hütte, sind Teile der Lava voller kleiner gefüllter Blasen."
+    it: "Druse di calcite e zeoliti nella lava tra il Rio Cisles e La Poza. Più su, verso il Rifugio Firenze, parti della lava sono piene di piccole bolle riempite."
+- id: kerpatscha-druses
+  grade: area
+  year: 1928
+  places: []
+  statement:
+    en: "White to pale red zeolite druses up to 2 cm in the lava at Kerpatscha, on the Gardena Pass road. We have not found this name on a map of today."
+    de: "Weiße bis hellrote Zeolithdrusen bis 2 cm in der Lava bei Kerpatscha, an der Straße zum Grödner Joch. Diesen Namen haben wir auf heutigen Karten nicht gefunden."
+    it: "Druse di zeoliti bianche o rosso chiaro fino a 2 cm nella lava presso Kerpatscha, sulla strada del Passo Gardena. Questo nome non l'abbiamo trovato sulle carte di oggi."
+- id: piz-culac-almonds
+  grade: area
+  year: 1928
+  places: []
+  statement:
+    en: "Light green lava with masses of small zeolite fillings in the upper layers of the Piz Culac, above Selva."
+    de: "Hellgrüne Lava mit massenhaft kleinen Zeolithfüllungen in den höheren Lagen am Piz Culac, über Wolkenstein."
+    it: "Lava verde chiaro con moltissimi piccoli riempimenti di zeolite negli strati alti del Piz Culac, sopra Selva."
+- id: cuca-calcite
+  grade: named
+  group: cuca
+  year: 1936
+  places: []
+  statement:
+    en: "Lava whose bubbles are partly filled with small calcite crystals, from the Aschkler Alm towards the Cuca saddle."
+    de: "Lava, deren Blasen zum Teil mit kleinen Kalzitkristallen gefüllt sind, von der Aschkler Alm gegen den Cuca-Sattel."
+    it: "Lava con bolle in parte riempite di piccoli cristalli di calcite, dalla malga Aschkler verso la Sella Cuca."
+- id: schlern-south-zeolites
+  grade: named
+  year: 1936
+  places: [roterd]
+  statement:
+    en: "Dark lava on the south side of the Schlern plateau, as at the Tierser Alpl, its bubbles mostly filled with zeolites."
+    de: "Dunkle Lava an der Südseite des Schlernplateaus, wie am Tierser Alpl, die Blasen meist mit Zeolithen gefüllt."
+    it: "Lava scura sul lato sud dell'altopiano dello Sciliar, come all'Alpe di Tires, con le bolle per lo più piene di zeoliti."
+- id: roterd-dolomite
+  kinds: [reef]
+  grade: named
+  year: 1936
+  places: [roterd]
+  statement:
+    en: "Beautiful lawns of dolomite crystals in cracks and hollows of white reef rock, just above the lava on the path from the Tierser Alpl to the Roterdspitze."
+    de: "Schöne Rasen von Dolomitkristallen in Rissen und Hohlräumen im weißen Riffgestein, knapp über der Lava am Weg vom Tierser Alpl zur Roterdspitze."
+    it: "Bei tappeti di cristalli di dolomite in fessure e cavità della roccia bianca di scogliera, appena sopra la lava sul sentiero dall'Alpe di Tires alla Cima di Terrarossa."
+- id: cassian-celestine
+  grade: area
+  year: 1936
+  places: [schlern-foot]
+  statement:
+    en: "Two geologists name celestine in the Cassian beds of the Seiser Alm. They give no exact place."
+    de: "Zwei Geologen nennen Coelestin in den Cassianer Schichten der Seiser Alm. Eine genaue Stelle geben sie nicht an."
+    it: "Due geologi citano la celestina negli strati di San Cassiano dell'Alpe di Siusi. Non danno un posto preciso."
+- id: cipit-baryte
+  grade: named
+  year: 1982
+  places: [cepei, schlern-foot]
+  statement:
+    en: "A large loose reef boulder with beautiful baryte in its old hollows, near the Prossliner Schwaige. Several more lie along the north foot of the Schlern."
+    de: "Ein großer, loser Riffblock mit schönem Baryt in den alten Hohlräumen, nahe der Prossliner Schwaige. Mehrere weitere liegen am Nordrand des Schlern."
+    it: "Un grande blocco di scogliera isolato con bella baritina nelle vecchie cavità, vicino alla Malga Prossliner. Altri si trovano lungo il margine nord dello Sciliar."

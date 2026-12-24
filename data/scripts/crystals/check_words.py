@@ -42,7 +42,7 @@ bad, seen = [], 0
 load = lambda p: json.loads((ROOT / p).read_text("utf-8"))
 for lang, words in BANNED.items():
     texts = [("content/ui/crystals", t) for t in strings(load(f"content/ui/crystals/{lang}.json"))]
-    for f in ("finds.json", "minerals.json"):
+    for f in ("finds.json", "minerals.json", "documented.json", "finder.json", "places.geojson"):
         texts += [(f, t) for t in by_language(load(f"app/public/data/crystals/{f}"), lang)]
     if len(sys.argv) > 1:
         page = (Path(sys.argv[1]) / lang / "crystals/index.html").read_text("utf-8")
