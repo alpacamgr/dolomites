@@ -14,6 +14,7 @@
  */
 import type { EngineStatus, SceneEngine, SceneState } from '../scene-api';
 import { importWithReload } from './chunkReload';
+import type { TerrainEngine } from '../terrain';
 import type { Frame } from './track';
 
 export type EngineKind = SceneEngine['kind'];
@@ -49,15 +50,15 @@ interface Slot {
 export interface EngineManager {
   /** Give the engine of `state.view` this state. Resolves when it has everything it needs for it. */
   apply(state: SceneState): Promise<void>;
-  /** Cameras, time, light and the share of both pictures in this animation frame. */
-  frame(f: Pick<Frame, 'cameras' | 'time' | 'strengths' | 'sea' | 'night' | 'alpha' | 'view'>): void;
+  /** Cameras, time, light and the share of both pictures in this animation frame. `covered`: a close scene hides them all. */
+  frame(f: Pick<Frame, 'cameras' | 'stops' | 'time' | 'strengths' | 'sea' | 'night' | 'alpha' | 'view'>, covered: boolean): void;
   /** The next frame is a jump: what is on screen does not stand in for a picture that is late. */
   cut(): void;
   /** Mount an engine without showing it. */
   warm(kind: EngineKind): Promise<unknown>;
   preload(state: SceneState): void;
-  /** Give back all memory of an engine that is not on screen. */
-  release(kind: EngineKind): void;
+  /** Resolves when the terrain has drawn everything of the story once. */
+  rehearsal(): Promise<void> | undefined;
   /** Start again after a lost context or a failed start. */
   restart(): Promise<void>;
   isMounted(kind: EngineKind): boolean;
@@ -89,6 +90,8 @@ export function createEngineManager(
   let first = true;
   let standIn = false;
   let jumped = true;
+  /** what the engines were given last behind a scene that covers them */
+  let behind = '';
   let strengths: Frame['strengths'] = {};
   let sea: Frame['sea'] | null = null;
   function setStrengths() {
@@ -200,7 +203,7 @@ export function createEngineManager(
 
   return {
     apply,
-    frame({ cameras, time, strengths: light, sea: water, night, alpha: next, view }) {
+    frame({ cameras, stops, time, strengths: light, sea: water, night, alpha: next, view }, covered) {
       if (view !== active) {
         active = view;
         sendHealth();
@@ -213,6 +216,10 @@ export function createEngineManager(
         show();
       }
       jumped = false;
+      // behind a close scene nothing moves, and nothing is drawn: only the other picture is put there, once
+      const hidden = covered ? JSON.stringify(stops) : '';
+      if (hidden && hidden === behind) return;
+      behind = hidden;
       strengths = light;
       sea = water;
       setStrengths();
@@ -228,7 +235,7 @@ export function createEngineManager(
     cut() { jumped = true; },
     warm: (kind) => mount(kind).catch(() => {}),
     preload(state) { slots[state.view].engine?.preload(state).catch(() => {}); },
-    release(kind) { if (!slots[kind].shown && slots[kind].engine) unmount(kind); },
+    rehearsal: () => (slots.terrain.engine as TerrainEngine | null)?.rehearsal,
     async restart() {
       const state = active && slots[active].state;
       if (!state) return;

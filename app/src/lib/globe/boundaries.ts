@@ -144,6 +144,9 @@ export class Boundaries {
       for (const k of BOUNDARY_KINDS) {
         if (!r.segments[k].at.length) continue;
         const g = new LineSegmentsGeometry();
+        // three works them out for thousands of points at once, and only the order of drawing asks for them, which is fixed
+        g.boundingSphere = new THREE.Sphere();
+        g.computeBoundingBox = g.computeBoundingSphere = () => {};
         g.setPositions(r.segments[k].at);
         const drift = new THREE.InstancedInterleavedBuffer(r.segments[k].drift, 6, 1);
         g.setAttribute('driftStart', new THREE.InterleavedBufferAttribute(drift, 3, 0));

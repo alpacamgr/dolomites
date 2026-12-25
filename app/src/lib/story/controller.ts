@@ -18,7 +18,7 @@
  */
 import type { EngineStatus, SceneState, ViewPadding } from '../scene-api';
 import { createEngineManager, type EngineManager, type Health } from './engineManager';
-import { createCloseSlot, needOf, type CloseSlot, type Next, type RockState } from './closeSlot';
+import { coverOf, createCloseSlot, needOf, type CloseSlot, type Next, type RockState } from './closeSlot';
 import { buildTrack, type Frame, type Place, type Track, type View } from './track';
 import type { ClientChapter } from './types';
 
@@ -31,6 +31,8 @@ export interface StoryState {
   /** what the age numeral reads, Ma */
   shownMa: number;
   loading: boolean;
+  /** the picture stands: finer tiles that come while it moves are nothing to wait for */
+  resting: boolean;
   /** the close scene: not there yet, or live, or only its still picture */
   rock: RockState;
   attributions: string[];
@@ -93,6 +95,9 @@ const NAMES_ON_PHONES = 4;
 /** A close scene is made this many cards before its first one, and given back further away than that. The rock of the find needs 8 s the first time. */
 const CLOSE_AHEAD = 6;
 const CLOSE_FAR = 4;
+/** Whoever has not scrolled for this long is reading: what takes long is done then. It waits no longer than `PATIENCE`, ms. */
+const READING_MS = 200;
+const PATIENCE = { make: 1500, release: 6000 };
 /** The start runs through the flight into space in this time, unless the reader takes over. */
 const RIDE_MS = 8000;
 
@@ -227,6 +232,7 @@ export function startStory(opts: StartOptions): StoryController {
   let landed = -1;
   /** the way the reader goes through the cards */
   let heading = 1;
+  let movedAt = 0;
   /** the start's own scroll */
   let ride: { to: number; since: number } | null = null;
   /** the stage changed its size and the cards are not measured yet: `scrollY` means nothing until then */
@@ -239,7 +245,7 @@ export function startStory(opts: StartOptions): StoryController {
 
   layout();
   const state: StoryState = {
-    chapter: 0, frame: track!.sample(y), opening: true, shownMa: 0, loading: false, rock: 'wait', attributions: [], health: 'ok',
+    chapter: 0, frame: track!.sample(y), opening: true, shownMa: 0, loading: false, resting: true, rock: 'wait', attributions: [], health: 'ok',
     live: false, ink: false, canReturn: false,
   };
   const subs: ((s: StoryState) => void)[] = [];
@@ -269,6 +275,18 @@ export function startStory(opts: StartOptions): StoryController {
     };
   }
 
+  /** Starting an engine and giving one back takes long frames: in a pause of the reader, or after `most` ms. */
+  function whenReading(job: () => void, most: number) {
+    const since = performance.now();
+    const look = () => {
+      if (destroyed) return;
+      const now = performance.now();
+      if (now - movedAt > READING_MS || now - since > most) whenIdle(job);
+      else setTimeout(look, 100);
+    };
+    look();
+  }
+
   /** What the reader meets next: the next card, and the globe when a chapter of it is near. */
   function prepare(f: Frame) {
     if (!em) return;
@@ -279,7 +297,7 @@ export function startStory(opts: StartOptions): StoryController {
     const near = globeNear(f.chapter);
     if (near < 0) return;
     const cards = track.stops.filter((s) => s.chapter === near && !s.shot.swimmer);
-    whenIdle(() => { void em.warm('globe').then(() => { if (near !== state.frame.chapter) em.preload(sceneState(track.sample(cards.at(heading > 0 ? 0 : -1)!.y))); }); });
+    whenReading(() => { void em.warm('globe').then(() => { if (near !== state.frame.chapter) em.preload(sceneState(track.sample(cards.at(heading > 0 ? 0 : -1)!.y))); }); }, PATIENCE.make);
   }
   /** The chapter of the globe that the reader is in or comes to next, or -1. */
   const globeNear = (chapter: number) => [chapter, chapter + heading].find((c) => chapters[c]?.view === 'globe') ?? -1;
@@ -293,12 +311,12 @@ export function startStory(opts: StartOptions): StoryController {
     }
     return null;
   }
-  /** By distance alone, however fast the reader is: close scenes are made and given back, and on phones the globe before them. */
+  const closeFar = (from: number) => !track.stops.some((s, i) => (s.shot.swimmer || s.shot.hollow) && Math.abs(i - from) <= CLOSE_FAR);
+  /** By distance: close scenes are made and given back. */
   function makeRoom(f: Frame) {
-    if (coarse.matches && f.chapter > 0 && globeNear(f.chapter) < 0) em!.release('globe');
     // the opening has the globe to load
-    if (f.stop && closeNear(f.stop)) whenIdle(() => { const next = closeNear(state.frame.stop); if (next) void close!.warm(next); });
-    else if (!track.stops.some((s, i) => (s.shot.swimmer || s.shot.hollow) && Math.abs(i - f.stop) <= CLOSE_FAR)) close!.release();
+    if (f.stop && closeNear(f.stop)) whenReading(() => { const next = closeNear(state.frame.stop); if (next) void close!.warm(next); }, PATIENCE.make);
+    else if (closeFar(f.stop)) whenReading(() => { if (closeFar(state.frame.stop)) close!.release(); }, PATIENCE.release);
   }
 
   // ---- one frame ---------------------------------------------------------------------------
@@ -312,7 +330,7 @@ export function startStory(opts: StartOptions): StoryController {
     if (f.chapter !== state.frame.chapter) ageMap = false;
     if (em) {
       if (instant) em.cut();
-      em.frame(f);
+      em.frame(f, coverOf(f) === 1 && state.rock === 'live');
       close!.frame(f, instant);
       for (const view of ['globe', 'terrain'] as const) {
         if (f.stops[view] === undefined || f.stops[view] === shown[view]) continue;
@@ -345,6 +363,7 @@ export function startStory(opts: StartOptions): StoryController {
     state.frame = f;
     if (em && moved) makeRoom(f);
     state.shownMa = f.shownMa;
+    state.resting = !ride && Math.abs(filmOf(window.scrollY) - y) < 1;
     state.opening = f.chapter === 0 && y < 0.4 * screen;
     emit();
   }
@@ -360,6 +379,7 @@ export function startStory(opts: StartOptions): StoryController {
       if (!follow && Math.abs(target - y) > CUT_SCREENS * screen) void cut(null);
       else if (reduced.matches) { y = target; follow = null; }
       else if (y !== target) {
+        movedAt = now;
         // critically damped spring, solved exactly for this time step
         const w = follow === 'flight' ? SPRING_FLIGHT : coarse.matches ? SPRING_TOUCH : SPRING_WHEEL;
         const x = y - target;
@@ -512,6 +532,7 @@ export function startStory(opts: StartOptions): StoryController {
       em.preload(sceneState(track.sample(track.stops.find((s) => s.chapter === globe)!.y)));
     }
     if (reduced.matches) return;
+    await em.rehearsal();
     driftStart = performance.now();
     schedule();
   });

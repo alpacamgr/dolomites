@@ -70,6 +70,8 @@ export interface TerrainEngine extends SceneEngine {
    * The layer has to be named in a state or in `preload` before, so that its data are there.
    */
   setLayerProgress(id: string, value: number | null): void;
+  /** Resolves when every shader of the story is compiled. That needs a camera that stands still. */
+  rehearsal: Promise<void>;
   /** Remove the ring at the picked rock; the pick listeners get null. */
   clearPick(): void;
   getMap(): maplibregl.Map | null;
@@ -387,11 +389,13 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   let gesture = false;
   let ground = 0;
   let padding = NO_PADDING;
+  /** Size of the map. Not read while the picture moves: that would lay out the page in the middle of a frame. */
+  let [width, height] = [1, 1];
+  function measure() { [width, height] = [container!.clientWidth, container!.clientHeight]; }
 
   /** Middle of the part of the map that is not covered, where the keyboard cross stands. */
   function middle(): [x: number, y: number] {
-    const { clientWidth: w, clientHeight: h } = map!.getContainer();
-    return [(w + padding.left - padding.right) / 2, (h + padding.top - padding.bottom) / 2];
+    return [(width + padding.left - padding.right) / 2, (height + padding.top - padding.bottom) / 2];
   }
   function placeCross() {
     const [x, y] = middle();
@@ -437,9 +441,9 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     moved = gesture = false;
     // a cut, not a move: nothing to glide from
     const pxPerDeg = (512 * 2 ** c.zoom) / 360;
-    const cut = !given || Math.hypot(c.lon - given.lon, c.lat - given.lat) * pxPerDeg > m.getContainer().clientWidth;
+    const cut = !given || Math.hypot(c.lon - given.lon, c.lat - given.lat) * pxPerDeg > width;
     const dt = Math.max(1, Number(document.timeline.currentTime) - steppedAt);
-    speed = cut ? 0 : 1000 / dt * (Math.hypot(c.lon - given!.lon, c.lat - given!.lat) * pxPerDeg / m.getContainer().clientWidth
+    speed = cut ? 0 : 1000 / dt * (Math.hypot(c.lon - given!.lon, c.lat - given!.lat) * pxPerDeg / width
       + Math.abs(c.zoom - given!.zoom) / 2 + Math.abs(shortWay(c.bearing - given!.bearing)) / 60);
     given = { ...c };
     if (cut || unseen || reduceMotion || !pageOwnsFinger) {
@@ -687,7 +691,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       if (!paused) unseen = false;
       if (pageOwnsFinger) {
         drawLetters(m, onIdle);
-        onIdle(() => { installSea(); void warmStory(); });
+        onIdle(() => { installSea(); void warmStory().then(rehearsed); });
       }
     });
   }
@@ -994,15 +998,38 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     await whenIdle();
     if (live) idle().forEach((f) => f.draw(0));
   }
+  /**
+   * Layers from tiles have nothing to draw where the film opens, and compiled 30 to 50 ms at the first reef and at the
+   * first glacier. The same paint on a speck in the middle of the view compiles the same shaders.
+   */
+  async function warmTiled() {
+    const m = map!;
+    const { lng, lat } = m.getCenter();
+    const speck = [[lng, lat], [lng + 0.001, lat], [lng, lat + 0.001], [lng, lat]];
+    m.addSource('speck', { type: 'geojson', data: { type: 'Polygon', coordinates: [speck] }, tolerance: 0 });
+    const tiled = Object.values(OVERLAYS).flatMap((o) => (o.tiles ? o.layers : []));
+    const painted = Object.keys(HIGHLIGHTS).flatMap((id) => m.getStyle().layers.filter((l) => l.id === `geology-${id}`));
+    const copies = [...tiled, ...painted].map((l) => {
+      const { type, paint } = l as { type: 'fill'; paint: object };
+      return { id: `speck-${l.id}`, type, source: 'speck', paint: { ...paint, [opacityOf(type)]: 0.004 } };
+    });
+    for (const l of copies) m.addLayer(l, 'hillshade');
+    await whenIdle();
+    if (!live) return;
+    for (const l of copies) m.removeLayer(l.id);
+    m.removeSource('speck');
+  }
   const warmed = new Set<string>();
   /**
    * The same for everything the story will draw, one thing after the other, while the opening picture stands still.
    * What the reader does not leave time for is warmed by the `preload` of its beat.
    */
+  let rehearsed!: () => void;
+  const rehearsal = new Promise<void>((done) => { rehearsed = done; });
   async function warmStory() {
     const steps = [
       () => install('peaks').then(() => warm('peaks')),
-      () => install(GROUPS).then(() => warm(GROUPS)),
+      () => install(GROUPS).then(warmTiled),
       // a reader who does not stop at the mountains' rise meets the ice without a pause to compile it in
       () => install(ICE).then(() => warm(ICE)),
       ...Object.entries(OVERLAYS).filter(([, o]) => !o.tiles).map(([id, o]) => () => { addSpeck(id, o); return warm(id); }),
@@ -1212,10 +1239,12 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
 
   const engine: TerrainEngine = {
     kind: 'terrain',
+    rehearsal,
 
     /** Creates the WebGL context, so call it in an idle moment. No tile is requested before the first camera. */
     async mount(el) {
       container = el;
+      measure();
       if (!document.getElementById('tg-engine-css')) {
         const style = document.createElement('style');
         style.id = 'tg-engine-css';
@@ -1350,7 +1379,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     },
     clearPick,
 
-    resize() { map?.resize(); },
+    resize() { if (container) measure(); map?.resize(); },
 
     dispose() {
       disposed = true;
