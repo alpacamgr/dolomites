@@ -16,7 +16,7 @@ float stays(vec2 p) {
   float u = (p.x + 2.1) / 5.0;
   // the belly goes before the back
   u += 0.22 * clamp(-p.y, -0.05, 0.30) - 0.03;
-  u += (textureLod(noise, p * 0.55 + 0.2, 1.0).r - 0.5) * 0.10 + (textureLod(noise, p * 1.9, 1.0).g - 0.5) * 0.13;
+  u += (textureLod(noise, p * 0.55 + 0.2, 1.0).r - 0.5) * 0.10 + (textureLod(noise, p * 1.9, 1.0).g - 0.5) * mix(0.045, 0.13, smoothstep(-1.5, -0.9, p.x));
   return smoothstep(front - 0.075, front + 0.055, u);
 }`;
 /** What the floor and the bones have in common: how high everything stands, and the light. */
@@ -59,7 +59,8 @@ float lampAt(vec3 p, vec3 l, float start) {
       float left = stays(a.xz), back = textureLod(flesh, q, 1.0 + 2.0 * min(lift + k, 1.2)).r * inMap(q) * left;
       over -= left;
       // the map is coarser than the outline of the body: close to the body only what surely lies inside it counts
-      if (back > 0.004) over = max(over, min(back - 0.01 - 0.06 * smoothstep(0.10, 0.02, k) + lift - a.y, a.y - lift + 0.10));
+      float inside = back - 0.06 * smoothstep(-1.9, -1.4, a.x) + smoothstep(0.02, 0.10, k);
+      if (back > 0.004) over = max(over, min(min(back - 0.01 + lift - a.y, a.y - lift + 0.10), inside));
     }
     lit = min(lit, 1.0 - smoothstep(0.0, 0.012 + 0.10 * k + 0.12 * lift, over));
   }
@@ -161,7 +162,7 @@ out vec4 color;` + BONE + /* glsl */`
 void main() {
   float over = vPos.y - bed(vPos.xz);
   // under the flesh none is seen, not even where the outline of the mesh runs past it
-  if (over < -0.02 || (front < 1.3 && stays(vPos.xz) > 0.85)) discard;
+  if (over < -0.02 || (front < 1.3 && stays(vPos.xz) > 0.72)) discard;
   color = bone(vPos, normalize(vNormal), over, vOwn, 1.0);
   sink(over);
 }`;
@@ -186,7 +187,7 @@ uniform sampler2D skull;
 const vec2 SKULL_SIZE = vec2(${SKULL_BOX.w}, ${SKULL_BOX.h});` + BONE + /* glsl */`
 void main() {
   float h = texture(skull, vUv).r;
-  if (h < 0.0015 || (front < 1.3 && stays(vPos.xz) > 0.85)) discard;
+  if (h < 0.0015 || (front < 1.3 && stays(vPos.xz) > 0.72)) discard;
   // m of the skull per step of the picture
   vec2 e = max(vec2(1.0) / vec2(textureSize(skull, 0)), fwidth(vUv) * 0.7), m = 2.0 * e * SKULL_SIZE;
   vec2 s = vec2(texture(skull, vUv - vec2(e.x, 0.0)).r - texture(skull, vUv + vec2(e.x, 0.0)).r, texture(skull, vUv - vec2(0.0, e.y)).r - texture(skull, vUv + vec2(0.0, e.y)).r) / m;
