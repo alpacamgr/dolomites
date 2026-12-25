@@ -14,7 +14,9 @@ float inMap(vec2 q) { vec2 d = smoothstep(0.5, 0.44, abs(q - 0.5)); return d.x *
 /** What is left of the flesh at a place of the floor, 0 to 1. */
 float stays(vec2 p) {
   float u = (p.x + 2.1) / 5.0;
-  u += (textureLod(noise, p * 0.55 + 0.2, 1.0).r - 0.5) * 0.10 + (textureLod(noise, p * 1.9, 1.0).g - 0.5) * 0.045;
+  // the belly goes before the back
+  u += 0.22 * clamp(-p.y, -0.05, 0.30) - 0.03;
+  u += (textureLod(noise, p * 0.55 + 0.2, 1.0).r - 0.5) * 0.10 + (textureLod(noise, p * 1.9, 1.0).g - 0.5) * 0.13;
   return smoothstep(front - 0.075, front + 0.055, u);
 }`;
 /** What the floor and the bones have in common: how high everything stands, and the light. */
@@ -28,9 +30,11 @@ uniform float mud;
 uniform float join;
 /** The mud that has come down on a place, m. It comes from the tail, in soft drifts, and to the eye last. */
 float fallen(vec2 p) {
-  float late = 1.0 - 0.36 * pow(length((p - vec2(${EYE[0]}, ${EYE[1]})) * vec2(1.0, 1.4)), 0.65);
+  // round at the eye itself: a point there would stay as a hole in the mud
+  vec2 o = (p - vec2(${EYE[0]}, ${EYE[1]})) * vec2(1.0, 1.4);
+  float late = 1.0 - 0.38 * (pow(dot(o, o) + 0.0064, 0.325) - 0.194);
   late += (0.07 * sin(p.x * 2.3 + 1.6 * sin(p.y * 1.9 + 0.5)) + 0.05 * sin(p.y * 3.7 - p.x * 1.7 + 2.0)) * smoothstep(1.0, 0.7, late);
-  float s = clamp(mud * 2.8 - 1.8 * clamp(late, 0.0, 1.0), 0.0, 1.0);
+  float s = clamp(mud * 3.4 - 2.4 * clamp(late, 0.0, 1.0), 0.0, 1.0);
   return ${LOW.mud} * s * s * (3.0 - 2.0 * s);
 }
 float bed(vec2 p) {
@@ -54,7 +58,8 @@ float lampAt(vec3 p, vec3 l, float start) {
     if (front < 1.3) {
       float left = stays(a.xz), back = textureLod(flesh, q, 1.0 + 2.0 * min(lift + k, 1.2)).r * inMap(q) * left;
       over -= left;
-      if (back > 0.004) over = max(over, min(back - 0.01 + lift - a.y, a.y - lift + 0.10));
+      // the map is coarser than the outline of the body: close to the body only what surely lies inside it counts
+      if (back > 0.004) over = max(over, min(back - 0.01 - 0.06 * smoothstep(0.10, 0.02, k) + lift - a.y, a.y - lift + 0.10));
     }
     lit = min(lit, 1.0 - smoothstep(0.0, 0.012 + 0.10 * k + 0.12 * lift, over));
   }
@@ -120,6 +125,9 @@ vec4 bone(vec3 p, vec3 n, float over, float own, float dent) {
   vec2 q = p.xz + vec2(own * 3.7, p.y);
   float worn = texture(noise, q * 1.7).r, grain = texture(noise, q * 4.3).g, pores = texture(noise, q * 6.1).a;
   n = normalize(n + (vec3(texture(noise, q * 3.1).r, 0.5, texture(noise, q.yx * 3.1 + 0.3).r) - 0.5) * 0.30 + (vec3(pores, 0.5, texture(noise, q * 5.7 + 0.2).a) - 0.5) * 0.14);
+  // at the end the last thin arcs turn to mud before they go under
+  float still = max(smoothstep(0.75, 0.55, mud), smoothstep(0.003, 0.022, over));
+  n = normalize(mix(vec3(0.0, 1.0, 0.0), n, still));
   vec3 l = normalize(lamp.xyz - p);
   float lit = lampAt(p, l, 0.014), ao = (0.45 + 0.55 * smoothstep(-0.002, 0.030, over)) * dent;
   ao *= 1.0 - clamp(max(boneAt(p.xz, 3.0) - p.y + 0.006, 0.0) * 14.0, 0.0, 0.55);
@@ -127,6 +135,7 @@ vec4 bone(vec3 p, vec3 n, float over, float own, float dent) {
   // stained where it stands in the mud, and a first veil of it on what lies flat
   base = mix(vec3(0.36, 0.33, 0.285) * (0.8 + 0.4 * grain), base, smoothstep(0.0, 0.010, over + 0.006 * (worn - 0.5)));
   base = mix(base, vec3(0.30, 0.295, 0.275), 0.38 * smoothstep(0.02, 0.5, mud) * smoothstep(0.55, 0.95, n.y) * smoothstep(0.35, 0.65, worn));
+  base = mix(mudColor(p.xz), base, still);
   float s = max(dot(n, l), 0.0);
   vec3 c = base * WARM * s * lit * pool * 2.8;
   c += base * vec3(1.0, 0.72, 0.5) * (1.0 - s * lit) * 0.13 * pool * ao;            // light inside the bone
@@ -198,7 +207,7 @@ void main() {
   vec2 p = vPos.xz + v.xz * max(0.0, vPos.y - 0.04) / max(-v.y, 0.1);
   vec2 q = mapped(p);
   // the tip of a flipper goes with the rest of it
-  float left = stays(p - vec2(0.2 * vOwn.z, 0.0)), high = outside(q) ? 0.0 : smoothstep(0.02, 0.075, textureLod(bones, q, 0.0).r - ${LIFT.toFixed(2)});
+  float left = stays(p - vec2(0.34 * vOwn.z, 0.0)), high = outside(q) ? 0.0 : smoothstep(0.02, 0.075, textureLod(bones, q, 0.0).r - ${LIFT.toFixed(2)});
   float a = lift > 0.004 ? 1.0 : smoothstep(0.30, 0.62, left * (1.35 - 0.50 * high) + (texture(noise, p * 3.7).a - 0.5) * 0.10 * (1.0 - left));
   color = vec4(dark() * a, a);
 }`;

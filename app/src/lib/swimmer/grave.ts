@@ -18,7 +18,7 @@ import { animalVertex, clamp, limp, LOW, smooth, way } from './shared';
 const LANDS = 0.12;
 const FLESH = [0.12, 0.44];
 const LOOSE = [0.61, 0.75];
-const COVERS = [0.70, 0.975];
+const COVERS = [0.69, 0.945];
 const SINKS = [0.90, 1];
 
 /** The eye goes round a point: t, point, distance, height as an angle, direction as an angle (0 = from the belly side). */
@@ -28,12 +28,12 @@ const orbit = ({ eye, look }: { eye: readonly number[]; look: readonly number[] 
   return [...look, l, Math.asin(y / l), Math.atan2(x, z) || turn];
 };
 const HALF = Math.PI / 2;
-/** t, point, distance, height, direction. It follows the flesh to the tail, stands back, looks at the hips, and stays with the skull. */
+/** t, point, distance, height, direction. It follows the flesh to the tail, stands back, looks at the hips, and stays with the skull; on a tall screen below the card, which goes up past it. */
 const VIEW = {
   wide: way([[0, 0.1, 0.4, 0.05, 8.6, 1.30, 0], [LANDS, 0.35, 0.1, 0.1, 6.2, 1.30, 0], [0.20, -0.75, 0.05, 0.12, 3.9, 1.27, 0], [0.31, 0.35, 0.05, 0.12, 4.0, 1.26, 0], [0.42, 0.75, 0.05, 0.10, 5.6, 1.25, 0], [0.46, 0.55, 0.05, 0.10, 6.1, 1.25, 0], [0.61, 0.50, 0.05, 0.10, 6.0, 1.24, 0],
     [0.71, -0.35, 0.05, 0.10, 4.8, 1.20, 0], [0.81, -0.65, 0.05, 0.08, 3.6, 1.14, 0], [0.91, -1.10, 0.05, 0.02, 2.5, 1.02, 0], [1, ...orbit(LOW.wide, 0)]]),
   tall: way([[0, 0.3, 0.4, 0, 9.4, 1.40, HALF], [LANDS, 0.0, 0.1, 0, 7.9, 1.40, HALF], [0.20, -1.0, 0.05, 0.05, 4.4, 1.38, HALF], [0.31, -0.35, 0.05, 0.05, 5.0, 1.36, HALF], [0.42, 0.15, 0.05, 0.05, 6.9, 1.36, HALF], [0.46, -0.05, 0.05, 0.05, 7.4, 1.36, HALF], [0.61, -0.05, 0.05, 0.05, 7.1, 1.34, HALF],
-    [0.71, -0.45, 0.05, 0, 5.0, 1.28, HALF], [0.81, -1.05, 0.05, 0, 3.8, 1.20, HALF], [0.91, -1.85, 0.05, 0, 3.0, 1.10, HALF], [1, ...orbit(LOW.tall, HALF)]]),
+    [0.71, -1.60, 0.05, 0, 5.5, 1.30, HALF], [0.80, -2.75, 0.05, 0, 3.9, 1.22, HALF], [0.90, -2.75, 0.05, 0, 3.2, 1.14, HALF], [1, ...orbit(LOW.tall, HALF)]]),
 };
 /** The dead animal on its side on the floor, head to -x. */
 const LYING = new THREE.Matrix4().makeBasis(new THREE.Vector3(-1, 0, 0), new THREE.Vector3(0, 0, -1), new THREE.Vector3(0, -1, 0));

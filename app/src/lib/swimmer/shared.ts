@@ -130,7 +130,7 @@ vec3 pose(inout vec3 n) {
     float beat = 0.10 * sin(swim.x * 0.5 + hind * 1.5) * swim.y + 0.16, fold = step(side, 0.0) * smoothstep(0.0, 0.4, swim.z);
     if (fold > 0.0) {
       mat2 back = turn(-1.42 * fold);
-      o.y = o.y * (1.0 - 0.75 * fold) + (0.09 - 0.07 * hind) * fold;
+      o.y = o.y * (1.0 - 0.75 * fold) + (0.09 - 0.035 * hind) * fold;
       o.z *= 1.0 - 0.7 * fold * (1.0 - own.z);
       o.xz = back * o.xz; n.xz = back * n.xz;
     }
@@ -313,7 +313,8 @@ void main() {
   // the edge of the body without the steps of the mesh map
   float body = 0.0;
   for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) body += texelFetch(source, clamp(ivec2(gl_FragCoord.xy) + ivec2(x, y), ivec2(0), textureSize(source, 0) - 1), 0).r * (x == 0 ? 2.0 : 1.0) * (y == 0 ? 2.0 : 1.0);
-  result = vec4(body / 16.0, soft / 14.0, 0.0, 1.0);
+  // over the skull, which goes last, the mud ends smooth
+  result = vec4(body / 16.0, soft / 14.0 * smoothstep(-1.45, -1.0, p.x), 0.0, 1.0);
 }`;
 const DECODE = /* glsl */`
 precision highp float;
