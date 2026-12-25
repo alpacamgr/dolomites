@@ -52,6 +52,8 @@ export interface EngineManager {
   apply(state: SceneState): Promise<void>;
   /** Cameras, time, light and the share of both pictures in this animation frame. `covered`: a close scene hides them all. */
   frame(f: Pick<Frame, 'cameras' | 'stops' | 'time' | 'strengths' | 'sea' | 'night' | 'alpha' | 'view'>, covered: boolean): void;
+  /** Where a card lies over the whole width, for the names. */
+  card(at: [top: number, bottom: number] | null): void;
   /** The next frame is a jump: what is on screen does not stand in for a picture that is late. */
   cut(): void;
   /** Mount an engine without showing it. */
@@ -232,6 +234,7 @@ export function createEngineManager(
         if (kind === view) engine.setTime(time.unit, time.value);
       }
     },
+    card(at) { (slots.terrain.engine as TerrainEngine | null)?.setCard(at); },
     cut() { jumped = true; },
     warm: (kind) => mount(kind).catch(() => {}),
     preload(state) { slots[state.view].engine?.preload(state).catch(() => {}); },

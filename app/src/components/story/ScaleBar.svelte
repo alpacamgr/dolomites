@@ -1,4 +1,4 @@
-<!-- How large things are on the way down to the find and into the hollow: a bar whose length follows the zoom, in steps of 1, 2 and 5 that fade into each other. -->
+<!-- How large things are on the way down to the find and into the hollow: a bar whose length follows the zoom, in steps of 1, 2 and 5 that fade into each other; the numbers one after the other. -->
 <script lang="ts">
   let { alpha, metres, locale }: {
     alpha: number;
@@ -16,13 +16,13 @@
   /** the longest bar that fits, and the next shorter one while the longest is about to leave */
   let bars = $derived.by(() => {
     const i = steps.findLastIndex((m) => m / metres <= MAX);
-    const seen = Math.min(1, (MAX - steps[i] / metres) / 16);
+    const seen = Math.min(1, (MAX - steps[i] / metres) / 8);
     return [{ m: steps[i], seen }, { m: steps[i - 1], seen: 1 - seen }].filter((b) => b.seen > 0).map((b) => ({ ...b, px: b.m / metres }));
   });
 </script>
 
 <div class="scale" style:opacity={alpha} aria-hidden="true">
-  {#each bars as b (b.m)}<span style:width="{b.px}px" style:opacity={b.seen}><b>{name(b.m)}</b></span>{/each}
+  {#each bars as b (b.m)}<span style:width="{b.px}px" style:opacity={b.seen}><b style:opacity={2 * b.seen - 1}>{name(b.m)}</b></span>{/each}
 </div>
 
 <style>

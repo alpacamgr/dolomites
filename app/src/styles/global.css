@@ -76,6 +76,9 @@ img { max-width: 100%; height: auto; display: block; }
 @media (max-width: 900px) {
   /* A card is read low on the screen, just clear of the key button, and the one before it has faded out below the rail. */
   .story { --rail-end: calc(max(8px, env(safe-area-inset-top)) + 72px); --read-top: max(52svh, 100svh - 330px); --gap: calc(var(--read-top) - 60px); --gap-chapter: 70svh; --gap-short: 40svh; --ma: 38px; --ka: 38px; --flight: 1650px; --rise: 1800px; --plunge: 1750px; }
+  /* the bones and the Seceda reach further down than other pictures, and these texts are short */
+  .card[data-beat='found'] { scroll-margin-top: max(52svh, 100svh - 250px); }
+  .card[data-beat='same-view'] { scroll-margin-top: max(52svh, 100svh - 230px); }
   .stage-wrap { height: 100vh; } /* also fills the strip that the browser bar leaves free when it folds away; the rest keeps to svh */
   .card { margin-inline: auto; padding: 0; }
   .card p { margin-bottom: 8px; }

@@ -31,7 +31,12 @@ const LAYERS: Record<string, Pick<KeyEntry, 'id' | 'kind' | 'color' | 'note' | '
 export const ACT_WORDS = { dying: 'dying', sea: 'animal', find: 'find' };
 const ACT_COLOURS = { dying: '#4f93a8', sea: '#2f6f80', find: '#77736a' };
 
-export function keyEntries(shot: Shot): KeyEntry[] {
+/** Where in the find the sea is back over the stone (lib/swimmer/find.ts): what is seen then is invented again. */
+const WATER = [0.45, 0.78];
+export const actWords = ({ act, at }: { act: keyof typeof ACT_WORDS; at: number }) => (act === 'find' && at > WATER[0] && at < WATER[1] ? 'animal' : ACT_WORDS[act]);
+
+/** `words`: of the close scene in the picture (`actWords`). */
+export function keyEntries(shot: Shot, words?: string): KeyEntry[] {
   const geology = shot.layers.find((l) => l.id.startsWith('geology-'));
   const out: KeyEntry[] = [];
   const drawn = SCENES[shot.id];
@@ -47,7 +52,7 @@ export function keyEntries(shot: Shot): KeyEntry[] {
     if (layer) out.push({ ...entry, label: layer.label, cites: layer.cites });
   }
   const scene = shot.swimmer && shot.layers.find((l) => l.id === 'swimmer-scene');
-  if (scene) out.push({ id: ACT_WORDS[shot.swimmer!.act], says: 'words', kind: 'fill', color: ACT_COLOURS[shot.swimmer!.act], note: true, label: scene.label, cites: scene.cites });
+  if (scene) out.push({ id: words ?? ACT_WORDS[shot.swimmer!.act], says: 'words', kind: 'fill', color: ACT_COLOURS[shot.swimmer!.act], note: true, label: scene.label, cites: scene.cites });
   // the marker rides on the plate model
   const plates = shot.layers.find((l) => l.id === 'scotese-wright-2018-model');
   if (plates) out.unshift({ id: 'marker', kind: 'glow', color: '#ffd9a8', note: true, label: plates.label, cites: plates.cites });

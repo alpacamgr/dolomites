@@ -70,6 +70,8 @@ export interface TerrainEngine extends SceneEngine {
    * The layer has to be named in a state or in `preload` before, so that its data are there.
    */
   setLayerProgress(id: string, value: number | null): void;
+  /** Where a card lies over the whole width, px from the top: no name stands there. */
+  setCard(at: [top: number, bottom: number] | null): void;
   /** Resolves when every shader of the story is compiled. That needs a camera that stands still. */
   rehearsal: Promise<void>;
   /** Remove the ring at the picked rock; the pick listeners get null. */
@@ -374,7 +376,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     if (due) waited = 0;
     if (lookChanged) { lookChanged = false; drawLook(); }
     if (stepCamera()) busy = true;
-    if (labels?.step(now, dt, padding)) busy = true;
+    if (labels?.step(now, dt, padding, card)) busy = true;
     lastFrame = busy ? now : 0;
     if (busy) wake();
   }
@@ -389,6 +391,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   let gesture = false;
   let ground = 0;
   let padding = NO_PADDING;
+  let card: [top: number, bottom: number] | null = null;
   /** Size of the map. Not read while the picture moves: that would lay out the page in the middle of a frame. */
   let [width, height] = [1, 1];
   function measure() { [width, height] = [container!.clientWidth, container!.clientHeight]; }
@@ -602,10 +605,17 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
     t.tileManager.tileSize = t.tileManager.tileManager.tileSize = TERRAIN_TILE_PX;
     (map!.painter.renderToTexture as unknown as { rttSize: number }).rttSize = touch ? 1024 : 2 * TERRAIN_TILE_PX;
     drapeOnce(t);
-    // MapLibre draws the whole relief a second time, into a depth picture that only names and marks look at
-    const { painter } = map!;
-    const drawDepth = painter.maybeDrawDepth.bind(painter);
-    painter.maybeDrawDepth = () => { if (!pageOwnsFinger || picked || labels?.drawn) drawDepth(); };
+    // MapLibre draws the whole relief a second time, into a depth picture that only names and marks look at. The names of
+    // the story look for themselves (labels.ts), so there the picture is one pixel: nothing stands in front of anything
+    if (!pageOwnsFinger) return;
+    map!.painter.maybeDrawDepth = () => {};
+    const dataOf = t.getTerrainData.bind(t);
+    t.getTerrainData = (id) => {
+      const data = dataOf(id);
+      t.getTerrainData = dataOf;
+      t._emptyDepthTexture.update({ width: 1, height: 1, data: new Uint8Array(4).fill(255) } as never);
+      return data;
+    };
   }
 
   /**
@@ -1346,6 +1356,8 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       if (live && key === ICE && first) sync(); // it needs its time before it is seen
       else if (live) fadeTo(key, value);
     },
+
+    setCard(at) { card = at; },
 
     setSea(next) {
       const { level, relief } = seaState;

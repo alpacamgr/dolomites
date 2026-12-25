@@ -92,6 +92,8 @@ const INK_MS = 200;
 const DRIFT_DEG = 5;
 const DRIFT_MS = 9000;
 const NAMES_ON_PHONES = 4;
+/** kept free of names above a card, px: its shade begins there */
+const CARD_FREE = 36;
 /** A close scene is made this many cards before its first one, and given back further away than that. The rock of the find needs 8 s the first time. */
 const CLOSE_AHEAD = 6;
 const CLOSE_FAR = 4;
@@ -128,6 +130,8 @@ export function startStory(opts: StartOptions): StoryController {
   // ---- layout ----------------------------------------------------------------------------
   let screen = 1;
   let phone = false;
+  /** of each card where it is read, px from the top; only where cards lie over the whole width */
+  let boxes: [top: number, bottom: number][] = [];
   let width = 0;
   let pageEnd = 0;
   let track: Track;
@@ -182,6 +186,7 @@ export function startStory(opts: StartOptions): StoryController {
     }));
     // the opening fills the screen and leaves at the first touch of the wheel
     places[0][0][1] = 0;
+    boxes = portrait ? flat.map((el) => { const at = parseFloat(getComputedStyle(el).scrollMarginTop); return [at, at + el.offsetHeight]; }) : [];
     // the camera centres in what the card column and the rail leave free
     const card = cards.at(-1)!.at(-1)!;
     const column = card.getBoundingClientRect();
@@ -330,6 +335,8 @@ export function startStory(opts: StartOptions): StoryController {
     if (f.chapter !== state.frame.chapter) ageMap = false;
     if (em) {
       if (instant) em.cut();
+      const [box, by] = [boxes[f.stop], y - track.stops[f.stop].y];
+      em.card(box && f.stop ? [box[0] - by - CARD_FREE, box[1] - by] : null);
       em.frame(f, coverOf(f) === 1 && state.rock === 'live');
       close!.frame(f, instant);
       for (const view of ['globe', 'terrain'] as const) {
