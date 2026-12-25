@@ -92,8 +92,10 @@ const INK_MS = 200;
 const DRIFT_DEG = 5;
 const DRIFT_MS = 9000;
 const NAMES_ON_PHONES = 4;
-/** kept free of names above a card, px: its shade begins there */
-const CARD_FREE = 36;
+/** kept free of names above and below a card, px: its shade reaches that far */
+const CARD_FREE = 64;
+/** the names make room this long before a card is read, px: it comes in 50 px before (NarrativeSection.astro) */
+const CARD_AHEAD = 60;
 /** A close scene is made this many cards before its first one, and given back further away than that. The rock of the find needs 8 s the first time. */
 const CLOSE_AHEAD = 6;
 const CLOSE_FAR = 4;
@@ -335,8 +337,10 @@ export function startStory(opts: StartOptions): StoryController {
     if (f.chapter !== state.frame.chapter) ageMap = false;
     if (em) {
       if (instant) em.cut();
-      const [box, by] = [boxes[f.stop], y - track.stops[f.stop].y];
-      em.card(box && f.stop ? [box[0] - by - CARD_FREE, box[1] - by] : null);
+      // the card on screen, not that of the picture: a title is still there when the next names come
+      const on = boxes.findLastIndex((_, i) => y > track.stops[i].y - CARD_AHEAD);
+      const by = on > 0 ? y - track.stops[on].y : 0;
+      em.card(on > 0 ? [boxes[on][0] - by - CARD_FREE, boxes[on][1] - by + CARD_FREE] : null);
       em.frame(f, coverOf(f) === 1 && state.rock === 'live');
       close!.frame(f, instant);
       for (const view of ['globe', 'terrain'] as const) {

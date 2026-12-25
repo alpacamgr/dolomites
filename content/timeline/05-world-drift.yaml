@@ -80,7 +80,7 @@ scene:
   title_card: false
   # the globe stops over the sea of 40 million years ago: LANDFALL in app/src/lib/story/sea.ts
   time: { unit: ma, start: 237, end: 40 }
-  lead: 1.8
+  lead: 1.6
   camera:
     globe: { lat: 27, lon: 17, distance: 1.9 }
   layers:

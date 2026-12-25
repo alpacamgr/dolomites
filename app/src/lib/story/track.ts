@@ -410,7 +410,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
 
   // ---- time -----------------------------------------------------------------------------------
   /** One clock for neighbouring chapters of one view whose time runs in the same unit. */
-  const runs: { first: number; last: number; unit: TimeUnit; from: number; to: number; at: Curve }[] = [];
+  const runs: { first: number; last: number; unit: TimeUnit; from: number; to: number; at: Curve; bare?: number }[] = [];
   chapters.forEach((ch, c) => {
     if (ch.time.start === ch.time.end) return;
     const run = runs.at(-1);
@@ -427,7 +427,11 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const points: Point[] = [[start, chapters[run.first].time.start]];
     for (const s of own) if (s.shot.time !== null) points.push([s.y, s.shot.time]);
     const { tail } = chapters[run.last].time;
-    if (tail) waysOf(tail).forEach((way, i) => points.push([lerp(own.at(-1)!.y, next.y, way), tail[i].time]));
+    if (tail) {
+      waysOf(tail).forEach((way, i) => points.push([lerp(own.at(-1)!.y, next.y, way), tail[i].time]));
+      // the ice is gone here: only now the picture is that of the next card
+      run.bare = points.at(-2)![0];
+    }
     else if (points.at(-1)![1] !== end) points.push([sceneOf(own.at(-1)!)?.y[2] ?? (next.view === own[0].view ? next.y : lerp(own.at(-1)!.y, next.y, LANDED)), end]);
     run.from = points[0][0];
     run.to = points.at(-1)![0];
@@ -484,7 +488,8 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       cameras.globe = globeCamera(alpha === 1 ? ready.globe : pose);
       cameras.terrain = terrainCamera(alpha === 0 ? ready.terrain : pose, cover);
     } else {
-      const over = !still && next && y > (stops[i].y + next.y) / 2;
+      const bare = runs.find((r) => r.bare && r.bare > stops[i].y && r.bare < next?.y)?.bare;
+      const over = !still && next && y > (bare ?? (stops[i].y + next.y) / 2);
       const own = scenes.find((x) => i >= x.first && i <= x.last);
       if (own) map = y < own.mid ? own.first : own.last + 1;
       else if (over) map++;
@@ -503,7 +508,8 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const { view } = stops[map];
     const time = timeOf(view, y);
     const { id, subject, time: own } = chapters[chapter];
-    const clock = runs.find((r) => chapter >= r.first && chapter <= r.last);
+    // a clock that still runs goes on under the next title
+    const clock = runs.find((r) => (chapter >= r.first && chapter <= r.last) || (!subject && y > r.from && y < r.to));
     const rising = rise && y < rise.y1;
     const ma = rising ? (view === 'globe' ? time.value : 0) : clock || view === 'terrain' ? toMa(own.unit, clock ? clock.at(y) : own.start) : time.value;
     // a title reads the age at which its chapter begins
