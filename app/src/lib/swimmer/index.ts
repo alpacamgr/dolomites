@@ -35,7 +35,7 @@ export interface Swimmer {
 /** The parts of each act and where they start. Two neighbours show the same picture where they meet. */
 export const ACTS: Record<Act, [MakePart, number][]> = {
   dying: [[createDying, 0]],
-  sea: [[createWater, 0], [createGrave, 0.42], [createLava, 0.735]],
+  sea: [[createWater, 0], [createGrave, 0.42], [createLava, 0.722]],
   find: [[createFind, 0]],
 };
 
@@ -149,17 +149,22 @@ export function createSwimmer({ light, reduced = false }: { light: boolean; redu
   return {
     async mount(container) {
       el = container;
-      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: false, powerPreference: 'high-performance' });
+      // the browser needs its time for a new context, three for its first questions to it, and both for the size: one after the other
+      const canvas = document.createElement('canvas');
+      const context = canvas.getContext('webgl2', { antialias: true, alpha: true, stencil: false, powerPreference: 'high-performance' });
+      await rest(true);
+      if (disposed) return context?.getExtension('WEBGL_lose_context')?.loseContext();
+      renderer = new THREE.WebGLRenderer({ canvas, context: context ?? undefined });
       renderer.autoClear = false;
       renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
       renderer.setClearColor(0x000000, 0);
-      const canvas = renderer.domElement;
       canvas.style.cssText = 'display:block;width:100%;height:100%';
       canvas.addEventListener('webglcontextlost', (e) => { e.preventDefault(); warm.clear(); contextListeners.forEach((cb) => cb('lost')); });
       canvas.addEventListener('webglcontextrestored', () => contextListeners.forEach((cb) => cb('restored')));
       el.append(canvas);
       small = new THREE.WebGLRenderTarget(64, 40, { samples: 4 });
       shared = createShared(renderer, light);
+      await rest(true);
       resize();
     },
     frame(f) {
