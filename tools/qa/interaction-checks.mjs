@@ -15,8 +15,9 @@
  *           13 px or more, 44 px controls on touch
  *   mouse   1280x720: the ride from the opening, jumps both ways, source notes, language switch, the close scenes, lost
  *           context of both engines and of the hollow, a read from end to end and back without "Loading", the globe with
- *           its map before and after it, and the edge line at the find
- *   touch   390x844: jumps, source notes, a finger on the picture of every chapter, the close scenes, lost context
+ *           its map before and after it, the edge line at the find, and a read without a pause at two speeds
+ *   touch   390x844: jumps, source notes, a finger on the picture of every chapter, the close scenes, lost context, and a
+ *           read without a pause on a phone slowed down four times
  *   faults  a network gap, blocked files, a context lost out of view, credits after a change of view, a turned phone,
  *           time jumps. The network is switched off in the browser, not on the server
  */
@@ -158,6 +159,31 @@ async function read(b, where) {
   check(where, 'a read there and back at 2,000 px a second never says "Loading"', waits.length === 0, waits.join(', '));
   const after = await globe();
   check(where, 'the globe shows its map, before and after', [before, after].every((c) => Math.max(...c) > 80), `${before} and ${after}`);
+}
+
+/** Someone who scrolls down from the top and never pauses finds every scene under water, and the find, moving. Not one says "Loading". */
+async function brisk(view, speed, where) {
+  const b = await launch(view);
+  try {
+    await b.warmUp();
+    await open(b, 'en');
+    await b.until('__s.live', 20000);
+    await sleep(1000);
+    const { late, waits } = await b.ev(`(async () => {
+      const end = ${TO('same-view')}, late = {}, waits = new Set(), t0 = performance.now();
+      for (let y = 0; y < end;) {
+        y = (performance.now() - t0) * ${speed / 1000};
+        scrollTo({ top: y, behavior: 'instant' });
+        await new Promise(requestAnimationFrame);
+        const { swimmer, shot } = __s.frame;
+        if (swimmer?.cover === 1 && __s.rock !== 'live') late[swimmer.act] = Math.round(y);
+        const w = document.querySelector('.about .wait');
+        if (w && +getComputedStyle(w).opacity > 0) waits.add(shot.id);
+      }
+      return { late, waits: [...waits] };
+    })()`);
+    check(where, `read at ${speed} px a second without a pause: each close scene is there, no "Loading"`, !Object.keys(late).length && !waits.length, { still: late, loading: waits });
+  } finally { await b.close(); }
 }
 
 /** The line at the edge says "drawn after the bones" over bare stone and "invented scene" while the water is back. */
@@ -524,6 +550,8 @@ for (const [kind, size] of [['mouse', SIZES[4]], ['touch', SIZES[1]]]) {
   } finally {
     await b.close();
   }
+  if (kind === 'mouse') for (const speed of [1500, 2400]) await brisk(SIZES[5], speed, kind);
+  else await brisk({ ...size, cpu: 4 }, 900, kind);
 }
 if (only.includes('faults')) {
   const b = await launch(SIZES[4]);

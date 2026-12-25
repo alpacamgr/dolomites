@@ -95,15 +95,15 @@ const PHONE_FREE = 390 * 442;
 const FADE = [0, 1.4];
 /** Zoom levels over which the terrain then finds its own light. */
 const LIGHT_LEVELS = 1.7;
-/** The flights between the views, by share of the way: scale 1 = where the terrain covers the screen. */
-const DIVE = [{ at: 0.4, scale: 5 }, { at: 0.78, scale: 0.8 }];
+/** The flights between the views, by share of the way: scale 1 = where the terrain covers the screen, on the way down beside the cards. */
+const DIVE = [{ at: 0.38, scale: 6.3 }, { at: 0.72, scale: 0.94 }];
 const RISE = [{ at: 0.27, scale: 0.62, turn: 0.72 }, { at: 0.46, scale: 3, turn: 0.32 }, { at: 0.6, scale: 13, turn: 0.1 }, { at: 0.75, scale: 0, turn: 0 }];
 /** Share of the way down at which the globe's clock stands. The numeral then goes on to the age of the title below. */
 const LANDED = 0.45;
 const DATED = 0.96;
 /** Shares of the way down between which the sea comes over the globe's land, and the terrain over the globe. */
-const FLOOD = [0.26, 0.72];
-const OVER = [0.64, 0.8];
+const FLOOD = [0.24, 0.68];
+const OVER = [0.67, 0.81];
 /** Share of the way from the opening to the first globe card in which time runs back. */
 const REWIND = [0.5, 1];
 /** The first card of the globe has the whole Earth of today before it. */
@@ -251,6 +251,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   /** The scale at which the terrain just covers the screen, straight from above the Alps. MapLibre keeps the middle of the whole screen inside too. */
   const kmPerDeg = (EARTH_KM * Math.PI) / 180;
   const kmEast = kmPerDeg * cosLat(ALPS.lat);
+  const paddingOf = ({ top, right, bottom, left }: Pose): ViewPadding => ({ top, right, bottom, left });
   const coverWith = ({ left, right, top, bottom }: ViewPadding) => Math.log2(0.97 * Math.min(
     (kmEast * Math.min(ALPS.lon - DATA.west, DATA.east - ALPS.lon)) / ((width + Math.abs(left - right)) / 2),
     (kmPerDeg * Math.min(ALPS.lat - DATA.south, DATA.north - ALPS.lat)) / ((height + Math.abs(top - bottom)) / 2),
@@ -333,7 +334,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       const y = (t: number) => lerp(before.y, s.y, t);
       if (s.view === 'terrain') {
         Object.assign(pose, { east: LANDFALL.lon - ALPS.lon, north: LANDFALL.lat - ALPS.lat });
-        for (const w of DIVE) nodes.push({ y: y(w.at), pose: { ...pose, ...ALPS, scale: cover + Math.log2(w.scale), pitch: 0, bearing: 0 } });
+        for (const w of DIVE) nodes.push({ y: y(w.at), pose: { ...pose, ...ALPS, scale: coverWith(paddingOf(pose)) + Math.log2(w.scale), pitch: 0, bearing: 0 } });
       } else {
         for (const w of RISE) {
           const over = w.scale ? { ...ALPS, scale: cover + Math.log2(w.scale), ...NONE } : globePose(SPACE, padding);
@@ -390,7 +391,6 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     return s?.act === 'find' ? { ...pose, ...findPose(s.at(y)) } : pose;
   }
 
-  const paddingOf = ({ top, right, bottom, left }: Pose): ViewPadding => ({ top, right, bottom, left });
   const globeCamera = (p: Pose): GlobeCamera => ({
     lat: p.lat + p.north, lon: p.lon + p.east, distance: 1 + (2 ** p.scale * CAMERA_HEIGHTS * height) / EARTH_KM, pitch: p.pitch, bearing: p.bearing, padding: paddingOf(p),
   });

@@ -66,7 +66,7 @@ scene:
   time: { unit: ma, start: 0, end: 0 }
   look: day
   camera:
-    terrain: { lon: 11.9, lat: 46.52, zoom: 10.4, pitch: 66, bearing: 212 }
+    terrain: { lon: 11.9, lat: 46.52, zoom: 10.2, pitch: 58, bearing: 305 }
   layers:
     - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
   beats:

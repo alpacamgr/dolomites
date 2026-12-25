@@ -136,6 +136,10 @@ for (const size of arg('size', '1440x900,390x844').split(',')) {
     // the globe ends over the sea of 40 million years ago, and the numeral stays with the ice until the ice is gone
     const landing = samples.findLast((s) => s.view === 'globe' && s.swimmer?.cover !== 1);
     row('the globe stops at, Ma', landing.time.toFixed(2), Math.abs(landing.time - 40) < 0.5, `at ${landing.y}`);
+    // it stops, but the numeral goes on to the title below without a jump
+    const fall = samples.filter((s) => s.y >= clocks.drift[0] && s.ma <= 45 && s.ma >= 35);
+    const leap = fall.slice(1).map((s, i) => ({ y: s.y, d: fall[i].ma - s.ma })).reduce((a, c) => (c.d > a.d ? c : a));
+    row('the numeral from 45 to 35, most Ma in 10 px', leap.d.toFixed(2), leap.d < 0.5, `at ${leap.y}`);
     const undated = samples.filter((s) => s.y >= clocks.ice[0] && s.y <= clocks.ice[1] && Math.abs(s.ma * 1000 - s.time) > 0.1);
     row('ice: numeral beside its age, px', undated.length * STEP, !undated.length, undated.length ? `first at ${undated[0].y}` : '');
 

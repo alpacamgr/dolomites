@@ -32,7 +32,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 /* --- Story -------------------------------------------------------------- */
 
-.story { display: grid; grid-template-columns: minmax(0, 1fr); --read-top: 27svh; --gap: 66svh; --gap-chapter: 100svh; --gap-short: 41svh; --lead: max(100svh, 760px); --ma: 38px; --ka: 33px; --flight: 1450px; --rise: 1950px; --plunge: 2150px; }
+.story { display: grid; grid-template-columns: minmax(0, 1fr); --read-top: 27svh; --gap: 66svh; --gap-chapter: 100svh; --gap-short: 41svh; --lead: max(100svh, 760px); --ma: 38px; --ka: 33px; --flight: max(1450px, 161svh); --rise: 1950px; --plunge: 2150px; }
 .stage-wrap, .hud, .narrative { grid-area: 1 / 1; }
 .stage-wrap, .hud { position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; }
 .stage-wrap { z-index: var(--z-stage); overflow: hidden; background: var(--ink); }
