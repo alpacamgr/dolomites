@@ -66,21 +66,20 @@ scene:
   time: { unit: ma, start: 0, end: 0 }
   look: day
   camera:
-    terrain: { lon: 11.9, lat: 46.52, zoom: 10.4, pitch: 66, bearing: 212 }
+    terrain: { lon: 11.9, lat: 46.52, zoom: 10.2, pitch: 58, bearing: 305 }
   layers:
     - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
   beats:
     # the land lies low in a shallow sea here and rises on the way to the next cards: app/src/lib/story/sea.ts
     - id: shore-in-the-sky
+      subject_age_ma: [23, 23]
       lead: 1.5
       camera: { lon: 11.99, lat: 46.585, zoom: 11.3, pitch: 72, bearing: 248 }
       camera_phone: { lon: 11.98, lat: 46.58, zoom: 10.3, pitch: 66, bearing: 245 }
       sources: [ics-2026, brandner-keim-2011]
     - id: strongest-lift
       subject_age_ma: [13, 7]
-      lead: 2.75
+      lead: 1.7
       camera: { lon: 11.8, lat: 46.5, zoom: 10.9, pitch: 70, bearing: 298 }
       camera_phone: { lon: 11.76, lat: 46.49, zoom: 9.9, pitch: 65, bearing: 298 }
-      # shown once the mountains stand
-      labels: [marmolada, schlern, langkofel, rosengarten, latemar, piz-boe, furchetta]
       sources: [brandner-keim-2011, bosellini-2003]

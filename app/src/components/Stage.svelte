@@ -20,7 +20,7 @@
   import { closeStill, coverOf } from '@/lib/story/closeSlot';
   import { startStory, type StoryController, type StoryState } from '@/lib/story/controller';
   import type { GeologyKeyData } from '@/lib/story/geologyKey';
-  import { ACT_WORDS, keyEntries } from '@/lib/story/key';
+  import { actWords, keyEntries } from '@/lib/story/key';
   import type { LicenseLink } from '@/lib/story/licenseText';
   import { start3d } from '@/lib/story/start3d';
   import { axisSpec } from '@/lib/story/timeAxis';
@@ -64,7 +64,8 @@
   let evening = $derived((s?.frame.strengths.evening ?? 0) > 0.25);
   let opening = $derived(s?.opening ?? true);
   let shot = $derived(s?.frame.shot ?? chapters[0].shots[0]);
-  let entries = $derived(keyEntries(shot));
+  let act = $derived(s?.frame.swimmer ? actWords(s.frame.swimmer, s.rock === 'live') : undefined);
+  let entries = $derived(keyEntries(shot, act));
   let reason = $derived(still ?? (s && s.health !== 'ok' ? s.health : null));
 
   // cards that ask for a press on the map: Beat.astro
@@ -153,7 +154,7 @@
   </div>
   <div bind:this={globeEl} class="slot" aria-label={t('alt_globe')} aria-hidden={view !== 'globe'} inert={view !== 'globe'} role="group"></div>
   <div bind:this={terrainEl} class="slot" aria-label={t('alt_terrain')} aria-hidden={view !== 'terrain' || inside} inert={view !== 'terrain' || inside} role="group"></div>
-  <div bind:this={closeEl} class="slot" aria-label={t(`alt_${s?.frame.swimmer ? ACT_WORDS[s.frame.swimmer.act] : 'hollow'}`)} aria-hidden={!inside} role="img"></div>
+  <div bind:this={closeEl} class="slot" aria-label={t(`alt_${act ?? 'hollow'}`)} aria-hidden={!inside} role="img"></div>
   {#if reason}
     <PosterFallback chapter={inside ? closeStill(s!.frame) : evening ? chapters[0].id : chapters[chapter].id} {opening} {reason} {uiStrings} onretry={retry} />
   {/if}
@@ -178,7 +179,7 @@
       <button type="button" class="btn btn-primary back" onclick={() => story?.goBack()}>{t('stage.rock.back')}</button>
     {/if}
   </div>
-  <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.frame.hollow || s?.frame.swimmer ? s.rock === 'wait' : s?.loading ?? false} onopen={openKey} />
+  <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={!!s?.resting && (s.frame.hollow || s.frame.swimmer ? s.rock === 'wait' : s.loading)} onopen={openKey} />
   <p class="sr-only" aria-live="polite">{chapter > 0 ? chapters[chapter].title : ''}</p>
 </div>
 

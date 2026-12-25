@@ -4,7 +4,7 @@ title:
   de: "Das lange Dunkel"
   it: "Il lungo buio"
 age_start_ma: 237.0
-age_end_ma: 0.0
+age_end_ma: 40.0
 ics_stage: Jurassic-Cretaceous
 ics_chart_version: "ICS 2026/06"
 facts:
@@ -60,14 +60,27 @@ facts:
     label: observed
     source_ref: sanchez-2018
     confidence: established
+  - beat: sea-floor-rises
+    text:
+      en: "Here the globe stops. Its map has one value per degree: land at our point of light, a small sea just beside it. The water that rises over the land on the way down is drawn, not measured."
+      de: "Hier bleibt der Globus stehen. Seine Karte hat einen Wert pro Grad: Land an unserem Lichtpunkt, gleich daneben ein kleines Meer. Das Wasser, das beim Hinabgehen über das Land steigt, ist gezeichnet, nicht gemessen."
+      it: "Qui il globo si ferma. La sua mappa ha un valore per grado: terra nel nostro punto di luce e, proprio accanto, un piccolo mare. L'acqua che durante la discesa sale sulla terra è disegnata, non misurata."
+    value:
+      en: "map of 40 million years ago"
+      de: "Karte von vor 40 Millionen Jahren"
+      it: "mappa di 40 milioni di anni fa"
+    label: modeled
+    source_ref: scotese-2018
+    confidence: established
 review:
   reviewer: ""
   date: ""
 scene:
   view: globe
   title_card: false
-  time: { unit: ma, start: 237, end: 0 }
-  lead: 1.8
+  # the globe stops over the light point of 40 million years ago (LANDFALL in app/src/lib/story/sea.ts), and the sea comes over the land there
+  time: { unit: ma, start: 237, end: 40 }
+  lead: 1.6
   camera:
     globe: { lat: 27, lon: 17, distance: 1.9 }
   layers:
@@ -81,4 +94,4 @@ scene:
       time: 45
       lead: 1.5
       camera: { lat: 39, lon: 12, distance: 1.75 }
-      sources: [lebreton-2021, sanchez-2018]
+      sources: [lebreton-2021, sanchez-2018, scotese-2018]

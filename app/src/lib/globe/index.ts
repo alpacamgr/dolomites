@@ -30,6 +30,8 @@ export interface GlobeOptions {
   dataBase?: string;
   /** prefers-reduced-motion: single flights (setCamera with a duration) jump, default false */
   reduceMotion?: boolean;
+  /** true while nothing long may be done: the page takes its first movement */
+  busy?: () => boolean;
   /** expose internals as window.__globe (dev page and QA) */
   debug?: boolean;
 }
@@ -104,6 +106,8 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
   let ro: ResizeObserver | null = null;
   let failed = false;
   let compiled = false;
+  /** how far the sea has come over the land from the light point on, 0 to 1 */
+  let flood = 0;
 
   let width = 1;
   let height = 1;
@@ -146,9 +150,13 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
     raf = requestAnimationFrame(frame);
   }
 
+  /** Lets a frame pass between two pieces of work, and the reader's first movement. */
+  async function breathe() { do await new Promise((r) => setTimeout(r, 16)); while (options.busy?.() && !disposed); }
+
   function frame(now: number) {
     raf = 0;
     if (!renderer || disposed || lost) return;
+    if (paused && options.busy?.()) { schedule(); return; }
     const dt = lastFrame ? now - lastFrame : 16.7;
     if (lastFrame) watchPace(dt);
     lastFrame = now;
@@ -195,8 +203,15 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       -0.62 * e[2] + 0.42 * e[6] + 0.60 * e[10],
     ).normalize();
     // plate boundaries are drawn for a whole globe: close to the Alps they would be ruled across the plain
-    boundaries?.setStrength(THREE.MathUtils.smoothstep(controls.view.distance, LINES_GONE, LINES_FULL));
+    boundaries?.setStrength(THREE.MathUtils.smoothstep(controls.view.distance, LINES_GONE, LINES_FULL) * (1 - flood));
     marker?.frame(camera, (2 * HALF_TAN) / height);
+    if (marker && globe) {
+      // from the light point to the furthest corner of the screen, on the ground
+      const { left, right, top, bottom } = storyView.padding ?? padding;
+      const corner = (Math.hypot(width + Math.abs(left - right), height + Math.abs(top - bottom)) / height) * HALF_TAN * (controls.view.distance - 1);
+      globe.uniforms.flood.value.set(...marker.at.toArray(), flood);
+      globe.uniforms.reach.value = 1.1 * corner;
+    }
     renderer.render(scene, camera);
   }
 
@@ -315,6 +330,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       if (disposed || !renderer || !globe) return;
       index = idx;
       meta = info;
+      await breathe();
       startStore();
       const [rot] = await Promise.all([
         Rotations.load(`${dataBase}/${idx.rotations}`, idx.plate_ids),
@@ -322,6 +338,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
         // only the ice cover of today's map: the globe can do without it
         loadIce().catch((err) => console.warn('[globe] ice cover unavailable', err)),
       ]);
+      await breathe();
       if (disposed) return;
       const c = idx.elevation_code;
       const palette = paletteTexture(c);
@@ -490,7 +507,7 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       canvas.addEventListener('webglcontextrestored', onRestored);
       el.append(canvas);
       // the context, the scene and the shaders take a slow phone 20 to 30 ms each: let a frame pass in between
-      await new Promise((r) => setTimeout(r, 16));
+      await breathe();
       if (disposed) return;
 
       const still = new THREE.DataTexture(new Float32Array(8), 1, 2, THREE.RGBAFormat, THREE.FloatType);
@@ -504,12 +521,13 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
           mapA: v(blank), mapB: v(blank), overview: v(none), layer: v(new THREE.Vector2()), sharp: v(new THREE.Vector2()), size: v(new THREE.Vector2(1, 1)),
           flow: v(still), share: v(0), phiEps: v(0.02), palette: v(blank), iceMap: v(blank), today: v(0), ready: v(0), coastCode: v(new THREE.Vector3()),
           alps0: v(blank), alps1: v(blank), alps2: v(blank), alpsOn: v(new THREE.Vector3()), alpsBox: v([0, 1, 2].map(() => new THREE.Vector4())), alpsRow: v([1 / 1024, 1 / 5400, 1 / 10800]), lightDir: v(lightDir),
+          flood: v(new THREE.Vector4()), reach: v(1),
         },
       });
       const ball = new THREE.SphereGeometry(1, 180, 90); // its vertices are the nodes of the flow grid
       disposables.push(blank, still, none, globe, ball);
       scene.add(new THREE.Mesh(ball, globe));
-      await new Promise((r) => setTimeout(r, 16));
+      await breathe();
       if (disposed) return;
 
       const air = new THREE.ShaderMaterial({
@@ -540,23 +558,28 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       controls = new GlobeControls(canvas, markDirty, FOV_DEG, { min: 1.5, max: 6 });
       if (options.debug) (window as unknown as { __globe?: unknown }).__globe = { engine, camera, scene, renderer, getStore: () => store };
 
-      await new Promise((r) => setTimeout(r, 16));
+      await breathe();
       if (disposed) return;
       ro = new ResizeObserver(resize);
       ro.observe(el);
       window.addEventListener('online', retry);
       resize();
       void load();
-      await new Promise((r) => setTimeout(r, 16));
+      await breathe();
       if (disposed) return;
-      // shaders compile in the driver's own threads; drawing starts when they are done
-      await renderer.compileAsync(scene, camera);
-      if (disposed) return;
-      await new Promise((r) => setTimeout(r, 16));
-      if (disposed) return;
+      // Shaders compile in the driver's own threads, and the first use of one still waits for the GPU: each is used
+      // once here, one after the other, while nobody sees the globe. A read back of its messages would wait as well.
+      renderer.debug.checkShaderErrors = !!options.debug;
+      for (const part of [...scene.children]) {
+        await renderer.compileAsync(part, camera, scene);
+        await breathe();
+        if (disposed) return;
+        renderer.render(part as THREE.Scene, camera);
+        await breathe();
+        if (disposed) return;
+      }
       compiled = true;
-      draw(); // the first use of a shader still waits for the GPU: do it now, while nothing moves
-      schedule();
+      markDirty();
     },
 
     async setState(state: SceneState) {
@@ -581,8 +604,9 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       markDirty();
     },
 
-    /** 'night', 0 to 1 */
+    /** 'night' and 'flood', 0 to 1 */
     setLayerProgress(id, value) {
+      if (id === 'flood' && value !== null && value !== flood) { flood = value; markDirty(); }
       if (id !== 'night' || !night || night.material.uniforms.opacity.value === value) return;
       night.material.uniforms.opacity.value = value ?? 0;
       markDirty();

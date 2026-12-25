@@ -43,7 +43,7 @@
   .says > span { display: flex; align-items: center; gap: 8px; }
   svg { flex: none; width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; }
   /* only when it takes long; above the line, which keeps its place */
-  .wait { position: absolute; right: 10px; bottom: calc(100% - 8px); white-space: nowrap; animation: come 250ms 1s ease-out backwards; }
+  .wait { position: absolute; right: 10px; bottom: calc(100% - 8px); white-space: nowrap; animation: come 250ms 2s ease-out backwards; }
   .wait::after { content: "…"; }
   @keyframes come { from { opacity: 0; } }
 

@@ -94,6 +94,6 @@ scene:
       sources: [scotese-2018]
     - id: bolzano-volcanoes
       time: 277
-      lead: 1.35
+      lead: 1.2
       camera: { lat: -1, lon: 26, distance: 1.95 }
       sources: [marocchi-2008, brandner-keim-2011, chiaro-2024, wifo-2026, scotese-2018]

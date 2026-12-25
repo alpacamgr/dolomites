@@ -6,7 +6,9 @@
  *    overshoots, never rests, and does not pass exactly through a card's camera: at its reading position a card has two
  *    thirds of the weight, its neighbours one sixth each.
  *  - Between globe and terrain the flight goes straight up or down over the Alps. Both engines draw the same camera there,
- *    and `alpha` cross-fades them while both can show the whole screen.
+ *    and `alpha` cross-fades them while both can show the whole screen. The way down ends in a sea of the past: over the
+ *    place of the light point in that time the water comes over the land of the globe, and when the screen is all water,
+ *    the terrain takes over with the sea above the Alps.
  *  - The close scenes under water (lib/swimmer, acts `dying` and `sea`) lie over globe and terrain. Behind them one path
  *    ends and another begins, and the engines change places unseen. Every join is a picture that both sides can show.
  *  - The way down to the find in the rock of the Seceda, and back out of it, is the camera of that scene itself
@@ -23,7 +25,7 @@ import type { HollowCamera } from '../hollow';
 import type { GlobeCamera, SeaState, TerrainCamera, TimeUnit, ViewPadding } from '../scene-api';
 import type { Act, SwimmerFrame } from '../swimmer';
 import { FIND_AT, findCamera } from '../swimmer/findWay';
-import { seaOf, WAYS } from './sea';
+import { LANDFALL, seaOf, WAYS } from './sea';
 import { toMa, type ClientChapter, type Shot } from './types';
 
 export type View = 'globe' | 'terrain';
@@ -50,6 +52,8 @@ export interface Frame {
   bar: { metres: number; alpha: number } | null;
   /** how much of the globe the dark of space still hides; its light point shines through */
   night: number;
+  /** how far the sea has come over the globe's land from the light point on */
+  flood: number;
   time: { unit: TimeUnit; value: number };
   /** what the age numeral reads, Ma */
   shownMa: number;
@@ -87,14 +91,19 @@ const WHOLE = 2.2;
 const PHONE_ZOOM = 0.7;
 /** Free part of the phone that the cards are framed for (390 x 844), px. In a smaller one the camera stands further off: it holds the same area of land. */
 const PHONE_FREE = 390 * 442;
-/** Zoom levels over which the two pictures fade into each other, and over which the terrain then finds its own light. */
-const FADE_LEVELS = 1.4;
+/** Zoom levels below the height where the terrain covers the screen between which the two pictures fade into each other on the way up. */
+const FADE = [0, 1.4];
+/** Zoom levels over which the terrain then finds its own light. */
 const LIGHT_LEVELS = 1.7;
-/** The flights between the views, by share of the way: scale 1 = where the terrain covers the screen. */
-const DIVE = [{ at: 0.36, scale: 5.5, pad: 0.5 }, { at: 0.68, scale: 0.8, pad: 0 }];
+/** The flights between the views, by share of the way: scale 1 = where the terrain covers the screen, on the way down beside the cards. */
+const DIVE = [{ at: 0.38, scale: 6.3 }, { at: 0.72, scale: 0.94 }];
 const RISE = [{ at: 0.27, scale: 0.62, turn: 0.72 }, { at: 0.46, scale: 3, turn: 0.32 }, { at: 0.6, scale: 13, turn: 0.1 }, { at: 0.75, scale: 0, turn: 0 }];
-/** Share of the way down to the Alps at which the globe has reached today. */
-const TODAY = 0.45;
+/** Share of the way down at which the globe's clock stands. The numeral then goes on to the age of the title below. */
+const LANDED = 0.45;
+const DATED = 0.96;
+/** Shares of the way down between which the sea comes over the globe's land, and the terrain over the globe. */
+const FLOOD = [0.24, 0.68];
+const OVER = [0.67, 0.81];
 /** Share of the way from the opening to the first globe card in which time runs back. */
 const REWIND = [0.5, 1];
 /** The first card of the globe has the whole Earth of today before it. */
@@ -210,14 +219,15 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const fit = 1 / Math.sin(Math.atan(r / (CAMERA_HEIGHTS * height)));
     return distance >= WHOLE ? Math.max(distance, fit) : 1 + ((fit - 1) * (distance - 1)) / (WHOLE - 1);
   }
-  const globePose = (c: GlobeCamera, p: ViewPadding): Pose => ({ lon: c.lon, lat: c.lat, scale: scaleOfDistance(fitted(c.distance, p)), pitch: 0, bearing: 0, aloft: 0, up: 0, ...p });
+  const globePose = (c: GlobeCamera, p: ViewPadding): Pose => ({ lon: c.lon, lat: c.lat, scale: scaleOfDistance(fitted(c.distance, p)), pitch: 0, bearing: 0, aloft: 0, up: 0, east: 0, north: 0, ...p });
 
   /**
    * `up` is the height of the middle times how far it counts, so that both ease together. A camera with a height of its
    * own stands no further off on a tall screen: it has to reach the water there too.
+   * `east` and `north`: from the terrain's place to the globe's, degrees.
    */
   const terrainPose = (c: TerrainCamera): Pose => ({
-    lon: c.lon, lat: c.lat, scale: scaleOfZoom(c.zoom + (c.elevation === undefined ? 0 : Math.max(0, Math.log2(height / 900))), c.lat), pitch: c.pitch, bearing: c.bearing, aloft: c.elevation === undefined ? 0 : 1, up: c.elevation ?? 0,
+    lon: c.lon, lat: c.lat, scale: scaleOfZoom(c.zoom + (c.elevation === undefined ? 0 : Math.max(0, Math.log2(height / 900))), c.lat), pitch: c.pitch, bearing: c.bearing, aloft: c.elevation === undefined ? 0 : 1, up: c.elevation ?? 0, east: 0, north: 0,
   });
 
   function poseOf(s: Stop): Pose {
@@ -241,10 +251,12 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   /** The scale at which the terrain just covers the screen, straight from above the Alps. MapLibre keeps the middle of the whole screen inside too. */
   const kmPerDeg = (EARTH_KM * Math.PI) / 180;
   const kmEast = kmPerDeg * cosLat(ALPS.lat);
-  const cover = Math.log2(0.97 * Math.min(
-    (kmEast * Math.min(ALPS.lon - DATA.west, DATA.east - ALPS.lon)) / (width / 2),
-    (kmPerDeg * Math.min(ALPS.lat - DATA.south, DATA.north - ALPS.lat)) / (height / 2),
+  const paddingOf = ({ top, right, bottom, left }: Pose): ViewPadding => ({ top, right, bottom, left });
+  const coverWith = ({ left, right, top, bottom }: ViewPadding) => Math.log2(0.97 * Math.min(
+    (kmEast * Math.min(ALPS.lon - DATA.west, DATA.east - ALPS.lon)) / ((width + Math.abs(left - right)) / 2),
+    (kmPerDeg * Math.min(ALPS.lat - DATA.south, DATA.north - ALPS.lat)) / ((height + Math.abs(top - bottom)) / 2),
   ));
+  const cover = coverWith(NONE);
   const [rockFrom, rockTo] = ROCK.map((zoom) => scaleOfZoom(zoom, FIND_AT.lat));
   /** how much of the map the rock covers */
   const rockAt = (scale: number) => 1 - ramp(rockTo, rockFrom, scale);
@@ -253,7 +265,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   const { padding } = screen;
   const findPose = (at: number): Pose => {
     const { scale, pitch, bearing } = findCamera(at, screen);
-    return { ...FIND_AT, scale: Math.log2(scale / 1000), pitch, bearing, aloft: 0, up: 0, ...padding };
+    return { ...FIND_AT, scale: Math.log2(scale / 1000), pitch, bearing, aloft: 0, up: 0, east: 0, north: 0, ...padding };
   };
   const scenes: Scene[] = [];
   stops.forEach(({ shot, y }, i) => {
@@ -321,10 +333,8 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       const from = nodes.at(-1)!.pose;
       const y = (t: number) => lerp(before.y, s.y, t);
       if (s.view === 'terrain') {
-        for (const w of DIVE) {
-          const pad = Object.fromEntries(Object.keys(NONE).map((k) => [k, from[k] * w.pad]));
-          nodes.push({ y: y(w.at), pose: { ...pose, ...ALPS, scale: cover + Math.log2(w.scale), pitch: 0, bearing: 0, ...pad } });
-        }
+        Object.assign(pose, { east: LANDFALL.lon - ALPS.lon, north: LANDFALL.lat - ALPS.lat });
+        for (const w of DIVE) nodes.push({ y: y(w.at), pose: { ...pose, ...ALPS, scale: coverWith(paddingOf(pose)) + Math.log2(w.scale), pitch: 0, bearing: 0 } });
       } else {
         for (const w of RISE) {
           const over = w.scale ? { ...ALPS, scale: cover + Math.log2(w.scale), ...NONE } : globePose(SPACE, padding);
@@ -381,9 +391,8 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     return s?.act === 'find' ? { ...pose, ...findPose(s.at(y)) } : pose;
   }
 
-  const paddingOf = ({ top, right, bottom, left }: Pose): ViewPadding => ({ top, right, bottom, left });
   const globeCamera = (p: Pose): GlobeCamera => ({
-    lat: p.lat, lon: p.lon, distance: 1 + (2 ** p.scale * CAMERA_HEIGHTS * height) / EARTH_KM, pitch: p.pitch, bearing: p.bearing, padding: paddingOf(p),
+    lat: p.lat + p.north, lon: p.lon + p.east, distance: 1 + (2 ** p.scale * CAMERA_HEIGHTS * height) / EARTH_KM, pitch: p.pitch, bearing: p.bearing, padding: paddingOf(p),
   });
   /**
    * Where the view is nearly level, its middle comes down to the middle of the screen: MapLibre's far plane, and with it
@@ -406,7 +415,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
 
   // ---- time -----------------------------------------------------------------------------------
   /** One clock for neighbouring chapters of one view whose time runs in the same unit. */
-  const runs: { first: number; last: number; unit: TimeUnit; from: number; to: number; at: Curve }[] = [];
+  const runs: { first: number; last: number; unit: TimeUnit; from: number; to: number; at: Curve; bare?: number }[] = [];
   chapters.forEach((ch, c) => {
     if (ch.time.start === ch.time.end) return;
     const run = runs.at(-1);
@@ -423,9 +432,12 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const points: Point[] = [[start, chapters[run.first].time.start]];
     for (const s of own) if (s.shot.time !== null) points.push([s.y, s.shot.time]);
     const { tail } = chapters[run.last].time;
-    if (tail) waysOf(tail).forEach((way, i) => points.push([lerp(own.at(-1)!.y, next.y, way), tail[i].time]));
-    // a flight goes down to today's mountains
-    else if (points.at(-1)![1] !== end) points.push([sceneOf(own.at(-1)!)?.y[2] ?? (next.view === own[0].view ? next.y : lerp(own.at(-1)!.y, next.y, TODAY)), end]);
+    if (tail) {
+      waysOf(tail).forEach((way, i) => points.push([lerp(own.at(-1)!.y, next.y, way), tail[i].time]));
+      // the ice is gone here: only now the picture is that of the next card
+      run.bare = points.at(-2)![0];
+    }
+    else if (points.at(-1)![1] !== end) points.push([sceneOf(own.at(-1)!)?.y[2] ?? (next.view === own[0].view ? next.y : lerp(own.at(-1)!.y, next.y, LANDED)), end]);
     run.from = points[0][0];
     run.to = points.at(-1)![0];
     const at = curve(rounded(points), [1, 0.75]);
@@ -433,6 +445,10 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   }
   const oldest = toMa(runs[0].unit, runs[0].at(runs[0].from));
   const rise = legs.find((l) => stops[l.to].view === 'globe');
+  /** the numeral goes on from the age at which the globe stands to that of the title it falls to */
+  const down = legs.find((l) => stops[l.to].view === 'terrain');
+  const run = down && runs.find((r) => r.last === stops[down.from].chapter);
+  const fall = run && { y: run.to, ma: run.at(run.to), to: lerp(down.y0, down.y1, DATED), end: chapters[stops[down.to].chapter].subject!.start_ma };
   /** what the map shows at this place: the clock of its view that is nearest */
   function timeOf(view: View, y: number): Frame['time'] {
     if (view === 'globe' && rise && y < rise.y1) return { unit: 'ma', value: oldest * glide(clamp01(((y - rise.y0) / (rise.y1 - rise.y0) - REWIND[0]) / (REWIND[1] - REWIND[0]))) };
@@ -463,23 +479,34 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     /** where the rock of the find covers the map, the map stands still too */
     const under = scene?.act === 'find' && water === 1 && poseAt(scene.y[y < scene.mid ? 1 : 2]);
     let alpha = 1;
-    let space = 0;
+    let [space, flood] = [0, 0];
     const cameras: Frame['cameras'] = {};
     const states: Frame['stops'] = {};
     /** the card of the moment, and the one whose names and layers the map has */
     let [stop, map] = [i, i];
     if (leg) {
-      const depth = cover - pose.scale;
-      alpha = ramp(0, FADE_LEVELS, depth);
-      space = 1 - ramp(FADE_LEVELS, FADE_LEVELS + LIGHT_LEVELS, depth);
+      const down = stops[leg.to].view === 'terrain';
+      const way = (y - leg.y0) / (leg.y1 - leg.y0);
+      if (down) {
+        // water covers the land, and has the globe's colours by itself (terrain/sea.ts)
+        alpha = ramp(OVER[0], OVER[1], way);
+        flood = clamp01((way - FLOOD[0]) / (FLOOD[1] - FLOOD[0]));
+      } else {
+        const [a, b] = FADE;
+        alpha = ramp(a, b, cover - pose.scale);
+        space = 1 - ramp(b, b + LIGHT_LEVELS, cover - pose.scale);
+      }
       stop = map = (alpha < 0.5 ? 'globe' : 'terrain') === stops[leg.to].view ? leg.to : leg.from;
       for (const s of [leg.from, leg.to]) states[stops[s].view] = s;
       // the view that is not needed yet waits where the fade begins
-      const ready = (leg.ready ??= { globe: poseAtDepth(leg, FADE_LEVELS), terrain: poseAtDepth(leg, 0) });
+      const ready = (leg.ready ??= down
+        ? { globe: poseAt(lerp(leg.y0, leg.y1, OVER[1])), terrain: poseAt(lerp(leg.y0, leg.y1, OVER[0])) }
+        : { globe: poseAtDepth(leg, FADE[1]), terrain: poseAtDepth(leg, FADE[0]) });
       cameras.globe = globeCamera(alpha === 1 ? ready.globe : pose);
-      cameras.terrain = terrainCamera(alpha === 0 ? ready.terrain : pose, cover);
+      cameras.terrain = terrainCamera(alpha === 0 ? ready.terrain : pose, down ? coverWith(paddingOf(pose)) : cover);
     } else {
-      const over = !still && next && y > (stops[i].y + next.y) / 2;
+      const bare = runs.find((r) => r.bare && r.bare > stops[i].y && r.bare < next?.y)?.bare;
+      const over = !still && next && y > (bare ?? (stops[i].y + next.y) / 2);
       const own = scenes.find((x) => i >= x.first && i <= x.last);
       if (own) map = y < own.mid ? own.first : own.last + 1;
       else if (over) map++;
@@ -497,22 +524,23 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     const { chapter, shot } = stops[stop];
     const { view } = stops[map];
     const time = timeOf(view, y);
-    const { subject, time: own } = chapters[chapter];
-    const clock = runs.find((r) => chapter >= r.first && chapter <= r.last);
+    const { id, subject, time: own } = chapters[chapter];
+    // a clock that still runs goes on under the next title
+    const clock = runs.find((r) => (chapter >= r.first && chapter <= r.last) || (!subject && y > r.from && y < r.to));
     const rising = rise && y < rise.y1;
     const ma = rising ? (view === 'globe' ? time.value : 0) : clock || view === 'terrain' ? toMa(own.unit, clock ? clock.at(y) : own.start) : time.value;
-    // the globe turns on to today, while the numeral already reads the time of the chapter it falls towards
-    const ahead = view === 'globe' && !rising ? chapters[chapter + 1]?.subject : undefined;
-    const interval = subject && !clock ? shot.subject ?? subject : ahead && ma <= ahead.start_ma ? ahead : null;
+    // a title reads the age at which its chapter begins
+    const about = !subject || clock ? null : shot.subject ?? { ...subject, ...(shot.id === id && { end_ma: subject.start_ma }) };
+    const interval = about && about.start_ma > about.end_ma ? about : null;
     return {
       stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, evening: clamp01(pose.evening), ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) },
       hollow: rock ? { scale: 2 ** pose.scale * 1000, pitch: pose.pitch, bearing: pose.bearing, padding: paddingOf(pose), grow: clamp01(pose.grow), cover: rock } : null,
       bar: rock ? { metres: 2 ** pose.scale * 1000, alpha: rock }
         : scene?.act === 'find' ? { metres: 2 ** findPose(scene.at(y)).scale * 1000, alpha: water * (1 - ramp(0.42, 0.5, scene.at(y)) + ramp(0.78, 0.84, scene.at(y))) } : null,
       swimmer: scene ? { act: scene.act, at: scene.at(y), cover: water, padding } : null,
-      night: nightAt(y),
+      night: nightAt(y), flood,
       sea: seaAt(y), time,
-      shownMa: interval ? interval.start_ma : ma,
+      shownMa: fall && y > fall.y && y < fall.to ? lerp(fall.ma, fall.end, (y - fall.y) / (fall.to - fall.y)) : about ? about.start_ma : ma,
       interval,
     };
   }
@@ -527,16 +555,14 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   /** Where the rock of the hollow covers the map, the map stands still. */
   let covered: Pose | undefined;
 
-  /** The camera in a flight where the terrain is `depth` zoom levels deeper than at its first possible height. */
-  function poseAtDepth({ from, y0, y1 }: { from: number; y0: number; y1: number }, depth: number): Pose {
-    const down = stops[from].view === 'globe';
-    return poseAt(crossing(y0, y1, (y) => cover - poseAt(y).scale > depth === down));
-  }
+  /** The camera of the flight up where the terrain is `depth` zoom levels deeper than at its first possible height. */
+  const poseAtDepth = ({ y0, y1 }: { y0: number; y1: number }, depth: number) => poseAt(crossing(y0, y1, (y) => cover - poseAt(y).scale <= depth));
 
   function yAt(ma: number): number | null {
     const run = runs.find((r) => r.unit === 'ma' && ma <= r.at(r.from) && ma >= r.at(r.to));
     if (run) return crossing(run.from, run.to, (y) => run.at(y) <= ma);
-    const about = chapters.findIndex((c) => c.subject && ma <= c.subject.start_ma && ma >= c.subject.end_ma);
+    // between the last age of the globe and the first of the mountains it is already the sea of those
+    const about = chapters.findIndex(({ subject }, c) => subject && ma >= subject.end_ma && ma <= Math.max(subject.start_ma, toMa(chapters[c - 1].time.unit, chapters[c - 1].time.end)));
     return about < 0 ? null : stops.find((s) => s.chapter === about)!.y;
   }
 

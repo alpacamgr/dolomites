@@ -97,13 +97,16 @@ scene:
     - { id: dolomites-terrain, label: observed, source_ref: [tarquini-2023, copernicus-dem, bz-dtm-25] }
     - { id: geology-suedtirol, label: interpreted, source_ref: [bolzano-geologia, pat-geologia, veneto-litologia, ispra-geologia-100k, swisstopo-geocover, geosphere-ge-500k] }
   beats:
+    # the reefs are drawn full-grown, as beside the animal of the next chapter
     - id: reefs-return
+      subject_age_ma: [241, 241]
       lead: 0.9
       camera: { lon: 11.70, lat: 46.44, zoom: 10.4, pitch: 62, bearing: 45, elevation: 2480 }
       camera_phone: { lon: 11.705, lat: 46.45, zoom: 9.3, pitch: 58, bearing: 40, elevation: 2480 }
       labels: [schlern, rosengarten, latemar, marmolada]
       sources: [stefani-2004, bosellini-2003, ics-2026]
     - id: reef-rock
+      subject_age_ma: [241, 241]
       lead: 1
       camera: { lon: 11.67, lat: 46.455, zoom: 10.8, pitch: 60, bearing: 75, elevation: 2480 }
       camera_phone: { lon: 11.68, lat: 46.455, zoom: 9.5, pitch: 58, bearing: 70, elevation: 2480 }

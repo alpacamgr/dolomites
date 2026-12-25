@@ -2,7 +2,7 @@
  * The 5 Myr maps on the GPU, one RGBA texture each (slices.worker.ts), and a small version of all of them in one
  * texture array. The small ones are loaded once, nearest first, and stay: a reader who scrolls faster than
  * the full maps come sees the right ground, only softer. Of the full maps only those around the reader are kept.
- * Files are fetched and decoded in a worker; one texture is uploaded per frame.
+ * Files are fetched and decoded in a worker; one piece of a texture is uploaded per frame.
  */
 import * as THREE from 'three';
 import type { MapRequest, MapResponse } from './slices.worker';
@@ -39,6 +39,8 @@ export type Slice = Item & { texture: THREE.DataTexture };
 
 const ALPS = 1000;
 const MAX_ACTIVE = 3;
+/** A full map is 8 MB: too much for one frame of a phone. */
+const PIECES = 4;
 /** pause after the first, the second and every further failure of a file: it is never given up */
 const RETRY_MS = [700, 1400, 10_000];
 
@@ -49,7 +51,7 @@ export class SliceStore {
   private wanted: number[] = [];
   private shown: number[] = [];
   private alps = false;
-  private readonly queue: Array<{ item: Item; data: Uint8Array; width: number; height: number }> = [];
+  private readonly queue: Array<{ item: Item; data: Uint8Array; width: number; height: number; pieces: number }> = [];
   private readonly jobs = new Map<number, Item>();
   private readonly worker = new Worker(new URL('./slices.worker.ts', import.meta.url), { type: 'module' });
   /** all maps, small: layer = position in ages_ma */
@@ -129,16 +131,26 @@ export class SliceStore {
   }
 
   uploadOne(renderer: THREE.WebGLRenderer): void {
-    const next = this.queue.shift();
+    const next = this.queue[0];
     if (!next) return;
     const { item, data, width, height } = next;
     const t0 = performance.now();
     if (item.key >= 0) {
-      const tex = item.texture = new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.UnsignedByteType,
+      const tex = item.texture ??= new THREE.DataTexture(data, width, height, THREE.RGBAFormat, THREE.UnsignedByteType,
         THREE.UVMapping, isFull(item) ? THREE.RepeatWrapping : THREE.ClampToEdgeWrapping, THREE.ClampToEdgeWrapping, THREE.LinearFilter, THREE.LinearMipmapLinearFilter, this.anisotropy);
-      tex.generateMipmaps = true;
-      tex.needsUpdate = true;
-      renderer.initTexture(tex);
+      if (!next.pieces) {
+        // the memory for all of it
+        tex.generateMipmaps = tex.needsUpdate = true;
+        tex.source.dataReady = false;
+        renderer.initTexture(tex);
+      }
+      const from = Math.round((next.pieces / PIECES) * height);
+      const to = Math.round((++next.pieces / PIECES) * height);
+      const last = to === height;
+      tex.generateMipmaps = last;
+      const strip = new THREE.DataTexture(data.subarray(from * width * 4, to * width * 4), width, to - from);
+      renderer.copyTextureToTexture(strip, tex, null, new THREE.Vector2(0, from));
+      if (!last) { this.maxUploadMs = Math.max(this.maxUploadMs, performance.now() - t0); return; }
       tex.image = { data: null, width, height } as unknown as typeof tex.image; // the GPU has it now
       // on screen already, but coarser: sharpen it in place instead of switching
       item.sharp = isFull(item) ? (this.shown.includes(item.key) && this.hasSmall(item.key) ? 0 : 1) : this.shown.includes(0) ? 0 : 1;
@@ -152,6 +164,7 @@ export class SliceStore {
       src.dispose();
       item.bytes = data.length;
     }
+    this.queue.shift();
     this.maxUploadMs = Math.max(this.maxUploadMs, performance.now() - t0);
     this.uploads++;
     item.state = 'ready';
@@ -220,7 +233,7 @@ export class SliceStore {
     this.jobs.delete(r.id);
     if (r.ok) {
       s.state = 'decoded';
-      this.queue.push({ item: s, data: r.data, width: r.width, height: r.height });
+      this.queue.push({ item: s, data: r.data, width: r.width, height: r.height, pieces: 0 });
       this.onDecoded();
     } else {
       s.state = 'error';

@@ -74,7 +74,7 @@ review:
 scene:
   view: globe
   time: { unit: ma, start: 252, end: 252 }
-  lead: 1.4
+  lead: 1.3
   # above the light point, on the way down into the sea
   camera:
     globe: { lat: 5, lon: 25.9, distance: 1.5 }

@@ -32,7 +32,7 @@ img { max-width: 100%; height: auto; display: block; }
 
 /* --- Story -------------------------------------------------------------- */
 
-.story { display: grid; grid-template-columns: minmax(0, 1fr); --read-top: 27svh; --gap: 66svh; --gap-chapter: 100svh; --gap-short: 41svh; --lead: max(100svh, 760px); --ma: 38px; --ka: 38px; --flight: 2050px; --rise: 1950px; --plunge: 2150px; }
+.story { display: grid; grid-template-columns: minmax(0, 1fr); --read-top: 27svh; --gap: 66svh; --gap-chapter: 100svh; --gap-short: 41svh; --lead: max(100svh, 760px); --ma: 38px; --ka: 33px; --flight: max(1450px, 161svh); --rise: 1950px; --plunge: 2150px; }
 .stage-wrap, .hud, .narrative { grid-area: 1 / 1; }
 .stage-wrap, .hud { position: sticky; top: 0; align-self: start; height: 100vh; height: 100svh; }
 .stage-wrap { z-index: var(--z-stage); overflow: hidden; background: var(--ink); }
@@ -75,7 +75,10 @@ img { max-width: 100%; height: auto; display: block; }
 
 @media (max-width: 900px) {
   /* A card is read low on the screen, just clear of the key button, and the one before it has faded out below the rail. */
-  .story { --rail-end: calc(max(8px, env(safe-area-inset-top)) + 72px); --read-top: max(52svh, 100svh - 330px); --gap: calc(var(--read-top) - 60px); --gap-chapter: 70svh; --gap-short: 40svh; --ma: 38px; --ka: 38px; --flight: 1650px; --rise: 1800px; --plunge: 1750px; }
+  .story { --rail-end: calc(max(8px, env(safe-area-inset-top)) + 72px); --read-top: max(52svh, 100svh - 330px); --gap: calc(var(--read-top) - 60px); --gap-chapter: 70svh; --gap-short: 40svh; --ma: 38px; --ka: 33px; --flight: max(1250px, 148svh); --rise: 1800px; --plunge: 1750px; }
+  /* the bones and the Seceda reach further down than other pictures, and these texts are short */
+  .card[data-beat='found'] { scroll-margin-top: max(52svh, 100svh - 250px); }
+  .card[data-beat='same-view'] { scroll-margin-top: max(52svh, 100svh - 230px); }
   .stage-wrap { height: 100vh; } /* also fills the strip that the browser bar leaves free when it folds away; the rest keeps to svh */
   .card { margin-inline: auto; padding: 0; }
   .card p { margin-bottom: 8px; }

@@ -204,6 +204,8 @@ export const ICE_COLORS = { lit: '#fff4e4', level: '#cddae6', shade: '#7f9cc0', 
  */
 export const SEA_COLORS = {
   deep: '#123a54', shallow: '#34929a', bed: '#efe3c4', foam: '#fff3e2', warm: '#ffc9a0',
+  // the sea that has come over the globe, under its light (globe/shaders.ts, OPEN_SEA)
+  far: '#4b6a7f',
   abyss: '#04151f', blue: '#1c6278', light: '#7cc4bd',
   low: '#d8c39c', meadow: '#8d9a78', rock: '#bda88f', high: '#ead6bf',
 };

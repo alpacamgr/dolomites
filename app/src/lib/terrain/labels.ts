@@ -1,14 +1,15 @@
 /**
  * Peak names: a symbol layer from terrain/peaks.geojson (docs/04 section 2.6), drawn with our own font file.
- * MapLibre hides a name behind a ridge and drops the less important of two names that collide. This class
- * chooses the names, fades them, and hides a name as soon as it would touch the padding, where cards lie.
+ * MapLibre drops the less important of two names that collide. This class chooses the names, fades them, and hides a
+ * name behind a ridge, and as soon as it would touch the padding, where cards lie. A name is there or not: MapLibre's
+ * own way with ridges leaves names half dissolved over the rock (index.ts turns it off).
  */
 import type * as maplibregl from 'maplibre-gl';
 import type * as GeoJSON from 'geojson';
 import type { ViewPadding } from '../scene-api';
 import { easeTo, type Eased } from './ease';
 
-const FADE_MS = 400;
+const FADE_MS = 200;
 /**
  * The age stands at the top right, [width, height] px, and the timeline or the key at the bottom (components/TimeRail, MapKey):
  * on a wide screen, and on a phone that lies on its side. Upright, all of it is in the padding.
@@ -16,6 +17,10 @@ const FADE_MS = 400;
 const HUD = { wide: { age: [320, 132], bottom: 100 }, low: { age: [230, 62], bottom: 48 } };
 /** metres between a summit and its name; seen level and from close by that is a good part of the screen */
 const ABOVE_M = 120;
+/** Nothing in the relief is higher, m. */
+const HIGHEST_M = 3400;
+/** The line of sight from a name to the eye is tried at every step, from beyond the summit's own flank on; a name that is there bears a ridge this much higher, m. */
+const SIGHT = { from: 400, step: 200, slack: 60 };
 /** kept free between a name that appears and the padding edge, px; once there it stays until it touches the edge */
 const MARGIN = 10;
 const FONT_FAMILY = 'Source Serif 4';
@@ -40,6 +45,16 @@ function isFree({ clientWidth: w, clientHeight: h }: HTMLElement, pad: ViewPaddi
   if (left <= pad.left || right >= w - pad.right || top <= pad.top || bottom >= h - pad.bottom) return false;
   const hud = w > h && h <= 500 ? HUD.low : w > 900 ? HUD.wide : null;
   return !hud || (!(right > w - hud.age[0] && top < hud.age[1]) && bottom <= h - hud.bottom);
+}
+
+/** Where a card lies with its shade, px. `reach`: how far the shade comes from the left edge; without it, over the whole width. */
+export interface CardArea { top: number; bottom: number; reach?: number }
+/** Further out than this share of its size the shade beside a card (.card::before in global.css) is too thin to dull a name. */
+const SHADE = 0.8;
+function inShade({ top, bottom, reach }: CardArea, left: number, from: number, to: number): boolean {
+  if (from >= bottom || to <= top) return false;
+  const mid = (top + bottom) / 2;
+  return !reach || Math.hypot(left / reach, Math.max(0, from - mid, mid - to) / (bottom - mid)) < SHADE;
 }
 
 /** Light names, and dark ones for a land under ice. */
@@ -122,7 +137,7 @@ export class PeakLabels {
   }
 
   /** One step of the fades; true while more steps are needed. `dt` Infinity finishes at once. */
-  step(now: number, dt: number, padding: ViewPadding): boolean {
+  step(now: number, dt: number, padding: ViewPadding, card: CardArea | null): boolean {
     if (!this.map.getLayer('peaks')) return false;
     const container = this.map.getContainer();
     const w = container.clientWidth;
@@ -145,6 +160,17 @@ export class PeakLabels {
       const [right, ahead] = from(at);
       return Math.abs(right) * tr.cameraToCenterDistance > w * Math.max(ahead * sin + altitude * cos, 0);
     };
+    const behindRidge = (p: Peak) => {
+      const [lon, lat] = p.at;
+      const far = Math.hypot(...from(p.at));
+      const foot = (this.map.queryTerrainElevation(p.at) ?? 0) + ABOVE_M;
+      for (let s = SIGHT.from; s < far; s += SIGHT.step) {
+        const height = foot + ((altitude - foot) * s) / far + (p.opacity.value ? SIGHT.slack : 0);
+        if (height > HIGHEST_M) return false;
+        if ((this.map.queryTerrainElevation([lon + ((camera.lng - lon) * s) / far, lat + ((camera.lat - lat) * s) / far]) ?? 0) > height) return true;
+      }
+      return false;
+    };
     let busy = false;
     const shown = new Set<string>();
     // a height that comes or goes moves the name: fade it out, change it, fade it in
@@ -163,7 +189,7 @@ export class PeakLabels {
       const margin = p.opacity.value ? 0 : MARGIN;
       const half = p.width / 2 + margin;
       const top = q.y - above(p.at) - this.size * (0.6 + (id === this.main ? p.lines : 1) * 1.15) - margin;
-      if (isFree(container, padding, q.x - half, q.x + half, top, q.y)) shown.add(id);
+      if (isFree(container, padding, q.x - half, q.x + half, top, q.y) && !(card && inShade(card, q.x - half, top, q.y)) && !behindRidge(p)) shown.add(id);
     }
     const early = now < this.startAt && dt !== Infinity;
     for (const p of this.peaks.values()) {
@@ -180,9 +206,6 @@ export class PeakLabels {
     }
     return busy;
   }
-
-  /** a name is on the screen, or on its way */
-  get drawn() { return this.filtered !== ''; }
 
   /** Let MapLibre load the font and compile the text shader before the first name is needed. */
   warm() {

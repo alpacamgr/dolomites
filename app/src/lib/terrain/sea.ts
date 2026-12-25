@@ -9,6 +9,7 @@
  *    wanders over the screen like water over a lens: no flash, and it can stand still anywhere.
  *  - `relief` lowers the mountains by scaling MapLibre's own heights. The light painted into the drape belongs to full
  *    height, so lowered land gets its own light here and hands over to the drape while it grows.
+ *  - From high up the water is the globe's own sea, one colour: there the two pictures fade into each other.
  *  - The level is given in metres of today's relief and scaled with it: the shore stays at its place on the mountain.
  *
  * Like ice.ts it uses parts of MapLibre that are public but undocumented (terrain tiles, meshes, the texture draped
@@ -51,7 +52,8 @@ uniform vec3 u_warm;
 uniform vec3 u_abyss;
 uniform vec3 u_blue;
 uniform vec3 u_light;
-uniform vec2 u_mood;        // painted rock glows through, strength of the outer sea
+uniform vec3 u_mood;        // painted rock glows through, strength of the outer sea, how much it is the sea of the globe
+uniform vec3 u_far;
 uniform vec3 u_fog_color;
 uniform vec3 u_horizon_color;
 uniform vec3 u_fog;
@@ -112,7 +114,7 @@ vec3 above(vec3 d, vec2 p, float distance, vec3 ground, float depth) {
   c = mix(c, sky, mirror);
   float shine = max(dot(r, u_sun), 0.);
   c += u_warm * (pow(shine, 26.) * .16 + smoothstep(.45, 1.1, slope.x + slope.y) * pow(shine, 7.) * .34);
-  return c;
+  return mix(c, u_far, u_mood.z);
 }
 /** Colour of the open water below the surface in a direction. */
 vec3 open(vec3 d) {
@@ -487,7 +489,8 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
         const [a, c] = [rgb(SEA_SKY.day[k]), rgb(SEA_SKY.dusk[k])];
         gl.uniform3f(u[`u_${k}`], a[0] + (c[0] - a[0]) * this.look, a[1] + (c[1] - a[1]) * this.look, a[2] + (c[2] - a[2]) * this.look);
       }
-      gl.uniform2f(u.u_mood, this.glow, Math.min(1, Math.max(0, level / 800)));
+      const far = relief > 0.5 ? 0 : Math.min(1, Math.max(0, Math.log2(altitude / FAR_M[0]) / Math.log2(FAR_M[1] / FAR_M[0])));
+      gl.uniform3f(u.u_mood, this.glow, Math.min(1, Math.max(0, level / 800)), far * far * (3 - 2 * far));
       gl.uniform3f(u.u_fog_color, ...color('fog-color'));
       gl.uniform3f(u.u_horizon_color, ...color('horizon-color'));
       gl.uniform3f(u.u_fog, sky.properties.get('fog-ground-blend'), sky.calculateFogBlendOpacity(tr.pitch), sky.properties.get('horizon-fog-blend'));
@@ -523,7 +526,8 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
     gl.cullFace(gl.BACK);
     gl.frontFace(gl.CCW);
     gl.enable(gl.POLYGON_OFFSET_FILL);
-    gl.polygonOffset(-1, -1);
+    // no factor for the slope: a skirt seen along the edge of its tile is so steep that it would come before the ground around it
+    gl.polygonOffset(0, -8);
     gl.uniform1i(u.u_dem, 0);
     gl.uniform1i(u.u_drape, 1);
     gl.uniform1f(u.u_relief, relief);
@@ -570,3 +574,5 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
 
 /** Over this many metres of camera height the surface passes over the screen when the camera dives through it. */
 const LENS_M = 150;
+/** Height of the camera at which the water over sunken land begins to look like the globe's, and does so entirely, m. */
+const FAR_M = [120_000, 900_000];
