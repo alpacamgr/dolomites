@@ -1,6 +1,7 @@
 /**
  * Does the story move evenly? Samples what the film shows every 10 px over the whole story (`__story.sample`, no
  * pictures) and exits with an error when time runs backwards, stands still or rushes in a chapter with a clock, when the
+ * globe does not stop at the sea it falls into, when the numeral leaves the age of the ice in the picture, when the
  * camera stops, dashes or jumps, when a close scene stands still, or when the find and the map differ in scale where
  * both are seen.
  *
@@ -132,6 +133,11 @@ for (const size of arg('size', '1440x900,390x844').split(',')) {
       const change = notches.slice(n).map((s, i) => ({ y: s.y, d: Math.max(s.d / notches[i].d, notches[i].d / s.d) })).reduce((a, c) => (c.d > a.d ? c : a));
       row(`${name}: change from notch to notch`, change.d.toFixed(2), change.d <= LIMIT.change, `at ${change.y}`);
     }
+    // the globe ends over the sea of 40 million years ago, and the numeral stays with the ice until the ice is gone
+    const landing = samples.findLast((s) => s.view === 'globe' && s.swimmer?.cover !== 1);
+    row('the globe stops at, Ma', landing.time.toFixed(2), Math.abs(landing.time - 40) < 0.5, `at ${landing.y}`);
+    const undated = samples.filter((s) => s.y >= clocks.ice[0] && s.y <= clocks.ice[1] && Math.abs(s.ma * 1000 - s.time) > 0.1);
+    row('ice: numeral beside its age, px', undated.length * STEP, !undated.length, undated.length ? `first at ${undated[0].y}` : '');
 
     // ---- camera: how far the middle, the edge and the horizon of the picture move
     const hidden = (s) => s.swimmer?.cover === 1;

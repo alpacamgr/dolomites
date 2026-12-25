@@ -14,11 +14,13 @@
  *   layout  nine screen sizes in three languages: the page is as wide as the screen all the way into the hollow, text of
  *           13 px or more, 44 px controls on touch
  *   mouse   1280x720: the ride from the opening, jumps both ways, source notes, language switch, the close scenes, lost
- *           context of both engines and of the hollow
+ *           context of both engines and of the hollow, a read from end to end and back without "Loading", the globe with
+ *           its map before and after it, and the edge line at the find
  *   touch   390x844: jumps, source notes, a finger on the picture of every chapter, the close scenes, lost context
  *   faults  a network gap, blocked files, a context lost out of view, credits after a change of view, a turned phone,
  *           time jumps. The network is switched off in the browser, not on the server
  */
+import { createRequire } from 'node:module';
 import { launch, sleep, args } from './chrome.mjs';
 
 const base = (args.url ?? 'http://localhost:4343').replace(/\/+$/, '');
@@ -120,6 +122,55 @@ async function closeScenes(b, where) {
     if (ms === null || canvases !== 1) bad.push(`${act}: ${ms === null ? 'not there' : `${canvases} canvases`}`);
   }
   check(where, 'a jump into each close scene shows it, one at a time', bad.length === 0, bad.join('; '));
+}
+
+const TO = (id) => `(() => { const c = document.querySelector('[data-beat="${id}"]'); return Math.round(c.getBoundingClientRect().top + scrollY - parseFloat(getComputedStyle(c).scrollMarginTop)); })()`;
+
+/** Someone who reads on without a stop never sees "Loading", and the globe has its map before and after. */
+async function read(b, where) {
+  const sharp = createRequire(new URL('../../app/package.json', import.meta.url))('sharp');
+  const card = await b.ev(TO('one-continent'));
+  const globe = async () => {
+    await b.ev(`scrollTo({ top: ${card}, behavior: 'instant' })`);
+    await settle(b);
+    await b.until('!__s.loading', 10000);
+    await sleep(400);
+    const { data } = await b.send('Page.captureScreenshot', { format: 'png' });
+    // the land left of the light point; stats() alone would read the picture before the cut
+    const land = await sharp(Buffer.from(data, 'base64')).extract({ left: 640, top: 240, width: 200, height: 240 }).toBuffer();
+    const { channels } = await sharp(land).stats();
+    return channels.slice(0, 3).map((c) => Math.round(c.mean));
+  };
+  const before = await globe();
+  const waits = await b.ev(`(async () => {
+    const end = document.documentElement.scrollHeight - innerHeight, seen = new Set();
+    for (const [from, to] of [[${card}, end], [end, ${card}]]) {
+      const t0 = performance.now(), ms = Math.abs(to - from) / 2;
+      for (let t = 0; t < ms; t = performance.now() - t0) {
+        scrollTo({ top: from + ((to - from) * t) / ms, behavior: 'instant' });
+        const w = document.querySelector('.about .wait');
+        if (w && +getComputedStyle(w).opacity > 0) seen.add(__s.frame.shot.id);
+        await new Promise(requestAnimationFrame);
+      }
+    }
+    return [...seen];
+  })()`);
+  check(where, 'a read there and back at 2,000 px a second never says "Loading"', waits.length === 0, waits.join(', '));
+  const after = await globe();
+  check(where, 'the globe shows its map, before and after', [before, after].every((c) => Math.max(...c) > 80), `${before} and ${after}`);
+}
+
+/** The line at the edge says "drawn after the bones" over bare stone and "invented scene" while the water is back. */
+async function findLine(b, where) {
+  const [from, to] = await b.ev(`[${TO('found')}, ${TO('same-view')}]`);
+  const said = [];
+  for (let y = from; y < to; y += 60) {
+    await b.ev(`scrollTo({ top: ${y}, behavior: 'instant' })`);
+    await sleep(80);
+    const line = await b.ev(`__s.frame.swimmer?.act === 'find' ? document.querySelector('.about .says').textContent.trim() : ''`);
+    if (line && said.at(-1) !== line) said.push(line);
+  }
+  check(where, 'the edge line at the find: stone, water, stone', said.length >= 3 && said[0] === said[2] && said[1] !== said[0], said.join(' > '));
 }
 
 /** The hollow at the end: there after a jump to the last card, again after its context is lost, and gone above it. */
@@ -465,6 +516,7 @@ for (const [kind, size] of [['mouse', SIZES[4]], ['touch', SIZES[1]]]) {
       await b.until('__s.live', 20000);
     }
     await closeScenes(b, kind);
+    if (kind === 'mouse') { await findLine(b, kind); await read(b, kind); }
     await hollow(b, kind);
     quiet(b, kind);
     await contextLoss(b, kind, 1, 'globe');
