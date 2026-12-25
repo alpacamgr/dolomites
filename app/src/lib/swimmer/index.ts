@@ -155,6 +155,8 @@ export function createSwimmer({ light, reduced = false }: { light: boolean; redu
       await rest(true);
       if (disposed) return context?.getExtension('WEBGL_lose_context')?.loseContext();
       renderer = new THREE.WebGLRenderer({ canvas, context: context ?? undefined });
+      // asking the graphics card for errors makes it wait at each program
+      renderer.debug.checkShaderErrors = import.meta.env.DEV;
       renderer.autoClear = false;
       renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
       renderer.setClearColor(0x000000, 0);

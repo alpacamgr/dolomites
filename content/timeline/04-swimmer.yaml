@@ -80,9 +80,9 @@ facts:
     confidence: established
   - beat: it-dies
     text:
-      en: "Read from the way the bones lie: the carcass reached the sea floor in one piece, head and trunk first, and came apart before it was buried. There is no trace of a current (p. 242). The scene is drawn."
-      de: "Aus der Lage der Knochen gelesen: Der Kadaver kam als Ganzes am Meeresboden an, Kopf und Rumpf zuerst, und zerfiel, bevor er bedeckt wurde. Von einer Strömung gibt es keine Spur (S. 242). Die Szene ist gezeichnet."
-      it: "Letto dalla posizione delle ossa: la carcassa arrivò intera sul fondo, prima testa e tronco, e si disgregò prima di essere sepolta. Non c'è traccia di corrente (p. 242). La scena è disegnata."
+      en: "Read from the way the bones lie: the carcass reached the sea floor in one piece, head and trunk first, and came apart before it was buried. There is no trace of a current (pp. 233 and 242). The scene is drawn."
+      de: "Aus der Lage der Knochen gelesen: Der Kadaver kam als Ganzes am Meeresboden an, Kopf und Rumpf zuerst, und zerfiel, bevor er bedeckt wurde. Von einer Strömung gibt es keine Spur (S. 233 und 242). Die Szene ist gezeichnet."
+      it: "Letto dalla posizione delle ossa: la carcassa arrivò intera sul fondo, prima testa e tronco, e si disgregò prima di essere sepolta. Non c'è traccia di corrente (pp. 233 e 242). La scena è disegnata."
     label: interpreted
     source_ref: kuhn-schnyder-1980
     confidence: established

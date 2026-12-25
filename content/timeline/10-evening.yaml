@@ -73,7 +73,7 @@ scene:
   time: { unit: ka, start: 0, end: 0 }
   look: dusk
   # back out of the rock: app/src/lib/story/track.ts
-  lead: 3
+  lead: 3.5
   camera:
     terrain: { lon: 11.745, lat: 46.545, zoom: 11.3, pitch: 66, bearing: 170 }
   layers:

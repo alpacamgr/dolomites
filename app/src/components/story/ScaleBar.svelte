@@ -26,10 +26,9 @@
 </div>
 
 <style>
-  .scale { animation: come 500ms ease-out; position: absolute; right: var(--edge); bottom: calc(var(--edge) + 40px); width: 180px; height: 26px; color: var(--paper); }
-  .scale::before { content: ""; position: absolute; inset: -56px -48px -40px -110px; background: radial-gradient(closest-side, rgba(18, 21, 28, 0.72) 35%, rgba(18, 21, 28, 0.36) 65%, transparent); }
+  .scale { animation: come 500ms ease-out; position: absolute; right: var(--edge); bottom: calc(var(--edge) + 40px); width: 180px; height: 26px; color: var(--paper); text-shadow: 0 0 3px rgba(18, 21, 28, 0.9), 0 1px 8px rgba(18, 21, 28, 0.7); }
   @keyframes come { from { opacity: 0; } }
-  span { position: absolute; right: 0; bottom: 0; height: 6px; border: solid; border-width: 0 1.5px 1.5px; }
+  span { position: absolute; right: 0; bottom: 0; height: 6px; border: solid; border-width: 0 1.5px 1.5px; box-shadow: 0 1px 3px rgba(18, 21, 28, 0.55); }
   b { position: absolute; right: 0; bottom: 8px; font: 400 14px/1.3 var(--font-sans); white-space: nowrap; }
   @media (prefers-reduced-motion: reduce) { .scale { animation: none; } }
   @media (max-width: 1279px) and (min-width: 901px) { .scale { bottom: calc(var(--edge) + 72px); } }

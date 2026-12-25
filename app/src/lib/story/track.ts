@@ -121,7 +121,7 @@ const EVENING = { find: 0.04, rise: 0.16, before: 0.3, at: 0.5, after: 0.66, lan
  * after them. `find` has only the way of its own camera: it comes and goes with the scale.
  */
 const JOINS = {
-  dying: { in: [0.6, 0.86], out: [0.36, 0.6] },
+  dying: { in: [0.47, 0.7], out: [0.44, 0.55] },
   sea: { in: [0.72, 0.9], out: [0.5, 0.56] },
 };
 /** Out of the dark behind the lava the light point comes first and then the globe, by share of the same way. */
@@ -536,7 +536,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       stop, chapter, shot, view, cameras, stops: states, alpha, strengths: { space, evening: clamp01(pose.evening), ...Object.fromEntries(eased.map((id) => [id, share(pose[id])])) },
       hollow: rock ? { scale: 2 ** pose.scale * 1000, pitch: pose.pitch, bearing: pose.bearing, padding: paddingOf(pose), grow: clamp01(pose.grow), cover: rock } : null,
       bar: rock ? { metres: 2 ** pose.scale * 1000, alpha: rock }
-        : scene?.act === 'find' ? { metres: 2 ** findPose(scene.at(y)).scale * 1000, alpha: water * (1 - ramp(0.42, 0.5, scene.at(y)) + ramp(0.78, 0.84, scene.at(y))) } : null,
+        : scene?.act === 'find' ? { metres: 2 ** findPose(scene.at(y)).scale * 1000, alpha: water * (1 - ramp(0.42, 0.5, scene.at(y)) + ramp(0.95, 0.965, scene.at(y))) } : null,
       swimmer: scene ? { act: scene.act, at: scene.at(y), cover: water, padding } : null,
       night: nightAt(y), flood,
       sea: seaAt(y), time,

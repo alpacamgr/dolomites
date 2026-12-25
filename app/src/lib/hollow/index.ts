@@ -281,6 +281,7 @@ export function createHollow({ light }: { light: boolean }): Hollow {
     async mount(container) {
       el = container;
       renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, stencil: false, powerPreference: 'high-performance' });
+      renderer.debug.checkShaderErrors = import.meta.env.DEV;
       renderer.autoClear = false;
       renderer.setClearColor(0x000000, 0);
       const canvas = renderer.domElement;

@@ -32,7 +32,7 @@ export const ACT_WORDS = { dying: 'dying', sea: 'animal', find: 'find' };
 const ACT_COLOURS = { dying: '#4f93a8', sea: '#2f6f80', find: '#77736a' };
 
 /** Where in the find the sea is back over the stone (lib/swimmer/find.ts): what is seen then is invented again. */
-const WATER = [0.45, 0.78];
+const WATER = [0.45, 0.94];
 /** `live`: the scene moves; its still picture shows the stone. */
 export const actWords = ({ act, at }: { act: keyof typeof ACT_WORDS; at: number }, live: boolean) => (live && act === 'find' && at > WATER[0] && at < WATER[1] ? 'animal' : ACT_WORDS[act]);
 
