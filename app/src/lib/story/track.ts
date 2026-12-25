@@ -6,8 +6,9 @@
  *    overshoots, never rests, and does not pass exactly through a card's camera: at its reading position a card has two
  *    thirds of the weight, its neighbours one sixth each.
  *  - Between globe and terrain the flight goes straight up or down over the Alps. Both engines draw the same camera there,
- *    and `alpha` cross-fades them while both can show the whole screen. The way down ends in a sea of the past: the globe
- *    then stands over its own water of that time, the terrain over the Alps, and the two meet where the screen is all water.
+ *    and `alpha` cross-fades them while both can show the whole screen. The way down ends in a sea of the past: over the
+ *    place of the light point in that time the water comes over the land of the globe, and when the screen is all water,
+ *    the terrain takes over with the sea above the Alps.
  *  - The close scenes under water (lib/swimmer, acts `dying` and `sea`) lie over globe and terrain. Behind them one path
  *    ends and another begins, and the engines change places unseen. Every join is a picture that both sides can show.
  *  - The way down to the find in the rock of the Seceda, and back out of it, is the camera of that scene itself
@@ -51,6 +52,8 @@ export interface Frame {
   bar: { metres: number; alpha: number } | null;
   /** how much of the globe the dark of space still hides; its light point shines through */
   night: number;
+  /** how far the sea has come over the globe's land from the light point on */
+  flood: number;
   time: { unit: TimeUnit; value: number };
   /** what the age numeral reads, Ma */
   shownMa: number;
@@ -88,15 +91,19 @@ const WHOLE = 2.2;
 const PHONE_ZOOM = 0.7;
 /** Free part of the phone that the cards are framed for (390 x 844), px. In a smaller one the camera stands further off: it holds the same area of land. */
 const PHONE_FREE = 390 * 442;
-/** Zoom levels below the height where the terrain covers the screen between which the two pictures fade into each other, on the way to each view. */
-const FADE = { globe: [0, 1.4], terrain: [1.45, 2.3] };
+/** Zoom levels below the height where the terrain covers the screen between which the two pictures fade into each other on the way up. */
+const FADE = [0, 1.4];
 /** Zoom levels over which the terrain then finds its own light. */
 const LIGHT_LEVELS = 1.7;
 /** The flights between the views, by share of the way: scale 1 = where the terrain covers the screen. */
-const DIVE = [{ at: 0.36, scale: 5.5, pad: 0.5 }, { at: 0.7, scale: 0.25, pad: 0 }];
+const DIVE = [{ at: 0.4, scale: 5 }, { at: 0.78, scale: 0.8 }];
 const RISE = [{ at: 0.27, scale: 0.62, turn: 0.72 }, { at: 0.46, scale: 3, turn: 0.32 }, { at: 0.6, scale: 13, turn: 0.1 }, { at: 0.75, scale: 0, turn: 0 }];
-/** Share of the way down at which the globe's clock stands. */
+/** Share of the way down at which the globe's clock stands. The numeral then goes on to the age of the title below. */
 const LANDED = 0.45;
+const DATED = 0.96;
+/** Shares of the way down between which the sea comes over the globe's land, and the terrain over the globe. */
+const FLOOD = [0.26, 0.72];
+const OVER = [0.64, 0.8];
 /** Share of the way from the opening to the first globe card in which time runs back. */
 const REWIND = [0.5, 1];
 /** The first card of the globe has the whole Earth of today before it. */
@@ -244,10 +251,11 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   /** The scale at which the terrain just covers the screen, straight from above the Alps. MapLibre keeps the middle of the whole screen inside too. */
   const kmPerDeg = (EARTH_KM * Math.PI) / 180;
   const kmEast = kmPerDeg * cosLat(ALPS.lat);
-  const cover = Math.log2(0.97 * Math.min(
-    (kmEast * Math.min(ALPS.lon - DATA.west, DATA.east - ALPS.lon)) / (width / 2),
-    (kmPerDeg * Math.min(ALPS.lat - DATA.south, DATA.north - ALPS.lat)) / (height / 2),
+  const coverWith = ({ left, right, top, bottom }: ViewPadding) => Math.log2(0.97 * Math.min(
+    (kmEast * Math.min(ALPS.lon - DATA.west, DATA.east - ALPS.lon)) / ((width + Math.abs(left - right)) / 2),
+    (kmPerDeg * Math.min(ALPS.lat - DATA.south, DATA.north - ALPS.lat)) / ((height + Math.abs(top - bottom)) / 2),
   ));
+  const cover = coverWith(NONE);
   const [rockFrom, rockTo] = ROCK.map((zoom) => scaleOfZoom(zoom, FIND_AT.lat));
   /** how much of the map the rock covers */
   const rockAt = (scale: number) => 1 - ramp(rockTo, rockFrom, scale);
@@ -325,10 +333,7 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       const y = (t: number) => lerp(before.y, s.y, t);
       if (s.view === 'terrain') {
         Object.assign(pose, { east: LANDFALL.lon - ALPS.lon, north: LANDFALL.lat - ALPS.lat });
-        for (const w of DIVE) {
-          const pad = Object.fromEntries(Object.keys(NONE).map((k) => [k, from[k] * w.pad]));
-          nodes.push({ y: y(w.at), pose: { ...pose, ...ALPS, scale: cover + Math.log2(w.scale), pitch: 0, bearing: 0, ...pad } });
-        }
+        for (const w of DIVE) nodes.push({ y: y(w.at), pose: { ...pose, ...ALPS, scale: cover + Math.log2(w.scale), pitch: 0, bearing: 0 } });
       } else {
         for (const w of RISE) {
           const over = w.scale ? { ...ALPS, scale: cover + Math.log2(w.scale), ...NONE } : globePose(SPACE, padding);
@@ -440,6 +445,10 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   }
   const oldest = toMa(runs[0].unit, runs[0].at(runs[0].from));
   const rise = legs.find((l) => stops[l.to].view === 'globe');
+  /** the numeral goes on from the age at which the globe stands to that of the title it falls to */
+  const down = legs.find((l) => stops[l.to].view === 'terrain');
+  const run = down && runs.find((r) => r.last === stops[down.from].chapter);
+  const fall = run && { y: run.to, ma: run.at(run.to), to: lerp(down.y0, down.y1, DATED), end: chapters[stops[down.to].chapter].subject!.start_ma };
   /** what the map shows at this place: the clock of its view that is nearest */
   function timeOf(view: View, y: number): Frame['time'] {
     if (view === 'globe' && rise && y < rise.y1) return { unit: 'ma', value: oldest * glide(clamp01(((y - rise.y0) / (rise.y1 - rise.y0) - REWIND[0]) / (REWIND[1] - REWIND[0]))) };
@@ -470,23 +479,31 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
     /** where the rock of the find covers the map, the map stands still too */
     const under = scene?.act === 'find' && water === 1 && poseAt(scene.y[y < scene.mid ? 1 : 2]);
     let alpha = 1;
-    let space = 0;
+    let [space, flood] = [0, 0];
     const cameras: Frame['cameras'] = {};
     const states: Frame['stops'] = {};
     /** the card of the moment, and the one whose names and layers the map has */
     let [stop, map] = [i, i];
     if (leg) {
-      const depth = cover - pose.scale;
-      const [a, b] = FADE[stops[leg.to].view];
-      alpha = ramp(a, b, depth);
-      // on the way down water covers the land, and has the globe's colours by itself (terrain/sea.ts)
-      if (stops[leg.to].view === 'globe') space = 1 - ramp(b, b + LIGHT_LEVELS, depth);
+      const down = stops[leg.to].view === 'terrain';
+      const way = (y - leg.y0) / (leg.y1 - leg.y0);
+      if (down) {
+        // water covers the land, and has the globe's colours by itself (terrain/sea.ts)
+        alpha = ramp(OVER[0], OVER[1], way);
+        flood = clamp01((way - FLOOD[0]) / (FLOOD[1] - FLOOD[0]));
+      } else {
+        const [a, b] = FADE;
+        alpha = ramp(a, b, cover - pose.scale);
+        space = 1 - ramp(b, b + LIGHT_LEVELS, cover - pose.scale);
+      }
       stop = map = (alpha < 0.5 ? 'globe' : 'terrain') === stops[leg.to].view ? leg.to : leg.from;
       for (const s of [leg.from, leg.to]) states[stops[s].view] = s;
       // the view that is not needed yet waits where the fade begins
-      const ready = (leg.ready ??= { globe: poseAtDepth(leg, b), terrain: poseAtDepth(leg, a) });
+      const ready = (leg.ready ??= down
+        ? { globe: poseAt(lerp(leg.y0, leg.y1, OVER[1])), terrain: poseAt(lerp(leg.y0, leg.y1, OVER[0])) }
+        : { globe: poseAtDepth(leg, FADE[1]), terrain: poseAtDepth(leg, FADE[0]) });
       cameras.globe = globeCamera(alpha === 1 ? ready.globe : pose);
-      cameras.terrain = terrainCamera(alpha === 0 ? ready.terrain : pose, cover);
+      cameras.terrain = terrainCamera(alpha === 0 ? ready.terrain : pose, down ? coverWith(paddingOf(pose)) : cover);
     } else {
       const bare = runs.find((r) => r.bare && r.bare > stops[i].y && r.bare < next?.y)?.bare;
       const over = !still && next && y > (bare ?? (stops[i].y + next.y) / 2);
@@ -521,9 +538,9 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
       bar: rock ? { metres: 2 ** pose.scale * 1000, alpha: rock }
         : scene?.act === 'find' ? { metres: 2 ** findPose(scene.at(y)).scale * 1000, alpha: water * (1 - ramp(0.42, 0.5, scene.at(y)) + ramp(0.78, 0.84, scene.at(y))) } : null,
       swimmer: scene ? { act: scene.act, at: scene.at(y), cover: water, padding } : null,
-      night: nightAt(y),
+      night: nightAt(y), flood,
       sea: seaAt(y), time,
-      shownMa: about ? about.start_ma : ma,
+      shownMa: fall && y > fall.y && y < fall.to ? lerp(fall.ma, fall.end, (y - fall.y) / (fall.to - fall.y)) : about ? about.start_ma : ma,
       interval,
     };
   }
@@ -538,11 +555,8 @@ export function buildTrack(chapters: ClientChapter[], places: Place[][], screen:
   /** Where the rock of the hollow covers the map, the map stands still. */
   let covered: Pose | undefined;
 
-  /** The camera in a flight where the terrain is `depth` zoom levels deeper than at its first possible height. */
-  function poseAtDepth({ from, y0, y1 }: { from: number; y0: number; y1: number }, depth: number): Pose {
-    const down = stops[from].view === 'globe';
-    return poseAt(crossing(y0, y1, (y) => cover - poseAt(y).scale > depth === down));
-  }
+  /** The camera of the flight up where the terrain is `depth` zoom levels deeper than at its first possible height. */
+  const poseAtDepth = ({ y0, y1 }: { y0: number; y1: number }, depth: number) => poseAt(crossing(y0, y1, (y) => cover - poseAt(y).scale <= depth));
 
   function yAt(ma: number): number | null {
     const run = runs.find((r) => r.unit === 'ma' && ma <= r.at(r.from) && ma >= r.at(r.to));

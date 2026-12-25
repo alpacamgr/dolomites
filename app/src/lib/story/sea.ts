@@ -19,10 +19,11 @@ const DROWNED = 4100;
 /** height of the land that is about to rise, as a share of today's relief */
 const LOW = 0.07;
 /**
- * Where the globe stands at the end of the fall: over the small sea that its map of 40 million years ago has beside the
- * place of the Dolomites. At the place itself the map, of one value per degree, has land.
+ * Where the globe stands at the end of the fall: over the light point, at its place 40 million years ago. The globe's
+ * map, of one value per degree, has land there and a small sea beside it: the sea of the next chapter comes over it from
+ * the light point on (globe/shaders.ts, `flood`).
  */
-export const LANDFALL = { lat: 41.78, lon: 11.05 };
+export const LANDFALL = { lat: 41.623, lon: 9.772 };
 
 interface Key extends Partial<SeaState> { card: string; way?: number }
 const KEYS: Key[] = [

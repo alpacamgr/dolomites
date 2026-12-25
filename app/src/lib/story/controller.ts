@@ -96,12 +96,21 @@ const NAMES_ON_PHONES = 4;
 const CARD_FREE = 64;
 /** the names make room this long before a card is read, px: it comes in 50 px before (NarrativeSection.astro) */
 const CARD_AHEAD = 60;
-/** A close scene is made this many cards before its first one, and given back further away than that. The rock of the find needs 8 s the first time. */
+/** On the way back a close scene is made this many cards before its first one, and given back further away than that. */
 const CLOSE_AHEAD = 6;
 const CLOSE_FAR = 4;
-/** Whoever has not scrolled for this long is reading: what takes long is done then. It waits no longer than `PATIENCE`, ms. */
+/** Whoever has not scrolled for this long is reading: what takes long is done then. The globe waits for that no longer than `GLOBE_WAIT_MS`. */
 const READING_MS = 200;
-const PATIENCE = { make: 1500, release: 6000 };
+const GLOBE_WAIT_MS = 1500;
+/** Who never pauses gets a close scene this long before the film comes to it, at the pace of the last seconds. The rock of the find needs up to 8 s the first time. */
+const MAKE_MS = 9000;
+const PACE_MS = 2000;
+/** The first movement of the page is the first impression: down to here nothing is made while it lasts, px, and nothing big after a rest shorter than `OPENING_REST_MS`. */
+const OPENING_PX = 400;
+const OPENING_REST_MS = 3000;
+/** Closer than this the map has no more detail, zoom: it waits there for a close scene that is late. Then it goes on, levels per second. */
+const SHARPEST = 13.3;
+const CATCH_UP = 4;
 /** The start runs through the flight into space in this time, unless the reader takes over. */
 const RIDE_MS = 8000;
 
@@ -125,9 +134,9 @@ export function startStory(opts: StartOptions): StoryController {
   const edges = stage.querySelector<HTMLElement>('[data-edges]')!;
 
   const em = opts.threeD
-    ? createEngineManager({ globe: opts.globeEl, terrain: opts.terrainEl }, { reduceMotion: reduced.matches, engineOptions: opts.engineOptions })
+    ? createEngineManager({ globe: opts.globeEl, terrain: opts.terrainEl }, { reduceMotion: reduced.matches, busy, engineOptions: opts.engineOptions })
     : null;
-  const close = em && createCloseSlot(opts.closeEl, { light: coarse.matches, reduced: reduced.matches, onState: (rock) => { state.rock = rock; emit(); } });
+  const close = em && createCloseSlot(opts.closeEl, { light: coarse.matches, reduced: reduced.matches, onState: (rock) => { state.rock = rock; emit(); schedule(); } });
 
   // ---- layout ----------------------------------------------------------------------------
   let screen = 1;
@@ -240,6 +249,12 @@ export function startStory(opts: StartOptions): StoryController {
   /** the way the reader goes through the cards */
   let heading = 1;
   let movedAt = 0;
+  /** the globe is there: the opening is done with its own work */
+  let opened = false;
+  /** px per second, with the pauses */
+  let pace = 0;
+  /** how close the map may come */
+  let nearest = Infinity;
   /** the start's own scroll */
   let ride: { to: number; since: number } | null = null;
   /** the stage changed its size and the cards are not measured yet: `scrollY` means nothing until then */
@@ -304,31 +319,74 @@ export function startStory(opts: StartOptions): StoryController {
     const near = globeNear(f.chapter);
     if (near < 0) return;
     const cards = track.stops.filter((s) => s.chapter === near && !s.shot.swimmer);
-    whenReading(() => { void em.warm('globe').then(() => { if (near !== state.frame.chapter) em.preload(sceneState(track.sample(cards.at(heading > 0 ? 0 : -1)!.y))); }); }, PATIENCE.make);
+    whenReading(() => { void em.warm('globe').then(() => { if (near !== state.frame.chapter) em.preload(sceneState(track.sample(cards.at(heading > 0 ? 0 : -1)!.y))); }); }, GLOBE_WAIT_MS);
   }
   /** The chapter of the globe that the reader is in or comes to next, or -1. */
   const globeNear = (chapter: number) => [chapter, chapter + heading].find((c) => chapters[c]?.view === 'globe') ?? -1;
 
-  /** The close scene to have at hand: the nearest one on the reader's way. */
-  function closeNear(from: number): Next | null {
-    for (let i = from; Math.abs(i - from) <= CLOSE_AHEAD; i += heading) {
-      const shot = track.stops[i]?.shot;
-      if (shot?.swimmer) return { kind: 'swimmer', act: shot.swimmer.act };
-      if (shot?.hollow) return { kind: 'hollow' };
+  /**
+   * The close scene to make next: the first one on the reader's way that is not there, as long as none of the other kind
+   * is still to come before it. Down the film the animal stays from its first scene to its last. On the way back the
+   * globe and more of the map are in memory, and it is given back in between.
+   */
+  function closeNext(): { next: Next; y: number } | null {
+    const from = state.frame.stop;
+    let kept: Next['kind'] | null = null;
+    for (let i = from; track.stops[i] && (heading > 0 || from - i <= CLOSE_AHEAD); i += heading) {
+      const { shot, y } = track.stops[i];
+      const next = needOf(shot);
+      if (!next) continue;
+      if (kept && next.kind !== kept) return null;
+      if (!close!.has(next)) return { next, y };
+      kept = next.kind;
     }
     return null;
   }
-  const closeFar = (from: number) => !track.stops.some((s, i) => (s.shot.swimmer || s.shot.hollow) && Math.abs(i - from) <= CLOSE_FAR);
-  /** By distance: close scenes are made and given back. */
-  function makeRoom(f: Frame) {
-    // the opening has the globe to load
-    if (f.stop && closeNear(f.stop)) whenReading(() => { const next = closeNear(state.frame.stop); if (next) void close!.warm(next); }, PATIENCE.make);
-    else if (closeFar(f.stop)) whenReading(() => { if (closeFar(state.frame.stop)) close!.release(); }, PATIENCE.release);
+  const closeFar = (from: number) => !track.stops.some((s, i) => needOf(s.shot) && Math.abs(i - from) <= CLOSE_FAR);
+  let keeping = false;
+  /** Makes the close scenes and gives them back: in the pauses of the reader, or when there is no more time to wait for one. Looks while the reader moves, and until nothing is left to do. */
+  function keepClose() {
+    if (keeping || !close || !opened) return;
+    keeping = true;
+    let [at, from] = [performance.now(), y];
+    const look = () => {
+      if (destroyed) return;
+      const now = performance.now();
+      pace += (Math.abs(y - from) / Math.max(1, now - at) * 1000 - pace) * (1 - Math.exp((at - now) / PACE_MS));
+      [at, from] = [now, y];
+      const rest = now - movedAt;
+      const paused = rest > (y < OPENING_PX ? OPENING_REST_MS : READING_MS);
+      const next = closeNext();
+      if (next && (paused || Math.abs(next.y - y) < (pace * MAKE_MS) / 1000)) {
+        void close.warm(next.next).then(() => { if (!keeping) keepClose(); });
+        keeping = false;
+        return;
+      }
+      if (paused && heading < 0 && closeFar(state.frame.stop)) whenIdle(() => { if (closeFar(state.frame.stop)) close.release(); });
+      keeping = !!next || rest <= READING_MS;
+      if (keeping) setTimeout(look, 100);
+    };
+    setTimeout(look, 100);
   }
+  /** Is this a moment in which nothing may be made at all? */
+  function busy() { return y < OPENING_PX && performance.now() - movedAt < READING_MS; }
 
   // ---- one frame ---------------------------------------------------------------------------
+  let heldAt = 0;
+  /** On the way into the rock the map stops where it is still sharp until the scene there is ready, and then catches up. */
+  function waitForClose({ hollow, swimmer, cameras: { terrain } }: Frame, instant: boolean, now: number) {
+    const way = hollow || swimmer?.act === 'find';
+    if (!way || instant) nearest = Infinity;
+    else if (state.rock !== 'live') nearest = SHARPEST;
+    else if (terrain && nearest < terrain.zoom) nearest += (CATCH_UP * Math.min(64, now - heldAt)) / 1000;
+    else nearest = Infinity;
+    heldAt = now;
+    if (terrain) terrain.zoom = Math.min(terrain.zoom, nearest);
+  }
+
   function render(now: number, instant = false) {
     const f = track.sample(y, reduced.matches);
+    waitForClose(f, instant, now);
     if (f.chapter === 0 && driftStart) {
       // it eases out on the way up, so that both engines have the same heading in the cross-fade
       const turn = DRIFT_DEG * smooth(clamp01((now - driftStart) / DRIFT_MS)) * (1 - f.strengths.space);
@@ -372,7 +430,6 @@ export function startStory(opts: StartOptions): StoryController {
     else if (moved) heading = Math.sign(f.stop - state.frame.stop);
     state.chapter = f.chapter;
     state.frame = f;
-    if (em && moved) makeRoom(f);
     state.shownMa = f.shownMa;
     state.resting = !ride && Math.abs(filmOf(window.scrollY) - y) < 1;
     state.opening = f.chapter === 0 && y < 0.4 * screen;
@@ -391,6 +448,7 @@ export function startStory(opts: StartOptions): StoryController {
       else if (reduced.matches) { y = target; follow = null; }
       else if (y !== target) {
         movedAt = now;
+        keepClose();
         // critically damped spring, solved exactly for this time step
         const w = follow === 'flight' ? SPRING_FLIGHT : coarse.matches ? SPRING_TOUCH : SPRING_WHEEL;
         const x = y - target;
@@ -405,7 +463,7 @@ export function startStory(opts: StartOptions): StoryController {
     }
     if (!hold) render(now);
     const drifting = driftStart > 0 && now - driftStart < DRIFT_MS && state.frame.chapter === 0;
-    if (y !== target || drifting || ride) schedule();
+    if (y !== target || drifting || ride || (nearest !== Infinity && state.rock === 'live')) schedule();
     else lastT = 0;
   }
 
@@ -491,6 +549,8 @@ export function startStory(opts: StartOptions): StoryController {
   for (const type of ['wheel', 'touchstart']) window.addEventListener(type, () => { pending = null; }, { passive: true, signal });
   for (const type of ['wheel', 'touchstart', 'pointerdown', 'keydown']) window.addEventListener(type, endRide, { passive: true, signal });
   for (const type of ['wheel', 'touchmove']) window.addEventListener(type, () => { follow = 'hand'; }, { passive: true, signal });
+  // the page follows the finger a few frames later: nothing long may begin in between
+  for (const type of ['wheel', 'touchstart', 'touchmove']) window.addEventListener(type, () => { movedAt = performance.now(); }, { passive: true, signal });
   window.addEventListener('keydown', (e) => {
     if (e.key === 'Home' || e.key === 'End') follow = null;
     else if (SCROLL_KEYS.includes(e.key) && !e.ctrlKey && !e.metaKey) follow = 'hand';
@@ -534,7 +594,7 @@ export function startStory(opts: StartOptions): StoryController {
     if (destroyed) return;
     state.live = true;
     emit();
-    if (!em || state.frame.chapter !== 0 || state.health !== 'ok') return;
+    if (!em || state.frame.chapter !== 0 || state.health !== 'ok') { opened = true; keepClose(); return; }
     // The live map now equals the still picture. Start the second engine under this standstill, then move.
     await new Promise<void>((r) => whenIdle(r));
     const globe = chapters.findIndex((c) => c.view === 'globe');
@@ -542,6 +602,8 @@ export function startStory(opts: StartOptions): StoryController {
       await em.warm('globe');
       em.preload(sceneState(track.sample(track.stops.find((s) => s.chapter === globe)!.y)));
     }
+    opened = true;
+    keepClose();
     if (reduced.matches) return;
     await em.rehearsal();
     driftStart = performance.now();

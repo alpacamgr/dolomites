@@ -9,7 +9,7 @@
  *    wanders over the screen like water over a lens: no flash, and it can stand still anywhere.
  *  - `relief` lowers the mountains by scaling MapLibre's own heights. The light painted into the drape belongs to full
  *    height, so lowered land gets its own light here and hands over to the drape while it grows.
- *  - From high up the water is the globe's own shallow sea, one colour: there the two pictures fade into each other.
+ *  - From high up the water is the globe's own sea, one colour: there the two pictures fade into each other.
  *  - The level is given in metres of today's relief and scaled with it: the shore stays at its place on the mountain.
  *
  * Like ice.ts it uses parts of MapLibre that are public but undocumented (terrain tiles, meshes, the texture draped
@@ -574,4 +574,4 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
 /** Over this many metres of camera height the surface passes over the screen when the camera dives through it. */
 const LENS_M = 150;
 /** Height of the camera at which the water over sunken land begins to look like the globe's, and does so entirely, m. */
-const FAR_M = [18_000, 80_000];
+const FAR_M = [120_000, 900_000];

@@ -49,12 +49,16 @@ export const globeFragmentShader = /* glsl */ `
   uniform float ready;         // 0 = neutral sphere, 1 = relief
   uniform vec3 coastCode;      // highest sea code, coast, lowest land code
   uniform vec3 lightDir;       // from the ground to the light
+  uniform vec4 flood;          // the light point, and how far the sea has come over the land around it, 0 to 1
+  uniform float reach;         // from there to the corner of the screen
 
   varying vec3 vPos;
   varying vec3 vA;
   varying vec3 vB;
 
   const float PI = 3.14159265359;
+  const float SOFT = 0.7;      // width of the slope on which the ground sinks, as a share of the reach
+  const float OPEN_SEA = 0.34; // depth of the sea that comes, on the scale of the codes: about 900 m
 
   /** Place of a point on the globe in the maps, and its change per screen pixel, without a seam at the date line. */
   struct Spot { vec2 uv; vec2 gx; vec2 gy; };
@@ -134,6 +138,13 @@ export const globeFragmentShader = /* glsl */ `
     }
     vec3 b = readMap(mapB, layer.y, sharp.y, -side.y, bt);
     float phi = mix(a.z, b.z, share);
+    // the ground sinks from the light point outwards, low ground first, until all of it lies under one even sea
+    float sunk = 0.0;
+    if (flood.w > 0.0) {
+      float high = (max(mix(a.x, b.x, share), coastCode.z) - coastCode.z) / (1.0 - coastCode.z);
+      sunk = smoothstep(0.0, 1.0, flood.w * (1.0 + SOFT) / SOFT - length(p - flood.xyz) / (reach * SOFT) - 1.8 * high * (1.0 - flood.w));
+      phi = asinh(phi) / asinh(1.0 / phiEps) - 2.0 * sunk;
+    }
     // one pixel wide at every zoom
     float w = max(fwidth(phi) * 0.75, 1e-3);
     float land = smoothstep(-w, w, phi);
@@ -145,6 +156,10 @@ export const globeFragmentShader = /* glsl */ `
     vec2 dry = part * (0.15 + inland), wet = part * (1.15 - inland);
     float depth = dot(min(vec2(a.x, b.x), coastCode.x), wet) / (wet.x + wet.y);
     float height = dot(max(vec2(a.x, b.x), coastCode.z), dry) / (dry.x + dry.y);
+    if (sunk > 0.0) {
+      depth = mix(depth, coastCode.x * (1.0 - OPEN_SEA * smoothstep(-0.2, 1.3, -phi) / smoothstep(-0.2, 1.3, 1.0)), sunk);
+      height = mix(height, coastCode.z, smoothstep(0.0, 0.5, sunk));
+    }
     vec3 sea = texture2D(palette, vec2(depth, 0.5)).rgb;
     vec3 soil = texture2D(palette, vec2(height, 0.5)).rgb;
     float iced = today > 0.0 ? textureGrad(iceMap, at.uv, at.gx, at.gy).r * (1.0 - share) : 0.0;
@@ -152,7 +167,7 @@ export const globeFragmentShader = /* glsl */ `
     sea = mix(sea, vec3(0.55, 0.62, 0.68), iced);
     vec3 col = mix(sea, soil, land);
     // relief light: warm on slopes that face it, cool in their shade
-    float s = clamp((mix(a.y, b.y, share) - 0.502) * 3.2, -1.0, 1.0);
+    float s = clamp((mix(a.y, b.y, share) - 0.502) * 3.2, -1.0, 1.0) * (1.0 - sunk);
     col = s > 0.0 ? mix(col, col * 1.45 + vec3(0.10, 0.072, 0.042), s * mix(0.35, 0.9, land))
                   : mix(col, col * vec3(0.16, 0.19, 0.32), -s * mix(0.5, 0.85, land));
     vec3 albedo = mix(vec3(0.030, 0.045, 0.066), col, ready);

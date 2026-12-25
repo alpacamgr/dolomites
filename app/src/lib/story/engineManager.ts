@@ -51,7 +51,7 @@ export interface EngineManager {
   /** Give the engine of `state.view` this state. Resolves when it has everything it needs for it. */
   apply(state: SceneState): Promise<void>;
   /** Cameras, time, light and the share of both pictures in this animation frame. `covered`: a close scene hides them all. */
-  frame(f: Pick<Frame, 'cameras' | 'stops' | 'time' | 'strengths' | 'sea' | 'night' | 'alpha' | 'view'>, covered: boolean): void;
+  frame(f: Pick<Frame, 'cameras' | 'stops' | 'time' | 'strengths' | 'sea' | 'night' | 'flood' | 'alpha' | 'view'>, covered: boolean): void;
   /** Where a card lies over the whole width, for the names. */
   card(at: [top: number, bottom: number] | null): void;
   /** The next frame is a jump: what is on screen does not stand in for a picture that is late. */
@@ -80,9 +80,10 @@ async function createEngine(kind: EngineKind, options: Record<string, unknown>):
 
 export function createEngineManager(
   els: Record<EngineKind, HTMLElement>,
-  options: { reduceMotion: boolean; engineOptions: Record<string, unknown> },
+  /** `busy`: nothing long may be done now */
+  options: { reduceMotion: boolean; busy: () => boolean; engineOptions: Record<string, unknown> },
 ): EngineManager {
-  const { reduceMotion } = options;
+  const { reduceMotion, busy } = options;
   const slots = Object.fromEntries((['globe', 'terrain'] as const).map((k) =>
     [k, { el: els[k], engine: null, mounting: null, state: null, ready: false, shown: false, offs: [], pauseTimer: 0, health: 'ok', status: null }])) as unknown as Record<EngineKind, Slot>;
   let active: EngineKind | null = null;
@@ -142,7 +143,8 @@ export function createEngineManager(
       const host = document.createElement('div');
       host.className = 'engine';
       slot.el.append(host);
-      const engine = await createEngine(kind, { dataBase: '/data', reduceMotion, ...options.engineOptions });
+      while (busy()) await wait(50);
+      const engine = await createEngine(kind, { dataBase: '/data', reduceMotion, busy, ...options.engineOptions });
       await engine.mount(host);
       slot.engine = engine;
       setHealth(kind, 'ok');
@@ -205,7 +207,7 @@ export function createEngineManager(
 
   return {
     apply,
-    frame({ cameras, stops, time, strengths: light, sea: water, night, alpha: next, view }, covered) {
+    frame({ cameras, stops, time, strengths: light, sea: water, night, flood, alpha: next, view }, covered) {
       if (view !== active) {
         active = view;
         sendHealth();
@@ -226,6 +228,7 @@ export function createEngineManager(
       sea = water;
       setStrengths();
       slots.globe.engine?.setLayerProgress?.('night', night);
+      slots.globe.engine?.setLayerProgress?.('flood', flood);
       for (const kind of ['globe', 'terrain'] as const) {
         const engine = slots[kind].engine;
         const camera = cameras[kind];

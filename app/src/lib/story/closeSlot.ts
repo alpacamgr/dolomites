@@ -1,13 +1,14 @@
 /**
  * The close scenes on the stage: the animal and its sea (lib/swimmer) and the hollow in the lava (lib/hollow). One slot
  * over globe and terrain, so that never more than one of them is on the graphics card. A scene is made before the story
- * comes to it, in idle moments, and gives its place to the other one only when nothing of it can be seen.
+ * comes to it (controller.ts), and gives its place to the other one only when nothing of it can be seen.
  *
  * Until the hollow is there the map stays; only who jumped to a place where a still picture was taken sees that. The
  * scenes of the swimmer have theirs wherever they would hide the map, which has nothing to show there. When a scene
  * cannot start, the still pictures stand in for it.
  */
 import { importWithReload } from './chunkReload';
+import type { SwimmerFrame } from '../swimmer';
 import type { Frame } from './track';
 
 export type RockState = 'wait' | 'live' | 'still';
@@ -19,6 +20,8 @@ export interface CloseSlot {
   frame(f: Close, jump: boolean): void;
   /** What the story needs next. Resolves when it can be shown, or its still picture. */
   warm(next: Next): Promise<void>;
+  /** It was asked for and can be shown, or is being made. */
+  has(next: Next): boolean;
   release(): void;
   resize(): void;
 }
@@ -41,7 +44,7 @@ const SWAP_MS = 200;
 
 export const coverOf = ({ hollow, swimmer }: Close) => swimmer?.cover ?? hollow?.cover ?? 0;
 /** What a frame needs, null outside the close scenes. */
-export const needOf = ({ hollow, swimmer }: Close): Next | null => (swimmer ? { kind: 'swimmer', act: swimmer.act } : hollow && { kind: 'hollow' });
+export const needOf = ({ hollow, swimmer }: { hollow?: object | null; swimmer?: Pick<SwimmerFrame, 'act'> | null }): Next | null => (swimmer ? { kind: 'swimmer', act: swimmer.act } : hollow ? { kind: 'hollow' } : null);
 const nameOf = (n: Next) => (n.kind === 'swimmer' ? n.act : n.kind);
 
 /** The still picture that goes with a frame: the bubble at its first card and at its last, the sea in its four parts. */
@@ -207,6 +210,7 @@ export function createCloseSlot(el: HTMLElement, { light, reduced, onState }: { 
       update(state === 'live' ? 0 : LATE_FADE_MS);
     },
     warm(next) { waiting = null; return begin(next); },
+    has: (next) => broken.has(next.kind) || (kind === next.kind && ready.has(nameOf(next))) || (!!waiting && nameOf(waiting) === nameOf(next)),
     release,
     resize() { scene?.resize(); },
   };
