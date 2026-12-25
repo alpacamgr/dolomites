@@ -51,12 +51,14 @@ export function findCamera(t: number, { width, height, padding: p }: Screen): Fi
   const upright = height > width;
   const [w, h] = [width - p.left - p.right, height - p.top - p.bottom];
   const fit = (o: { along: number; across: number }) => Math.log2(Math.max(o.along / (upright ? h : w), o.across / (upright ? w : h)));
-  const [far, bones, body] = [Math.log2(FAR), fit(BONES), fit(BODY)];
+  // on an upright screen the bones lie lower than the middle, clear of the header and the scale bar, until the card comes
+  const [far, bones, body] = [Math.log2(FAR), fit(BONES) + (upright ? 0.14 : 0), fit(BODY)];
+  const lower = (px: number, scale: number) => [BONES.at[0] - (upright ? px * 2 ** scale : 0), BONES.at[1]];
   const keys = [
     // way, scale, pitch, bearing, x, y
     [-0.555, far, 46, 190, ...BONES.at],
-    [-0.17, bones + 0.4, 25, 199, ...BONES.at],
-    [0.02, bones, 19, 201, ...BONES.at],
+    [-0.17, bones + 0.4, 25, 199, ...lower(90, bones + 0.4)],
+    [0.02, bones, 19, 201, ...lower(28, bones)],
     [0.25, body, 8, 201, ...BODY.at],
     [0.5, body + 0.05, 4, 201, ...BODY.at],
     // it begins to rise while the animal is over us, or the long way up would be a dash

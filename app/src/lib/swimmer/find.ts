@@ -32,12 +32,13 @@ const LAID = new THREE.Matrix4().makeRotationY(Math.PI);
 
 /**
  * When what happens, by the way through the scroll (`wayOf`). On a phone the card needs longer to leave, and the water
- * waits for it. The shadow is whole and lies still for two turns of the wheel before it stirs.
+ * waits for it. The shadow is whole and lies still for two turns of the wheel before it stirs. The water sinks (`ebb`)
+ * when the tail has left the picture.
  */
 const TIMES = {
-  wide: { water: 0.085, body: [0.18, 0.305] },
-  upright: { water: 0.14, body: [0.225, 0.34] },
-  stirs: 0.385, gone: 0.64, dry: 0.74,
+  wide: { water: 0.085, body: [0.165, 0.315], ebb: 0.62 },
+  upright: { water: 0.14, body: [0.21, 0.335], ebb: 0.6 },
+  stirs: 0.385, gone: 0.64, dry: 0.69,
 };
 /**
  * The way of the animal once it is free: x and y in metres, how far up to the lens (1), heading, roll, pitch (degrees).
@@ -94,7 +95,8 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
   const found = texture(light ? 896 : 1408, light ? 416 : 640, THREE.RGBAFormat, true);
   const rock = texture(512, 512, THREE.RGBAFormat, true, THREE.RepeatWrapping);
   const net = texture(light ? 256 : 512, light ? 256 : 512, THREE.RedFormat, true, THREE.RepeatWrapping);
-  const shade = texture(light ? 256 : 512, light ? 192 : 384, THREE.RedFormat, true);
+  const shade = texture(512, 384, THREE.RedFormat, true);
+  shade.samples = 4;
 
   const uniforms = {
     eye: { value: camera.position }, sun: { value: sun }, clock: { value: 0 }, reach: { value: 0 }, sea: { value: 0 }, net: { value: net.texture },
@@ -235,19 +237,19 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
       uniforms.spot.value.set(c.at[0], c.at[1], c.scale * Math.max(width - padding.left - padding.right, height - padding.top - padding.bottom) * 0.5);
       uniforms.zoom.value = Math.log(c.scale * 100) / Math.log(4);
       const s = wayOf(t);
-      const { water, body: [from, whole] } = TIMES[upright ? 'upright' : 'wide'];
+      const { water, body: [from, whole], ebb } = TIMES[upright ? 'upright' : 'wide'];
       const { stirs, gone, dry } = TIMES;
-      const [rise, sink] = [smooth(water, water + 0.17, s), smooth(gone - 0.01, dry, s)];
+      const [rise, sink] = [smooth(water, water + 0.17, s), smooth(ebb, dry, s)];
       uniforms.reach.value = (6.6 * rise ** 1.6 + 14 * smooth(stirs, 0.6, s)) * (1 - sink);
-      uniforms.drain.value = smooth(gone - 0.06, gone, s);
-      uniforms.sea.value = smooth(water + 0.03, water + 0.15, s) * (1 - smooth(gone, dry - 0.02, s));
+      uniforms.drain.value = smooth(ebb - 0.04, ebb + 0.02, s);
+      uniforms.sea.value = smooth(water + 0.03, water + 0.15, s) * (1 - smooth(ebb, dry, s));
       uniforms.aside.value = 1 - 0.75 * uniforms.sea.value;
 
       // it fills in from the bones, lies still, stirs, turns its back up and swims off
       const [x, y, up, heading, roll, pitch] = FLIGHT[upright ? 'upright' : 'wide'](s);
       const z = up * camera.position.z;
       const free = smooth(stirs + 0.01, stirs + 0.09, s);
-      uniforms.filled.value = lerp(-0.05, 0.72, smooth(from, whole, s));
+      uniforms.filled.value = lerp(0.05, 0.72, THREE.MathUtils.clamp((s - from) / (whole - from), 0, 1));
       uniforms.solid.value = smooth(stirs - 0.005, stirs + 0.035, s);
       uniforms.swim.value.set(clock * 2.6 + s * 80, 0.2 * smooth(stirs, stirs + 0.03, s) + 0.8 * free, 1 - free);
       turn.set(rad(roll), -rad(pitch), rad(heading), 'ZYX');
@@ -255,7 +257,7 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
       body.matrixWorld.compose(place.set(x, y, z), turned.setFromEuler(turn), one).multiply(LAID);
       cast.matrixWorld.copy(body.matrixWorld);
       const alive = s > from && s < gone;
-      uniforms.dark.value.set(alive ? 0.9 * (1 - smooth(0.2, 0.75, up)) : 0, 1.2 + 1.3 * Math.min(2.6, z));
+      uniforms.dark.value.set(alive ? 0.9 * (1 - smooth(0.2, 0.75, up)) : 0, 1.7 * Math.min(2.6, z));
       if (alive) {
         gl.setRenderTarget(shade);
         gl.setClearColor(0x000000, 0);

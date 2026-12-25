@@ -188,13 +188,13 @@ void main() {
       own = 0.42 + 0.22 * rim + 0.18 * exp(-dot(knob, knob));
       soft = 0.004;
     } else if (a.w < 1.5) {
-      // from the end: a deep hollow, and a rim that is pressed flat on one side
-      vec2 k = q / b.xy;
+      // from the end: a hollow, half filled with stone, and a rim that is worn down and goes under on one side
+      vec2 k = q / b.xy, side = vec2(cos(two * 6.3), sin(two * 6.3)), worn = vec2(cos(one * 9.0 + 2.0), sin(one * 9.0 + 2.0));
       float r = length(k), turn_ = atan(k.y, k.x);
-      d = (r - 1.0 - 0.06 * sin(turn_ * 2.0 + one * 6.0) - 0.04 * sin(turn_ * 5.0 + two * 6.0)) * b.y;
-      top = 0.0056 + 0.0010 * sin(r * 17.0) * smoothstep(0.2, 0.5, r);
-      deep = 0.0048 * (1.0 - smoothstep(0.0, 0.86, r)) * (1.0 - 0.6 * smoothstep(0.0, 0.7, dot(k, vec2(cos(two * 6.3), sin(two * 6.3)))));
-      own = 0.36 + 0.26 * smoothstep(0.1, 0.9, r);
+      d = (r - 1.0 - 0.08 * sin(turn_ * 2.0 + one * 6.0) - 0.06 * sin(turn_ * 5.0 + two * 6.0)) * b.y;
+      top = 0.0056 + 0.0006 * sin(r * 13.0 + 1.2 * sin(turn_ * 3.0)) - 0.0042 * smoothstep(0.35, 1.0, dot(k, worn));
+      deep = 0.0036 * (1.0 - smoothstep(0.0, 0.9, r + 0.18 * hills)) * (1.0 - 0.95 * smoothstep(-0.25, 0.4, dot(k, side)));
+      own = 0.40 + 0.18 * smoothstep(0.1, 0.9, r);
     } else if (a.w < 2.5) {
       // a piece of a rib: a groove along it, one end thick, both broken
       q.y -= 0.16 * b.x * (q.x * q.x / (b.x * b.x) - 0.4) * (one - 0.3);
@@ -370,6 +370,15 @@ vec4 layers(vec2 p) {
   }
   return sum;
 }
+/** The shadow, without the squares of its texture: a cubic B-spline in four samples, between two of its sizes. */
+float soft(vec2 uv, float level) {
+  vec2 size = vec2(textureSize(shade, int(level))), q = uv * size - 0.5, f = fract(q), g = 1.0 - f;
+  q -= f;
+  vec2 a = g * g * g / 6.0, b = (4.0 - 6.0 * f * f + 3.0 * f * f * f) / 6.0, d = f * f * f / 6.0, c = 1.0 - a - b - d;
+  vec2 l = (q - 0.5 + b / (a + b)) / size, h = (q + 1.5 + d / (c + d)) / size, w = c + d;
+  return mix(mix(textureLod(shade, l, level).r, textureLod(shade, vec2(h.x, l.y), level).r, w.x),
+    mix(textureLod(shade, vec2(l.x, h.y), level).r, textureLod(shade, h, level).r, w.x), w.y);
+}
 /** The long joint outside the slab, m: it bends a little at every scale, and passes the bones at the same distance. */
 float long_(vec2 p) {
   float off = dot(p, vec2(-sin(JOINT.x), cos(JOINT.x))) - JOINT.y;
@@ -378,7 +387,7 @@ float long_(vec2 p) {
 }
 
 void main() {
-  vec2 p = vPos.xy;
+  vec2 p = vPos.xy, flat_ = p;
   // water bends what lies under it
   float bend = sea * 0.006;
   if (bend > 0.0) p += bend * (vec2(texture(net, p / 2.3 + clock * 0.021).r, texture(net, p.yx / 2.1 - clock * 0.017).r) - 0.2);
@@ -423,7 +432,7 @@ void main() {
     float brown = smoothstep(0.38, 0.78, texture(rock, p / 0.83 + 0.2).a + 0.8 * (texture(rock, p / 0.31).b - 0.5));
     vec3 stuff = mix(vec3(0.030, 0.029, 0.028), mix(vec3(0.118, 0.120, 0.116), vec3(0.142, 0.112, 0.080), brown), smoothstep(0.05, 0.95, t.a));
     // under water they are no more than a trace: the shadow needs the picture
-    albedo = mix(albedo, mix(stuff, albedo * 0.8, 0.5 * sea), bone);
+    albedo = mix(albedo, mix(stuff, albedo * 0.8, 0.8 * sea), bone);
     lit *= mix(mix(1.0, t.a, inside), smoothstep(0.12, 0.42, t.a), bone);
   }
 
@@ -443,18 +452,21 @@ void main() {
 
   if (reach > 0.0) {
     // it wells up in the joints and hollows first, and there it stays longest: what is high is an island for a while
+    // when it sinks, the light goes first: dark wet stone is left, last of all in what is low, and that dries
+    float low = drain * smoothstep(17.0, 5.0, reach);
     vec2 a = p - vec2(-0.55, 0.16), along = vec2(1.0, -0.02);
     float away = length(a - along * clamp(a.x / along.x, 0.0, 1.0)) * (1.0 + 1.5 * (texture(rock, p / 19.0 + 0.3).b - 0.5) + 0.9 * (texture(rock, p.yx / 7.3).b - 0.5));
     float web = caustic(p + height * 1.5);
     float relief = 7.0 * (height - 0.045) + 0.75 * far.z + 0.9 * (texture(rock, p / 5.1).b - 0.5) + 0.8 * (texture(rock, p.yx / 1.9 + 0.4).b - 0.5);
     float seams = texture(rock, p / 0.37 + 0.1).b + 0.8 * texture(rock, p.yx / 0.9).b - 0.9;
-    float here = reach - away - relief * mix(smoothstep(0.0, 0.35, reach), 1.9, drain) - 0.75 * seams * smoothstep(0.0, 0.12, reach) * (1.0 - smoothstep(0.6, 2.5, reach)) + 0.3 * (web - 0.4) * min(1.0, reach);
+    float here = reach - away * (1.0 - 0.6 * low) - relief * (1.0 + 1.6 * low) * mix(smoothstep(0.0, 0.35, reach), 1.9, drain) - 0.75 * seams * smoothstep(0.0, 0.12, reach) * (1.0 - smoothstep(0.6, 2.5, reach)) + 0.3 * (web - 0.4) * min(1.0, reach);
     if (drain > 0.0 && reach < 8.0) here += drain * 1.5 * exp(-abs(long_(p)) * 5.0) * smoothstep(8.0, 4.0, reach) * smoothstep(0.0, 0.6, reach);
-    float wet = smoothstep(0.0, 0.10 + 0.12 * min(reach, 5.0), here);
+    // never a harder edge than three pixels
+    float wet = smoothstep(0.0, max(0.10 + 0.12 * min(reach, 5.0), 3.0 * fwidth(here)), here) * mix(1.0, smoothstep(0.0, 4.0, reach), drain);
     float depth = smoothstep(0.0, 1.4, here);
-    vec2 s1 = (p - shadeAt.xy) / shadeAt.zw + 0.5;
+    vec2 s1 = (mix(flat_, p, 0.33) - shadeAt.xy) / shadeAt.zw + 0.5;
     vec2 rim1 = smoothstep(vec2(0.5), vec2(0.42), abs(s1 - 0.5));
-    float body = dark.x > 0.0 ? dark.x * rim1.x * rim1.y * smoothstep(0.02, 0.85, textureLod(shade, s1, dark.y).r) : 0.0;
+    float body = dark.x > 0.0 ? dark.x * rim1.x * rim1.y * smoothstep(0.03, 0.85, mix(soft(s1, floor(dark.y)), soft(s1, floor(dark.y) + 1.0), fract(dark.y))) : 0.0;
     float top = 0.45 + 0.55 * max(0.0, dot(n, normalize(vec3(-0.25, 0.35, 0.9))));
 
     vec3 under = albedo * vec3(0.48, 1.0, 1.04) * top * (0.35 + 0.65 * sky) * (0.75 * (1.0 - 0.8 * body) + 9.0 * web * (1.0 - 0.97 * body));
@@ -463,9 +475,10 @@ void main() {
     float heart = exp(-1.9 * out_ * out_) * smoothstep(0.0, 2.0, reach);
     under += vec3(0.075, 0.30, 0.30) * heart * (0.30 + 1.5 * web) * (0.35 + 0.65 * sky) * (0.75 + 0.5 * tint) * (1.0 - body);
     under *= mix(1.25, 0.22, smoothstep(0.2, 2.1, out_));
+    under = mix(under, c * vec3(0.34, 0.42, 0.44), low);
     // where it begins, the light stands in the seams
     float rim = wet * (1.0 - smoothstep(0.1, 0.6 + 0.12 * reach, here));
-    c = mix(c, under, wet * mix(0.62, 1.0, depth)) + vec3(0.26, 0.62, 0.60) * rim * (0.16 + 0.9 * web) * 0.8 * (1.0 - 0.9 * smoothstep(0.5, 1.8, out_));
+    c = mix(c, under, wet * mix(0.62, 1.0, depth)) + vec3(0.26, 0.62, 0.60) * rim * (0.16 + 0.9 * web) * 0.8 * (1.0 - 0.9 * smoothstep(0.5, 1.8, out_)) * (1.0 - low);
   }
   result = film(c);
   if (cover < 1.0) {
