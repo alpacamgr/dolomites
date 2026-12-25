@@ -41,7 +41,7 @@ import { checkElevationTile, detectTerrain, fetchJson, noTile, readTileJson, typ
 import { easeTo, type Eased } from './ease';
 import { IceLayer } from './ice';
 import { DRY, SeaLayer } from './sea';
-import { drawLetters, PeakLabels, PEAK_FONT } from './labels';
+import { drawLetters, PeakLabels, PEAK_FONT, type CardArea } from './labels';
 import { unitKey, type GeologyFocus, type GeologyKeyData } from '../story/geologyKey';
 
 export interface TerrainOptions {
@@ -70,8 +70,8 @@ export interface TerrainEngine extends SceneEngine {
    * The layer has to be named in a state or in `preload` before, so that its data are there.
    */
   setLayerProgress(id: string, value: number | null): void;
-  /** Where a card lies over the whole width, px from the top: no name stands there. */
-  setCard(at: [top: number, bottom: number] | null): void;
+  /** Where a card lies: no name stands there. */
+  setCard(at: CardArea | null): void;
   /** Resolves when every shader of the story is compiled. That needs a camera that stands still. */
   rehearsal: Promise<void>;
   /** Remove the ring at the picked rock; the pick listeners get null. */
@@ -392,7 +392,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
   let gesture = false;
   let ground = 0;
   let padding = NO_PADDING;
-  let card: [top: number, bottom: number] | null = null;
+  let card: CardArea | null = null;
   /** Size of the map. Not read while the picture moves: that would lay out the page in the middle of a frame. */
   let [width, height] = [1, 1];
   function measure() { [width, height] = [container!.clientWidth, container!.clientHeight]; }

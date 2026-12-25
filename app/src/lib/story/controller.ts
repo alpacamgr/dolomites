@@ -17,6 +17,7 @@
  *  - The hash follows the chapter (`replaceState`), so the language links keep the place.
  */
 import type { EngineStatus, SceneState, ViewPadding } from '../scene-api';
+import type { CardArea } from '../terrain/labels';
 import { createEngineManager, type EngineManager, type Health } from './engineManager';
 import { coverOf, createCloseSlot, needOf, type CloseSlot, type Next, type RockState } from './closeSlot';
 import { buildTrack, type Frame, type Place, type Track, type View } from './track';
@@ -94,7 +95,7 @@ const DRIFT_MS = 9000;
 const NAMES_ON_PHONES = 4;
 /** kept free of names above and below a card, px: its shade reaches that far */
 const CARD_FREE = 64;
-/** the names make room this long before a card is read, px: it comes in 50 px before (NarrativeSection.astro) */
+/** on phones the names make room this long before a card is read, px: it comes in 50 px before (NarrativeSection.astro). Beside the picture it is seen from half way on. */
 const CARD_AHEAD = 60;
 /** On the way back a close scene is made this many cards before its first one, and given back further away than that. */
 const CLOSE_AHEAD = 6;
@@ -141,8 +142,8 @@ export function startStory(opts: StartOptions): StoryController {
   // ---- layout ----------------------------------------------------------------------------
   let screen = 1;
   let phone = false;
-  /** of each card where it is read, px from the top; only where cards lie over the whole width */
-  let boxes: [top: number, bottom: number][] = [];
+  /** each card with its shade, where it is read */
+  let boxes: CardArea[] = [];
   let width = 0;
   let pageEnd = 0;
   let track: Track;
@@ -197,7 +198,13 @@ export function startStory(opts: StartOptions): StoryController {
     }));
     // the opening fills the screen and leaves at the first touch of the wheel
     places[0][0][1] = 0;
-    boxes = portrait ? flat.map((el) => { const at = parseFloat(getComputedStyle(el).scrollMarginTop); return [at, at + el.offsetHeight]; }) : [];
+    boxes = flat.map((el) => {
+      const [at, h] = [parseFloat(getComputedStyle(el).scrollMarginTop), el.offsetHeight];
+      if (portrait) return { top: at - CARD_FREE, bottom: at + h + CARD_FREE };
+      // the ellipse of .card::before
+      const more = 0.4 * h + Math.min(280, 0.31 * screen);
+      return { top: at - more, bottom: at + h + more, reach: el.getBoundingClientRect().right + 0.33 * width - 36 };
+    });
     // the camera centres in what the card column and the rail leave free
     const card = cards.at(-1)!.at(-1)!;
     const column = card.getBoundingClientRect();
@@ -396,9 +403,9 @@ export function startStory(opts: StartOptions): StoryController {
     if (em) {
       if (instant) em.cut();
       // the card on screen, not that of the picture: a title is still there when the next names come
-      const on = boxes.findLastIndex((_, i) => y > track.stops[i].y - CARD_AHEAD);
+      const on = boxes.findLastIndex((b, i) => y > track.stops[i].y - (b.reach && i ? (track.stops[i].y - track.stops[i - 1].y) / 2 : CARD_AHEAD));
       const by = on > 0 ? y - track.stops[on].y : 0;
-      em.card(on > 0 ? [boxes[on][0] - by - CARD_FREE, boxes[on][1] - by + CARD_FREE] : null);
+      em.card(on > 0 ? { ...boxes[on], top: boxes[on].top - by, bottom: boxes[on].bottom - by } : null);
       em.frame(f, coverOf(f) === 1 && state.rock === 'live');
       close!.frame(f, instant);
       for (const view of ['globe', 'terrain'] as const) {

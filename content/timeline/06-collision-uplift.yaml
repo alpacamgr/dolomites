@@ -79,9 +79,7 @@ scene:
       sources: [ics-2026, brandner-keim-2011]
     - id: strongest-lift
       subject_age_ma: [13, 7]
-      lead: 2.1
+      lead: 1.7
       camera: { lon: 11.8, lat: 46.5, zoom: 10.9, pitch: 70, bearing: 298 }
       camera_phone: { lon: 11.76, lat: 46.49, zoom: 9.9, pitch: 65, bearing: 298 }
-      # shown once the mountains stand
-      labels: [marmolada, schlern, langkofel, rosengarten, latemar, piz-boe, furchetta]
       sources: [brandner-keim-2011, bosellini-2003]

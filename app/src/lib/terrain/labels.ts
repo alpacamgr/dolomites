@@ -47,6 +47,16 @@ function isFree({ clientWidth: w, clientHeight: h }: HTMLElement, pad: ViewPaddi
   return !hud || (!(right > w - hud.age[0] && top < hud.age[1]) && bottom <= h - hud.bottom);
 }
 
+/** Where a card lies with its shade, px. `reach`: how far the shade comes from the left edge; without it, over the whole width. */
+export interface CardArea { top: number; bottom: number; reach?: number }
+/** Further out than this share of its size the shade beside a card (.card::before in global.css) is too thin to dull a name. */
+const SHADE = 0.8;
+function inShade({ top, bottom, reach }: CardArea, left: number, from: number, to: number): boolean {
+  if (from >= bottom || to <= top) return false;
+  const mid = (top + bottom) / 2;
+  return !reach || Math.hypot(left / reach, Math.max(0, from - mid, mid - to) / (bottom - mid)) < SHADE;
+}
+
 /** Light names, and dark ones for a land under ice. */
 const LIGHT = { 'text-color': '#fffdf8', 'text-halo-color': '#1b212c' } as const;
 const DARK = { 'text-color': '#1b2430', 'text-halo-color': '#e4ecf4' } as const;
@@ -127,7 +137,7 @@ export class PeakLabels {
   }
 
   /** One step of the fades; true while more steps are needed. `dt` Infinity finishes at once. */
-  step(now: number, dt: number, padding: ViewPadding, card: [top: number, bottom: number] | null): boolean {
+  step(now: number, dt: number, padding: ViewPadding, card: CardArea | null): boolean {
     if (!this.map.getLayer('peaks')) return false;
     const container = this.map.getContainer();
     const w = container.clientWidth;
@@ -179,7 +189,7 @@ export class PeakLabels {
       const margin = p.opacity.value ? 0 : MARGIN;
       const half = p.width / 2 + margin;
       const top = q.y - above(p.at) - this.size * (0.6 + (id === this.main ? p.lines : 1) * 1.15) - margin;
-      if (isFree(container, padding, q.x - half, q.x + half, top, q.y) && !(card && q.y > card[0] && top < card[1]) && !behindRidge(p)) shown.add(id);
+      if (isFree(container, padding, q.x - half, q.x + half, top, q.y) && !(card && inShade(card, q.x - half, top, q.y)) && !behindRidge(p)) shown.add(id);
     }
     const early = now < this.startAt && dt !== Infinity;
     for (const p of this.peaks.values()) {

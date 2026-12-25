@@ -62,9 +62,9 @@ facts:
     confidence: established
   - beat: sea-floor-rises
     text:
-      en: "Here the globe stops. Its map has one value per degree, and a small sea just beside our point of light, over which the camera comes down. How far that sea reached is not known this exactly."
-      de: "Hier bleibt der Globus stehen. Seine Karte hat einen Wert pro Grad und gleich neben unserem Lichtpunkt ein kleines Meer, über dem die Kamera niedergeht. Wie weit dieses Meer reichte, ist so genau nicht bekannt."
-      it: "Qui il globo si ferma. La sua mappa ha un valore per grado e, proprio accanto al nostro punto di luce, un piccolo mare sul quale scende la camera. Fin dove arrivasse quel mare non si sa con questa precisione."
+      en: "Here the globe stops. Its map has one value per degree: land at our point of light, a small sea just beside it. The water that rises over the land on the way down is drawn, not measured."
+      de: "Hier bleibt der Globus stehen. Seine Karte hat einen Wert pro Grad: Land an unserem Lichtpunkt, gleich daneben ein kleines Meer. Das Wasser, das beim Hinabgehen über das Land steigt, ist gezeichnet, nicht gemessen."
+      it: "Qui il globo si ferma. La sua mappa ha un valore per grado: terra nel nostro punto di luce e, proprio accanto, un piccolo mare. L'acqua che durante la discesa sale sulla terra è disegnata, non misurata."
     value:
       en: "map of 40 million years ago"
       de: "Karte von vor 40 Millionen Jahren"
@@ -78,7 +78,7 @@ review:
 scene:
   view: globe
   title_card: false
-  # the globe stops over the sea of 40 million years ago: LANDFALL in app/src/lib/story/sea.ts
+  # the globe stops over the light point of 40 million years ago (LANDFALL in app/src/lib/story/sea.ts), and the sea comes over the land there
   time: { unit: ma, start: 237, end: 40 }
   lead: 1.6
   camera:
