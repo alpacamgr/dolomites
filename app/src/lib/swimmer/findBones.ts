@@ -1,62 +1,62 @@
 /**
  * What the rock gave back. Lengths are metres on the slab, x along the animal with its head to the left, y towards its back.
  *
- *  - Which bones: Kuhn-Schnyder 1980, abstract: bodies and arches of vertebrae and pieces of ribs from the region of the
- *    hip, and a few pieces of the hind limb. The numbers, the shapes and the order follow the photograph of the find in
- *    the museum (geo.museumgherdeina.it, object ge0007): three runs of vertebrae of 8, 7 and 4, three single ones seen
- *    from the end, arches and rib pieces beside the longest run, the thigh bone with a few small bones below it.
- *  - Where they lie to each other in this rock, how deep, and the slab itself: invented.
- *  - They lie where the same bones of the whole skeleton lay in the grave.
+ *  - After Kuhn-Schnyder 1980 (https://opac.geologie.ac.at/ais312/dokumente/Annalen_des_NHMW_1979_083_231_244.pdf): four
+ *    groups of vertebrae that kept together, A of six, B of eight, C of four and D of three, with fragments at their ends;
+ *    three single ones, crushed, two of them a deep hollow on one side; about twelve arches, all loose; many pieces of
+ *    ribs with one thick end; a piece of the pubis, the upper end of a thigh bone, a shin bone, a small bone of the flipper.
+ *    The shapes follow the figures 2 to 7, the sizes the table on page 240 and the scale bars. By their height the groups
+ *    follow each other from the head as D, A, C, B (page 240). They come from the end of the trunk, perhaps the first of the tail.
+ *  - Invented: that they lie together in one slab. They were loose in several blocks below the face. How the groups lie to each other, and the slab.
  */
 import { lie } from './animal';
 
-/** the hips of the animal along its body, as in animal.ts */
-export const HIPS = 0.47;
-const SIZE = 0.76;
-
-
-/** 0 vertebra from the side, 1 vertebra from the end, 2 rod: arch or piece of a rib, 3 long bone with thick ends, 4 small round bone */
-type Kind = 0 | 1 | 2 | 3 | 4;
-/** `left`: 1 bone broken level with the stone, 0 only its print is left */
-export interface Bone { x: number; y: number; turn: number; kind: Kind; long: number; wide: number; left: number; seed: number }
+/** 0 vertebra from the side, 1 vertebra from the end, 2 rib, 3 arch, 4 upper end of a thigh bone, 5 broken plate */
+type Kind = 0 | 1 | 2 | 3 | 4 | 5;
+/** `long` and `wide` are half lengths, `deep`: how much of it the stone still covers, 0 to 1 */
+export interface Bone { x: number; y: number; turn: number; kind: Kind; long: number; wide: number; deep: number; seed: number }
 
 export function foundBones(): Bone[] {
   let state = 11;
   const r = () => (state = (state * 16807) % 2147483647) / 2147483647;
   const out: Bone[] = [];
-  // written down as in the photograph, then set to the size of this animal, with the thigh bone at its hips
-  const add = (u: number, v: number, turn: number, kind: Kind, long: number, wide: number, left = 1) => {
-    const [x, y, along] = lie(HIPS + (u - 0.606) * SIZE, v * SIZE);
-    out.push({ x, y, turn: along + turn, kind, long: long * SIZE, wide: wide * SIZE, left, seed: r() });
+  /** x cm along the body and v cm away from the backbone; whole lengths in cm */
+  const add = (x: number, v: number, turn: number, kind: Kind, long: number, wide: number, deep = 0.45 * r()) => {
+    const [px, py, along] = lie(0.42 + x / 500, v / 100);
+    out.push({ x: px, y: py, turn: along + turn, kind, long: long / 200, wide: wide / 200, deep, seed: r() });
   };
-  const run = (from: number, count: number, v: number, tilt: number, tall: number, gone: number[] = []) => {
+  /** a group: number, mean length and height, slope of its row, how far each one is pushed up against the one before, and what is left of a neighbour at both ends */
+  const group = (x: number, v: number, count: number, long: number, tall: number, slope: number, step: number, before: number, after: number) => {
+    const pitch = long + 0.35;
+    if (before) add(x - (long + before) / 2 - 0.4, v - 1.2, slope - 0.12, 0, before, tall * 0.72, 0.55);
     for (let i = 0; i < count; i++) {
-      const size = tall * (0.95 + 0.1 * r());
-      add(from + i * 0.0112 + (r() - 0.5) * 0.001, v + tilt * i + (r() - 0.5) * 0.006, (r() - 0.5) * 0.1 + tilt * 9, 0, 0.0285, size, gone.includes(i) ? 0.15 : 0.8 + 0.2 * r());
+      add(x + pitch * i + 0.3 * (r() - 0.5), v + slope * pitch * i + step * i + 0.7 * (r() - 0.5), slope + 0.11 * (r() - 0.5), 0, long * (0.94 + 0.12 * r()), tall * (0.95 + 0.1 * r()));
     }
+    if (after) add(x + pitch * count - (long - after) / 2, v + slope * pitch * count + step * count - 1, slope + 0.2, 0, after, tall * 0.68, 0.6);
   };
-  run(0.459, 8, 0.012, -0.0012, 0.061, [6]);
-  run(0.612, 7, -0.03, 0.001, 0.056);
-  run(0.7, 4, 0.006, -0.002, 0.049);
-  // beyond the last run only prints
-  run(0.7475, 3, 0.0, -0.002, 0.045, [0, 1, 2]);
-  add(0.571, 0.0, 0.4, 1, 0.056, 0.054);
-  add(0.5835, -0.135, 1.2, 1, 0.054, 0.05);
-  add(0.603, -0.178, 2.2, 1, 0.052, 0.049, 0.7);
-  // arches beside the first run, pushed over each other
-  for (const [u, v, turn, long, wide] of [
-    [0.464, 0.118, 1.35, 0.05, 0.017], [0.476, 0.152, 0.75, 0.062, 0.014], [0.487, 0.112, 1.9, 0.042, 0.018], [0.501, 0.172, 0.3, 0.056, 0.02], [0.512, 0.106, 2.5, 0.04, 0.016],
-    [0.523, 0.148, 1.15, 0.05, 0.015], [0.545, 0.12, 1.7, 0.044, 0.019], [0.5745, 0.105, 1.2, 0.05, 0.018], [0.644, 0.078, 1.5, 0.036, 0.022], [0.668, 0.088, 1.65, 0.034, 0.008],
-  ]) add(u, v, turn, 2, long, wide, 0.6 + 0.4 * r());
-  // pieces of ribs below it
-  for (const [u, v, turn, long, wide] of [
-    [0.452, -0.13, -0.85, 0.06, 0.0125], [0.463, -0.155, -1.05, 0.052, 0.012], [0.478, -0.112, -0.35, 0.085, 0.0125], [0.492, -0.142, -0.55, 0.074, 0.012], [0.503, -0.205, -1.15, 0.045, 0.011],
-    [0.514, -0.128, -0.3, 0.06, 0.013], [0.519, -0.195, -0.9, 0.05, 0.011], [0.538, -0.12, -1.2, 0.045, 0.0125], [0.655, -0.105, 0.05, 0.075, 0.012], [0.681, -0.125, -0.3, 0.05, 0.011],
-  ]) add(u, v, turn, 2, long, wide, r() > 0.25 ? 0.9 : 0.3);
-  // hip, thigh bone and the first bones of the flipper
-  add(0.603, -0.29, -0.75, 4, 0.05, 0.036);
-  add(0.595, -0.345, 0.3, 4, 0.034, 0.024, 0.6);
-  add(0.628, -0.345, -0.92, 3, 0.082, 0.036);
-  for (const [u, v, s, left] of [[0.65, -0.452, 0.026, 1], [0.6625, -0.44, 0.022, 0.9], [0.66, -0.492, 0.023, 1], [0.6735, -0.476, 0.019, 0.4]]) add(u, v, r() * 3, 4, s, s * 0.88, left);
+  group(-73, 2.4, 3, 4.25, 10.9, 0.03, 0.1, 3.4, 1.9);
+  group(-44, -2.2, 6, 4.1, 10.5, 0.0, 0.62, 4.2, 0);
+  group(2, 1.6, 4, 3.9, 9.6, -0.05, 0, 0, 0);
+  group(30, 0.4, 8, 3.75, 9.1, -0.07, 0, 0, 2.6);
+  add(-9, 3.6, 0.4, 1, 9.6, 9.2, 0.15);
+  add(20.5, 9.8, 1.3, 1, 9.3, 8.7, 0.3);
+  add(-13.5, -12.5, 2.2, 1, 8.8, 8.0, 0.5);
+  // the arches: most of them over the longest group, pushed over each other
+  for (const [x, v, turn, deep] of [
+    [29.5, 11.2, 1.45, 0.2], [35.5, 12.8, 0.75, 0.35], [43.5, 10.2, 0.1, 0.15], [46.5, 15.6, -0.55, 0.3], [53.5, 13.2, 1.95, 0.1], [61.5, 8.8, 1.3, 0.4],
+    [-29, -11.8, -0.25, 0.2], [-19.5, 10.6, 1.8, 0.35], [-47.5, 9.4, 2.6, 0.45], [9.5, -8.6, 0.35, 0.3], [-62, -9.2, 2.9, 0.5], [13, 11.8, 2.2, 0.55],
+  ]) add(x, v, turn, 3, 8, 3.4, deep);
+  // pieces of ribs, most of them below the same group
+  for (const [x, v, turn, long, deep] of [
+    [31, -9.4, -0.75, 12, 0.1], [36.5, -11.8, -0.55, 15, 0.25], [43, -9.6, -0.35, 13.5, 0.1], [47.5, -13.2, -0.8, 14, 0.2], [53.5, -9.2, 0.75, 9, 0.35], [26.5, -13.5, -1.15, 8, 0.4], [40, -17.2, -0.2, 7.5, 0.5],
+    [31.5, 15.4, -0.6, 12, 0.3], [39.5, 17.6, -1.0, 10, 0.2], [49.5, 9.8, -0.5, 9.5, 0.4], [57, 18.0, 0.6, 7, 0.5],
+    [-36, -10.4, 0.18, 14, 0.15], [-21.5, -8.8, 0.55, 9, 0.3], [-52, -10.6, -0.5, 11, 0.4], [-67, 11.2, 0.35, 9.5, 0.45], [-3.5, -9.8, -0.9, 10.5, 0.25], [6, 10.6, 0.25, 7, 0.5], [-34, 10.2, -0.2, 8.5, 0.55],
+  ]) add(x, v, turn, 2, long, 1.35, deep);
+  // hip and hind leg
+  add(5.5, -16.5, 0.85, 5, 11, 5.0, 0.2);
+  add(15.5, -21.5, -1.05, 4, 13, 7.8, 0.1);
+  add(26.5, -32.5, -0.7, 5, 8.4, 6.2, 0.15);
+  add(32.0, -37.5, 0.2, 1, 5.2, 4.2, 0.3);
+  add(24, -39, 1.4, 3, 5.2, 3.2, 0.5);
   return out;
 }

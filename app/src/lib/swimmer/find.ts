@@ -10,17 +10,17 @@
 import * as THREE from 'three';
 import { bakeVertex, rockHeight, slopes } from '../hollow/shaders';
 import { foundBones } from './findBones';
-import { bodyFragment, FOUND, foundFragment, netFragment, netVertex, shadeFragment, SLAB, SLAB_AT, slabHeight, slabLight, stoneFragment, stoneVertex } from './findShaders';
-import { findCamera } from './findWay';
+import { bodyFragment, FOUND, foundHeight, foundLight, netFragment, netVertex, shadeFragment, SLAB, SLAB_AT, slabHeight, slabLight, stoneFragment, stoneVertex } from './findShaders';
+import { findCamera, wayOf } from './findWay';
 import type { MakePart, View } from './part';
-import { animalVertex, rest, smooth } from './shared';
+import { animalVertex, rest, smooth, way } from './shared';
 
 const FOV_DEG = 36.86989764584402;
 const CAMERA_HEIGHTS = 1.5;
 /** The evening sun of the map stands in the west-south-west (terrain/palette.ts), and low. */
 const SUN = { azimuth: 255, height: 17 };
 /** Compass heading of the slab's y axis: on an upright screen the animal lies with its head up. */
-const NORTH = { wide: 201, upright: 111 };
+const NORTH = { wide: 201, upright: 291 };
 /** Where the sunlight comes from in the water, seen from the stone. */
 const FALL = new THREE.Vector3(-0.28, 0.34, 0.9);
 /** The part of the ground on which the shadow can fall, metres. */
@@ -30,28 +30,44 @@ const { lerp, degToRad: rad } = THREE.MathUtils;
 
 const LAID = new THREE.Matrix4().makeRotationY(Math.PI);
 
-/** The way of the animal once it is free: t, place, heading, roll, pitch (degrees). Heading 0 = as it lay. */
-const FLIGHT = [
-  [0.555, 0, 0, 0.05, 0, 0, 0],
-  [0.6, -0.12, 0.05, 0.55, 0, 40, 3],
-  [0.64, -0.75, 0.1, 1.5, -6, 78, 9],
-  [0.675, -2.1, 0.0, 3.1, -14, 88, 17],
-  [0.71, -4.2, -0.5, 5.2, -22, 92, 24],
-  [0.745, -8.2, -1.8, 8.4, -26, 92, 28],
-];
-function flight(t: number) {
-  const n = FLIGHT.length - 1;
-  let i = 0;
-  while (i < n - 1 && t > FLIGHT[i + 1][0]) i++;
-  const [a, b] = [FLIGHT[i], FLIGHT[i + 1]];
-  const h = b[0] - a[0];
-  const s = Math.min(1, Math.max(0, (t - a[0]) / h));
-  const slope = (j: number, k: number) => (j === 0 ? 0 : j === n ? (FLIGHT[n][k] - FLIGHT[n - 1][k]) / (FLIGHT[n][0] - FLIGHT[n - 1][0]) : (FLIGHT[j + 1][k] - FLIGHT[j - 1][k]) / (FLIGHT[j + 1][0] - FLIGHT[j - 1][0]));
-  return [1, 2, 3, 4, 5, 6].map((k) => {
-    const [ma, mb] = [slope(i, k) * h, slope(i + 1, k) * h];
-    return a[k] + ma * s + (3 * (b[k] - a[k]) - 2 * ma - mb) * s * s + (ma + mb - 2 * (b[k] - a[k])) * s ** 3;
-  });
-}
+/**
+ * When what happens, by the way through the scroll (`wayOf`). On a phone the card needs longer to leave, and the water
+ * waits for it. The shadow is whole and lies still for two turns of the wheel before it stirs. The water sinks (`ebb`)
+ * when the tail has left the picture.
+ */
+const TIMES = {
+  wide: { water: 0.085, body: [0.165, 0.315], ebb: 0.62 },
+  upright: { water: 0.14, body: [0.21, 0.335], ebb: 0.59 },
+  stirs: 0.385, gone: 0.64, dry: 0.69,
+};
+/**
+ * The way of the animal once it is free: x and y in metres, how far up to the lens (1), heading, roll, pitch (degrees).
+ * Heading 0 = as it lay. It turns its back to us, comes up, passes under the lens and leaves over the upper edge.
+ */
+const FLIGHT = {
+  wide: way([
+    [0.385, 0, 0, 0.006, 0, 0, 0],
+    [0.43, -0.15, 0.05, 0.07, -5, 42, 3],
+    [0.475, -0.40, 0.08, 0.24, -24, 80, 16],
+    [0.514, -0.18, -0.30, 0.50, -52, 90, 27],
+    [0.548, 0.20, -0.80, 0.73, -80, 92, 24],
+    [0.581, 0.50, -0.55, 0.85, -100, 95, 10],
+    [0.609, 0.85, 0.45, 0.88, -110, 97, 3],
+    [0.63, 1.55, 2.25, 0.88, -115, 98, 0],
+    [0.65, 2.75, 4.9, 0.88, -118, 98, 0],
+  ]),
+  upright: way([
+    [0.385, 0, 0, 0.003, 0, 0, 0],
+    [0.43, -0.12, 0.03, 0.05, -3, 42, 3],
+    [0.475, -0.30, 0.02, 0.20, -8, 80, 16],
+    [0.514, 0.25, -0.15, 0.47, -14, 90, 27],
+    [0.548, 0.95, -0.40, 0.70, -19, 92, 24],
+    [0.581, 1.25, -0.52, 0.835, -23, 95, 10],
+    [0.609, 0.95, -0.42, 0.875, -25, 97, 3],
+    [0.63, -0.4, 0.15, 0.88, -26, 98, 0],
+    [0.65, -3.3, 1.35, 0.88, -26, 98, 0],
+  ]),
+};
 
 export const createFind: MakePart = ({ gl, light, shared }) => {
   const scene = new THREE.Scene();
@@ -65,7 +81,7 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
   let upright = false;
   let disposed = false;
 
-  const size = light ? [896, 560] : [1280, 800];
+  const size = light ? [832, 520] : [1088, 680];
   const texture = (w: number, h: number, format: THREE.PixelFormat, mips: boolean, wrap: THREE.Wrapping = THREE.ClampToEdgeWrapping, type: THREE.TextureDataType = THREE.UnsignedByteType) => {
     const t = new THREE.WebGLRenderTarget(w, h, {
       format, type, depthBuffer: false, wrapS: wrap, wrapT: wrap, generateMipmaps: mips, magFilter: THREE.LinearFilter,
@@ -76,16 +92,17 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
   };
   const slab = texture(size[0], size[1], THREE.RGFormat, false, THREE.ClampToEdgeWrapping, THREE.HalfFloatType);
   const lit = texture(size[0], size[1], THREE.RGBAFormat, true);
-  const found = texture(light ? 768 : 1024, light ? 384 : 512, THREE.RGBAFormat, true);
+  const found = texture(light ? 896 : 1408, light ? 416 : 640, THREE.RGBAFormat, true);
   const rock = texture(512, 512, THREE.RGBAFormat, true, THREE.RepeatWrapping);
   const net = texture(light ? 256 : 512, light ? 256 : 512, THREE.RedFormat, true, THREE.RepeatWrapping);
-  const shade = texture(light ? 256 : 512, light ? 192 : 384, THREE.RedFormat, true);
+  const shade = texture(512, 384, THREE.RedFormat, true);
+  shade.samples = 4;
 
   const uniforms = {
     eye: { value: camera.position }, sun: { value: sun }, clock: { value: 0 }, reach: { value: 0 }, sea: { value: 0 }, net: { value: net.texture },
     slab: { value: slab.texture }, light: { value: lit.texture }, found: { value: found.texture }, rock: { value: rock.texture }, shade: { value: shade.texture },
     zoom: { value: 0 }, cover: { value: 1 }, dark: { value: new THREE.Vector2() }, spot: { value: new THREE.Vector3() }, shadeAt: { value: new THREE.Vector4(0.42, -0.3, SHADE[0], SHADE[1]) },
-    swim: { value: new THREE.Vector3(0, 0, 1) }, filled: { value: 1 }, solid: { value: 1 },
+    swim: { value: new THREE.Vector3(0, 0, 1) }, filled: { value: 1 }, solid: { value: 1 }, aside: { value: 1 }, drain: { value: 0 },
   };
   const material = (vertexShader: string, fragmentShader: string, more: THREE.ShaderMaterialParameters = {}) => {
     const m = new THREE.ShaderMaterial({ glslVersion: THREE.GLSL3, vertexShader, fragmentShader, uniforms, ...more });
@@ -131,15 +148,19 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
   }
   const bones = foundBones();
   const slabLit = material(bakeVertex, slabLight, { uniforms: { source: { value: slab.texture }, sun: { value: sun } } });
-  const boneMap = material(bakeVertex, foundFragment(bones.length), { uniforms: {
-    sun: { value: sun },
-    bones: { value: bones.flatMap((b) => [new THREE.Vector4(b.x, b.y, b.turn, b.kind), new THREE.Vector4(b.long, b.wide, b.left, b.seed)]) },
+  const boneRaised = material(bakeVertex, foundHeight(bones.length), { uniforms: {
+    bones: { value: bones.flatMap((b) => [new THREE.Vector4(b.x, b.y, b.turn, b.kind), new THREE.Vector4(b.long, b.wide, b.deep, b.seed)]) },
   } });
+  const boneLit = material(bakeVertex, foundLight, { uniforms: { source: { value: null }, sun: { value: sun } } });
   async function light_(strips: number) {
     const a = rad(SUN.azimuth - (upright ? NORTH.upright : NORTH.wide));
     sun.set(Math.sin(a), Math.cos(a), Math.tan(rad(SUN.height))).normalize();
     await bake(lit, slabLit, strips);
-    await bake(found, boneMap, strips);
+    const raised = new THREE.WebGLRenderTarget(found.width, found.height, { type: THREE.HalfFloatType, depthBuffer: false });
+    await bake(raised, boneRaised, strips);
+    boneLit.uniforms.source.value = raised.texture;
+    await bake(found, boneLit, 2);
+    raised.dispose();
   }
 
   mesh(scene, ground(), material(stoneVertex, stoneFragment));
@@ -215,23 +236,28 @@ export const createFind: MakePart = ({ gl, light, shared }) => {
       uniforms.cover.value = cover;
       uniforms.spot.value.set(c.at[0], c.at[1], c.scale * Math.max(width - padding.left - padding.right, height - padding.top - padding.bottom) * 0.5);
       uniforms.zoom.value = Math.log(c.scale * 100) / Math.log(4);
-      const [rise, sink] = [smooth(0.41, 0.56, t), smooth(0.70, 0.80, t)];
-      uniforms.reach.value = 6.6 * rise ** 1.4 * (1 - sink) ** 1.4;
-      uniforms.sea.value = smooth(0.44, 0.56, t) * (1 - smooth(0.72, 0.79, t));
+      const s = wayOf(t);
+      const { water, body: [from, whole], ebb } = TIMES[upright ? 'upright' : 'wide'];
+      const { stirs, gone, dry } = TIMES;
+      const [rise, sink] = [smooth(water, water + 0.17, s), smooth(ebb, dry, s)];
+      uniforms.reach.value = (6.6 * rise ** 1.6 + 14 * smooth(stirs, 0.6, s)) * (1 - sink);
+      uniforms.drain.value = smooth(ebb - 0.04, ebb + 0.02, s);
+      uniforms.sea.value = smooth(water + 0.03, water + 0.15, s) * (1 - smooth(ebb, dry, s));
+      uniforms.aside.value = 1 - 0.75 * uniforms.sea.value;
 
-      // it fills in from the bones, stirs, turns its back up and swims off
-      const [x, y, z, heading, roll, pitch] = flight(t);
-      const free = smooth(0.555, 0.64, t);
-      uniforms.filled.value = lerp(-0.05, 0.72, smooth(0.465, 0.56, t));
-      // it goes with the water light: never a body over dry stone
-      uniforms.solid.value = smooth(0.545, 0.6, t) * (1 - smooth(0.71, 0.745, t));
-      uniforms.swim.value.set(clock * 2.6 + t * 95, 0.25 * smooth(0.535, 0.57, t) + 0.75 * free, 1 - free);
+      // it fills in from the bones, lies still, stirs, turns its back up and swims off
+      const [x, y, up, heading, roll, pitch] = FLIGHT[upright ? 'upright' : 'wide'](s);
+      const z = up * camera.position.z;
+      const free = smooth(stirs + 0.01, stirs + 0.09, s);
+      uniforms.filled.value = lerp(0.05, 0.72, THREE.MathUtils.clamp((s - from) / (whole - from), 0, 1));
+      uniforms.solid.value = smooth(stirs - 0.005, stirs + 0.035, s);
+      uniforms.swim.value.set(clock * 2.6 + s * 80, 0.2 * smooth(stirs, stirs + 0.03, s) + 0.8 * free, 1 - free);
       turn.set(rad(roll), -rad(pitch), rad(heading), 'ZYX');
       // its snout points to +x in its own space, and to -x on the slab
       body.matrixWorld.compose(place.set(x, y, z), turned.setFromEuler(turn), one).multiply(LAID);
       cast.matrixWorld.copy(body.matrixWorld);
-      const alive = t > 0.465 && t < 0.77;
-      uniforms.dark.value.set(alive ? 0.9 * (1 - smooth(3, 8, z)) : 0, 1.2 + 1.3 * Math.min(2.6, z));
+      const alive = s > from && s < gone;
+      uniforms.dark.value.set(alive ? 0.9 * (1 - smooth(0.2, 0.75, up)) : 0, 1.7 * Math.min(2.6, z));
       if (alive) {
         gl.setRenderTarget(shade);
         gl.setClearColor(0x000000, 0);

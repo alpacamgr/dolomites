@@ -49,7 +49,7 @@ scene:
   time: { unit: ka, start: 0, end: 0 }
   # the sun goes down on the way to the find: its rock has the colours of the evening map
   look: dusk
-  lead: 2.4
+  lead: 2.35
   # the place of the find on the Seceda (FIND_AT in lib/swimmer/findWay.ts): the way down and up again is in story/track.ts
   camera:
     terrain: { lon: 11.72929, lat: 46.60106, zoom: 12.7, pitch: 46, bearing: 190 }
