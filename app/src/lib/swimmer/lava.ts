@@ -12,7 +12,7 @@ import * as THREE from 'three';
 import { random } from '../hollow/shape';
 import { crustFragment, floorFragment, LIGHTS, pillowFragment, pillowVertex } from './lavaShaders';
 import type { MakePart } from './part';
-import { clamp, LOW, smooth } from './shared';
+import { clamp, LOW, rest, smooth } from './shared';
 
 /** Where the flow starts, m ahead, and how far each layer of the heap stays behind the one below. */
 const SOURCE = 5.4;
@@ -33,7 +33,7 @@ const crackAt = (s: number) => {
  * pillow, near ones first. Each comes out of an older one next to it or below it, the first ones out of the crack; one
  * that would hang in the water is left out.
  */
-function heap(light: boolean) {
+async function heap(light: boolean) {
   const r = random(19);
   const wanted: { x: number; y: number; s: number; size: number; layer: number; born: number }[] = [];
   const wobble = (x: number, s: number) => 0.36 * Math.sin(x * 1.7 + s * 0.6) + 0.24 * Math.sin(x * 3.9 + 1.3);
@@ -51,6 +51,7 @@ function heap(light: boolean) {
   }
   const list: (Pillow & { layer: number })[] = [];
   for (const p of wanted.sort((a, b) => a.born - b.born)) {
+    await rest();
     const older = list.filter((o) => o.layer <= p.layer && o.layer >= p.layer - 1)
       .map((o) => ({ o, off: Math.hypot(o.spot[0] - p.x, (o.spot[2] + p.s) * 0.9, (o.spot[1] - p.y) * 0.8) / (o.spot[3] + p.size) })).sort((a, b) => a.off - b.off);
     const under = p.layer ? older.find(({ o, off }) => o.layer < p.layer && off < 0.9) : undefined;
@@ -100,12 +101,16 @@ export const createLava: MakePart = ({ gl, light, shared }) => {
       own.flesh.value = await shared.flesh();
       own.crust.value = (await shared.bake(light ? 512 : 768, light ? 512 : 768, [shared.quad(crustFragment, {})], { type: THREE.UnsignedByteType })).texture;
       const all = { ...u, ...own };
-      const list = heap(light);
+      const list = await heap(light);
       const near = list.findIndex((p) => p.spot[2] < -3.2);
       const m = shared.material(pillowVertex, pillowFragment, all);
+      const heaps = [];
+      for (const [some, round] of [[[CLOSING], 72], [list.slice(0, near), light ? 28 : 38], [list.slice(near), light ? 16 : 20]] as const) {
+        heaps.push(pillows([...some], round, m));
+        await rest();
+      }
       const meshes = [
-        shared.quad(floorFragment, all, { defines: { WALK: light ? 10 : 18 } }),
-        pillows([CLOSING], 72, m), pillows(list.slice(0, near), light ? 28 : 38, m), pillows(list.slice(near), light ? 16 : 20, m),
+        shared.quad(floorFragment, all, { defines: { WALK: light ? 10 : 18 } }), ...heaps,
         shared.drift(light ? 400 : 1000, u),
       ];
       meshes.forEach((o, i) => { o.renderOrder = i; });

@@ -2,11 +2,11 @@
 
 An interactive, scroll-driven website that shows how the Dolomites (South Tyrol / Trentino / Belluno, Italy) came to be: the Permian volcanoes, the Triassic tropical sea and its reef platforms, the burial under later sediments, the collision of Adria with Europe, the rise of the Alps, and the ice ages that carved the valleys.
 
-**Guiding rule:** nothing on screen is invented. Every map, number, and shape traces back to a published dataset or paper, and the interface labels each element as *observed*, *modeled*, *interpreted*, or *illustrative*. See [docs/03-data-policy.md](docs/03-data-policy.md).
+**Guiding rule:** nothing invented passes for data. Every map and number traces back to a published dataset or paper. A few close scenes (the sea floors, the living animal of the Seceda, the lava, the crystal hollow) are drawn after the sources and say so on screen. The interface labels each element as *observed*, *modeled*, *interpreted*, or *illustrative*. See [docs/03-data-policy.md](docs/03-data-policy.md).
 
 ## Status
 
-**v0.1 runs end to end** (2026-09-12): a scroll-driven site in German, Italian and English with a whole-Earth globe for 300 million years of plate motion and a high-resolution terrain view of the Dolomites for the reefs, uplift, ice ages and today. Every layer carries an honesty label and a citation. Source: github.com/alpacamgr/dolomites; hosted as Cloudflare Workers static assets (ADR 0006).
+**Live** at https://dolomites.alpacamgr.workers.dev in English, German and Italian. The film follows one animal: an ichthyosaur found under the Seceda in 1968, from the sea it lived in to the mountain it was found on. It moves between a whole-Earth globe, the high-resolution relief of the Dolomites and close scenes under water and inside the rock. A second page shows where crystals could be found around Val Gardena. Every layer carries an honesty label and a citation. Source: github.com/alpacamgr/dolomites; hosted as Cloudflare Workers static assets (ADR 0006).
 
 Read first: [docs/00-vision.md](docs/00-vision.md), [docs/01-feasibility.md](docs/01-feasibility.md), [docs/02-architecture.md](docs/02-architecture.md), [docs/03-data-policy.md](docs/03-data-policy.md), [docs/04-data-contracts.md](docs/04-data-contracts.md) and the decisions in [docs/decisions/](docs/decisions/).
 
