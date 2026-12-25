@@ -192,8 +192,9 @@ const PIXEL_RATIO = 1.5;
 /** screen size of an elevation tile that MapLibre aims at */
 const TERRAIN_TILE_PX = 724;
 const SLOW_FRAME_MS = 24;
-/** Tiles kept for the way back, about 2 MB of textures each. MapLibre's own choice is 60 on a laptop screen. */
-const TILE_CACHE = 12;
+/** Tiles kept for the way back, about 2 MB of textures each. MapLibre's own choice is 60 on a laptop screen.
+ *  Fewer on phones, where the globe stays in memory beside them. */
+const TILE_CACHE = { desktop: 12, phone: 7 };
 const SPARE_DRAPES = 1;
 /**
  * Above this speed (screens per second) the finest elevation tiles wait: the reader passes the places they show.
@@ -1176,7 +1177,7 @@ export function createTerrainEngine(options: TerrainOptions = {}): TerrainEngine
       fadeDuration: reduceMotion ? 0 : 200,
       attributionControl: false,
       refreshExpiredTiles: false,
-      maxTileCacheSize: TILE_CACHE,
+      maxTileCacheSize: touch ? TILE_CACHE.phone : TILE_CACHE.desktop,
       cooperativeGestures: pageOwnsFinger,
       centerClampedToGround: !pageOwnsFinger,
     });
