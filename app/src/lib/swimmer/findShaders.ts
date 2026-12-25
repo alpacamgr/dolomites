@@ -401,7 +401,9 @@ void main() {
   vec2 s = texture(slab, uv + 0.5).rg;
   vec2 slope = far.xy * mix(0.34, 1.0, close) + (l.xy * 2.0 - 1.0) * inside;
   float sky = mix(clamp(1.0 + far.z * 1.5, 0.5, 1.3), l.b, inside);
-  float lit = mix(0.22 + 0.78 * smoothstep(-0.46, 0.04, far.z + 0.2 * far.w), l.a, inside);
+  // half way up the hollows are as wide as spots, and darkened they look like stains
+  float stain = smoothstep(0.7, 1.5, zoom) * (1.0 - smoothstep(2.5, 3.3, zoom));
+  float lit = mix(mix(mix(0.22, 0.68, stain), 1.0, smoothstep(-0.46, 0.04, far.z + 0.2 * far.w)), l.a, inside);
   float tint = far.w * mix(0.55, 1.0, close) + (min(s.g, 1.0) - 0.5) * inside;
   float height = mix(far.z * 0.05, s.r, inside);
 
@@ -453,7 +455,7 @@ void main() {
   if (reach > 0.0) {
     // it wells up in the joints and hollows first, and there it stays longest: what is high is an island for a while
     // when it sinks, the light goes first: dark wet stone is left, last of all in what is low, and that dries
-    float low = drain * smoothstep(17.0, 5.0, reach);
+    float low = drain * smoothstep(20.0, 8.0, reach);
     vec2 a = p - vec2(-0.55, 0.16), along = vec2(1.0, -0.02);
     float away = length(a - along * clamp(a.x / along.x, 0.0, 1.0)) * (1.0 + 1.5 * (texture(rock, p / 19.0 + 0.3).b - 0.5) + 0.9 * (texture(rock, p.yx / 7.3).b - 0.5));
     float web = caustic(p + height * 1.5);
@@ -464,7 +466,7 @@ void main() {
     // never a harder edge than three pixels
     float wet = smoothstep(0.0, max(0.10 + 0.12 * min(reach, 5.0), 3.0 * fwidth(here)), here) * mix(1.0, smoothstep(0.0, 4.0, reach), drain);
     float depth = smoothstep(0.0, 1.4, here);
-    vec2 s1 = (mix(flat_, p, 0.33) - shadeAt.xy) / shadeAt.zw + 0.5;
+    vec2 s1 = (mix(flat_, p, 0.2) - shadeAt.xy) / shadeAt.zw + 0.5;
     vec2 rim1 = smoothstep(vec2(0.5), vec2(0.42), abs(s1 - 0.5));
     float body = dark.x > 0.0 ? dark.x * rim1.x * rim1.y * smoothstep(0.03, 0.85, mix(soft(s1, floor(dark.y)), soft(s1, floor(dark.y) + 1.0), fract(dark.y))) : 0.0;
     float top = 0.45 + 0.55 * max(0.0, dot(n, normalize(vec3(-0.25, 0.35, 0.9))));

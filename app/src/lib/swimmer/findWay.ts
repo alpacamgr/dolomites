@@ -57,7 +57,7 @@ export function findCamera(t: number, { width, height, padding: p }: Screen): Fi
   const keys = [
     // way, scale, pitch, bearing, x, y
     [-0.555, far, 46, 190, ...BONES.at],
-    [-0.17, bones + 0.4, 25, 199, ...lower(90, bones + 0.4)],
+    [-0.155, bones + 0.4, 25, 199, ...lower(90, bones + 0.4)],
     [0.02, bones, 19, 201, ...lower(28, bones)],
     [0.25, body, 8, 201, ...BODY.at],
     [0.5, body + 0.05, 4, 201, ...BODY.at],

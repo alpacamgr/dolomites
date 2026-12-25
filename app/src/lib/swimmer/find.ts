@@ -37,7 +37,7 @@ const LAID = new THREE.Matrix4().makeRotationY(Math.PI);
  */
 const TIMES = {
   wide: { water: 0.085, body: [0.165, 0.315], ebb: 0.62 },
-  upright: { water: 0.14, body: [0.21, 0.335], ebb: 0.6 },
+  upright: { water: 0.14, body: [0.21, 0.335], ebb: 0.59 },
   stirs: 0.385, gone: 0.64, dry: 0.69,
 };
 /**
