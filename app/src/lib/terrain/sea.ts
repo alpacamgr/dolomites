@@ -526,7 +526,8 @@ export class SeaLayer implements maplibregl.CustomLayerInterface {
     gl.cullFace(gl.BACK);
     gl.frontFace(gl.CCW);
     gl.enable(gl.POLYGON_OFFSET_FILL);
-    gl.polygonOffset(-1, -1);
+    // no factor for the slope: a skirt seen along the edge of its tile is so steep that it would come before the ground around it
+    gl.polygonOffset(0, -8);
     gl.uniform1i(u.u_dem, 0);
     gl.uniform1i(u.u_drape, 1);
     gl.uniform1f(u.u_relief, relief);
