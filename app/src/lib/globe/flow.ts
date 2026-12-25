@@ -25,7 +25,19 @@ export class Flow {
   }
 
   static async load(url: string, info: MotionIndex['flow']): Promise<Flow> {
-    const raw = await fetchData(url, (r) => new Response(r.body!.pipeThrough(new DecompressionStream('gzip'))).arrayBuffer());
+    const raw = await fetchData(url, async (r) => {
+      // unpacked in one go this holds a slow phone for 40 ms
+      const out: Uint8Array[] = [];
+      let since = performance.now();
+      for (const reader = r.body!.pipeThrough(new DecompressionStream('gzip')).getReader(); ;) {
+        const { done, value } = await reader.read();
+        if (done) return new Blob(out as BlobPart[]).arrayBuffer();
+        out.push(value);
+        if (performance.now() - since < 6) continue;
+        await new Promise((next) => setTimeout(next, 8));
+        since = performance.now();
+      }
+    });
     return new Flow(new Uint8Array(raw), info);
   }
 

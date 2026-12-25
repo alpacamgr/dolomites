@@ -567,14 +567,19 @@ export function createGlobeEngine(options: GlobeOptions = {}): SceneEngine & Glo
       void load();
       await breathe();
       if (disposed) return;
-      // shaders compile in the driver's own threads; drawing starts when they are done
-      await renderer.compileAsync(scene, camera);
-      if (disposed) return;
-      await breathe();
-      if (disposed) return;
+      // Shaders compile in the driver's own threads, and the first use of one still waits for the GPU: each is used
+      // once here, one after the other, while nobody sees the globe. A read back of its messages would wait as well.
+      renderer.debug.checkShaderErrors = !!options.debug;
+      for (const part of [...scene.children]) {
+        await renderer.compileAsync(part, camera, scene);
+        await breathe();
+        if (disposed) return;
+        renderer.render(part as THREE.Scene, camera);
+        await breathe();
+        if (disposed) return;
+      }
       compiled = true;
-      draw(); // the first use of a shader still waits for the GPU: do it now, while nothing moves
-      schedule();
+      markDirty();
     },
 
     async setState(state: SceneState) {

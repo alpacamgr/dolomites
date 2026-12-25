@@ -64,7 +64,7 @@
   let evening = $derived((s?.frame.strengths.evening ?? 0) > 0.25);
   let opening = $derived(s?.opening ?? true);
   let shot = $derived(s?.frame.shot ?? chapters[0].shots[0]);
-  let act = $derived(s?.frame.swimmer ? actWords(s.frame.swimmer) : undefined);
+  let act = $derived(s?.frame.swimmer ? actWords(s.frame.swimmer, s.rock === 'live') : undefined);
   let entries = $derived(keyEntries(shot, act));
   let reason = $derived(still ?? (s && s.health !== 'ok' ? s.health : null));
 
@@ -179,7 +179,7 @@
       <button type="button" class="btn btn-primary back" onclick={() => story?.goBack()}>{t('stage.rock.back')}</button>
     {/if}
   </div>
-  <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={s?.frame.hollow || s?.frame.swimmer ? s.rock === 'wait' : !!s?.loading && s.resting} onopen={openKey} />
+  <MapKey {entries} {uiStrings} expanded={height !== 'closed'} loading={!!s?.resting && (s.frame.hollow || s.frame.swimmer ? s.rock === 'wait' : s.loading)} onopen={openKey} />
   <p class="sr-only" aria-live="polite">{chapter > 0 ? chapters[chapter].title : ''}</p>
 </div>
 
